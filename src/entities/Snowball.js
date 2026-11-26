@@ -10,8 +10,11 @@ const CFG = BALANCE.enemies.snowball;
  * Скотилась за нижній край — зникає без нагороди.
  */
 export default class Snowball extends Enemy {
-  constructor(scene, side) {
-    super(scene, 0, 0, 'snowball', 'snowball');
+  /** skin — 'snowball' (зима) або 'lavaBall' (лава, фідбек-10); baseHp — свій базовий HP або null. */
+  constructor(scene, side, { skin = 'snowball', baseHp = null } = {}) {
+    super(scene, 0, 0, skin, 'snowball');
+    if (baseHp !== null) this.setBaseHp(baseHp);
+    this.lavaBall = skin === 'lavaBall';
     this.side = side;
     this.snowball = true;
     this.scrollsWithWorld = true; // фідбек-8: їде зі світом і ще котиться донизу — на гравця, а не «вгору» відносно стіни

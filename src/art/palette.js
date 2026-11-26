@@ -185,4 +185,9 @@ export const C = {
   sunHot: 0xfff4a8,
   moon: 0xe2e8f2,
   moonShade: 0xa0acc2,
+  // фідбек-10: туманна левиця (бамбук) — попеляста, з зеленуватим відливом туману; лавова куля
+  lionMist: 0x9aa89a,
+  lionMistShade: 0x667466,
+  lionMistLight: 0xccd8c4,
+  lavaBallCrust: 0x4a2a20,
 };

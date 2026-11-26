@@ -13,11 +13,14 @@ const CFG = BALANCE.enemies.lion;
  * Промахнулась — летить далі за екран і returns разів (фідбек-2) повертається знизу на стіні, де гравця немає.
  */
 export default class Lion extends Enemy {
-  constructor(scene, side) {
+  /** skin — текстура з тими ж кадрами (фідбек-10: 'lionBamboo' у бамбуку); baseHp — свій базовий HP або null. */
+  constructor(scene, side, { skin = 'lion', baseHp = null } = {}) {
     const { width, height } = scene.scale;
-    const tex = scene.textures.getFrame('lion');
+    const tex = scene.textures.getFrame(skin);
     const x = side === 'left' ? BALANCE.wallWidth + tex.height / 2 : width - BALANCE.wallWidth - tex.height / 2;
-    super(scene, x, height + tex.width / 2, 'lion', 'lion');
+    super(scene, x, height + tex.width / 2, skin, 'lion');
+    this.skin = skin;
+    if (baseHp !== null) this.setBaseHp(baseHp);
     this.side = side;
     this.scrollsWithWorld = false;
     this.lunging = false;
@@ -26,13 +29,13 @@ export default class Lion extends Enemy {
     // спрайт намальований боком (морда праворуч); на стіні — мордою вгору, лапами до стіни
     this.setRotation(-Math.PI / 2);
     this.setFlipY(side === 'left');
-    this.play(animKey('lion', 'run'));
+    this.play(animKey(this.skin, 'run'));
   }
 
   /** Повернення після промаху: знизу, на стіні без гравця, знову біг угору і ривок. */
   comeBack() {
     const { width, height } = this.scene.scale;
-    const tex = this.scene.textures.getFrame('lion');
+    const tex = this.scene.textures.getFrame(this.skin);
     this.returnsLeft -= 1;
     this.side = this.scene.player.side === 'left' ? 'right' : 'left';
     this.x = this.side === 'left' ? BALANCE.wallWidth + tex.height / 2 : width - BALANCE.wallWidth - tex.height / 2;
@@ -43,7 +46,7 @@ export default class Lion extends Enemy {
     this.body.setVelocity(0, 0);
     this.setRotation(-Math.PI / 2);
     this.setFlipY(this.side === 'left');
-    this.play(animKey('lion', 'run'));
+    this.play(animKey(this.skin, 'run'));
   }
 
   preUpdate(time, delta) {
@@ -75,7 +78,7 @@ export default class Lion extends Enemy {
       this.body.setVelocity(this.lungeDir.x * CFG.lungeSpeed * mul, this.lungeDir.y * CFG.lungeSpeed * mul);
       if (!this.bitten && Phaser.Math.Distance.Between(this.x, this.y, p.x, p.y) < CFG.biteRangePx) {
         this.bitten = true;
-        this.play(animKey('lion', 'bite'));
+        this.play(animKey(this.skin, 'bite'));
         sfx('bite');
       }
       if (this.isOffscreen()) {

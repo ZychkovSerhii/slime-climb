@@ -156,8 +156,11 @@ export const BALANCE = deepFreeze({
   // Туманний бамбук (етап 9, §9.1): після смерті Шкодька. Інтервали спавну ×0,9 від зими (на ~10% більше ворогів):
   // ліхтарик — як ельф, ніндзя — як пінгвін, кажан — як зимовий. from — секунди від початку бамбука.
   bamboo: {
-    from: { lantern: 3, bat: 8, ninja: 10 },
-    spawnBaseMs: { lantern: Math.round(9700 * 0.9), bat: Math.round(8750 * 0.9), ninja: Math.round(13750 * 0.9) },
+    from: { lantern: 3, bat: 8, ninja: 10, lion: 6 },
+    spawnBaseMs: { lantern: Math.round(9700 * 0.9), bat: Math.round(8750 * 0.9), ninja: Math.round(13750 * 0.9),
+      lion: Math.round(6300 * 0.9) }, // фідбек-10: левиця з печери; інтервал ×0,9 від печерного — [Claude]
+    // фідбек-10: своя левиця — та сама поведінка, свій колір (спрайт lionBamboo), HP 18 (× біом, як усім)
+    lion: { name: 'Туманна левиця', sprite: 'lionBamboo', hp: 18 },
     // фідбек-9: своя миша (спрайт batBamboo), швидкість 480 числом (було 359 × 1,15 ≈ 413), HP 12 (було 4)
     bat: { name: 'Бамбукова летюча миша', sprite: 'batBamboo', hp: 12, speed: 480 },
     // туман: 2 шари лише на фоні (під стінами, шипами й ворогами), повільний паралакс і дрейф, низький контраст
@@ -166,9 +169,11 @@ export const BALANCE = deepFreeze({
   },
   // ---- Біом 4 «Лавові надра» (етап 11, §11.2). Спавн ×0,9 від бамбука; подарунків і Санти немає.
   lava: {
-    from: { spark: 3, bat: 8, salamander: 10 },
+    from: { spark: 3, bat: 8, salamander: 10, snowball: 20 },
     spawnBaseMs: { spark: Math.round(Math.round(9700 * 0.9) * 0.9), bat: Math.round(Math.round(8750 * 0.9) * 0.9),
-      salamander: Math.round(Math.round(13750 * 0.9) * 0.9) },
+      salamander: Math.round(Math.round(13750 * 0.9) * 0.9), snowball: Math.round(16000 * 0.81) }, // фідбек-10: як зимова ×0,81 — [Claude]
+    // фідбек-10: лавова куля — снігова куля з лавовим скіном (спрайт lavaBall), HP 45 (× біом); не разом із краплею й саламандрою
+    ball: { name: 'Лавова куля', sprite: 'lavaBall', hp: 45 },
     // фідбек-9: «надрова» миша (спрайт batLava), швидкість +75 (було 359 × 1,15 ≈ 413 → 488), HP 20 (було 2)
     bat: { name: 'Надрова летюча миша', sprite: 'batLava', hp: 20, speed: 488 },
     // лавова крапля (перешкода): набухає swellMs на верхньому краю стіни, потім стікає вниз зі швидкістю speed; займає стіну
