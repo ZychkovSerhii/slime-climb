@@ -1,6 +1,6 @@
 import { BALANCE } from '../config/balance.js';
 import {
-  afterTrainHp, bombTargets, candyAngles, createRush, danceBounds, danceCfg, danceTarget, peekDamage, pickGiftX, phaseFor,
+  afterTrainHp, bombTargets, candyAngles, createRush, danceBounds, danceCfg, danceTarget, peekDamage, pickCandyX, pickGiftX, phaseFor,
   rushDueCount, rushHeal, rushOver,
 } from '../systems/ShkodkoPlanner.js';
 import { sfx } from '../systems/Audio.js';
@@ -329,10 +329,10 @@ export default class ShkodkoBoss extends Enemy {
   dropRushCandy() {
     const scene = this.scene;
     const w = BALANCE.wallWidth;
-    // давніші подарунки вже далеко внизу (за 0,9 с — ~420 px), розносити по x треба лише від свіжих
+    // давніші подарунки вже далеко внизу (за 0,7 с — ~330 px), розносити по x треба лише від свіжих
     const now = scene.nowMs;
     const busy = this.rushGifts.filter((q) => q.active && now - q.bornAt < S.rush.candyNearMs).map((q) => q.targetX);
-    const x = pickGiftX(Math.random, w, scene.scale.width - w, busy, S.rush.candyGapX);
+    const x = pickCandyX(Math.random, w, scene.scale.width - w, busy, S.rush.candyGapX);
     const c = new Candy(scene, this.x, this.y).setScale(S.candy.scale); // хітбокс теж
     c.type = 'candy';
     c.targetX = x;

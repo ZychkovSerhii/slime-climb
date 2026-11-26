@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import {
   afterTrainHp, blastHits, bombFuseMs, bombTargets, candyAngles, createRush, danceBounds, danceTarget, peekDamage,
-  phaseFor, pickGiftX, rushDueCount, rushHeal, rushOver,
+  phaseFor, pickCandyX, pickGiftX, rushDueCount, rushHeal, rushOver,
 } from '../src/systems/ShkodkoPlanner.js';
 
 const S = BALANCE.shkodko;
@@ -113,5 +113,20 @@ describe('фідбек-7: подарунки дощу не накладають�
   test('швидкість дощу −10% від колишніх 520, бафф при провалі +10%', () => {
     expect(BALANCE.shkodko.rush.fallSpeed).toBe(468);
     expect(BALANCE.shkodko.rush.failBuff).toBe(1.1);
+  });
+});
+
+describe('фідбек-10: цукерки дощу', () => {
+  test('цукерка не ближче minGap до подарунків, якщо місце є; у смузі подарунків', () => {
+    for (let i = 0; i < 50; i++) {
+      const x = pickCandyX(Math.random, 60, 660, [300], 150);
+      expect(Math.abs(x - 300)).toBeGreaterThanOrEqual(150);
+      expect(x).toBeGreaterThanOrEqual(180);
+      expect(x).toBeLessThanOrEqual(540);
+    }
+  });
+  test('місця нема — найвіддаленіша точка', () => {
+    const x = pickCandyX(() => 0, 60, 660, [200, 360, 520], 150);
+    expect([280, 440]).toContain(Math.round(x));
   });
 });

@@ -255,7 +255,7 @@ export const BALANCE = deepFreeze({
       fallSpeed: 468, candyEveryMs: 1500, minGapX: 110, stackGapPx: 150, failBuff: 1.1,
       // фідбек-10: цукерки падають разом із подарунками (не в гравця): не ближче candyGapX по x до подарунків у польоті
       // і не раніше candyAfterGiftMs після останнього подарунка (≈190 px по висоті); перша — через candyFirstMs
-      candyGapX: 150, candyNearMs: 900, candyAfterGiftMs: 400, candyFirstMs: 600 },
+      candyGapX: 150, candyNearMs: 700, candyAfterGiftMs: 400, candyFirstMs: 600 },
     candy: { everyMs: 1600, count: 3, spreadDeg: 16, speed: 320, scale: 3 }, // scale — фідбек-6 п.17: льодяники втричі більші
     // Фідбек-6 п.18: потяг утричі довший (було 5 вагонів) і утричі більший, їде змійкою (systems/Snake.js): ряди
     // від rowTop до (висота гравця − rowBottomGap) — гравця не зачіпають; раз на diveEveryMs на кінці ряду пірнає вздовж

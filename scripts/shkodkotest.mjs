@@ -71,7 +71,9 @@ const bad = ready ? await page.evaluate(async () => {
   else if (Math.abs(candies()[0].scaleX - S.candy.scale) > 0.01) out.push(`льодяник ×${candies()[0].scaleX}, чекали ×${S.candy.scale}`);
   else {
     // фідбек-10: цукерка падає разом із подарунками (вниз з їхньою швидкістю), а не летить у гравця
-    const c = candies()[0];
+    // перша цукерка могла лишитися від кидка до дощу — беремо цукерку дощу (у неї є targetX)
+    await until(() => candies().some((q) => q.targetX !== undefined), 4000);
+    const c = candies().find((q) => q.targetX !== undefined) ?? candies()[0];
     if (Math.abs(c.body.velocity.y - S.rush.fallSpeed) > 1) out.push(`цукерка дощу падає ${Math.round(c.body.velocity.y)} px/с, чекали ${S.rush.fallSpeed}`);
     const gx = s.pickups.getChildren().filter((g) => g.active && g.targetX !== undefined && c.bornAt - g.bornAt >= 0 && c.bornAt - g.bornAt < S.rush.candyNearMs).map((g) => g.targetX);
     const near = gx.filter((x) => Math.abs(x - c.targetX) < S.rush.candyGapX);
