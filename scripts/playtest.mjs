@@ -1,6 +1,6 @@
 // Бот-плейтест: справжня гра в headless Chromium, бот сам стрибає і вибирає картки.
 // Смерть вимкнена: рахуємо кожен удар (з джерелом і часом), щоб оцінити, чи реально дожити до боса і вбити його.
-// Використання: node scripts/playtest.mjs [--seconds 160] [--runs 1] [--no-enemies] [--weapon axe|chakra|shotgun] [--cards hat,hat,extraLife] [--winter] [--shkodko] [--bamboo] [--kolya] [--bear] [--lava] [--kazan] [--grass] [--zombie]
+// Використання: node scripts/playtest.mjs [--seconds 160] [--runs 1] [--seed N] [--no-enemies] [--weapon axe|chakra|shotgun] [--cards hat,hat,extraLife] [--winter] [--shkodko] [--bamboo] [--kolya] [--bear] [--lava] [--kazan] [--grass] [--zombie]
 // --winter — одразу зимовий біом без павучихи (?winter=1); --shkodko — зима і Шкодько на 6-й с (?shkodko=1)
 // --bamboo — одразу бамбук без боса (?bamboo=1); --kolya — бамбук і Коля на 6-й с (?kolya=1)
 // --bear — зима і ведмідь-міні-бос на 6-й с (?bear=1), далі Шкодько (етап 10)
@@ -30,6 +30,7 @@ const LAVA = process.argv.includes('--lava');
 const KAZAN = process.argv.includes('--kazan');
 const GRASS = process.argv.includes('--grass');
 const ZOMBIE = process.argv.includes('--zombie');
+const SEED = arg('--seed', null); // --seed N — той самий забіг (?seed=N, systems/Rng.js)
 
 // Код бота виконується всередині сторінки (dev-режим дає window.game)
 function installBot() {
@@ -306,7 +307,7 @@ for (let r = 0; r < RUNS; r++) {
   const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const q = [WEAPON && `weapon=${WEAPON}`, CARDS && `cards=${CARDS}`, WINTER && 'winter=1', SHKODKO && 'shkodko=1', BAMBOO && 'bamboo=1', KOLYA && 'kolya=1', BEAR && 'bear=1', LAVA && 'lava=1', KAZAN && 'kazan=1', GRASS && 'grass=1', ZOMBIE && 'zombie=1'].filter(Boolean).join('&');
+  const q = [SEED !== null && `seed=${SEED}`, WEAPON && `weapon=${WEAPON}`, CARDS && `cards=${CARDS}`, WINTER && 'winter=1', SHKODKO && 'shkodko=1', BAMBOO && 'bamboo=1', KOLYA && 'kolya=1', BEAR && 'bear=1', LAVA && 'lava=1', KAZAN && 'kazan=1', GRASS && 'grass=1', ZOMBIE && 'zombie=1'].filter(Boolean).join('&');
   await page.goto(q ? `${url}?${q}` : url);
   await page.waitForTimeout(800);
   await page.mouse.click(180, 320); // меню → гра
@@ -349,7 +350,7 @@ for (const [i, rep] of results.entries()) {
   const bySrc = {};
   for (const h of rep.hits) bySrc[h.src] = (bySrc[h.src] || 0) + 1;
   // «смерть» = друге влучання в межах одного життя (після першого — 5 с невразливості, далі ще одне)
-  console.log(`\nRun ${i + 1}: played ${rep.endT}s, fps ${rep.fps}, level ${rep.maxLevel}`);
+  console.log(`\nRun ${i + 1}: seed ${SEED ?? '-'}, played ${rep.endT}s, fps ${rep.fps}, level ${rep.maxLevel}`);
   console.log(`  deaths (with real lives & healing): ${rep.deaths.length ? rep.deaths.join(', ') : 'none'}`);
   console.log(`  hits ${rep.hits.length}:`, JSON.stringify(bySrc));
   console.log(`  hit times:`, rep.hits.map((h) => `${h.t}(${h.src})`).join(' '));

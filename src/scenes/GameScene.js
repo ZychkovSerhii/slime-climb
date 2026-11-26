@@ -28,13 +28,12 @@ import FormSkills from '../game/FormSkills.js';
 import { hasForm } from '../systems/Forms.js';
 import { loadTuning, setTuning, tuning } from '../systems/Tuning.js';
 import { isEligibleRun } from '../systems/LeaderboardRules.js';
-
 import { canBoil, useBoil } from '../systems/KazanLoot.js';
+import { parseSeed, rand, seedRun } from '../systems/Rng.js';
 
 const POISON_TINT = 0xb0d040; // слизак і так зелений — під отрутою він темніший, болотний
 const ROAR_TINT = 0x9fb4c8; // приголомшений ричанням — сірувато-блакитний
-// глибини фону: фон −3, сніг −2 (Snow.js), стіни −1, усе інше 0
-const FADE_MS = 600; // шипи й вороги плавно зникають перед босом
+const FADE_MS = 600; // шипи й вороги плавно зникають перед босом; глибини фону: фон −3, сніг −2 (Snow.js), стіни −1, решта 0
 
 export default class GameScene extends Phaser.Scene {
   constructor() {
@@ -42,6 +41,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   create() {
+    seedRun((this.seed = parseSeed(window.location.search, Date.now()))); // ?seed=N — повтор забігу (бот балансу)
     const { width, height } = this.scale;
 
     // Clock.paused не скидається Phaser при перезапуску сцени — скидаємо самі
@@ -240,7 +240,7 @@ export default class GameScene extends Phaser.Scene {
       this.scene.launch('LevelUp', { cards: this.lootCards, title: this.lootTitle ?? `Трофей: ${BALANCE.boss.name}` });
       return;
     }
-    const r = rollLevelUp(this.progression, Math.random);
+    const r = rollLevelUp(this.progression, rand);
     this.progression = r.progression;
     const { picks, arsenal } = this.progression;
     this.scene.launch('LevelUp', { cards: r.cards, picks, arsenal });
@@ -455,7 +455,7 @@ export default class GameScene extends Phaser.Scene {
       this.gainXp(gift.xp);
       return;
     }
-    this.giftBonus(rollGift(Math.random, { livesFull: this.health.lives >= this.maxLives }));
+    this.giftBonus(rollGift(rand, { livesFull: this.health.lives >= this.maxLives }));
   }
 
   /** Бонус подарунка з написом над слизаком. */

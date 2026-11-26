@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
+import { fxRand } from '../systems/Rng.js';
 
 const E = BALANCE.lava.embers;
 const WORLD_K = 0.4; // як сніг: трохи їдуть разом зі світом
@@ -14,7 +15,7 @@ export default class Embers {
       const f = scene.add.image(Phaser.Math.Between(0, width), Phaser.Math.Between(0, height), 'ember');
       f.setAlpha(E.alpha * Phaser.Math.FloatBetween(0.5, 1)).setDepth(DEPTH);
       f.speed = Phaser.Math.FloatBetween(E.speedMin, E.speedMax);
-      f.phase = Math.random() * Math.PI * 2;
+      f.phase = fxRand() * Math.PI * 2;
       f.baseX = f.x;
       return f;
     });

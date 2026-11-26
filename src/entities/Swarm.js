@@ -1,6 +1,7 @@
 import { BALANCE } from '../config/balance.js';
 import { nextSwarmSize } from '../systems/BossPlanner.js';
 import SmallSpider from './SmallSpider.js';
+import { rand } from '../systems/Rng.js';
 
 const S = BALANCE.boss.swarm;
 const GOLDEN_ANGLE = 2.39996;
@@ -59,7 +60,7 @@ export default class Swarm {
       if (scene.nowMs >= this.pauseUntil) {
         const { width } = scene.scale;
         const lane = BALANCE.wallWidth + S.spreadPx;
-        this.launch(this.nextSize, lane + Math.random() * (width - 2 * lane), -S.spreadPx - 40);
+        this.launch(this.nextSize, lane + rand() * (width - 2 * lane), -S.spreadPx - 40);
       }
       return;
     }
