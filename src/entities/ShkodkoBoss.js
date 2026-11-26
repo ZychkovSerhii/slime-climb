@@ -47,6 +47,7 @@ export default class ShkodkoBoss extends Enemy {
     this.nextVolleyAt = Infinity;
     this.nextCandyAt = Infinity;
     this.rushGifts = [];
+    this.rushCandies = []; // фідбек-10: цукерки, що падають разом із подарунками
     this.speedBuff = 1; // фідбек-7: ×failBuff, якщо дощ не виконано
     this.setDepth(4);
     this.setState('enter');
@@ -266,6 +267,7 @@ export default class ShkodkoBoss extends Enemy {
     this.play(animKey('shkodko', 'laugh'), true);
     sfx('laugh');
     this.rush = createRush(this.scene.nowMs);
+    this.rushCandyAt = undefined;
     this.rushFallMs = ((this.scene.scale.height + 80) / S.rush.fallSpeed) * 1000;
     this.setState('toRush');
     this.rushBanner();
@@ -278,9 +280,10 @@ export default class ShkodkoBoss extends Enemy {
 
   stepRush(now) {
     const scene = this.scene;
-    // фідбек-6 п.17: поки сипляться подарунки, кидає цукерки в гравця
-    if (now >= (this.rushCandyAt ?? now)) {
-      if (this.rushCandyAt !== undefined) this.throwCandies();
+    // фідбек-10: цукерки більше не летять у гравця — падають разом із подарунками, але між ними (див. dropRushCandy)
+    if (this.rushCandyAt === undefined) this.rushCandyAt = now + S.rush.candyFirstMs;
+    if (now >= this.rushCandyAt && now - (this.rushGiftAt ?? -Infinity) >= S.rush.candyAfterGiftMs) {
+      this.dropRushCandy();
       this.rushCandyAt = now + S.rush.candyEveryMs;
     }
     const due = rushDueCount(this.rush, now);
@@ -289,12 +292,16 @@ export default class ShkodkoBoss extends Enemy {
       this.rush.spawned += 1;
       const w = BALANCE.wallWidth;
       // фідбек-7: подарунки не лягають один на одного — рознесені по x від попередніх і по y, якщо з'явились в одному кадрі
-      const x = pickGiftX(Math.random, w, scene.scale.width - w, this.rushGifts.filter((q) => q.active).map((q) => q.x), S.rush.minGapX);
+      // фідбек-10: і не лягають у смугу цукерки, що падає (targetX — куди долетить на висоті гравця)
+      const x = pickGiftX(Math.random, w, scene.scale.width - w, [...this.rushGifts, ...this.rushCandies].filter((q) => q.active).map((q) => q.targetX ?? q.x), S.rush.minGapX);
       // фідбек-9: подарунки вилітають із самого Шкодька (раніше падали з-за верху екрана — гравець не пов'язував їх з босом).
       // x — куди долетить на висоті гравця; щоб кілька за кадр не злипались, кожен наступний трохи пізніше по y.
       const g = new Gift(scene, this.x, this.y - this.rushStack * S.rush.stackGapPx);
       this.rushStack += 1;
       g.scrollsWithWorld = false;
+      g.targetX = x;
+      g.bornAt = now;
+      this.rushGiftAt = now;
       if (this.rushStack === 1) sfx('throw');
       g.xp = S.rush.xp;
       g.onCollect = () => {
@@ -310,12 +317,36 @@ export default class ShkodkoBoss extends Enemy {
     const bottom = scene.scale.height + 80;
     for (const q of this.rushGifts) if (q.active && q.y > bottom) q.destroy();
     this.rushGifts = this.rushGifts.filter((q) => q.active);
+    this.rushCandies = this.rushCandies.filter((q) => q.active);
     if (rushOver(this.rush, now, this.rushFallMs)) this.endRush();
+  }
+
+  /**
+   * Фідбек-10: цукерка падає з Шкодька так само, як подарунок, — у точку на висоті гравця, але не ближче candyGapX
+   * по x до свіжих подарунків (молодших candyNearMs; наступний подарунок сам обходить цукерку) і через candyAfterGiftMs після останнього, тож по висоті вони теж рознесені):
+   * подарунки можна збирати, не ловлячи цукерок. Б'є, як звичайний льодяник.
+   */
+  dropRushCandy() {
+    const scene = this.scene;
+    const w = BALANCE.wallWidth;
+    // давніші подарунки вже далеко внизу (за 0,9 с — ~420 px), розносити по x треба лише від свіжих
+    const now = scene.nowMs;
+    const busy = this.rushGifts.filter((q) => q.active && now - q.bornAt < S.rush.candyNearMs).map((q) => q.targetX);
+    const x = pickGiftX(Math.random, w, scene.scale.width - w, busy, S.rush.candyGapX);
+    const c = new Candy(scene, this.x, this.y).setScale(S.candy.scale); // хітбокс теж
+    c.type = 'candy';
+    c.targetX = x;
+    c.bornAt = now;
+    scene.enemyProjectiles.add(c);
+    const t = Math.max(scene.player.baseY - c.y, 200) / S.rush.fallSpeed;
+    c.body.setVelocity((x - c.x) / t, S.rush.fallSpeed);
+    this.rushCandies.push(c);
   }
 
   endRush() {
     for (const g of this.rushGifts) if (g.active) g.destroy();
     this.rushGifts = [];
+    this.rushCandies = [];
     this.rushDone = true;
     const before = this.hp;
     this.hp = rushHeal(this.hp, this.maxHp, this.rush.collected);

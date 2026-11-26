@@ -247,7 +247,10 @@ export const BALANCE = deepFreeze({
     // фідбек-6 п.17: подарунки вдвічі швидші (було 260), під час дощу кидає цукерки раз на candyEveryMs,
     // ціль не виконано — +healFail від maxHp (було по 5% за кожен незібраний, ≈15%), не вище healCap
     rush: { count: 10, durationMs: 8000, goal: 6, xp: 3, healFail: 0.25, healCap: 0.75, // healCap було 0,65 — з'їдало +25% до +15%
-      fallSpeed: 468, candyEveryMs: 1500, minGapX: 110, stackGapPx: 150, failBuff: 1.1 },
+      fallSpeed: 468, candyEveryMs: 1500, minGapX: 110, stackGapPx: 150, failBuff: 1.1,
+      // фідбек-10: цукерки падають разом із подарунками (не в гравця): не ближче candyGapX по x до подарунків у польоті
+      // і не раніше candyAfterGiftMs після останнього подарунка (≈190 px по висоті); перша — через candyFirstMs
+      candyGapX: 150, candyNearMs: 900, candyAfterGiftMs: 400, candyFirstMs: 600 },
     candy: { everyMs: 1600, count: 3, spreadDeg: 16, speed: 320, scale: 3 }, // scale — фідбек-6 п.17: льодяники втричі більші
     // Фідбек-6 п.18: потяг утричі довший (було 5 вагонів) і утричі більший, їде змійкою (systems/Snake.js): ряди
     // від rowTop до (висота гравця − rowBottomGap) — гравця не зачіпають; раз на diveEveryMs на кінці ряду пірнає вздовж
