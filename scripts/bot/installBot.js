@@ -40,7 +40,7 @@ export async function installBot(opts = {}) {
     }
     report.hits.push({ t: +this.elapsedSec.toFixed(1), src });
     if (mortal && this.dead && !report.result) {
-      report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, picks: report.picks, bosses: report.bosses };
+      report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses };
     }
     if (window.__hitctx) {
       const k = this.enemies.getChildren().find((e) => e.type === 'kazan');
