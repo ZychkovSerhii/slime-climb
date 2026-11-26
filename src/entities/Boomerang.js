@@ -23,7 +23,7 @@ export default class Boomerang extends Phaser.GameObjects.Image {
     this.fx = fx;
     this.shield = shield;
     this.owner = owner;
-    this.target = target; // фідбек-10: туди доворачує на неї, доки не влучив
+    this.target = target; // фідбек-11: туди доворачує на неї, доки не влучив
     this.hitOut = new Set();
     this.hitBack = new Set();
     this.shieldUntil = 0;

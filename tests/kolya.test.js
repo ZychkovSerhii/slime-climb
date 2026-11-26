@@ -9,7 +9,7 @@ import { bossHp } from '../src/systems/Cycle.js';
 const K = BALANCE.kolya;
 
 describe('Коля: фази й пороги', () => {
-  test('фідбек-10: Шкодько 210, Коля 600, Казан 800 (рішення користувача; Казан товстіший за Колю)', () => {
+  test('фідбек-11: Шкодько 210, Коля 600, Казан 800 (рішення користувача; Казан товстіший за Колю)', () => {
     expect(BALANCE.shkodko.hp).toBe(210);
     expect(K.hp).toBe(600);
     expect(BALANCE.kazan.hp).toBe(800);

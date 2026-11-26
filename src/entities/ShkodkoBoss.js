@@ -47,7 +47,7 @@ export default class ShkodkoBoss extends Enemy {
     this.nextVolleyAt = Infinity;
     this.nextCandyAt = Infinity;
     this.rushGifts = [];
-    this.rushCandies = []; // фідбек-10: цукерки, що падають разом із подарунками
+    this.rushCandies = []; // фідбек-11: цукерки, що падають разом із подарунками
     this.speedBuff = 1; // фідбек-7: ×failBuff, якщо дощ не виконано
     this.setDepth(4);
     this.setState('enter');
@@ -280,7 +280,7 @@ export default class ShkodkoBoss extends Enemy {
 
   stepRush(now) {
     const scene = this.scene;
-    // фідбек-10: цукерки більше не летять у гравця — падають разом із подарунками, але між ними (див. dropRushCandy)
+    // фідбек-11: цукерки більше не летять у гравця — падають разом із подарунками, але між ними (див. dropRushCandy)
     if (this.rushCandyAt === undefined) this.rushCandyAt = now + S.rush.candyFirstMs;
     if (now >= this.rushCandyAt && now - (this.rushGiftAt ?? -Infinity) >= S.rush.candyAfterGiftMs) {
       this.dropRushCandy();
@@ -292,7 +292,7 @@ export default class ShkodkoBoss extends Enemy {
       this.rush.spawned += 1;
       const w = BALANCE.wallWidth;
       // фідбек-7: подарунки не лягають один на одного — рознесені по x від попередніх і по y, якщо з'явились в одному кадрі
-      // фідбек-10: і не лягають у смугу цукерки, що падає (targetX — куди долетить на висоті гравця)
+      // фідбек-11: і не лягають у смугу цукерки, що падає (targetX — куди долетить на висоті гравця)
       const x = pickGiftX(Math.random, w, scene.scale.width - w, [...this.rushGifts, ...this.rushCandies].filter((q) => q.active).map((q) => q.targetX ?? q.x), S.rush.minGapX);
       // фідбек-9: подарунки вилітають із самого Шкодька (раніше падали з-за верху екрана — гравець не пов'язував їх з босом).
       // x — куди долетить на висоті гравця; щоб кілька за кадр не злипались, кожен наступний трохи пізніше по y.

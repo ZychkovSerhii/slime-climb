@@ -200,7 +200,7 @@ export default class Combat {
       return;
     }
     const { vx, vy } = target.screenVelocity(scene.currentScroll);
-    // фідбек-10: упередження за швидкістю самого бумеранга (раніше — кулі, 572 px/с проти 700)
+    // фідбек-11: упередження за швидкістю самого бумеранга (раніше — кулі, 572 px/с проти 700)
     const speed = main === 'boomerang' ? BALANCE.weapons.boomerang.speed : BALANCE.projectileSpeed;
     const aim = interceptPoint(origin, { x: target.x, y: target.y, vx, vy }, speed);
     const angle = Math.atan2(aim.y - origin.y, aim.x - origin.x);

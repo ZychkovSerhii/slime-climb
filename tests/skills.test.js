@@ -70,11 +70,11 @@ describe('spider loot', () => {
     expect(cardLoot('damage')).toBeNull();
   });
   test('jump multiplier is capped', () => {
-    expect(jumpMul(1, true)).toBeCloseTo(1.3); // фідбек-10
+    expect(jumpMul(1, true)).toBeCloseTo(1.3); // фідбек-11
     expect(jumpMul(2, true)).toBe(BALANCE.bossLoot.maxJumpMul);
     expect(jumpMul(1.5, false)).toBe(1.5);
   });
-  test('armor: absorbs a hit, comes back after 35 s (фідбек-10)', () => {
+  test('armor: absorbs a hit, comes back after 35 s (фідбек-11)', () => {
     let a = createArmor();
     a = breakArmor(a, 1000);
     expect(a.on).toBe(false);

@@ -67,14 +67,14 @@ test('intervalMul stretches the next interval (gradual return after the boss)', 
 describe('бамбук (етап 9)', () => {
   test('перші появи — з BALANCE.bamboo.from від початку біому', () => {
     const st = createSpawnState('bamboo', 400);
-    expect(st.nextAt).toEqual({ lantern: 403, bat: 408, ninja: 410, lion: 406 }); // lion — фідбек-10
+    expect(st.nextAt).toEqual({ lantern: 403, bat: 408, ninja: 410, lion: 406 }); // lion — фідбек-11
     expect(dueSpawns(st, 403, false).spawn).toEqual(['lantern']);
   });
 });
 
 describe('етап 11: лава', () => {
   test('у лаві саламандра, іскра й кажан з BALANCE.lava.from від початку біому', () => {
-    expect(BIOME_TYPES.lava).toEqual(['salamander', 'spark', 'bat', 'snowball']); // snowball (лавова куля) — фідбек-10
+    expect(BIOME_TYPES.lava).toEqual(['salamander', 'spark', 'bat', 'snowball']); // snowball (лавова куля) — фідбек-11
     const st = createSpawnState('lava', 900);
     expect(st.nextAt).toEqual({ salamander: 910, spark: 903, bat: 908, snowball: 920 });
   });

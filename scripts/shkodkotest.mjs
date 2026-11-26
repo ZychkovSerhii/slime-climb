@@ -70,7 +70,7 @@ const bad = ready ? await page.evaluate(async () => {
   if (!(await until(() => candies().length > 0, 6000))) out.push('під час дощу немає цукерок');
   else if (Math.abs(candies()[0].scaleX - S.candy.scale) > 0.01) out.push(`льодяник ×${candies()[0].scaleX}, чекали ×${S.candy.scale}`);
   else {
-    // фідбек-10: цукерка падає разом із подарунками (вниз з їхньою швидкістю), а не летить у гравця
+    // фідбек-11: цукерка падає разом із подарунками (вниз з їхньою швидкістю), а не летить у гравця
     // перша цукерка могла лишитися від кидка до дощу — беремо цукерку дощу (у неї є targetX)
     await until(() => candies().some((q) => q.targetX !== undefined), 4000);
     const c = candies().find((q) => q.targetX !== undefined) ?? candies()[0];

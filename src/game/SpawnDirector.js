@@ -232,7 +232,7 @@ export default class SpawnDirector {
   }
 
   /**
-   * Снігова куля (зима) або лавова (фідбек-10) — на стіні, де гравця немає. Лавова не котиться, поки на стінах крапля
+   * Снігова куля (зима) або лавова (фідбек-11) — на стіні, де гравця немає. Лавова не котиться, поки на стінах крапля
    * чи саламандра (одна стіна має лишатися вільною); пропускає цей раз.
    */
   spawnSnowball() {
@@ -288,7 +288,7 @@ export default class SpawnDirector {
   get lavaWallBusy() {
     const scene = this.scene;
     return scene.hazards.getChildren().some((h) => h.active && h.lavaDrop)
-      || scene.enemies.getChildren().some((e) => e.active && (e.salamander || e.lavaBall)) // фідбек-10: і лавова куля
+      || scene.enemies.getChildren().some((e) => e.active && (e.salamander || e.lavaBall)) // фідбек-11: і лавова куля
       || this.walkerQueue.some((q) => q.type === 'salamander' || q.type === 'drop');
   }
 

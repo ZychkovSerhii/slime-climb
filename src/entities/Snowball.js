@@ -10,7 +10,7 @@ const CFG = BALANCE.enemies.snowball;
  * Скотилась за нижній край — зникає без нагороди.
  */
 export default class Snowball extends Enemy {
-  /** skin — 'snowball' (зима) або 'lavaBall' (лава, фідбек-10); baseHp — свій базовий HP або null. */
+  /** skin — 'snowball' (зима) або 'lavaBall' (лава, фідбек-11); baseHp — свій базовий HP або null. */
   constructor(scene, side, { skin = 'snowball', baseHp = null } = {}) {
     super(scene, 0, 0, skin, 'snowball');
     if (baseHp !== null) this.setBaseHp(baseHp);

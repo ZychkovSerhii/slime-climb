@@ -196,7 +196,7 @@ export function stepBoomerang(state, dt, speed, rangePx, home, catchPx = 24, see
   if (!state.back) {
     const travelled = Math.min(state.travelled + step, rangePx);
     const d = travelled - state.travelled;
-    // фідбек-10: «бумеранг не влучає» — туди доворачує на ціль (seek), не більше turnRadPerSec
+    // фідбек-11: «бумеранг не влучає» — туди доворачує на ціль (seek), не більше turnRadPerSec
     const angle = seek ? turnToward(state.angle, Math.atan2(seek.y - state.y, seek.x - state.x), (BALANCE.weapons.boomerang.turnRadPerSec * dt) / 1000) : state.angle;
     const next = { ...state, angle, x: state.x + Math.cos(angle) * d, y: state.y + Math.sin(angle) * d, travelled };
     return { ...next, back: travelled >= rangePx, done: false };
