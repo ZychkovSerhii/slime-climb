@@ -80,6 +80,7 @@ import snowball from './snowball.js';
 import staffFire from './staffFire.js';
 import staffBolt from './staffBolt.js';
 import fireball from './fireball.js';
+import axeWave from './axeWave.js';
 import boomerang from './boomerang.js';
 import wallGrass from './wallGrass.js';
 import thornBush from './thornBush.js';
@@ -102,7 +103,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   traitStar,
   wallLava, basalt, salamander, beam, spark, sparkling, lavaDrop, kazan, lid, magma, bubble, puddle, ladle, slimeKazan, ember,
   orbitShuriken, snowball,
-  staffFire, staffBolt, fireball, boomerang,
+  staffFire, staffBolt, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */

@@ -8,8 +8,17 @@ export function button(scene, x, y, label, onTap, color = '#cfe8cf', size = 36) 
     .text(x, y, label, { ...textStyle(size, color), backgroundColor: '#00000066', padding: { x: 24, y: 12 } })
     .setOrigin(0.5)
     .setInteractive({ useHandCursor: true });
-  b.on('pointerdown', onTap);
+  // фідбек-10: баг «Лідери → Назад відкриває Що нового». Phaser ловить дотик і поза полотном (по HTML-шару), і
+  // б'є ним по об'єктах під тим самим місцем — кнопка «Що нового» лежить рівно під «← Назад» шару «Лідери».
+  b.on('pointerdown', (pointer, ...rest) => {
+    if (fromCanvas(scene, pointer)) onTap(pointer, ...rest);
+  });
   return b;
+}
+
+/** Чи натиск почався на полотні гри, а не на HTML-шарі поверх нього (довідник, «Лідери», «Що нового»). */
+export function fromCanvas(scene, pointer) {
+  return !pointer?.downElement || pointer.downElement === scene.game.canvas;
 }
 
 /** Кнопка «Назад» знизу екрана — у меню. */

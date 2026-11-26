@@ -6,8 +6,8 @@ const Z = BALANCE.zombie;
 const none = { summoned: false, mounted: false, henDead: false };
 
 describe('Мрець-Велетень', () => {
-  test('ТЗ: HP 700, курка 230, швидкості 120 → 700 → 240', () => {
-    expect(Z.hp).toBe(700);
+  test('ТЗ: HP 1500 (фідбек-10), курка 230, швидкості 120 → 700 → 240', () => {
+    expect(Z.hp).toBe(1500);
     expect(Z.hen.hp).toBe(230);
     expect(swaySpeed(none)).toBe(120);
     expect(swaySpeed({ ...none, summoned: true, mounted: true })).toBe(700);

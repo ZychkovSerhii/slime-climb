@@ -105,10 +105,10 @@ export default class LootEffects {
       const card = sackSkillCard(s.progression, Math.random);
       if (card) {
         // фідбек-9: писати, що саме посилилось («Сюрикени 3: …»), а не «навичка +1» — текст картки ДО взяття (наступний рівень)
-        const { title, desc } = cardText(card, s.progression.picks, s.progression.arsenal);
+        const { title, desc, perk } = cardText(card, s.progression.picks, s.progression.arsenal);
         s.applyPicked(card);
         sfx('levelUp');
-        s.events.emit('hud:banner', { text: `Мішок Шкодька посилив:\n${title}\n${desc}`, ms: 2600 });
+        s.events.emit('hud:banner', { text: `Мішок Шкодька посилив:\n${title}\n${desc}${perk ? `\n${perk}` : ''}`, ms: 2600 });
       } else kind = 'xp';
     }
     if (kind === 'xp') {

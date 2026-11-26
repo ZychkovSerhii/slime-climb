@@ -15,9 +15,11 @@ export const GRASS_ENEMIES = {
   rider: { hp: 60, spiderHp: 30, xp: 8, points: 80 },
   // Пшикач (вибуховик): згори по стіні гравця до нього; за fusePx «пш-ш» fuseMs (повзе далі на creepSpeed) і вибух.
   // Ближче contactPx (тіла майже торкаються) — мінус contactDamage життів, у radiusPx — мінус 1. Убитий до вибуху — без вибуху.
-  puffball: { hp: 20, xp: 3, points: 30, speed: 420, fusePx: 150, fuseMs: 900, creepSpeed: 110, radiusPx: 110, contactPx: 56, contactDamage: 3 },
+  puffball: { hp: 40, // фідбек-10: було 20
+    xp: 3, points: 30, speed: 420, fusePx: 150, fuseMs: 900, creepSpeed: 110, radiusPx: 110, contactPx: 56, contactDamage: 3 },
   // Малий мрець (Мрець-Велетень на 65%): згори на гравця; ближче homingStopPx перестає доворачувати
-  zombieMini: { hp: 20, xp: 2, points: 20, speed: 200, homingStopPx: 170 },
+  zombieMini: { hp: 45, // фідбек-10: було 20
+    xp: 2, points: 20, speed: 200, homingStopPx: 170 },
 };
 
 // ---- Біом 5 «Трав'яні пагорби» (після Казана). Спавн ×0,9 від лави [Claude]; Пшикач і вершник — не більше одного на екрані.
@@ -36,7 +38,7 @@ export const ZOMBIE = {
   scale: 3, // спрайт 96×128 → 288×384 (≈3 павучихи завширшки, 4 заввишки)
   bodyW: 160, bodyH: 190, // хітбокс — лише тулуб угорі: інакше він перекрив би прохід
   afterSec: 180, // через стільки секунд після початку трави (= смерті Казана)
-  hp: 700, // ТЗ
+  hp: 1500, // ТЗ 700; фідбек-10: 1500
   xp: 140,
   points: 3000,
   speed: 120, // ТЗ: повільно; гойдається вбік на speed px/с у межах ±swayPx

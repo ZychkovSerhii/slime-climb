@@ -17,7 +17,13 @@ export const INTRO_BOSSES = Object.keys(INFO);
 
 /** Дані для сцени представлення: { name, subtitle, sprite, frame, scale, music }. loop — номер кола з 0. */
 export function bossIntroInfo(boss, loop = 0) {
-  return { ...INFO[boss], subtitle: `Коло ${loop + 1}` };
+  return { ...INFO[boss], subtitle: `Рівень ${loop + 1}` }; // фідбек-10: було «Коло N»
+}
+
+/** Фідбек-10: підпис над смугою HP боса; з 2-го кола — «· РІВЕНЬ N» (loop — номер кола з 0). */
+export function bossLabel(name, loop = 0) {
+  const base = name ? name.toUpperCase() : 'БОС';
+  return loop >= 1 ? `${base} · РІВЕНЬ ${loop + 1}` : base;
 }
 
 /** Дотик пропускає представлення лише після skipMs (інакше тап «стрибка» його проскакував би наосліп). */
