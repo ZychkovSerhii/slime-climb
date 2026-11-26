@@ -129,6 +129,51 @@ const SCENARIOS = {
       return bad;
     },
   },
+  // фідбек-10: левиця в бамбуку — свій скін і HP; лавова куля — скін, HP і не разом із краплею
+  'bamboo: туманна левиця': {
+    query: '?bamboo=1',
+    run: async () => {
+      const { scene, sp } = window.__t;
+      const bad = [];
+      const B = { sprite: 'lionBamboo', hp: 18 }; // = BALANCE.bamboo.lion (сценарій живе в сторінці)
+      sp.spawnState = { ...sp.spawnState, nextAt: { lion: 0 } };
+      sp.spawnEnemies();
+      const lion = scene.enemies.getChildren().find((e) => e.active && e.type === 'lion');
+      if (!lion) bad.push('левиця в бамбуку не з\'явилась');
+      else {
+        if (lion.texture.key !== B.sprite) bad.push(`скін левиці ${lion.texture.key}, чекали ${B.sprite}`);
+        if (lion.hp < B.hp) bad.push(`HP левиці ${lion.hp}, чекали ≥ ${B.hp}`);
+        if (lion.side === scene.player.side) bad.push('левиця на стіні гравця');
+      }
+      return bad;
+    },
+  },
+  'lava: лавова куля': {
+    query: '?lava=1',
+    run: async () => {
+      const { scene, sp } = window.__t;
+      const bad = [];
+      const L = { sprite: 'lavaBall', hp: 45 }; // = BALANCE.lava.ball
+      const balls = () => scene.enemies.getChildren().filter((e) => e.active && e.lavaBall);
+      for (const e of balls()) e.destroy();
+      sp.walkerQueue = [{ type: 'drop', dropSide: 'left', until: scene.nowMs + 99999, id: 'x' }];
+      sp.spawnState = { ...sp.spawnState, nextAt: { snowball: 0 } };
+      sp.spawnSnowball();
+      if (balls().length) bad.push('лавова куля з\'явилась, поки крапля в черзі');
+      sp.walkerQueue = [];
+      for (const e of scene.enemies.getChildren().slice()) if (e.salamander) e.destroy();
+      for (const h of scene.hazards.getChildren().slice()) if (h.lavaDrop) h.destroy();
+      sp.spawnSnowball();
+      const ball = balls()[0];
+      if (!ball) bad.push('лавова куля не з\'явилась');
+      else {
+        if (ball.texture.key !== L.sprite) bad.push(`скін кулі ${ball.texture.key}, чекали ${L.sprite}`);
+        if (ball.hp < L.hp) bad.push(`HP кулі ${ball.hp}, чекали ≥ ${L.hp}`);
+        if (!sp.lavaWallBusy) bad.push('куля котиться, а стіна не зайнята — крапля може піти на іншу');
+      }
+      return bad;
+    },
+  },
   'bamboo: ніндзя з черги': {
     query: '?bamboo=1',
     run: async () => {

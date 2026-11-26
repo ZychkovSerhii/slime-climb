@@ -249,13 +249,13 @@ describe('етап 14: нова зброя', async () => {
     let st = { x: 0, y: 0, angle: 0, travelled: 0, back: false };
     let closest = Infinity;
     for (let i = 0; i < 100 && !st.back; i++) {
-      st = W.stepBoomerang(st, 16, 700, 439, { x: 0, y: 0 }, 24, target);
+      st = W.stepBoomerang(st, 16, 700, 600, { x: 0, y: 0 }, 24, target);
       closest = Math.min(closest, Math.hypot(st.x - target.x, st.y - target.y));
     }
     expect(closest).toBeLessThan(B.weapons.boomerang.hitPx);
     // без цілі — по прямій, як раніше
     let flat = { x: 0, y: 0, angle: 0, travelled: 0, back: false };
-    for (let i = 0; i < 100 && !flat.back; i++) flat = W.stepBoomerang(flat, 16, 700, 439, { x: 0, y: 0 });
+    for (let i = 0; i < 100 && !flat.back; i++) flat = W.stepBoomerang(flat, 16, 700, 600, { x: 0, y: 0 });
     expect(flat.y).toBeCloseTo(0, 6);
   });
 
