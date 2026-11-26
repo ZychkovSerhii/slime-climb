@@ -67,9 +67,60 @@ export function lightningStats(upgrades = 0) {
   const L = U.lightning;
   return {
     targets: BALANCE.weapons.lightning.targets + L.moreAt.filter((at) => upgrades >= at).length,
-    stun: upgrades >= L.stunAt,
+    overload: upgrades >= L.overloadAt,
     blast: upgrades >= L.blastAt,
   };
+}
+
+/** Фідбек-10: чи n-й (з 1) розряд — «Перевантаження» (×overloadMul по всьому ланцюгу). */
+export function isOverload(upgrades, n) {
+  const L = U.lightning;
+  return upgrades >= L.overloadAt && n > 0 && n % L.overloadEvery === 0;
+}
+
+/** Фідбек-10: перша ціль блискавки — лише ближче rangePx до слизака (раніше будь-хто на екрані, і ще не видимих угорі). */
+export function lightningInRange(origin, targets, rangePx = BALANCE.weapons.lightning.rangePx) {
+  return targets.filter((t) => (t.x - origin.x) ** 2 + (t.y - origin.y) ** 2 <= rangePx * rangePx);
+}
+
+/** Фідбек-10: самонаведення куль чакри з homingAt — { degPerSec, stopPx } або null. */
+export function chakraHoming(upgrades = 0) {
+  const C = U.chakra;
+  return upgrades >= C.homingAt ? { degPerSec: C.homingDegPerSec, stopPx: C.homingStopPx } : null;
+}
+
+/**
+ * Доворот швидкості (vx, vy) на точку (dx, dy) — вектор від кулі до цілі — не більше maxRad радіан.
+ * Довжина швидкості не міняється.
+ */
+export function steer(vx, vy, dx, dy, maxRad) {
+  const speed = Math.hypot(vx, vy);
+  if (!speed || (!dx && !dy)) return { vx, vy };
+  const cur = Math.atan2(vy, vx);
+  let diff = Math.atan2(dy, dx) - cur;
+  diff = Math.atan2(Math.sin(diff), Math.cos(diff)); // у межах −π…π
+  const a = cur + Math.max(-maxRad, Math.min(maxRad, diff));
+  return { vx: Math.cos(a) * speed, vy: Math.sin(a) * speed };
+}
+
+/** Фідбек-10: чи n-й (з 1) розмах сокири пускає ударну хвилю. */
+export function axeWave(upgrades, n) {
+  const A = U.axe;
+  return upgrades >= A.waveAt && n > 0 && n % A.waveEvery === 0;
+}
+
+/**
+ * Фідбек-10, «Кровожерність» (сокира з bloodAt): state { kills, lastAt } після нових вбивств сокирою.
+ * Повертає { state, heal }: кожні bloodKills вбивств — +1 життя, не частіше bloodCdMs; з повними життями
+ * (canHeal false) або на перезарядці лічильник не скидається — лікування дочекається.
+ */
+export function stepBloodlust(state, upgrades, newKills, nowMs, canHeal) {
+  const A = U.axe;
+  if (upgrades < A.bloodAt) return { state, heal: false };
+  const kills = state.kills + newKills;
+  const ready = state.lastAt === null || nowMs - state.lastAt >= A.bloodCdMs;
+  if (kills >= A.bloodKills && ready && canHeal) return { state: { kills: kills - A.bloodKills, lastAt: nowMs }, heal: true };
+  return { state: { ...state, kills: Math.min(kills, A.bloodKills) }, heal: false };
 }
 
 /**

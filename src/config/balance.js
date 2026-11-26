@@ -182,7 +182,7 @@ export const BALANCE = deepFreeze({
   boss: {
     name: 'Твоя мамаша',
     atSec: 120,
-    hp: 55, // v2: було 30 → 40; правки після 4a: 55 — бій був легшим за шлях до боса
+    hp: 60, // v2: було 30 → 40; правки після 4a: 55 — бій був легшим за шлях до боса; фідбек-10: 60
     xp: 60,
     points: 1000,
     // Підготовка: за prepSec до боса шипи й вороги зникають і не з'являються; плашка — останні bannerSec
@@ -422,7 +422,7 @@ export const BALANCE = deepFreeze({
     axe: { name: 'Сокира Рагнара', short: 'Сокира', steps: 1, damageMul: 4, radiusFrac: 1 / 3, triggerFrac: 0.55, intervalMul: 1.5, swingMs: 240 },
     // черга з burst пострілів через burstGapMs, потім перезарядка ×reloadMul; стрибки швидші
     chakra: { name: 'Ворота чакри', short: 'Чакра', steps: 2, // фідбек-8: було 3
-      burst: 8, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.5 },
+      burst: 8, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.3 }, // фідбек-10: стрибки +30% (було +50%)
     // 3 кулі: у ціль і дві під ±spreadDeg від неї
     // фідбек-6: «занадто імбовий» — кожна куля ×1 (було ×1,25)
     shotgun: { name: 'Дробовик Хулігана', short: 'Дробовик', steps: 2, damageMul: 1, spreadDeg: 25 },
@@ -433,14 +433,16 @@ export const BALANCE = deepFreeze({
     // Блискавка — проти натовпу: миттєвий розряд у ціль і перескоки на targets ворогів до chainPx, кожен ×falloff.
     // Правка 2026-11-18 (користувач): основна ціль ×1, як у дробовика; перескоки слабші (falloff 0,7 — по натовпу з 3
     // сумарно ~2,19 удару, як було з ×0,9 і 0,8).
-    lightning: { name: 'Жезл блискавки', short: 'Блискавка', steps: 2, damageMul: 1, intervalMul: 1.2, targets: 3, chainPx: 240, falloff: 0.7 },
+    // фідбек-10: rangePx — перша ціль не далі від слизака (було «будь-хто на екрані», бив ще невидимих угорі)
+    lightning: { name: 'Жезл блискавки', short: 'Блискавка', steps: 2, damageMul: 1, intervalMul: 1.2, targets: 3, chainPx: 240, falloff: 0.7, rangePx: 820 },
     // Вогонь — проти товстих і босів: слабкий прямий удар, ворог горить burnMs (шкода раз на 1 с = удар × burnMul).
     // Правка 2026-11-18: прямий удар ×1 (було ×0,6); burnMul 1,5 (було 2,5) — горіння за секунду те саме (0,6 × 2,5).
     fire: { name: 'Вогняний жезл', short: 'Вогонь', steps: 2, damageMul: 1, intervalMul: 1.1, burnMul: 1.5, burnMs: 3000 },
     // Бумеранг — пробиває все на лінії: летить rangePx і назад до слизака, кожного ворога б'є раз туди й раз назад.
     // Правка 2026-11-18: перший ворог за прохід (туди / назад) ×1 (було всі ×0,8), решта на лінії — ×pierceMul.
     // фідбек-8: відкривається за 1 прокачку (було 2), дальність +5% (було 380)
-    boomerang: { name: 'Бумеранг', short: 'Бумеранг', steps: 1, damageMul: 1, pierceMul: 0.7, intervalMul: 1.4, rangePx: 399, speed: 700, hitPx: 26 },
+    // фідбек-10: дальність +10% (було 399)
+    boomerang: { name: 'Бумеранг', short: 'Бумеранг', steps: 1, damageMul: 1, pierceMul: 0.7, intervalMul: 1.4, rangePx: 439, speed: 700, hitPx: 26 },
   },
 
   // Прокачка основної зброї (фідбек-2). Коли зброя стала основною, інші зброї більше не пропонуються,
@@ -453,8 +455,12 @@ export const BALANCE = deepFreeze({
     damageAdd: 0.35,
     // сокира: радіус ×radiusStep і інтервал ×intervalStep за прокачку; на miniAxeAt — міні-сокира-помічниця,
     // слабша за шляпу (1 шкоди раз на restMs)
-    axe: { damageAdd: 0.5, // фідбек-8: своя прокачка шкоди (було спільні 0,35)
-      radiusStep: 1.05, radiusMaxFrac: 0.5, tiers: [0, 3, 6, 9, 12], intervalStep: 0.92, miniAxeAt: 5, miniAxe: { damage: 1, restMs: 1600, speed: 800 } },
+    axe: { damageAdd: 0.6, // фідбек-10: було 0,5 (фідбек-8), ще раніше спільні 0,35
+      radiusStep: 1.05, radiusMaxFrac: 0.5, tiers: [0, 3, 6, 9, 12], intervalStep: 0.92, miniAxeAt: 5, miniAxe: { damage: 1, restMs: 1600, speed: 800 },
+      // фідбек-10 (вибір користувача): з waveAt кожен waveEvery-й розмах пускає хвилю в найближчого ворога поза радіусом
+      // (шкода ×waveMul розмаху, летить waveSpeed, пробиває всіх на лінії); з bloodAt кожні bloodKills вбивств сокирою — +1 життя,
+      // не частіше bloodCdMs (з повними життями лічильник чекає)
+      waveAt: 9, waveEvery: 3, waveMul: 0.5, waveSpeed: 900, bloodAt: 12, bloodKills: 10, bloodCdMs: 60000 },
     // дробовик: +5% швидкості атаки; на extraAt — ще 2 кулі під ±extraDeg («нижче» від бічних).
     // фідбек-6 (нерф): своя damageAdd на кулю (куль 3–5, тож спільні +0,35 давали до +1,75 за прокачку),
     // швидкість +5% (було +8%), додаткові кулі з 6-ї прокачки (було з 3-ї)
@@ -463,16 +469,20 @@ export const BALANCE = deepFreeze({
       ricochetAt: 10, ricochetMul: 0.5 },
     // етап 14 (припущення): блискавка +1 перескок на moreAt; з stunAt вражені застигають на stunMs (боси — ні);
     // з blastAt у кінці ланцюга вибух радіусом blastPx на ×blastMul шкоди
-    lightning: { speedStep: 1.04, damageAdd: 0.25, moreAt: [3, 6], stunAt: 5, stunMs: 350, blastAt: 9, blastPx: 110, blastMul: 0.6 },
+    // фідбек-10: «вражені застигають» з 5-ї прокачки прибрано (вороги не долітали — імба); замість — «Перевантаження»
+    // (вибір користувача): з overloadAt кожен overloadEvery-й розряд б'є ×overloadMul по всьому ланцюгу (≈+20% шкоди/с)
+    lightning: { speedStep: 1.04, damageAdd: 0.25, moreAt: [3, 6], overloadAt: 5, overloadEvery: 5, overloadMul: 2, blastAt: 9, blastPx: 110, blastMul: 0.6 },
     // вогонь: горіння сильніше на burnStep і довше на burnMsStep за прокачку; з spreadAt раз на тик вогонь
     // перекидається на найближчого ворога до spreadPx; з explodeAt ворог, що згорів, вибухає (explodePx, ×explodeMul тику)
     // правка 2026-11-18: перекинутий вогонь горить слабше — ×spreadMul від джерела (і далі по ланцюгу)
     fire: { speedStep: 1.04, damageAdd: 0.2, burnStep: 0.08, burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2 },
     // бумеранг: далі на rangeStep за прокачку (до rangeMaxPx); з twinAt — два під ±twinDeg; з shieldAt, повернувшись,
     // крутиться над слизаком shieldMs радіусом shieldPx і б'є кожного не частіше shieldCdMs
-    boomerang: { speedStep: 1.04, damageAdd: 0.25, rangeStep: 1.04, rangeMaxPx: 560, twinAt: 4, twinDeg: 14, shieldAt: 8, shieldMs: 1500, shieldPx: 64, shieldCdMs: 400 },
+    boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25
+      rangeStep: 1.04, rangeMaxPx: 560, twinAt: 4, twinDeg: 14, shieldAt: 8, shieldMs: 1500, shieldPx: 64, shieldCdMs: 400 },
     // ворота чакри: +10% швидкості атаки; на extraAt — черга довша на extraBurst
-    chakra: { speedStep: 1.1, extraAt: 3, extraBurst: 4 },
+    // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
+    chakra: { speedStep: 1.1, extraAt: 3, extraBurst: 4, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
   },
 
   // Етап 14: два слоти зброї. newWeaponChance — частка вікон, де 3-тя картка нова зброя, а не прокачка зброї в слоті;

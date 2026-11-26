@@ -3,6 +3,7 @@ import { BALANCE } from '../config/balance.js';
 import { cardText } from '../systems/CardText.js';
 import { cardUpgrade, cardWeapon } from '../systems/Progression.js';
 import { cardLoot } from '../systems/Skills.js';
+import { fromCanvas } from './ui.js';
 
 // Верстка карток (px базової роздільності)
 const CARD = { w: 600, h: 200, gap: 30 };
@@ -35,15 +36,29 @@ export default class LevelUpScene extends Phaser.Scene {
     // перші tapGuardMs тапи ігноруються: другий тап «подвійного тапу» не має вибрати картку наосліп
     const openedAt = this.game.loop.time;
     for (const id of cards) {
-      const { title, desc } = cardText(id, picks, arsenal);
+      const { title, desc, perk, hint } = cardText(id, picks, arsenal);
+      const extra = perk ?? hint; // фідбек-10: нова здібність золотом, підказка «коли наступна» — блідо
       const st = cardLoot(id) ? STYLE.loot : cardWeapon(id) || cardUpgrade(id) ? STYLE.weapon : STYLE.card;
       const bg = this.add.rectangle(width / 2, y, CARD.w, CARD.h, st.fill).setStrokeStyle(4, st.stroke);
-      this.add.text(width / 2, y - 58, title, { fontFamily: 'sans-serif', fontSize: '40px', color: '#ffffff' }).setOrigin(0.5);
+      this.add.text(width / 2, y - 58, title, { fontFamily: 'sans-serif', fontSize: '40px', color: perk ? '#ffd84a' : '#ffffff' }).setOrigin(0.5);
       this.add
-        .text(width / 2, y + 26, desc, { fontFamily: 'sans-serif', fontSize: '26px', color: st.desc, align: 'center' })
+        .text(width / 2, extra ? y - 2 : y + 26, desc, { fontFamily: 'sans-serif', fontSize: '26px', color: st.desc, align: 'center' })
         .setOrigin(0.5);
+      if (extra) {
+        this.add
+          .text(width / 2, y + 66, extra, {
+            fontFamily: 'sans-serif',
+            fontSize: perk ? '24px' : '22px',
+            fontStyle: perk ? 'bold' : 'normal',
+            color: perk ? '#ffd84a' : '#9a9a8a',
+            align: 'center',
+            wordWrap: { width: CARD.w - 40 },
+          })
+          .setOrigin(0.5);
+      }
       bg.setInteractive({ useHandCursor: true });
-      bg.on('pointerdown', () => {
+      bg.on('pointerdown', (pointer) => {
+        if (!fromCanvas(this, pointer)) return; // тап по HTML-шару поверх гри
         if (picked || this.game.loop.time - openedAt < BALANCE.tapGuardMs) return;
         picked = true;
         this.scene.stop();

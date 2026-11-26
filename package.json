@@ -19,7 +19,8 @@
     "slotstest": "node scripts/slotstest.mjs",
     "formtest": "node scripts/formtest.mjs",
     "musictest": "node scripts/musictest.mjs",
-    "zombietest": "node scripts/zombietest.mjs"
+    "zombietest": "node scripts/zombietest.mjs",
+    "menutest": "node scripts/menutest.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

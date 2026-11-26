@@ -28,44 +28,70 @@ function weaponText(weaponId, arsenal) {
 const pct = (x) => Math.round(x * 100);
 const num = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 
-/** Що дасть наступна прокачка основної зброї (фідбек-2). */
-const UPGRADE_DESC = {
-  axe: (n, U) => {
-    const a = U.axe;
-    const extra = n === a.miniAxeAt ? '\n+ міні-сокира-помічниця!' : a.tiers.includes(n) ? '\n+ новий вигляд сокири!' : '';
-    return `+${num(a.damageAdd ?? U.damageAdd)} шкоди, радіус +${pct(a.radiusStep - 1)}%,\nрозмах частіше на ${pct(1 - a.intervalStep)}%${extra}`;
-  },
-  shotgun: (n, U) => {
-    const a = U.shotgun;
-    const extra = n === a.extraAt ? '\n+ ще 2 кулі ширшим віялом!' : n === a.ricochetAt ? '\n+ рикошет від стін!' : '';
-    return `+${num(a.damageAdd ?? U.damageAdd)} шкоди кожній кулі,\nшвидкість атаки +${pct(a.speedStep - 1)}%${extra}`;
-  },
-  lightning: (n, U) => {
-    const a = U.lightning;
-    const extra = a.moreAt.includes(n) ? '\n+ ще один перескок!' : n === a.stunAt ? '\n+ вражені застигають!' : n === a.blastAt ? '\n+ вибух у кінці ланцюга!' : '';
-    return `+${num(a.damageAdd)} шкоди розряду,\nшвидкість атаки +${pct(a.speedStep - 1)}%${extra}`;
-  },
-  fire: (n, U) => {
-    const a = U.fire;
-    const extra = n === a.spreadAt ? '\n+ вогонь перекидається на сусіда!' : n === a.explodeAt ? '\n+ згорілі вибухають!' : '';
-    return `+${num(a.damageAdd)} шкоди, горіння +${pct(a.burnStep)}%\nі на ${num(a.burnMsStep / 1000)} с довше${extra}`;
-  },
-  boomerang: (n, U) => {
-    const a = U.boomerang;
-    const extra = n === a.twinAt ? '\n+ два бумеранги!' : n === a.shieldAt ? '\n+ щит над слизаком!' : '';
-    return `+${num(a.damageAdd)} шкоди, далі на ${pct(a.rangeStep - 1)}%,\nшвидкість атаки +${pct(a.speedStep - 1)}%${extra}`;
-  },
-  chakra: (n, U) => {
-    const a = U.chakra;
-    const extra = n === a.extraAt ? `\n+ черга довша на ${a.extraBurst} постріли!` : '';
-    return `+${num(U.damageAdd)} шкоди кожному пострілу,\nшвидкість атаки +${pct(a.speedStep - 1)}%${extra}`;
-  },
+/**
+ * Фідбек-10: нові здібності зброї за рівнем прокачки — одне джерело для карток і довідника.
+ * Повертає [{ at, text }] за зростанням at.
+ */
+export function weaponPerks(weaponId) {
+  const U = BALANCE.weaponUpgrades;
+  const a = U[weaponId];
+  const list = {
+    axe: () => [
+      [a.miniAxeAt, 'міні-сокира-помічниця'],
+      [a.waveAt, `кожен ${a.waveEvery}-й розмах — ударна хвиля вдалину (×${num(a.waveMul)} шкоди розмаху, пробиває)`],
+      [a.bloodAt, `кровожерність: ${a.bloodKills} вбивств сокирою — +1 життя (не частіше ${a.bloodCdMs / 1000} с)`],
+    ],
+    shotgun: () => [[a.extraAt, 'ще 2 кулі ширшим віялом'], [a.ricochetAt, `рикошет від стін (×${num(a.ricochetMul)} шкоди)`]],
+    lightning: () => [
+      ...a.moreAt.map((at) => [at, 'ще один перескок']),
+      [a.overloadAt, `перевантаження: кожен ${a.overloadEvery}-й розряд ×${num(a.overloadMul)} шкоди`],
+      [a.blastAt, `вибух у кінці ланцюга (×${num(a.blastMul)} шкоди)`],
+    ],
+    fire: () => [[a.spreadAt, `вогонь перекидається на сусіда (×${num(a.spreadMul)})`], [a.explodeAt, 'згорілі вороги вибухають']],
+    boomerang: () => [[a.twinAt, 'два бумеранги'], [a.shieldAt, 'повернувшись, крутиться щитом над слизаком']],
+    chakra: () => [[a.extraAt, `черга довша на ${a.extraBurst} постріли`], [a.homingAt, 'кулі черги самонаводяться на ціль']],
+  }[weaponId];
+  return (list ? list() : []).map(([at, text]) => ({ at, text })).sort((x, y) => x.at - y.at);
+}
+
+/** Здібність, що відкривається саме на прокачці n, або null. */
+export function perkAt(weaponId, n) {
+  return weaponPerks(weaponId).find((p) => p.at === n) ?? null;
+}
+
+/** Найближча здібність після прокачки n (ще не відкрита), або null. */
+export function nextPerk(weaponId, n) {
+  return weaponPerks(weaponId).find((p) => p.at > n) ?? null;
+}
+
+/** Що дасть кожна прокачка зброї (без здібностей) — 2 рядки. Фідбек-10: його ж показує довідник. */
+export const UPGRADE_BASE = {
+  axe: (U) => `+${num(U.axe.damageAdd ?? U.damageAdd)} шкоди, радіус +${pct(U.axe.radiusStep - 1)}%,\nрозмах частіше на ${pct(1 - U.axe.intervalStep)}%`,
+  shotgun: (U) => `+${num(U.shotgun.damageAdd ?? U.damageAdd)} шкоди кожній кулі,\nшвидкість атаки +${pct(U.shotgun.speedStep - 1)}%`,
+  lightning: (U) => `+${num(U.lightning.damageAdd)} шкоди розряду,\nшвидкість атаки +${pct(U.lightning.speedStep - 1)}%`,
+  fire: (U) => `+${num(U.fire.damageAdd)} шкоди, горіння +${pct(U.fire.burnStep)}%\nі на ${num(U.fire.burnMsStep / 1000)} с довше, атака +${pct(U.fire.speedStep - 1)}%`,
+  boomerang: (U) => `+${num(U.boomerang.damageAdd)} шкоди, далі на ${pct(U.boomerang.rangeStep - 1)}%,\nшвидкість атаки +${pct(U.boomerang.speedStep - 1)}%`,
+  chakra: (U) => `+${num(U.damageAdd)} шкоди кожному пострілу,\nшвидкість атаки +${pct(U.chakra.speedStep - 1)}%`,
 };
 
+/**
+ * Картка прокачки: { title, desc, perk, hint }. perk — нова здібність саме на цій прокачці (картка малює її золотом),
+ * hint — коли наступна здібність (фідбек-10: «пиши на картці, коли буде додаткова здібність»).
+ */
 function upgradeText(weaponId, arsenal) {
   const U = BALANCE.weaponUpgrades;
   const n = (arsenal?.upgrades?.[weaponId] ?? 0) + 1;
-  return { title: `${BALANCE.weapons[weaponId].name} +${n}`, desc: UPGRADE_DESC[weaponId](n, U) };
+  const perk = perkAt(weaponId, n);
+  const next = nextPerk(weaponId, n);
+  const looks = weaponId === 'axe' && U.axe.tiers.includes(n) ? 'новий вигляд сокири' : null;
+  let hint = next ? `нова здібність на +${next.at}` : null;
+  if (looks) hint = hint ? `${looks}; ${hint}` : looks;
+  return {
+    title: `${BALANCE.weapons[weaponId].name} +${n}${perk ? ' ★' : ''}`,
+    desc: UPGRADE_BASE[weaponId](U),
+    perk: perk ? `★ Нова здібність: ${perk.text}` : null,
+    hint: perk ? null : hint,
+  };
 }
 
 export const LOOT_TEXT = {

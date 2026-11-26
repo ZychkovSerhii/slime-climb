@@ -9,7 +9,8 @@ import { BALANCE } from '../src/config/balance.js';
 
 const WU = BALANCE.weaponUpgrades;
 // стільки прокачок — і в сокири з'являється міні-сокира; етап 14 — у кожної зброї відкрито останню віху поведінки
-const UPGRADES = { axe: WU.axe.miniAxeAt, chakra: WU.axe.miniAxeAt, shotgun: WU.shotgun.ricochetAt, lightning: WU.lightning.blastAt, fire: WU.fire.explodeAt, boomerang: WU.boomerang.shieldAt };
+// фідбек-10: сокира до bloodAt (хвиля з waveAt), чакра до homingAt, блискавка до blastAt (≥ overloadAt)
+const UPGRADES = { axe: WU.axe.bloodAt, chakra: WU.chakra.homingAt, shotgun: WU.shotgun.ricochetAt, lightning: WU.lightning.blastAt, fire: WU.fire.explodeAt, boomerang: WU.boomerang.shieldAt };
 // шляпа до maxPicks — тоді їх дві
 // і сюрикени до maxPicks (фідбек-6 п.8)
 const SHURIKENS = BALANCE.skills.shuriken;
@@ -54,11 +55,12 @@ for (const weapon of WEAPONS) {
       const { default: Bat } = await import('/src/entities/Bat.js');
       s.spawnEnemies = () => {}; // лише наші кажани
       s.health = { ...s.health, invulnerableUntil: Number.MAX_SAFE_INTEGER };
-      const a = { shots: 0, swings: 0, venomTint: 0, webShots: 0, hitsFx: 0, hits: 0, familiarHits: 0, ringHits: 0, zaps: 0, throws: 0, maxBoomerangs: 0, burnHits: 0, bounceShots: 0, chainHits: 0 };
+      const a = { shots: 0, swings: 0, venomTint: 0, webShots: 0, hitsFx: 0, hits: 0, familiarHits: 0, ringHits: 0, zaps: 0, throws: 0, maxBoomerangs: 0, burnHits: 0, bounceShots: 0, chainHits: 0, overloads: 0, homingShots: 0, waves: 0 };
       // етап 14: розряди й кидки — без снарядів
       const zap = s.combat.fireLightning.bind(s.combat);
       s.combat.fireLightning = (...x) => {
         a.zaps++;
+        if (x[7]) a.overloads++; // фідбек-10: перевантаження
         return zap(...x);
       };
       const thr = s.combat.throwBoomerang.bind(s.combat);
@@ -79,6 +81,8 @@ for (const weapon of WEAPONS) {
         if (p.texture?.key === 'webShot') a.webShots++;
         if (p.tintTopLeft === 0x9cff3a) a.venomTint++;
         if (p.bounceMul) a.bounceShots++;
+        if (p.homing) a.homingShots++;
+        if (p.texture?.key === 'axeWave') a.waves++;
         return shotAdd(p, ...rest);
       };
       const swing = s.combat.weaponView.swing.bind(s.combat.weaponView);
@@ -105,10 +109,11 @@ for (const weapon of WEAPONS) {
           b.hp = 1e6;
           if (b.body) b.body.setVelocity(0, 0);
           if (b.side === 'O') b.setPosition(s.player.x, s.player.y - ringR);
+          else if (b.side === 'F') b.setPosition(s.player.x, s.player.y - 420); // фідбек-10: далекий — ціль хвилі сокири
           else b.setPosition(s.player.x + (b.side === 'L' ? -60 : 60), s.player.y - 70);
         }
       };
-      for (const side of ['L', 'R', 'O']) {
+      for (const side of ['L', 'R', 'O', 'F']) {
         const b = new Bat(s, { x: s.player.x, y: s.player.y - 70 });
         b.side = side;
         const take = b.takeHit.bind(b);
@@ -145,9 +150,11 @@ for (const weapon of WEAPONS) {
     if (weapon === 'axe') {
       if (r.swings < 2) bad.push(`розмахів сокири ${r.swings}`);
       if (!r.miniAxe) bad.push('немає міні-сокири');
+      if (r.waves < 1) bad.push('немає ударної хвилі (waveAt)');
     } else if (weapon === 'lightning') {
       if (r.zaps < 3) bad.push(`розрядів ${r.zaps}`);
       if (r.chainHits < 2) bad.push(`ланцюг не дістав обох кажанів (${r.chainHits})`);
+      if (r.overloads < 1) bad.push(`перевантажень ${r.overloads} з ${r.zaps} розрядів`);
     } else if (weapon === 'boomerang') {
       if (r.throws < 2) bad.push(`кидків ${r.throws}`);
       if (r.maxBoomerangs < 2) bad.push(`бумерангів у повітрі ${r.maxBoomerangs}, чекали 2 (twinAt)`);
@@ -159,6 +166,7 @@ for (const weapon of WEAPONS) {
       if (weapon === 'shotgun' && r.bounceShots !== r.shots) bad.push(`рикошетних дробинок ${r.bounceShots} з ${r.shots}`);
       if (r.venomTint !== r.shots) bad.push(`кислотних пострілів ${r.venomTint} з ${r.shots}`);
       if (r.webShots !== r.shots) bad.push(`павутинних пострілів ${r.webShots} з ${r.shots}`);
+      if (weapon === 'chakra' && r.homingShots !== r.shots) bad.push(`самонавідних куль чакри ${r.homingShots} з ${r.shots}`);
     }
     if (weapon !== 'axe' && r.miniAxe) bad.push('міні-сокира без сокири');
     if (r.hitsFx < 2) bad.push(`влучань основною зброєю з ефектом павутини ${r.hitsFx}`);

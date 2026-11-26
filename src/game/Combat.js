@@ -1,9 +1,12 @@
 import { BALANCE } from '../config/balance.js';
 import { fireIntervalMul } from '../systems/Status.js';
 import {
-  attackDamage, axeRadius, spreadBurn, axeTier, boomerangStats, burnStats, chainDamage, chainTargets, createFireState, hasMiniAxe,
-  inRadius, lightningStats, shotgunAngles, shotgunRicochet, stepFire,
+  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, burnStats, chainDamage, chainTargets, chakraHoming,
+  createFireState, hasMiniAxe, inRadius, isOverload, lightningInRange, lightningStats, shotgunAngles, shotgunRicochet, stepBloodlust,
+  stepFire,
 } from '../systems/Weapons.js';
+import { heal } from '../systems/Health.js';
+import { perkAt } from '../systems/CardText.js';
 import { weaponUpgrades } from '../systems/Progression.js';
 import { hatStats, hitEffects, playerShotTexture } from '../systems/Skills.js';
 import { shotSprite } from '../systems/Meta.js';
@@ -38,6 +41,10 @@ export default class Combat {
     this.miniAxe = null;
     this.ring = new ShurikenRing(scene); // фідбек-6 п.8
     this.boomerangs = []; // етап 14
+    // фідбек-10: лічильники розрядів блискавки (перевантаження) і розмахів сокири (хвиля), «Кровожерність»
+    this.zaps = 0;
+    this.swings = 0;
+    this.blood = { kills: 0, lastAt: null };
     this.weaponView = new WeaponView(scene, scene.player);
   }
 
@@ -47,6 +54,14 @@ export default class Combat {
     scene.physics.add.overlap(scene.playerProjectiles, scene.enemies, (proj, enemy) => {
       // крізь невразливого боса снаряди пролітають
       if (scene.paused || !proj.active || !enemy.active || enemy.invulnerable) return;
+      if (proj.pierce) {
+        // фідбек-10: хвиля сокири пробиває — кожного ворога раз
+        if (proj.hitSet.has(enemy)) return;
+        proj.hitSet.add(enemy);
+        enemy.takeHit(proj.damage, proj.fx, scene.nowMs);
+        if (enemy.active) sfx('hit');
+        return;
+      }
       enemy.takeHit(proj.damage, proj.fx, scene.nowMs);
       proj.destroy();
       if (enemy.active) sfx('hit');
@@ -109,7 +124,8 @@ export default class Combat {
     const scene = this.scene;
     const n = weaponUpgrades(scene.progression, weaponId);
     sfx('weaponReady');
-    scene.events.emit('hud:banner', { text: `${BALANCE.weapons[weaponId].name}\n+${n}`, ms: 1200 });
+    const perk = perkAt(weaponId, n); // фідбек-10: нова здібність — у плашці
+    scene.events.emit('hud:banner', { text: `${BALANCE.weapons[weaponId].name}\n+${n}${perk ? `\n★ ${perk.text}` : ''}`, ms: perk ? 2400 : 1200 });
     if (weaponId === 'axe') this.weaponView.setTier(axeTier(n));
     if (hasMiniAxe(weaponId, n) && !this.miniAxe) {
       const M = BALANCE.weaponUpgrades.axe.miniAxe;
@@ -141,20 +157,25 @@ export default class Combat {
       main,
       fireIntervalMs: scene.weapon.fireIntervalMs * fireIntervalMul(scene.status, scene.nowMs),
       upgrades,
-      hasTarget: close ? close.length > 0 : targets.length > 0,
+      // фідбек-10: блискавка чекає, доки хтось підлетить ближче rangePx (раніше била ще невидимих угорі)
+      hasTarget: close ? close.length > 0 : main === 'lightning' ? lightningInRange(scene.player, targets).length > 0 : targets.length > 0,
     });
     this.fireState = r.state;
     if (!r.fire) return;
     const damage = attackDamage(main, scene.weapon.damage, upgrades);
-    const shot = { main, upgrades, damage, targets, radius, size };
-    if (inZone) this.swingAxe(inZone, damage, radius);
+    const overload = main === 'lightning' && isOverload(upgrades, ++this.zaps);
+    const shot = { main, upgrades, damage, targets, radius, size, overload };
+    if (inZone) {
+      this.swingAxe(inZone, damage, radius);
+      this.afterSwing(inZone, targets, damage, upgrades);
+    }
     else this.attackFrom(scene.player, shot, true);
     // фідбек-8: клони «Я КОЛЯ» атакують так само, зі своїх місць
     for (const c of scene.forms?.shooters() ?? []) this.attackFrom(c, shot, false);
   }
 
   /** Одна атака основною зброєю від origin (слизак чи клон). view — повертати зброю слизака і грати звук. */
-  attackFrom(origin, { main, upgrades, damage, targets, radius, size }, view) {
+  attackFrom(origin, { main, upgrades, damage, targets, radius, size, overload = false }, view) {
     const scene = this.scene;
     if (main === 'axe') {
       const zone = inRadius(origin, targets, radius, size);
@@ -162,13 +183,14 @@ export default class Combat {
       return;
     }
     if (!targets.length) return;
-    const target = pickNearest(origin, targets);
+    // фідбек-10: перша ціль блискавки — не далі rangePx від того, хто стріляє
+    const target = pickNearest(origin, main === 'lightning' ? lightningInRange(origin, targets) : targets);
     // баг 2026-11-21: слизак (блискавка/сокира) міг убити всіх у цьому ж кадрі — клону «Я КОЛЯ» нема в кого стріляти
     if (!target) return;
     const relics = scene.progression.relics;
     const fx = hitEffects(scene.weapon.slow, relics);
     if (main === 'lightning') {
-      this.fireLightning(target, targets, damage, upgrades, fx, origin, view);
+      this.fireLightning(target, targets, damage, upgrades, fx, origin, view, overload);
       return;
     }
     const { vx, vy } = target.screenVelocity(scene.currentScroll);
@@ -184,8 +206,11 @@ export default class Combat {
     // фідбек-7: постріл за скіном; етап 14: вогняна куля — своя
     const texture = fire ? 'fireball' : playerShotTexture(shotSprite(scene.meta), relics);
     const bounceMul = main === 'shotgun' && shotgunRicochet(upgrades) ? BALANCE.weaponUpgrades.shotgun.ricochetMul : null;
+    // фідбек-10: кулі чакри з homingAt доворачують на ціль
+    const hm = main === 'chakra' ? chakraHoming(upgrades) : null;
+    const homing = hm ? { ...hm, target } : null;
     for (const a of angles) {
-      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: shotFx, bounceMul });
+      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: shotFx, bounceMul, homing });
       if (relics.includes('venom') && !fire) proj.setTint(VENOM_SHOT_TINT);
       if (fire) proj.setScale(1.6); // вогняна куля помітніша за грудочку слизу
       scene.playerProjectiles.add(proj);
@@ -196,20 +221,23 @@ export default class Combat {
     sfx(main === 'shotgun' ? 'shotgun' : fire ? 'fireball' : 'shoot');
   }
 
-  /** Етап 14: розряд у ціль і перескоки по ланцюгу; з прокачкою — застигання й вибух у кінці. */
-  fireLightning(target, targets, damage, upgrades, fx, origin = this.scene.player, view = true) {
+  /**
+   * Етап 14: розряд у ціль і перескоки по ланцюгу; з прокачкою — вибух у кінці.
+   * Фідбек-10: застигання прибрано; overload — «Перевантаження», весь ланцюг ×overloadMul (золотий розряд).
+   */
+  fireLightning(target, targets, damage, upgrades, fx, origin = this.scene.player, view = true, overload = false) {
     const scene = this.scene;
     const st = lightningStats(upgrades);
     const A = BALANCE.weaponUpgrades.lightning;
+    const dmg = overload ? damage * A.overloadMul : damage;
     const chain = chainTargets(target, targets, st.targets);
-    const hitFx = st.stun ? { ...fx, root: { ...fx.root, ms: Math.max(A.stunMs, fx.root?.ms ?? 0), bossMs: fx.root?.bossMs ?? 0 } } : fx;
     const points = [{ x: origin.x, y: origin.y }, ...chain.map((t) => ({ x: t.x, y: t.y }))];
-    chain.forEach((t, i) => t.takeHit(chainDamage(damage, i), hitFx, scene.nowMs));
+    chain.forEach((t, i) => t.takeHit(chainDamage(dmg, i), fx, scene.nowMs));
     const end = points[points.length - 1];
     if (st.blast) {
-      for (const t of inRadius(end, this.visibleEnemies(), A.blastPx)) t.takeHit(damage * A.blastMul, null, scene.nowMs);
+      for (const t of inRadius(end, this.visibleEnemies(), A.blastPx)) t.takeHit(dmg * A.blastMul, null, scene.nowMs);
     }
-    new LightningBolt(scene, points, st.blast ? A.blastPx : 0);
+    new LightningBolt(scene, points, st.blast ? A.blastPx : 0, overload);
     if (!view) return;
     this.weaponView.aim(Math.atan2(target.y - origin.y, target.x - origin.x));
     sfx('zap');
@@ -224,7 +252,7 @@ export default class Combat {
     sfx('whoosh');
   }
 
-  /** Розмах сокири: шкода всім у радіусі (зокрема босу), без снарядів. */
+  /** Розмах сокири: шкода всім у радіусі (зокрема босу), без снарядів. Повертає, скількох убив. */
   swingAxe(targets, damage, radius, view = true) {
     const scene = this.scene;
     if (view) {
@@ -232,12 +260,48 @@ export default class Combat {
       sfx('axe');
     }
     let hitAlive = false;
+    let kills = 0;
     for (const t of targets) {
       if (!t.active || t.invulnerable) continue;
       t.takeHit(damage, hitEffects(scene.weapon.slow, scene.progression.relics), scene.nowMs);
-      if (t.active) hitAlive = true;
+      if (t.active && t.hp > 0) hitAlive = true;
+      else kills++;
     }
     if (hitAlive) sfx('hit');
+    return kills;
+  }
+
+  /**
+   * Фідбек-10: після розмаху слизака — хвиля (з waveAt кожен waveEvery-й розмах) і «Кровожерність» (з bloodAt).
+   * Вбивства рахуються за станом ворогів після розмаху (hp ≤ 0 або вже не active).
+   */
+  afterSwing(zone, targets, damage, upgrades) {
+    const scene = this.scene;
+    const A = BALANCE.weaponUpgrades.axe;
+    if (axeWave(upgrades, ++this.swings)) this.launchWave(targets.filter((t) => !zone.includes(t) && t.active && t.hp > 0), damage * A.waveMul);
+    const kills = zone.filter((t) => !t.active || t.hp <= 0).length;
+    const r = stepBloodlust(this.blood, upgrades, kills, scene.nowMs, scene.health.lives < scene.maxLives);
+    this.blood = r.state;
+    if (r.heal) {
+      scene.health = heal(scene.health, 1, scene.maxLives);
+      sfx('levelUp');
+      scene.floatText('Кровожерність: +1 життя', '#ff7a8a');
+    }
+  }
+
+  /** Фідбек-10: ударна хвиля сокири — серп у найближчого ворога поза радіусом, пробиває всіх на лінії. */
+  launchWave(far, damage) {
+    const scene = this.scene;
+    const p = scene.player;
+    const target = far.length ? pickNearest(p, far) : null;
+    if (!target) return;
+    const A = BALANCE.weaponUpgrades.axe;
+    const fx = hitEffects(scene.weapon.slow, scene.progression.relics);
+    const proj = new Projectile(scene, p.x, p.y, 'axeWave', { damage, fx, pierce: true, spin: true });
+    proj.setScale(1.6);
+    scene.playerProjectiles.add(proj);
+    proj.launch(target.x, target.y, A.waveSpeed, BALANCE.projectileHitboxMul);
+    sfx('whoosh');
   }
 
   /** Скіл-картка взята: шляпи або сюрикени. */

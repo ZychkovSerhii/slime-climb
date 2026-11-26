@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
+import { steer } from '../systems/Weapons.js';
 
 /**
  * Снаряд: летить по прямій у точку цілі на момент пострілу.
@@ -8,12 +9,19 @@ import { BALANCE } from '../config/balance.js';
 export default class Projectile extends Phaser.Physics.Arcade.Image {
   /** fx — ефекти влучання для ворога (systems/Skills.hitEffects) або null. */
   /** bounceMul (етап 14, рикошет дробовика) — раз відскочити від стіни з шкодою ×bounceMul; null — без рикошету. */
-  constructor(scene, x, y, texture, { damage = 0, fx = null, bounceMul = null } = {}) {
+  /** homing (фідбек-10, чакра) — { target, degPerSec, stopPx }: доворачує на живу ціль, ближче stopPx — по прямій. */
+  /** pierce (фідбек-10, хвиля сокири) — не зникає від влучання, кожного ворога б'є раз (hitSet). */
+  /** spin — повертати текстуру за напрямком польоту. */
+  constructor(scene, x, y, texture, { damage = 0, fx = null, bounceMul = null, homing = null, pierce = false, spin = false } = {}) {
     super(scene, x, y, texture);
     scene.add.existing(this);
     this.damage = damage;
     this.fx = fx;
     this.bounceMul = bounceMul;
+    this.homing = homing;
+    this.pierce = pierce;
+    this.hitSet = pierce ? new Set() : null;
+    this.spinToVelocity = spin;
     this.scrollsWithWorld = false;
   }
 
@@ -32,6 +40,21 @@ export default class Projectile extends Phaser.Physics.Arcade.Image {
   preUpdate(time, delta) {
     const m = BALANCE.offscreenMarginPx;
     const { width, height } = this.scene.scale;
+    const h = this.homing;
+    if (h && this.body) {
+      const t = h.target;
+      if (!t?.active || t.hp <= 0) this.homing = null;
+      else {
+        const dx = t.x - this.x;
+        const dy = t.y - this.y;
+        if (dx * dx + dy * dy <= h.stopPx * h.stopPx) this.homing = null;
+        else {
+          const v = steer(this.body.velocity.x, this.body.velocity.y, dx, dy, (h.degPerSec * Math.PI * delta) / 180000);
+          this.body.velocity.set(v.vx, v.vy);
+        }
+      }
+    }
+    if (this.spinToVelocity && this.body) this.rotation = Math.atan2(this.body.velocity.y, this.body.velocity.x);
     if (this.bounceMul !== null && this.body) {
       const v = this.body.velocity;
       const left = this.x <= BALANCE.wallWidth && v.x < 0;

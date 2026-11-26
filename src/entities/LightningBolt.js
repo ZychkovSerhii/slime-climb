@@ -6,10 +6,12 @@ const SEG = 28; // довжина одного зламу
 
 export default class LightningBolt {
   /** points — [{x, y}] від слизака по ланцюгу; blastR — коло вибуху в кінці (0 — без нього). */
-  constructor(scene, points, blastR = 0) {
+  /** overload (фідбек-10) — «Перевантаження»: товстіший золотий розряд. */
+  constructor(scene, points, blastR = 0, overload = false) {
     const g = scene.add.graphics().setDepth(30);
     const path = jagged(points);
-    for (const [w, c, a] of [[8, 0x6fa4c8, 0.5], [3, 0xffffff, 1]]) {
+    const layers = overload ? [[14, 0xffb84a, 0.55], [5, 0xfff3b0, 1]] : [[8, 0x6fa4c8, 0.5], [3, 0xffffff, 1]];
+    for (const [w, c, a] of layers) {
       g.lineStyle(w, c, a).beginPath();
       g.moveTo(path[0].x, path[0].y);
       for (const p of path.slice(1)) g.lineTo(p.x, p.y);

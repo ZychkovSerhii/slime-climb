@@ -12,7 +12,7 @@ describe('представлення босів', () => {
     for (const b of INTRO_BOSSES) {
       const i = bossIntroInfo(b, 1);
       expect(i.name).toBe(names[b]);
-      expect(i.subtitle).toBe('Коло 2');
+      expect(i.subtitle).toBe('Рівень 2');
       expect(keys.has(i.sprite), i.sprite).toBe(true);
       expect(TRACKS[i.music], i.music).toBeDefined();
     }
@@ -35,5 +35,14 @@ describe('представлення босів', () => {
     expect(introCanSkip(1000)).toBe(true);
     expect(introDone(2499)).toBe(false);
     expect(introDone(2500)).toBe(true);
+  });
+});
+
+describe('фідбек-10: рівень боса', () => {
+  test('з 2-го кола підпис над смугою HP — з рівнем', async () => {
+    const { bossLabel } = await import('../src/systems/BossIntro.js');
+    expect(bossLabel('Твоя мамаша', 0)).toBe('ТВОЯ МАМАША');
+    expect(bossLabel('Твоя мамаша', 1)).toBe('ТВОЯ МАМАША · РІВЕНЬ 2');
+    expect(bossLabel(null, 2)).toBe('БОС · РІВЕНЬ 3');
   });
 });

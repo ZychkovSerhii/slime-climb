@@ -3,7 +3,7 @@
 // Новий ворог / зброя / скін: додай запис у відповідний список нижче. Тест перевіряє, що нічого з BALANCE не забуто.
 // Досягнення в довідник не входять: вони приховані за задумом.
 import { BALANCE } from '../config/balance.js';
-import { cardText, LOOT_TEXT, WEAPON_DESC } from './CardText.js';
+import { cardText, LOOT_TEXT, UPGRADE_BASE, WEAPON_DESC, weaponPerks } from './CardText.js';
 import { CARD_IDS, weaponCard } from './Progression.js';
 import { invisStats, LOOT_IDS, lootCard } from './Skills.js';
 import { SHKODKO_LOOT_IDS } from './ShkodkoLoot.js';
@@ -95,15 +95,21 @@ function weapons() {
   });
   const sprites = { axe: 'axe', chakra: 'chakraVeins', shotgun: 'shotgun', lightning: 'staffBolt', fire: 'staffFire', boomerang: 'boomerang' };
   const damage = Object.fromEntries(Object.entries(BALANCE.weapons).map(([id, w]) => [id, BALANCE.projectileDamage * (w.damageMul ?? 1)]));
-  // етап 14: що зброя вміє з рівнем (поведінка міняється, а не лише цифри)
-  const W = BALANCE.weaponUpgrades;
-  const paths = {
-    shotgun: [`З ${W.shotgun.extraAt}-ї прокачки — 5 куль`, `З ${W.shotgun.ricochetAt}-ї — рикошет від стін (×${num(W.shotgun.ricochetMul)} шкоди)`],
-    lightning: [`Перескоків більше з ${W.lightning.moreAt.join('-ї і ')}-ї прокачки`, `З ${W.lightning.stunAt}-ї — вражені застигають (крім босів)`, `З ${W.lightning.blastAt}-ї — вибух у кінці ланцюга`],
-    fire: [`Горіння сильніше й довше з кожною прокачкою`, `З ${W.fire.spreadAt}-ї — вогонь перекидається на сусіда`, `З ${W.fire.explodeAt}-ї — згорілий ворог вибухає`],
-    boomerang: [`Летить далі з кожною прокачкою`, `З ${W.boomerang.twinAt}-ї — два бумеранги`, `З ${W.boomerang.shieldAt}-ї — повернувшись, крутиться над слизаком щитом`],
-  };
+  // фідбек-10: у довіднику була лише шкода прокачки — тепер усе, що дає кожна прокачка, і всі здібності за рівнями
   const U = BALANCE.weaponUpgrades;
+  const tempo = (w) => {
+    const m = w.intervalMul ?? 1;
+    return m === 1 ? 'Темп атаки як у стартового пострілу' : `Атака в ${num(m)} раза рідше за стартовий постріл`;
+  };
+  const extraFacts = (id, w) => {
+    const out = [];
+    if (id === 'lightning') out.push(`Б'є ворогів ближче ${w.rangePx} px; перескок до ${w.chainPx} px, кожен ×${num(w.falloff)} від попереднього`);
+    if (id === 'boomerang') out.push(`Дальність ${w.rangePx} px (з прокачкою — до ${U.boomerang.rangeMaxPx} px); перший на лінії ×1, решта ×${num(w.pierceMul)}`);
+    if (id === 'axe') out.push(`Радіус ${pct(w.radiusFrac)}% ширини екрана (з прокачкою — до ${pct(U.axe.radiusMaxFrac)}%); новий вигляд з ${U.axe.tiers.filter(Boolean).join(', ')}-ї прокачки`);
+    if (id === 'chakra') out.push(`Пауза між пострілами черги ${sec(w.burstGapMs)} с`);
+    if (id === 'fire') out.push(`Горіння: ×${num(w.burnMul)} удару щосекунди`);
+    return out;
+  };
   const list = Object.entries(BALANCE.weapons).map(([id, w]) =>
     entry({
       id: weaponCard(id),
@@ -115,9 +121,11 @@ function weapons() {
       desc: oneLine(WEAPON_DESC[id](w)),
       facts: [
         `Відкривається за ${w.steps} карток`,
+        ...(id === 'chakra' ? [] : [tempo(w)]),
+        ...extraFacts(id, w),
         'Два слоти: стандартна атака й зброя; нова — замість слота на твій вибір, перемикання кнопкою',
-        `Прокачка без межі: +${num(U[id]?.damageAdd ?? U.damageAdd)} шкоди за кожну; рівень зберігається, навіть якщо зброю викинули`,
-        ...(paths[id] ?? []),
+        `Кожна прокачка (без межі): ${oneLine(UPGRADE_BASE[id](U))}; рівень зберігається, навіть якщо зброю викинули`,
+        ...weaponPerks(id).map((p) => `З ${p.at}-ї прокачки — ${p.text}`),
       ],
     }),
   );

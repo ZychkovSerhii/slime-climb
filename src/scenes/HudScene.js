@@ -3,6 +3,7 @@ import { BALANCE } from '../config/balance.js';
 import { formatTime } from '../systems/Format.js';
 import { isDefault, presetName, tuning } from '../systems/Tuning.js';
 import { PAUSE_BUTTON_SIZE, formButton, invisButton, parseCssPx, pauseButton, safeTopGamePx, switchButton } from '../systems/Layout.js';
+import { bossLabel } from '../systems/BossIntro.js';
 
 // Розкладка HUD (px базової роздільності) — це верстка, не баланс
 const PAD = 24;
@@ -179,7 +180,7 @@ export default class HudScene extends Phaser.Scene {
     this.bossBar.clear();
     this.bossLabel.setVisible(!!b);
     if (!b) return;
-    this.bossLabel.setText(b.name ? b.name.toUpperCase() : 'БОС');
+    this.bossLabel.setText(bossLabel(b.name, this.scene.get('Game')?.loop ?? 0)); // фідбек-10: рівень з 2-го кола
     const w = this.scale.width - 2 * PAD - 2 * BALANCE.wallWidth;
     const x = PAD + BALANCE.wallWidth;
     const k = Math.max(b.hp, 0) / b.maxHp;

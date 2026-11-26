@@ -94,8 +94,8 @@ describe('geometry', () => {
     expect(1 - c).toBeCloseTo((25 * Math.PI) / 180);
   });
 
-  test('chakra jumps 50% faster, others normal', () => {
-    expect(weaponJumpMul('chakra')).toBe(1.5);
+  test('chakra jumps 30% faster, others normal', () => {
+    expect(weaponJumpMul('chakra')).toBe(1.3);
     expect(weaponJumpMul('axe')).toBe(1);
     expect(weaponJumpMul(null)).toBe(1);
   });
@@ -104,7 +104,7 @@ describe('geometry', () => {
 describe('weapon upgrades (feedback-2)', () => {
   test('per-weapon damage per upgrade on top of the weapon multiplier', () => {
     expect(W.attackDamage('axe', 1, 0)).toBe(4);
-    expect(W.attackDamage('axe', 1, 2)).toBeCloseTo(5); // фідбек-8: сокира +0,5 за прокачку
+    expect(W.attackDamage('axe', 1, 2)).toBeCloseTo(5.2); // фідбек-10: сокира +0,6 за прокачку
     expect(W.attackDamage('shotgun', 2, 1)).toBeCloseTo(2.2); // фідбек-8: дробовик +0,2 на кулю
     expect(W.attackDamage(null, 2, 3)).toBe(2); // стартовий постріл не прокачується
   });
@@ -171,9 +171,9 @@ describe('етап 14: нова зброя', async () => {
   const U = B.weaponUpgrades;
 
   test('блискавка: перескоки ростуть на moreAt, оглушення й вибух — зі своїх рівнів', () => {
-    expect(W.lightningStats(0)).toEqual({ targets: B.weapons.lightning.targets, stun: false, blast: false });
+    expect(W.lightningStats(0)).toEqual({ targets: B.weapons.lightning.targets, overload: false, blast: false });
     expect(W.lightningStats(U.lightning.moreAt[1]).targets).toBe(B.weapons.lightning.targets + 2);
-    expect(W.lightningStats(U.lightning.stunAt).stun).toBe(true);
+    expect(W.lightningStats(U.lightning.overloadAt).overload).toBe(true);
     expect(W.lightningStats(U.lightning.blastAt).blast).toBe(true);
   });
 
@@ -262,5 +262,75 @@ describe('етап 14: нова зброя', async () => {
       expect(r.state.cooldownMs).toBe(1000 * B.weapons[id].intervalMul);
       expect(W.upgradeIntervalMul(id, 5)).toBeLessThan(1);
     }
+  });
+});
+
+describe('фідбек-10', () => {
+  const B = BALANCE;
+  const it = test;
+  const U = B.weaponUpgrades;
+  it('блискавка більше не застигає: stunAt прибрано, перевантаження кожен overloadEvery-й розряд', () => {
+    expect(U.lightning.stunAt).toBeUndefined();
+    expect(W.isOverload(U.lightning.overloadAt - 1, U.lightning.overloadEvery)).toBe(false);
+    expect(W.isOverload(U.lightning.overloadAt, U.lightning.overloadEvery)).toBe(true);
+    expect(W.isOverload(U.lightning.overloadAt, 1)).toBe(false);
+    expect(W.isOverload(U.lightning.overloadAt, 0)).toBe(false);
+  });
+  it('блискавка: перша ціль лише в межах rangePx', () => {
+    const o = { x: 0, y: 0 };
+    const near = { x: 0, y: -B.weapons.lightning.rangePx + 1 };
+    const far = { x: 0, y: -B.weapons.lightning.rangePx - 1 };
+    expect(W.lightningInRange(o, [near, far])).toEqual([near]);
+  });
+  it('steer доворачує не більше maxRad і зберігає швидкість', () => {
+    const r = W.steer(100, 0, 0, 100, Math.PI / 4);
+    expect(Math.hypot(r.vx, r.vy)).toBeCloseTo(100);
+    expect(Math.atan2(r.vy, r.vx)).toBeCloseTo(Math.PI / 4);
+    const full = W.steer(100, 0, 100, 10, Math.PI);
+    expect(Math.atan2(full.vy, full.vx)).toBeCloseTo(Math.atan2(10, 100));
+  });
+  it('чакра: самонаведення з homingAt', () => {
+    expect(W.chakraHoming(U.chakra.homingAt - 1)).toBeNull();
+    expect(W.chakraHoming(U.chakra.homingAt).degPerSec).toBe(U.chakra.homingDegPerSec);
+  });
+  it('сокира: хвиля кожен waveEvery-й розмах з waveAt', () => {
+    expect(W.axeWave(U.axe.waveAt - 1, U.axe.waveEvery)).toBe(false);
+    expect(W.axeWave(U.axe.waveAt, U.axe.waveEvery)).toBe(true);
+    expect(W.axeWave(U.axe.waveAt, U.axe.waveEvery + 1)).toBe(false);
+  });
+  it('кровожерність: +1 життя за bloodKills вбивств, перезарядка, повні життя чекають', () => {
+    const A = U.axe;
+    const s0 = { kills: 0, lastAt: null };
+    expect(W.stepBloodlust(s0, A.bloodAt - 1, 99, 0, true).heal).toBe(false);
+    let r = W.stepBloodlust(s0, A.bloodAt, A.bloodKills - 1, 0, true);
+    expect(r.heal).toBe(false);
+    r = W.stepBloodlust(r.state, A.bloodAt, 1, 1000, true);
+    expect(r.heal).toBe(true);
+    expect(r.state).toEqual({ kills: 0, lastAt: 1000 });
+    r = W.stepBloodlust(r.state, A.bloodAt, A.bloodKills, 1000 + A.bloodCdMs - 1, true);
+    expect(r.heal).toBe(false); // перезарядка
+    r = W.stepBloodlust(r.state, A.bloodAt, 0, 1000 + A.bloodCdMs, false);
+    expect(r.heal).toBe(false); // повні життя — чекає
+    r = W.stepBloodlust(r.state, A.bloodAt, 0, 1000 + A.bloodCdMs, true);
+    expect(r.heal).toBe(true);
+  });
+});
+
+describe('фідбек-10: картки прокачки пишуть нову здібність', () => {
+  test('кожна здібність зброї з’являється на картці саме тієї прокачки, на якій відкривається', async () => {
+    const { cardText, weaponPerks } = await import('../src/systems/CardText.js');
+    const { upgradeCard } = await import('../src/systems/Progression.js');
+    for (const id of Object.keys(BALANCE.weapons)) {
+      for (const p of weaponPerks(id)) {
+        const t = cardText(upgradeCard(id), {}, { upgrades: { [id]: p.at - 1 } });
+        expect(t.perk).toContain(p.text);
+      }
+    }
+    // між здібностями — підказка, коли наступна
+    const t = cardText(upgradeCard('lightning'), {}, { upgrades: { lightning: 0 } });
+    expect(t.perk).toBeNull();
+    expect(t.hint).toMatch(/\+3/);
+    expect(weaponPerks('chakra').map((p) => p.at)).toContain(BALANCE.weaponUpgrades.chakra.homingAt);
+    expect(weaponPerks('axe').map((p) => p.at)).toEqual([5, 9, 12]);
   });
 });
