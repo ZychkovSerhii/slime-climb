@@ -9,10 +9,10 @@ import { bossHp } from '../src/systems/Cycle.js';
 const K = BALANCE.kolya;
 
 describe('Коля: фази й пороги', () => {
-  test('фідбек-9: Шкодько 230, Коля 850, Казан 1000 (рішення користувача; Казан тепер найтовстіший)', () => {
-    expect(BALANCE.shkodko.hp).toBe(230);
-    expect(K.hp).toBe(850);
-    expect(BALANCE.kazan.hp).toBe(1000);
+  test('фідбек-11: Шкодько 210, Коля 600, Казан 800 (рішення користувача; Казан товстіший за Колю)', () => {
+    expect(BALANCE.shkodko.hp).toBe(210);
+    expect(K.hp).toBe(600);
+    expect(BALANCE.kazan.hp).toBe(800);
     expect(BALANCE.boss.hp).toBeLessThan(BALANCE.shkodko.hp);
     expect(BALANCE.bearBoss.hp).toBeLessThan(BALANCE.shkodko.hp); // міні-бос слабший за головного
   });
@@ -40,7 +40,7 @@ describe('Коля: фази й пороги', () => {
 
   test('з\'їдання лікує до 15% від maxHp кола, але не зменшує HP', () => {
     expect(eatHeal(3, 110)).toBe(17);
-    expect(eatHeal(3, K.hp)).toBe(128); // 15% від 850
+    expect(eatHeal(3, K.hp)).toBe(90); // 15% від 600
     expect(eatHeal(3, bossHp(110, 1))).toBe(Math.round(0.15 * bossHp(110, 1)));
     expect(eatHeal(30, 110)).toBe(30);
   });

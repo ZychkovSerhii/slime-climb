@@ -70,16 +70,16 @@ describe('spider loot', () => {
     expect(cardLoot('damage')).toBeNull();
   });
   test('jump multiplier is capped', () => {
-    expect(jumpMul(1, true)).toBeCloseTo(1.8);
-    expect(jumpMul(1.5, true)).toBe(BALANCE.bossLoot.maxJumpMul);
+    expect(jumpMul(1, true)).toBeCloseTo(1.3); // фідбек-11
+    expect(jumpMul(2, true)).toBe(BALANCE.bossLoot.maxJumpMul);
     expect(jumpMul(1.5, false)).toBe(1.5);
   });
-  test('armor: absorbs a hit, comes back after 30 s', () => {
+  test('armor: absorbs a hit, comes back after 35 s (фідбек-11)', () => {
     let a = createArmor();
     a = breakArmor(a, 1000);
     expect(a.on).toBe(false);
-    expect(stepArmor(a, 30999).on).toBe(false);
-    expect(stepArmor(a, 31000).on).toBe(true);
+    expect(stepArmor(a, 35999).on).toBe(false);
+    expect(stepArmor(a, 36000).on).toBe(true);
   });
   test('hit effects: venom gives the stronger slow and a dot; web roots', () => {
     const card = { factor: 0.6, durationMs: 2000 };
@@ -87,7 +87,7 @@ describe('spider loot', () => {
     expect(hitEffects(null, ['venom']).slow.factor).toBe(0.83); // фідбек-8
     expect(hitEffects(null, ['venom']).dot).toEqual({ dps: 1.2, durationMs: 3000 });
     expect(hitEffects(null, []).root).toBeNull();
-    expect(hitEffects(null, ['web']).root).toEqual({ ms: 500, bossMs: 100, tickMs: 500, damage: 0.5 });
+    expect(hitEffects(null, ['web']).root).toEqual({ ms: 400, bossMs: 100, tickMs: 500, damage: 0.5 });
   });
   test('dot: 1 damage per second for 3 s, refresh does not stack', () => {
     let d = applyDot(null, { dps: 1, durationMs: 3000 }, 0);

@@ -13,6 +13,7 @@ import batLava from './batLava.js';
 import hotSpring from './hotSpring.js';
 import plant from './plant.js';
 import lion from './lion.js';
+import lionBamboo from './lionBamboo.js';
 import spider from './spider.js';
 import smallSpider from './smallSpider.js';
 import shadow from './shadow.js';
@@ -77,6 +78,7 @@ import slimeKazan from './slimeKazan.js';
 import ember from './ember.js';
 import orbitShuriken from './orbitShuriken.js';
 import snowball from './snowball.js';
+import lavaBall from './lavaBall.js';
 import staffFire from './staffFire.js';
 import staffBolt from './staffBolt.js';
 import fireball from './fireball.js';
@@ -102,7 +104,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   wallBamboo, stake, ninja, smoke, shuriken, lantern, kolya, slug, slimeSpit, larva, slimeKolya,
   traitStar,
   wallLava, basalt, salamander, beam, spark, sparkling, lavaDrop, kazan, lid, magma, bubble, puddle, ladle, slimeKazan, ember,
-  orbitShuriken, snowball,
+  orbitShuriken, snowball, lionBamboo, lavaBall,
   staffFire, staffBolt, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon];
 

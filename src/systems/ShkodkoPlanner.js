@@ -105,6 +105,22 @@ export function pickGiftX(rng, laneMin, laneMax, prevXs, minGap) {
   return best;
 }
 
+/**
+ * Фідбек-10: x цукерки дощу в тій самій смузі, що й подарунки (по 20% відступу — стіни й гравець на них не під ударом),
+ * не ближче minGap до giftXs. Перебирає смугу кроком 10 px і бере випадкову з придатних; немає жодної — null
+ * (подарунки щільно — цукерку краще відкласти, ніж кинути впритул).
+ */
+export function pickCandyX(rng, laneMin, laneMax, giftXs, minGap) {
+  const pad = (laneMax - laneMin) * 0.2;
+  const lo = laneMin + pad;
+  const hi = laneMax - pad;
+  const dist = (x) => (giftXs.length ? Math.min(...giftXs.map((g) => Math.abs(g - x))) : Infinity);
+  const xs = [];
+  for (let x = lo; x <= hi + 1e-9; x += 10) xs.push(x);
+  const ok = xs.filter((x) => dist(x) >= minGap);
+  return ok.length ? ok[Math.floor(rng() * ok.length) % ok.length] : null;
+}
+
 /** Дощ скінчився: час вийшов (плюс час падіння останнього — його ще можна зловити). */
 export function rushOver(rush, nowMs, fallMs) {
   return nowMs >= rush.startMs + S.rush.durationMs + fallMs;

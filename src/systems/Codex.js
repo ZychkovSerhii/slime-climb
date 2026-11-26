@@ -254,6 +254,29 @@ function enemies() {
       desc: `${desc} Летить прямо на тебе згори.`,
       facts: ['Дотик — мінус 1 життя', `З 2-го кола посилена (контур): ${TRAIT_TEXT.bat()}`],
     })),
+    // фідбек-11: левиця в бамбуку й лавова куля — ті самі вороги, свій колір і HP
+    entry({
+      id: 'enemy:bambooLion',
+      category: 'enemy',
+      name: BALANCE.bamboo.lion.name,
+      sprite: BALANCE.bamboo.lion.sprite,
+      biome: 'bamboo',
+      hp: BALANCE.bamboo.lion.hp,
+      speed: E.lion.speed,
+      desc: `Попеляста родичка печерної левиці, міцніша. ${ENEMIES.lion().desc}`,
+      facts: ['Дотик — мінус 1 життя', ...ENEMIES.lion().facts, `Досвід: ${E.lion.xp}, Шаги: ${BALANCE.meta.stepsPerKill.lion}`],
+    }),
+    entry({
+      id: 'enemy:lavaBall',
+      category: 'enemy',
+      name: BALANCE.lava.ball.name,
+      sprite: BALANCE.lava.ball.sprite,
+      biome: 'lava',
+      hp: BALANCE.lava.ball.hp,
+      speed: E.snowball.speed,
+      desc: `Розпечена сестра снігової кулі. ${ENEMIES.snowball().desc}`,
+      facts: ['Дотик — мінус 1 життя', 'Не котиться, поки на стіні лавова крапля чи саламандра', `Досвід: ${E.snowball.xp}, Шаги: ${BALANCE.meta.stepsPerKill.snowball}`],
+    }),
     entry({
       id: 'enemy:spike',
       category: 'enemy',
@@ -529,7 +552,7 @@ function biomes() {
       biome: 'bamboo',
       desc: `Настає після перемоги над «${BALANCE.shkodko.name}». Тут чекає бос «${BALANCE.kolya.name}».`,
       facts: [
-        `Вороги: ${names(['ninja', 'lantern', 'bat'])}`,
+        `Вороги: ${names(['ninja', 'lantern', 'bat'])}, ${BALANCE.bamboo.lion.name}`,
         'Пастки: бамбукові кілки, сюрикени',
         'Туман лише на фоні, вимикається в меню',
         `Після Колі — ${BIOMES.lava}`,
@@ -543,7 +566,7 @@ function biomes() {
       biome: 'lava',
       desc: `Настає після перемоги над «${BALANCE.kolya.name}». Тут чекає бос «${BALANCE.kazan.name}».`,
       facts: [
-        `Вороги: ${names(['salamander', 'spark', 'bat'])}`,
+        `Вороги: ${names(['salamander', 'spark', 'bat'])}, ${BALANCE.lava.ball.name}`,
         'Пастки: базальтові кілки, лавові краплі',
         'Іскри лише на фоні, вимикаються в меню',
         `Після Казана — ${BIOMES.grass}`,

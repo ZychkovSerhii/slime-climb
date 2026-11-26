@@ -109,7 +109,7 @@ export default class SpawnDirector {
     for (const type of r.spawn) {
       // лев біжить по стіні, де гравця НЕМАЄ: загроза — ривок, від якого можна відскочити,
       // а не удар знизу по власній стіні, коли згори йдуть шипи
-      if (type === 'lion') scene.spawnEnemy(new Lion(scene, scene.player.side === 'left' ? 'right' : 'left'));
+      if (type === 'lion') scene.spawnEnemy(new Lion(scene, scene.player.side === 'left' ? 'right' : 'left', this.biomeSkin('lion')));
       else if (type === 'bat') scene.spawnEnemy(new Bat(scene, { biome: scene.biome }));
       else if (type === 'lantern') scene.spawnEnemy(new Lantern(scene));
       else if (type === 'ninja') this.requestNinja();
@@ -118,7 +118,7 @@ export default class SpawnDirector {
       else if (type === 'plant') this.pendingPlants += 1;
       else if (type === 'elf') scene.spawnEnemy(new Elf(scene));
       else if (type === 'penguin') this.spawnPenguins();
-      else if (type === 'snowball') scene.spawnEnemy(new Snowball(scene, otherSide(scene.player.side)));
+      else if (type === 'snowball') this.spawnSnowball();
       else this.spawnGrass(type);
     }
     this.stepWalkers();
@@ -225,6 +225,23 @@ export default class SpawnDirector {
     scene.floatText(`Гнила плоть: тимчасове серце ${ms / 1000} с`, '#9ad85a');
   }
 
+  /** Фідбек-10: свій скін і HP ворога в біомі (BALANCE.<біом>.lion / .ball) або {} — як у печері/зимі. */
+  biomeSkin(type) {
+    const b = BALANCE[this.scene.biome]?.[type];
+    return b ? { skin: b.sprite, baseHp: b.hp } : {};
+  }
+
+  /**
+   * Снігова куля (зима) або лавова (фідбек-11) — на стіні, де гравця немає. Лавова не котиться, поки на стінах крапля
+   * чи саламандра (одна стіна має лишатися вільною); пропускає цей раз.
+   */
+  spawnSnowball() {
+    const scene = this.scene;
+    const lava = scene.biome === 'lava';
+    if (lava && this.lavaWallBusy) return;
+    scene.spawnEnemy(new Snowball(scene, otherSide(scene.player.side), lava ? this.biomeSkin('ball') : {}));
+  }
+
   /**
    * Пінгвін (етап 10, §10.3): вгорі біля стіни, де гравця немає; посилений (коло 1+) — парою з різницею pairGapMs.
    */
@@ -271,7 +288,7 @@ export default class SpawnDirector {
   get lavaWallBusy() {
     const scene = this.scene;
     return scene.hazards.getChildren().some((h) => h.active && h.lavaDrop)
-      || scene.enemies.getChildren().some((e) => e.active && e.salamander)
+      || scene.enemies.getChildren().some((e) => e.active && (e.salamander || e.lavaBall)) // фідбек-11: і лавова куля
       || this.walkerQueue.some((q) => q.type === 'salamander' || q.type === 'drop');
   }
 
