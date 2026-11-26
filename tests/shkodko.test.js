@@ -125,8 +125,7 @@ describe('фідбек-11: цукерки дощу', () => {
       expect(x).toBeLessThanOrEqual(540);
     }
   });
-  test('місця нема — найвіддаленіша точка', () => {
-    const x = pickCandyX(() => 0, 60, 660, [200, 360, 520], 150);
-    expect([280, 440]).toContain(Math.round(x));
+  test('місця нема — null (цукерку відкладають)', () => {
+    expect(pickCandyX(() => 0, 60, 660, [200, 360, 520], 150)).toBeNull();
   });
 });

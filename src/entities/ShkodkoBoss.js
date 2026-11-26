@@ -280,12 +280,6 @@ export default class ShkodkoBoss extends Enemy {
 
   stepRush(now) {
     const scene = this.scene;
-    // фідбек-11: цукерки більше не летять у гравця — падають разом із подарунками, але між ними (див. dropRushCandy)
-    if (this.rushCandyAt === undefined) this.rushCandyAt = now + S.rush.candyFirstMs;
-    if (now >= this.rushCandyAt && now - (this.rushGiftAt ?? -Infinity) >= S.rush.candyAfterGiftMs) {
-      this.dropRushCandy();
-      this.rushCandyAt = now + S.rush.candyEveryMs;
-    }
     const due = rushDueCount(this.rush, now);
     this.rushStack = 0;
     while (this.rush.spawned < due) {
@@ -313,6 +307,13 @@ export default class ShkodkoBoss extends Enemy {
       g.body.setVelocity((x - g.x) / t, S.rush.fallSpeed);
       this.rushGifts.push(g);
     }
+    // фідбек-11: цукерки більше не летять у гравця — падають разом із подарунками, але між ними (див. dropRushCandy);
+    // після подарунків цього кадру — щоб подарунок, що з'явився в тому ж кадрі, не ліг поруч із цукеркою
+    if (this.rushCandyAt === undefined) this.rushCandyAt = now + S.rush.candyFirstMs;
+    // нема місця осторонь від свіжих подарунків — цукерка чекає наступного кадру
+    if (now >= this.rushCandyAt && now - (this.rushGiftAt ?? -Infinity) >= S.rush.candyAfterGiftMs && this.dropRushCandy()) {
+      this.rushCandyAt = now + S.rush.candyEveryMs;
+    }
     // пролетів повз — прибираємо (scrollsWithWorld = false, тож scrollObjects їх не чистить)
     const bottom = scene.scale.height + 80;
     for (const q of this.rushGifts) if (q.active && q.y > bottom) q.destroy();
@@ -324,7 +325,7 @@ export default class ShkodkoBoss extends Enemy {
   /**
    * Фідбек-10: цукерка падає з Шкодька так само, як подарунок, — у точку на висоті гравця, але не ближче candyGapX
    * по x до свіжих подарунків (молодших candyNearMs; наступний подарунок сам обходить цукерку) і через candyAfterGiftMs після останнього, тож по висоті вони теж рознесені):
-   * подарунки можна збирати, не ловлячи цукерок. Б'є, як звичайний льодяник.
+   * подарунки можна збирати, не ловлячи цукерок. Б'є, як звичайний льодяник. false — місця нема, не кинула.
    */
   dropRushCandy() {
     const scene = this.scene;
@@ -333,6 +334,7 @@ export default class ShkodkoBoss extends Enemy {
     const now = scene.nowMs;
     const busy = this.rushGifts.filter((q) => q.active && now - q.bornAt < S.rush.candyNearMs).map((q) => q.targetX);
     const x = pickCandyX(Math.random, w, scene.scale.width - w, busy, S.rush.candyGapX);
+    if (x === null) return false;
     const c = new Candy(scene, this.x, this.y).setScale(S.candy.scale); // хітбокс теж
     c.type = 'candy';
     c.targetX = x;
@@ -341,6 +343,7 @@ export default class ShkodkoBoss extends Enemy {
     const t = Math.max(scene.player.baseY - c.y, 200) / S.rush.fallSpeed;
     c.body.setVelocity((x - c.x) / t, S.rush.fallSpeed);
     this.rushCandies.push(c);
+    return true;
   }
 
   endRush() {
