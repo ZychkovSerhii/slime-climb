@@ -243,6 +243,30 @@ describe('етап 14: нова зброя', async () => {
     expect(st).toMatchObject({ x: 50, y: 200 });
   });
 
+  test('фідбек-10: бумеранг доворачує на ціль, що зміщується, і долітає до неї', () => {
+    // кинули прямо праворуч, а ціль на 150 px нижче (ворог з'їхав зі світом) — без доворота пролетів би повз
+    const target = { x: 300, y: 150 };
+    let st = { x: 0, y: 0, angle: 0, travelled: 0, back: false };
+    let closest = Infinity;
+    for (let i = 0; i < 100 && !st.back; i++) {
+      st = W.stepBoomerang(st, 16, 700, 439, { x: 0, y: 0 }, 24, target);
+      closest = Math.min(closest, Math.hypot(st.x - target.x, st.y - target.y));
+    }
+    expect(closest).toBeLessThan(B.weapons.boomerang.hitPx);
+    // без цілі — по прямій, як раніше
+    let flat = { x: 0, y: 0, angle: 0, travelled: 0, back: false };
+    for (let i = 0; i < 100 && !flat.back; i++) flat = W.stepBoomerang(flat, 16, 700, 439, { x: 0, y: 0 });
+    expect(flat.y).toBeCloseTo(0, 6);
+  });
+
+  test('фідбек-10: ціль бумеранга — найближчий у межах дальності, мертвих і невразливих пропускає', () => {
+    const o = { x: 0, y: 0 };
+    expect(W.boomerangTarget(o, [{ x: 500, y: 0 }], 439)).toBeNull();
+    const near = { x: 100, y: 0 };
+    expect(W.boomerangTarget(o, [{ x: 400, y: 0 }, near, { x: 50, y: 0, active: false }, { x: 60, y: 0, invulnerable: true }], 439)).toBe(near);
+    expect(W.boomerangTarget(o, [], 439)).toBeNull();
+  });
+
   test('бумеранг: дальність до стелі, два з twinAt, щит з shieldAt', () => {
     expect(W.boomerangStats(0)).toEqual({ rangePx: B.weapons.boomerang.rangePx, count: 1, shield: false });
     expect(W.boomerangStats(999).rangePx).toBe(U.boomerang.rangeMaxPx);

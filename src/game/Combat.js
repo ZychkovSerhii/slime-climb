@@ -1,7 +1,7 @@
 import { BALANCE } from '../config/balance.js';
 import { fireIntervalMul } from '../systems/Status.js';
 import {
-  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, burnStats, chainDamage, chainTargets, chakraHoming,
+  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, chainDamage, chainTargets, chakraHoming,
   createFireState, hasMiniAxe, inRadius, isOverload, lightningInRange, lightningStats, shotgunAngles, shotgunRicochet, stepBloodlust,
   stepFire,
 } from '../systems/Weapons.js';
@@ -158,7 +158,11 @@ export default class Combat {
       fireIntervalMs: scene.weapon.fireIntervalMs * fireIntervalMul(scene.status, scene.nowMs),
       upgrades,
       // фідбек-10: блискавка чекає, доки хтось підлетить ближче rangePx (раніше била ще невидимих угорі)
-      hasTarget: close ? close.length > 0 : main === 'lightning' ? lightningInRange(scene.player, targets).length > 0 : targets.length > 0,
+      // фідбек-11: бумеранг кидається лише в того, до кого долетить
+      hasTarget: close ? close.length > 0
+        : main === 'lightning' ? lightningInRange(scene.player, targets).length > 0
+          : main === 'boomerang' ? !!boomerangTarget(scene.player, targets, boomerangStats(upgrades).rangePx)
+            : targets.length > 0,
     });
     this.fireState = r.state;
     if (!r.fire) return;
@@ -184,7 +188,9 @@ export default class Combat {
     }
     if (!targets.length) return;
     // фідбек-10: перша ціль блискавки — не далі rangePx від того, хто стріляє
-    const target = pickNearest(origin, main === 'lightning' ? lightningInRange(origin, targets) : targets);
+    // фідбек-11: бумеранг — найближчий у межах дальності (не долетить — нема сенсу кидати)
+    const target = main === 'boomerang' ? boomerangTarget(origin, targets, boomerangStats(upgrades).rangePx)
+      : pickNearest(origin, main === 'lightning' ? lightningInRange(origin, targets) : targets);
     // баг 2026-11-21: слизак (блискавка/сокира) міг убити всіх у цьому ж кадрі — клону «Я КОЛЯ» нема в кого стріляти
     if (!target) return;
     const relics = scene.progression.relics;
@@ -194,10 +200,12 @@ export default class Combat {
       return;
     }
     const { vx, vy } = target.screenVelocity(scene.currentScroll);
-    const aim = interceptPoint(origin, { x: target.x, y: target.y, vx, vy }, BALANCE.projectileSpeed);
+    // фідбек-10: упередження за швидкістю самого бумеранга (раніше — кулі, 572 px/с проти 700)
+    const speed = main === 'boomerang' ? BALANCE.weapons.boomerang.speed : BALANCE.projectileSpeed;
+    const aim = interceptPoint(origin, { x: target.x, y: target.y, vx, vy }, speed);
     const angle = Math.atan2(aim.y - origin.y, aim.x - origin.x);
     if (main === 'boomerang') {
-      this.throwBoomerang(angle, damage, upgrades, fx, origin);
+      this.throwBoomerang(angle, damage, upgrades, fx, origin, target);
       return;
     }
     const angles = main === 'shotgun' ? shotgunAngles(angle, upgrades) : [angle];
@@ -244,11 +252,11 @@ export default class Combat {
   }
 
   /** Етап 14: бумеранг (з twinAt — два під ±twinDeg). */
-  throwBoomerang(angle, damage, upgrades, fx, owner = this.scene.player) {
+  throwBoomerang(angle, damage, upgrades, fx, owner = this.scene.player, target = null) {
     const st = boomerangStats(upgrades);
     const d = (BALANCE.weaponUpgrades.boomerang.twinDeg * Math.PI) / 180;
     const angles = st.count > 1 ? [angle - d, angle + d] : [angle];
-    for (const a of angles) this.boomerangs.push(new Boomerang(this.scene, { angle: a, rangePx: st.rangePx, damage, fx, shield: owner === this.scene.player && st.shield, owner }));
+    for (const a of angles) this.boomerangs.push(new Boomerang(this.scene, { angle: a, rangePx: st.rangePx, damage, fx, shield: owner === this.scene.player && st.shield, owner, target }));
     sfx('whoosh');
   }
 

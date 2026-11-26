@@ -12,7 +12,7 @@ const SCALE = 2.2; // на телефоні 1,5 ледве видно (скри�
  * step(dt) повертає false, коли бумеранг зник.
  */
 export default class Boomerang extends Phaser.GameObjects.Image {
-  constructor(scene, { angle, rangePx, damage, fx, shield, owner = scene.player }) {
+  constructor(scene, { angle, rangePx, damage, fx, shield, owner = scene.player, target = null }) {
     const p = owner; // фідбек-8: кидає й ловить той, хто кинув (слизак чи клон «Я КОЛЯ»)
     super(scene, p.x, p.y, 'boomerang');
     scene.add.existing(this);
@@ -23,6 +23,7 @@ export default class Boomerang extends Phaser.GameObjects.Image {
     this.fx = fx;
     this.shield = shield;
     this.owner = owner;
+    this.target = target; // фідбек-10: туди доворачує на неї, доки не влучив
     this.hitOut = new Set();
     this.hitBack = new Set();
     this.shieldUntil = 0;
@@ -46,7 +47,9 @@ export default class Boomerang extends Phaser.GameObjects.Image {
       }
       return true;
     }
-    this.state = stepBoomerang(this.state, dt, B.speed, this.rangePx, this.owner);
+    const t = this.target;
+    const seek = t && t.active && !t.invulnerable && !this.hitOut.has(t) ? t : null;
+    this.state = stepBoomerang(this.state, dt, B.speed, this.rangePx, this.owner, 24, seek);
     this.setPosition(this.state.x, this.state.y);
     const hit = this.state.back ? this.hitBack : this.hitOut;
     for (const t of this.touching(targets)) {

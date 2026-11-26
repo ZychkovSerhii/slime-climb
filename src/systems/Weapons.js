@@ -191,12 +191,14 @@ export function boomerangStats(upgrades = 0) {
  * rangePx; назад — прямо на home (слизак там, де він зараз: гравець стрибає, бумеранг доганяє). Повертає новий стан
  * з done: true, коли долетів до home (ближче catchPx).
  */
-export function stepBoomerang(state, dt, speed, rangePx, home, catchPx = 24) {
+export function stepBoomerang(state, dt, speed, rangePx, home, catchPx = 24, seek = null) {
   const step = (speed * dt) / 1000;
   if (!state.back) {
     const travelled = Math.min(state.travelled + step, rangePx);
     const d = travelled - state.travelled;
-    const next = { ...state, x: state.x + Math.cos(state.angle) * d, y: state.y + Math.sin(state.angle) * d, travelled };
+    // фідбек-10: «бумеранг не влучає» — туди доворачує на ціль (seek), не більше turnRadPerSec
+    const angle = seek ? turnToward(state.angle, Math.atan2(seek.y - state.y, seek.x - state.x), (BALANCE.weapons.boomerang.turnRadPerSec * dt) / 1000) : state.angle;
+    const next = { ...state, angle, x: state.x + Math.cos(angle) * d, y: state.y + Math.sin(angle) * d, travelled };
     return { ...next, back: travelled >= rangePx, done: false };
   }
   const dx = home.x - state.x;
@@ -204,6 +206,27 @@ export function stepBoomerang(state, dt, speed, rangePx, home, catchPx = 24) {
   const len = Math.hypot(dx, dy);
   if (len <= Math.max(step, catchPx)) return { ...state, x: home.x, y: home.y, done: true };
   return { ...state, x: state.x + (dx / len) * step, y: state.y + (dy / len) * step, done: false };
+}
+
+/** Кут from, повернутий до to не більше ніж на maxRad (найкоротшим шляхом). */
+export function turnToward(from, to, maxRad) {
+  const diff = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return from + Math.max(-maxRad, Math.min(maxRad, diff));
+}
+
+/**
+ * Фідбек-10: ціль бумеранга — найближчий живий ворог не далі rangePx (раніше брався найближчий узагалі,
+ * і бумеранг, не долетівши, повертався). null — кидати нема в кого.
+ */
+export function boomerangTarget(origin, targets, rangePx) {
+  let best = null;
+  let bestD = rangePx * rangePx;
+  for (const t of targets) {
+    if (!t || t.active === false || t.invulnerable) continue;
+    const d = (t.x - origin.x) ** 2 + (t.y - origin.y) ** 2;
+    if (d <= bestD) { best = t; bestD = d; }
+  }
+  return best;
 }
 
 /** Чи рикошетять дробинки на цьому рівні дробовика. */
