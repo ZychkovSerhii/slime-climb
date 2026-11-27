@@ -111,7 +111,8 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;
 
-/** Номер кадру name у стрічці текстури спрайта key (кадри в Phaser — числа, див. textures.js); невідомий — 0. */
+/** Номер кадру name у стрічці текстури спрайта key (кадри в Phaser — числа, див. textures.js); невідомий — 0.
+ *  HD-версії (sprites_hd/) мають ті самі назви й порядок кадрів (tests/artHd.test.js), тож номер спільний. */
 export function frameOf(key, name) {
   const sprite = SPRITES.find((s) => s.key === key);
   const i = sprite ? Object.keys(sprite.frames ?? {}).indexOf(name) : -1;
