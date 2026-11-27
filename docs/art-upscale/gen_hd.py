@@ -149,7 +149,46 @@ def projectile():
     return {'shot': r}
 
 
-RECIPES = {'spike': spike, 'bat': bat, 'plant': plant, 'lion': lion, 'heart': heart, 'projectile': projectile}
+def generic(key, tones=None, refines=()):
+    def make():
+        out = {}
+        for n, rows in frames_of(key).items():
+            r = scale2x(rows)
+            if tones:
+                r = bevel(r, tones)
+            for c, pat in refines:
+                r = refine(r, c, pat)
+            out[n] = r
+        return out
+    return make
+
+
+def chakra():
+    """Вени поверх слизака: вирізати там, де в HD-слизака очі (вони більші за старі) — у будь-якому кадрі."""
+    r = scale2x(frames_of('chakraVeins')['on'])
+    hd = data['hd']['slime']['frames']
+    g = [list(x) for x in r]
+    for rows in hd.values():
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c == 'w':  # біле ока + 1 клітинка навколо (зіниця, контур ока)
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            if 0 <= y + dy < len(g) and 0 <= x + dx < len(g[0]):
+                                g[y + dy][x + dx] = '.'
+    return {'on': [''.join(x) for x in g]}
+
+
+RECIPES = {'spike': spike, 'bat': bat, 'plant': plant, 'lion': lion, 'heart': heart, 'projectile': projectile,
+    'smallSpider': generic('smallSpider', {'A': ('c', None)}),
+    'webShot': generic('webShot'),
+    'slimeSpider': generic('slimeSpider', {'d': ('g', 'b')}),
+    'shotgun': generic('shotgun', {'M': ('L', 'm'), 'W': ('V', 'D')}),
+    'axe': generic('axe', {'M': ('L', 'm'), 'W': ('V', 'D')}),
+    'hat': generic('hat', {'S': ('T', 's'), 'R': (None, 'r')}),
+    'frost': generic('frost'),
+    'chakraVeins': chakra,
+}
 
 PALETTES = {
     'spike': "{ k: C.outline, J: 0x2e3a3f, j: C.metalDark, i: C.metal, I: C.metalLight }",
@@ -158,6 +197,9 @@ PALETTES = {
     'lion': "{ k: C.outline, b: C.lionFur, d: C.lionShade, B: C.lionLight, e: C.outline, n: C.lionNose, w: C.white, q: C.lionMouth }",
     'heart': "{ k: C.outline, x: C.heartDark, X: C.heart, Y: 0xff8095, w: C.white }",
     'projectile': "{ g: C.slimeDark, G: C.slime, L: C.slimeLight, w: C.white }",
+    'shotgun': "{ ...base.palette, m: C.metalDark, V: 0xb87a44 }",
+    'axe': "{ ...base.palette, V: 0xb87a44 }",
+    'hat': "{ ...base.palette, T: 0xfbe6a0 }",
 }
 
 
@@ -167,7 +209,7 @@ def emit(key, frames, note=''):
             f"// Стартову сітку дав docs/art-upscale/gen_hd.py (Scale2x + світло/тінь){note}; правити можна прямо тут.\n"
             f"// key, w, h і анімації беруться зі старого файлу — хітбокси й кадри ті самі.\n"
             f"import {{ C }} from '../palette.js';\nimport base from '../sprites/{key}.js';\n\n"
-            f"export default {{\n  ...base,\n  cell: 2,\n  palette: {PALETTES[key]},\n  frames: {{\n{body}  }},\n}};\n")
+            f"export default {{\n  ...base,\n  cell: 2,\n  palette: {PALETTES.get(key, 'base.palette')},\n  frames: {{\n{body}  }},\n}};\n")
 
 
 if __name__ == '__main__':

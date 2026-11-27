@@ -12,5 +12,14 @@ import lion from './lion.js';
 import heart from './heart.js';
 import heartArmor from './heartArmor.js';
 import projectile from './projectile.js';
+import spider from './spider.js';
+import smallSpider from './smallSpider.js';
+import webShot from './webShot.js';
+import slimeSpider from './slimeSpider.js';
+import shotgun from './shotgun.js';
+import axe from './axe.js';
+import hat from './hat.js';
+import frost from './frost.js';
+import chakraVeins from './chakraVeins.js';
 
-export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile];
+export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile, spider, smallSpider, webShot, slimeSpider, shotgun, axe, hat, frost, chakraVeins];
