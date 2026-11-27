@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { afterHell, biomeIndex, bossHp, enemyHp, enhanced, firstSegment, hellSegment, loopMul, nextSegment, runStage } from '../src/systems/Cycle.js';
+import { biomeIndex, bossHp, enemyHp, enhanced, firstSegment, hellSegment, loopMul, nextSegment, runStage } from '../src/systems/Cycle.js';
 
 const B = BALANCE.boss;
 
@@ -20,8 +20,9 @@ describe('коло біомів', () => {
     expect(sP).toMatchObject({ biome: 'grass', boss: null, atSec: Infinity, loop: 0, portalAtSec: 1000 + BALANCE.portal.afterSec });
     expect(runStage(1e6, sP, 1000)).toBe('after'); // без боса бою немає
     const sH = hellSegment(sP, 1010);
-    expect(sH).toMatchObject({ biome: 'hell', boss: null, loop: 0, startSec: 1010, endSec: 1010 + BALANCE.hell.durationSec });
-    const s3 = afterHell(sH, 1190);
+    expect(sH).toMatchObject({ biome: 'hell', boss: 'plaksiy', atSec: 1010 + BALANCE.plaksiy.afterSec, loop: 0, startSec: 1010 });
+    expect(runStage(1010 + BALANCE.plaksiy.afterSec, sH, 1010)).toBe('fight');
+    const s3 = nextSegment(sH, 1190); // Плаксій загинув — печера наступного кола
     expect(s3).toMatchObject({ biome: 'cave', boss: 'spider', atSec: 1190 + B.atSec, loop: 1, startSec: 1190 });
     expect(nextSegment(s3, 1100)).toMatchObject({ boss: 'bear', loop: 1 });
   });
@@ -36,7 +37,8 @@ describe('коло біомів', () => {
     expect(firstSegment('kazan')).toMatchObject({ biome: 'lava', boss: 'kazan', atSec: BALANCE.kazan.debugAtSec });
     expect(firstSegment('grass')).toMatchObject({ biome: 'grass', boss: null });
     expect(firstSegment('zombie')).toMatchObject({ biome: 'grass', boss: 'zombie', atSec: BALANCE.zombie.debugAtSec });
-    expect(firstSegment('hell')).toMatchObject({ biome: 'hell', boss: null, endSec: Infinity });
+    expect(firstSegment('hell')).toMatchObject({ biome: 'hell', boss: null, atSec: Infinity });
+    expect(firstSegment('plaksiy')).toMatchObject({ biome: 'hell', boss: 'plaksiy', atSec: BALANCE.plaksiy.debugAtSec });
     expect(firstSegment('portal')).toMatchObject({ biome: 'grass', boss: null, portalAtSec: BALANCE.portal.afterSec });
   });
 

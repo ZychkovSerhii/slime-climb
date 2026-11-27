@@ -1,6 +1,6 @@
 import { BALANCE } from '../config/balance.js';
-import { afterHell, hellSegment } from '../systems/Cycle.js';
-import { hellEnded, portalDue } from '../systems/Hell.js';
+import { hellSegment } from '../systems/Cycle.js';
+import { portalDue } from '../systems/Hell.js';
 import { sfx } from '../systems/Audio.js';
 import { animKey } from '../art/sprites/index.js';
 import Portal from '../entities/Portal.js';
@@ -9,7 +9,7 @@ const P = BALANCE.portal;
 const BURN = BALANCE.hell.burn;
 
 /**
- * Біом 6 (scene.hell): портал після Мерця-Велетня, вхід у пекло, вихід з пекла (PR 1 — за durationSec, без боса)
+ * Біом 6 (scene.hell): портал після Мерця-Велетня, вхід у пекло (наприкінці — Плаксій, ним править BossDirector)
  * і підпал слизака (лава й вогняні кулі: лише вигляд — полум'я на слизаку і червоний спалах екрана).
  * Стан кола (seg, loop, killedAtSec) лишається в сцені; зміну біому робить BossDirector.step (seg.biome ≠ scene.biome).
  * Від сцени бере: seg, loop, killedAtSec, elapsedSec, player, dead, paused, scrollingGroups, physics, add, tweens,
@@ -27,7 +27,7 @@ export default class HellDirector {
     scene.physics.add.overlap(scene.player, this.portals, () => this.enter());
   }
 
-  /** Щокадру (після BossDirector.step): портал, вихід з пекла, полум'я на слизаку. */
+  /** Щокадру (після BossDirector.step): портал і полум'я на слизаку. */
   step() {
     const scene = this.scene;
     const t = scene.elapsedSec;
@@ -36,7 +36,6 @@ export default class HellDirector {
       this.goneAtSec = t;
     }
     if (portalDue(scene.seg, t, { alive: !!this.portal, goneAtSec: this.goneAtSec })) this.spawnPortal();
-    if (hellEnded(scene.seg, t)) this.leave();
     this.stepFlame();
   }
 
@@ -63,15 +62,6 @@ export default class HellDirector {
     scene.killedAtSec = scene.elapsedSec; // тиша calmSec, як після боса: перші секунди пекла без лави й ворогів
     // спалах сліпить — коротка невразливість, щоб не отримати удар наосліп
     scene.health = { ...scene.health, invulnerableUntil: Math.max(scene.health.invulnerableUntil, scene.nowMs + P.flashMs) };
-  }
-
-  /** PR 1: пекло скінчилось — печера наступного кола; тиша й плавне повернення ворогів, як після боса. */
-  leave() {
-    const scene = this.scene;
-    scene.seg = afterHell(scene.seg, scene.elapsedSec);
-    scene.loop = scene.seg.loop;
-    scene.killedAtSec = scene.elapsedSec;
-    scene.events.emit('hud:banner', { text: `Пекло позаду · Коло ${scene.loop + 1}`, ms: 2200 });
   }
 
   /** Підпал: полум'я на слизаку burnMs і червоний спалах екрана (знімає життя сам удар, тут лише вигляд). */

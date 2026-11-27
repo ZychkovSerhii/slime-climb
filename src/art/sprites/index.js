@@ -104,6 +104,8 @@ import fireSpirit from './fireSpirit.js';
 import hellBall from './hellBall.js';
 import playerFlame from './playerFlame.js';
 import portal from './portal.js';
+import plaksiy from './plaksiy.js'; // бос 6, генератор — docs/art-upscale/mobs/plaksiy.py
+import stalactite from './stalactite.js';
 
 export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog,
   wallIce, icicle, elf, candy, bear, penguin, santa, gift, snowflake,
@@ -115,7 +117,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   orbitShuriken, snowball, lionBamboo, lavaBall,
   staffFire, staffBolt, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
-  wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal];
+  wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;

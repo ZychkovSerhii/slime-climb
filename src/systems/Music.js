@@ -170,6 +170,16 @@ export const TRACKS = {
       { wave: 'noise', vol: 0.035, pattern: 'x - - - x - - - x - - - x - x x' },
     ],
   },
+  // Плаксій (бос 6): плаксиве «у-у-у» вниз і різкий вереск наприкінці
+  introPlaksiy: {
+    bpm: 104,
+    loop: false,
+    voices: [
+      { wave: 'triangle', vol: 0.1, pattern: 'D3 . . . D3 . . . C#3 . . . C3 . . .' },
+      { wave: 'square', vol: 0.05, pattern: 'A5 . G5 . F5 . . . E5 . D5 . . . D6 .' },
+      { wave: 'noise', vol: 0.03, pattern: 'x - - - - - x - x - - - - - x x' },
+    ],
+  },
   // Коля: в'язке «буль-буль» униз і важкий бас
   introKolya: {
     bpm: 120,
@@ -185,8 +195,8 @@ export const TRACKS = {
 };
 
 const BIOME_MUSIC = { cave: 'cave', winter: 'winter', bamboo: 'bamboo', lava: 'lava', grass: 'grass', hell: 'hell' };
-const BOSS_MUSIC = { spider: 'bossSpider', bear: 'bossBear', shkodko: 'bossShkodko', kolya: 'bossKolya', kazan: 'bossKazan', zombie: 'bossZombie' };
-const RAGE_MUSIC = { spider: 'rageSpider', shkodko: 'rageShkodko', kolya: 'rageKolya', kazan: 'rageKazan', zombie: 'rageZombie' };
+const BOSS_MUSIC = { spider: 'bossSpider', bear: 'bossBear', shkodko: 'bossShkodko', kolya: 'bossKolya', kazan: 'bossKazan', zombie: 'bossZombie', plaksiy: 'bossPlaksiy' };
+const RAGE_MUSIC = { spider: 'rageSpider', shkodko: 'rageShkodko', kolya: 'rageKolya', kazan: 'rageKazan', zombie: 'rageZombie', plaksiy: 'ragePlaksiy' };
 
 /** Трек біому (невідомий біом — печера). */
 export function biomeMusic(biome) {

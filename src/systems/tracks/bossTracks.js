@@ -125,6 +125,30 @@ const bossZombie = {
   ],
 };
 
+// ---- Плаксій (бос 6, пекло): ре мінор, плаксива мелодія з півтонами вниз, рваний ритм 104 bpm
+const bossPlaksiy = {
+  bpm: 104,
+  loop: true,
+  voices: [
+    { wave: 'triangle', vol: 0.1, pattern: follow(prog('Dm Dm Bb A Dm Gm A A', 2), '0 . . 0 . . 0 . 0 . 2 . 1 . . .') },
+    {
+      wave: 'square',
+      vol: 0.045,
+      pattern: mel(
+        'A4 . . . G#4 . . . G4 . . . F4 . E4 .',
+        'D4 . . . . . . . F4 . . . A4 . . .',
+        'Bb4 . . . A4 . . . G4 . . . F4 . . .',
+        'E4 . . . C#5 . . . E5 . . . - - - -',
+        'D5 . . . C#5 . . . C5 . . . A4 . . .',
+        'Bb4 . . . D5 . . . G5 . . . F5 . E5 .',
+        'E5 . . . D5 . . . C#5 . . . E4 . . .',
+        'A4 . . . . . . . C#5 . . . E5 . . .',
+      ),
+    },
+    { wave: 'noise', vol: 0.035, pattern: times('k - - k x - - - k - k - x - h h', 8) },
+  ],
+};
+
 /** Лють: та сама тема на 30% швидше (на слух — «бос розлютився», а не інша пісня). */
 export const RAGE_BPM_MUL = 1.3;
 const rageOf = (t) => ({ ...t, bpm: Math.round(t.bpm * RAGE_BPM_MUL) });
@@ -139,4 +163,6 @@ export const BOSS_TRACKS = {
   rageKazan: rageOf(bossKazan),
   bossZombie,
   rageZombie: rageOf(bossZombie),
+  bossPlaksiy,
+  ragePlaksiy: rageOf(bossPlaksiy),
 };

@@ -10,7 +10,7 @@ import { SHKODKO_LOOT_IDS } from './ShkodkoLoot.js';
 import { KOLYA_LOOT_IDS } from './KolyaLoot.js';
 import { KAZAN_LOOT_IDS } from './KazanLoot.js';
 import { ENEMIES } from './CodexEnemies.js';
-import { HELL_HAZARDS, hellBiome } from './CodexHell.js';
+import { HELL_HAZARDS, hellBiome, plaksiyBoss } from './CodexHell.js';
 
 export const CATEGORIES = [
   { id: 'character', name: 'Персонаж' },
@@ -492,6 +492,7 @@ function bosses() {
       ],
     }),
     zombieBoss(cycleFact), // біом 5
+    entry(plaksiyBoss(cycleFact)), // біом 6 — systems/CodexHell.js
   ];
 }
 

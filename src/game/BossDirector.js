@@ -16,11 +16,12 @@ import KolyaBoss from '../entities/KolyaBoss.js';
 import BearBoss from '../entities/BearBoss.js';
 import KazanBoss from '../entities/KazanBoss.js';
 import ZombieBoss from '../entities/ZombieBoss.js';
+import PlaksiyBoss from '../entities/PlaksiyBoss.js';
 import { rand } from '../systems/Rng.js';
 
 
 // Боси (етап 9 — третій): тип у події 'enemy:killed' → ключ відрізка, ім'я, клас, трофеї
-export const BOSS_OF_KILL = { boss: 'spider', shkodko: 'shkodko', kolya: 'kolya', bear: 'bear', kazan: 'kazan', zombie: 'zombie' };
+export const BOSS_OF_KILL = { boss: 'spider', shkodko: 'shkodko', kolya: 'kolya', bear: 'bear', kazan: 'kazan', zombie: 'zombie', plaksiy: 'plaksiy' };
 const BOSSES = {
   spider: { name: BALANCE.boss.name, make: (s) => new SpiderBoss(s), loot: (relics) => rollLoot(relics, rand) },
   shkodko: { name: BALANCE.shkodko.name, make: (s) => new ShkodkoBoss(s), loot: (relics) => rollLoot(relics, rand, SHKODKO_LOOT_IDS, BALANCE.shkodkoLoot.offer) },
@@ -30,6 +31,8 @@ const BOSSES = {
   kazan: { name: BALANCE.kazan.name, make: (s) => new KazanBoss(s), loot: (relics) => rollLoot(relics, rand, KAZAN_LOOT_IDS, BALANCE.kazanLoot.offer) }, // етап 11
   // біом 5: без трофеїв (не просились) — як ведмідь
   zombie: { name: BALANCE.zombie.name, make: (s) => new ZombieBoss(s), loot: null },
+  // біом 6: без трофеїв (рішення користувача 2026-11-28) — лише Шаги й очки
+  plaksiy: { name: BALANCE.plaksiy.name, make: (s) => new PlaksiyBoss(s), loot: null },
 };
 
 /**

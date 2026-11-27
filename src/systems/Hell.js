@@ -1,4 +1,4 @@
-// Біом 6 «Пекло» і портал (PR 1): свинорил-мрець, вогняний дух, лава, що пульсує, підпал. Чисті функції без Phaser.
+// Біом 6 «Пекло» і портал: свинорил-мрець, вогняний дух, лава, що пульсує, підпал. Чисті функції без Phaser.
 // Дизайн — docs/superpowers/specs/2026-11-27-hell-design.md.
 import { BALANCE } from '../config/balance.js';
 
@@ -53,9 +53,4 @@ export function lavaPulse(tMs, phase = 0) {
 export function portalDue(seg, tSec, { alive, goneAtSec = null }) {
   if (seg?.portalAtSec === undefined || alive || tSec < seg.portalAtSec) return false;
   return goneAtSec === null || tSec >= goneAtSec + P.againSec;
-}
-
-/** Пекло скінчилось (PR 1: без боса — за durationSec після входу; ?hell=1 — ніколи). */
-export function hellEnded(seg, tSec) {
-  return seg?.biome === 'hell' && Number.isFinite(seg.endSec) && tSec >= seg.endSec;
 }
