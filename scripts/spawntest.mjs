@@ -102,15 +102,15 @@ const SCENARIOS = {
       sp.spawnPenguins();
       if (count('Penguin') !== 1) bad.push(`одразу пінгвінів ${count('Penguin')}, чекали 1`);
       if (!(await until(() => count('Penguin') === 2, 3000))) bad.push(`пари немає: пінгвінів ${count('Penguin')}`);
-      const random = Math.random;
-      Math.random = () => 0; // Санта — шанс; тут потрібна сама гілка
+      const { overrideRand } = await import('/src/systems/Rng.js'); // гра бере rand() із seed, не Math.random
+      overrideRand(() => 0); // Санта — шанс; тут потрібна сама гілка
       sp.santaState = { nextCheckAt: 0 };
       sp.giftState = { nextAt: 0 };
       const gifts0 = scene.pickups.getChildren().length;
       try {
         sp.spawnWinterExtras();
       } finally {
-        Math.random = random;
+        overrideRand(null);
       }
       if (!names.includes('Santa')) bad.push('Санта не з\'явився');
       if (scene.pickups.getChildren().length !== gifts0 + 1) bad.push('подарунок не з\'явився');

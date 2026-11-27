@@ -1,0 +1,81 @@
+# Нічний прогін бота балансу (2026-11-27): справжня гра в headless Chromium, реальна смерть,
+# пресети «Складності» × скіл × картки × seed. Запуск лише вручну: Actions → Balance → Run workflow
+# (розкладу немає — не палити ніч на незмінному коді). Звіт — артефакт balance-<номер> (summary.md, results.jsonl).
+# Подробиці — docs/balance-bot.md.
+name: Balance
+
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: 'Seed-и: 1-60 або 1,5,9'
+        default: '1-60'
+      skills:
+        description: 'Скіл бота: pro, mid, noob через кому'
+        default: 'mid,noob'
+      picks:
+        description: 'Картки: meta, random, weapon:<id> через кому'
+        default: 'meta,random'
+      workers:
+        description: 'Паралельних браузерів (більше — нижчий fps)'
+        default: '2'
+      hours:
+        description: 'Бюджет годин (нові забіги не стартують після нього; job — до 5 год 45 хв, останній забіг може тривати ще до 45 хв)'
+        default: '4.5'
+      max_seconds:
+        description: 'Ліміт часу гри на забіг, с'
+        default: '900'
+      variants:
+        description: 'JSON-файл варіантів у репо (порожньо — пресети Легко/Норма/Важко)'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: balance
+  cancel-in-progress: false
+
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run balance bot
+        env:
+          SEEDS: ${{ inputs.seeds }}
+          SKILLS: ${{ inputs.skills }}
+          PICKS: ${{ inputs.picks }}
+          WORKERS: ${{ inputs.workers }}
+          HOURS: ${{ inputs.hours }}
+          MAX_SECONDS: ${{ inputs.max_seconds }}
+          VARIANTS: ${{ inputs.variants }}
+        run: |
+          set -- --seeds "$SEEDS" --skills "$SKILLS" --picks "$PICKS" --workers "$WORKERS" --hours "$HOURS" --max-seconds "$MAX_SECONDS" --out balance-results
+          if [ -n "$VARIANTS" ]; then set -- "$@" --variants "$VARIANTS"; fi
+          npm run balance -- "$@"
+
+      - name: Report to summary
+        if: always()
+        run: |
+          if [ -f balance-results/summary.md ]; then cat balance-results/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-${{ github.run_number }}
+          path: balance-results/
+          retention-days: 14

@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import Enemy from './Enemy.js';
 import { animKey } from '../art/sprites/index.js';
+import { fxInt } from '../systems/Rng.js';
 
 const CFG = BALANCE.enemies.penguin;
 const WARN_TINT = 0xfff07a;
@@ -20,7 +21,7 @@ export default class Penguin extends Enemy {
     this.setBaseHp(hp);
     this.scrollsWithWorld = false;
     this.dir = new Phaser.Math.Vector2(0, 1);
-    this.play({ key: animKey('penguin', 'slide'), startFrame: Phaser.Math.Between(0, 1) });
+    this.play({ key: animKey('penguin', 'slide'), startFrame: fxInt(0, 1) });
     this.placeAt(side);
   }
 

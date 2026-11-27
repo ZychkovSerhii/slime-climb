@@ -6,7 +6,7 @@ import { sfx } from '../systems/Audio.js';
 import { animKey } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
 import BearAura from './BearAura.js';
-import { rand } from '../systems/Rng.js';
+import { rand, randFloat } from '../systems/Rng.js';
 
 const BB = BALANCE.bearBoss;
 const J = BB.jump;
@@ -184,7 +184,7 @@ export default class BearBoss extends Enemy {
     // після серії — на стіні гравця (над ним, у досяжності сокири) або на протилежній
     const ps = this.scene.player.side;
     const side = more ? reenterSide(this.exitX, width) : rand() < BB.sameWallChance ? ps : otherSide(ps);
-    this.placeOnWall(side, Phaser.Math.FloatBetween(z.minY, z.maxY));
+    this.placeOnWall(side, randFloat(z.minY, z.maxY));
     this.setVisible(true);
     this.body.enable = true;
     if (more) this.warn();

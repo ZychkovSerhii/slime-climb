@@ -4,6 +4,7 @@ import { sfx } from '../systems/Audio.js';
 import Enemy from './Enemy.js';
 import Candy from './Candy.js';
 import { animKey } from '../art/sprites/index.js';
+import { fxInt, randFloat } from '../systems/Rng.js';
 
 const CFG = BALANCE.enemies.elf;
 const WINDUP_TINT = 0xfff07a;
@@ -18,14 +19,14 @@ export default class Elf extends Enemy {
     const { width } = scene.scale;
     const tex = scene.textures.getFrame('elf');
     const minX = BALANCE.wallWidth + (tex.width * CFG.scale) / 2;
-    super(scene, Phaser.Math.FloatBetween(minX, width - minX), (-tex.height * CFG.scale) / 2, 'elf', 'elf');
+    super(scene, randFloat(minX, width - minX), (-tex.height * CFG.scale) / 2, 'elf', 'elf');
     this.setScale(CFG.scale); // етап 10: ельф ×1,4, хітбокс росте разом зі спрайтом
     this.scrollsWithWorld = false;
     this.homing = true;
     this.dir = new Phaser.Math.Vector2(0, 1);
     this.nextThrowAt = null;
     this.windupAt = null;
-    this.play({ key: animKey('elf', 'run'), startFrame: Phaser.Math.Between(0, 1) });
+    this.play({ key: animKey('elf', 'run'), startFrame: fxInt(0, 1) });
   }
 
   onWrapped() {

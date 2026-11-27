@@ -5,6 +5,7 @@ import { sfx } from '../systems/Audio.js';
 import { animKey } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
 import SlimeSpit from './SlimeSpit.js';
+import { fxInt } from '../systems/Rng.js';
 
 const BITER = BALANCE.enemies.slugBiter;
 const SPITTER = BALANCE.enemies.slugSpitter;
@@ -24,7 +25,7 @@ export default class Slug extends Enemy {
     this.scrollsWithWorld = false;
     this.nextSpitAt = scene.nowMs + SPITTER.firstSpitMs;
     this.windup = false;
-    this.play({ key: animKey('slug', kind), startFrame: Phaser.Math.Between(0, 1) });
+    this.play({ key: animKey('slug', kind), startFrame: fxInt(0, 1) });
   }
 
   preUpdate(time, delta) {
