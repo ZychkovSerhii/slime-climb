@@ -110,6 +110,7 @@ export async function installBot(opts = {}) {
   // переслідувачів (кажан, павучок) здалеку збиває автострільба — як і людина, бот зважає на них лише поблизу
   const CHASERS = new Set(['bat', 'smallSpider']);
   const CHASER_RANGE = 250;
+  const BALANCE_FALL = 950; // BALANCE.plaksiy.scream.fallSpeed (бот не імпортує баланс)
   function threats() {
     const p = s.player;
     // бомба Шкодька, що лежить, — небезпека розміром з радіус вибуху (стоїть і їде зі світом)
@@ -142,6 +143,15 @@ export async function installBot(opts = {}) {
       if (e.active && e.type === 'zombie' && e.strike) {
         const z = e.strike.zone;
         virt.push({ x: z.x + z.w / 2, y: z.y + z.h / 2, displayWidth: z.w, displayHeight: z.h, active: true, type: 'hand', scrollsWithWorld: false, from: (e.strike.hitAt - now) / 1000 - 0.05, to: (e.strike.hitAt + 300 - now) / 1000 });
+      }
+      // біом 6: попередження каменя Плаксія — стіна небезпечна від приблизного удару каменя до його проходу
+      if (e.active && e.type === 'plaksiy' && e.stones) {
+        for (const st of [...e.stones.left, ...e.stones.right]) {
+          if (!st.warning) continue;
+          const side = st.x < W / 2 ? 'left' : 'right';
+          const hit = (st.dropAt - now) / 1000 + (s.player.baseY + 40) / BALANCE_FALL;
+          virt.push({ x: s.player.wallX(side), y: s.player.baseY, displayWidth: 20, displayHeight: 140, active: true, type: 'stone', scrollsWithWorld: false, from: hit - 0.2, to: hit + 0.15 });
+        }
       }
       if (e.active && e.puffball && e.fuseAt != null) virt.push({ x: e.x, y: e.y, displayWidth: 240, displayHeight: 240, active: true, type: 'puffBlast', scrollsWithWorld: false });
     }
@@ -267,6 +277,7 @@ export async function installBot(opts = {}) {
     if (e.type === 'bear') report.bearKilled = +s.elapsedSec.toFixed(1);
     if (e.type === 'kazan') report.kazanKilled = +s.elapsedSec.toFixed(1);
     if (e.type === 'zombie') report.zombieKilled = +s.elapsedSec.toFixed(1);
+    if (e.type === 'plaksiy') report.plaksiyKilled = +s.elapsedSec.toFixed(1);
     const bossId = BOSS_OF[e.type] ?? e.type;
     if (report.bosses[bossId]) report.bosses[bossId].killedT ??= +s.elapsedSec.toFixed(1);
     report.kills = report.kills || {};
