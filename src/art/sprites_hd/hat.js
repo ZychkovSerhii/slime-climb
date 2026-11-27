@@ -1,6 +1,5 @@
-// HD-hat (апскейл ×2, docs/art-upscale/PLAN.md, етап 1): сітка вдвічі детальніша, cell 2, те саме полотно.
-// Стартову сітку дав docs/art-upscale/gen_hd.py (Scale2x + світло/тінь); правити можна прямо тут.
-// key, w, h і анімації беруться зі старого файлу — хітбокси й кадри ті самі.
+// HD-hat (етап 1c, перемальований з нуля): cell 2, те саме полотно. Генератор — docs/art-upscale/mobs/items.py;
+// правити можна й тут. key, w, h, анімації — зі старого файлу.
 import { C } from '../palette.js';
 import base from '../sprites/hat.js';
 
@@ -11,17 +10,17 @@ export default {
   frames: {
     hat: [
       '.......kkkkkk.......',
-      '.....kkkkkkkkkk.....',
-      '.....kkTssTTskk.....',
-      '....kkTSsssSSskk....',
-      '....kkTSSsssSskk....',
-      '...kkkTSSSssSskkk...',
-      '...kkRRRrrRRRRrkk...',
-      '.kkkRRRRrrRRRRRrkkk.',
-      'kkTTSSssSSSSssSSTskk',
-      'kksssssssssssssssskk',
-      '.kkkkkkkkkkkkkkkkkk.',
-      '...kkkkkkkkkkkkkk...',
+      '......kTTSSsSk......',
+      '.....kTTTSsSSsk.....',
+      '...kkkSSSsSSSskkk...',
+      '.kkTTRRRRRRRrrrSSkk.',
+      'kSSTSSSSSSSSSSSssssk',
+      '.kkksssssssssssskkk.',
+      '....kkkkkkkkkkkk....',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
     ],
   },
 };

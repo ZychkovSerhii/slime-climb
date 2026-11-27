@@ -1,6 +1,5 @@
-// HD-heart (апскейл ×2, docs/art-upscale/PLAN.md, етап 1): сітка вдвічі детальніша, cell 2, те саме полотно.
-// Стартову сітку дав docs/art-upscale/gen_hd.py (Scale2x + світло/тінь); правити можна прямо тут.
-// key, w, h і анімації беруться зі старого файлу — хітбокси й кадри ті самі.
+// HD-heart (етап 1c, перемальований з нуля): cell 2, те саме полотно. Генератор — docs/art-upscale/mobs/items.py;
+// правити можна й тут. key, w, h, анімації — зі старого файлу.
 import { C } from '../palette.js';
 import base from '../sprites/heart.js';
 
@@ -10,20 +9,20 @@ export default {
   palette: { k: C.outline, x: C.heartDark, X: C.heart, Y: 0xff8095, w: C.white },
   frames: {
     heart: [
-      '.kYYYxkkkkYYYxk.',
-      'kYXXXXxkkYXXXXxk',
-      'YXwYXXXYYXXXXXXx',
-      'YXYXXXXXXXXXXXXx',
-      'YXXXXXXXXXXXXXXx',
-      'xXXXXXXXXXXXXxxx',
-      'kxxXXXXXXXXXXxxk',
-      '.kkYXXXXXXXxxkk.',
-      '.kkxxXXXXXXxxkk.',
-      '...kkYXXXxxkk...',
-      '...kkxxXXxxkk...',
-      '.....kkxxkk.....',
-      '.....kkkkkk.....',
+      '...kkk....kkk...',
+      '..kXXXkkkkXxxk..',
+      '.kXXYYXXXXXXxxk.',
+      'kXXwwYXXXXXXxxxk',
+      'kXXwYYYXXXXXxxxk',
+      'kXXYYYXXXXXXxxxk',
+      '.kXXXXXXXXXXxxk.',
+      '.kXXXXXXXXXxxxk.',
+      '..kkXXXXXXXxkk..',
+      '....kXXXXXxk....',
+      '.....kXXxxk.....',
+      '......kxxk......',
       '.......kk.......',
+      '................',
     ],
   },
 };
