@@ -5,6 +5,7 @@ import { squareBlastHits } from '../systems/Bamboo.js';
 import { sfx } from '../systems/Audio.js';
 import { animKey } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
+import { fxInt, randFloat } from '../systems/Rng.js';
 
 const CFG = BALANCE.enemies.lantern;
 const BLAST_COLOR = 0xffb347;
@@ -19,12 +20,12 @@ export default class Lantern extends Enemy {
     const { width } = scene.scale;
     const tex = scene.textures.getFrame('lantern');
     const minX = BALANCE.wallWidth + tex.width / 2;
-    super(scene, Phaser.Math.FloatBetween(minX, width - minX), -tex.height / 2, 'lantern', 'lantern');
+    super(scene, randFloat(minX, width - minX), -tex.height / 2, 'lantern', 'lantern');
     this.scrollsWithWorld = false;
     this.armedAt = null;
     // посилений (коло 1+, етап 10): вибух ×radiusMul ширший
     this.radius = CFG.radiusPx * (this.trait?.radiusMul ?? 1); // читає й бот-плейтест
-    this.play({ key: animKey('lantern', 'glow'), startFrame: Phaser.Math.Between(0, 1) });
+    this.play({ key: animKey('lantern', 'glow'), startFrame: fxInt(0, 1) });
   }
 
   preUpdate(time, delta) {

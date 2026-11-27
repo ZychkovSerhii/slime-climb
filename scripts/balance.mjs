@@ -12,7 +12,7 @@ import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { PRESETS } from '../src/systems/Tuning.js';
 import { installBot } from './bot/installBot.js';
-import { isExternal } from './bot/net.js';
+import { isExternal, withTimeout } from './bot/net.js';
 import { renderMarkdown, summarize } from './bot/summarize.js';
 
 const opt = (name, def) => {
@@ -79,19 +79,19 @@ async function runOne(job) {
     await page.waitForTimeout(800);
     await page.mouse.click(180, 320); // меню → гра
     await page.waitForTimeout(500);
-    await page.evaluate(installBot, { mortal: true, skill: job.skill, picks: job.picks, botSeed: job.seed * 7919 + 13 });
+    await withTimeout(page.evaluate(installBot, { mortal: true, skill: job.skill, picks: job.picks, botSeed: job.seed * 7919 + 13 }), 30000, 'installBot');
     const wallLimit = Date.now() + MAX_SEC * 3 * 1000; // запасний ліміт реального часу, якщо гра майже стоїть
     for (;;) {
       await page.waitForTimeout(5000);
-      const st = await page.evaluate(() => {
+      const st = await withTimeout(page.evaluate(() => {
         const s = window.game.scene.getScene('Game');
         return { result: window.__report.result, t: s.elapsedSec ?? -1, active: window.game.scene.isActive('Game'), fps: window.game.loop.actualFps, picks: window.__report.picks, bosses: window.__report.bosses, maxLevel: window.__report.maxLevel, steps: s.runSteps, distancePx: Math.round(s.distancePx), biome: s.biome, loop: s.loop };
-      });
+      }), 30000, 'опитування сторінки');
       if (st.active) fps.push(st.fps);
       if (st.result) { Object.assign(row, st.result); break; }
       if (errors.length || !st.active) { row.error = errors[0] ?? 'сцена Game зупинилась без смерті'; row.t = +st.t.toFixed(1); break; }
       if (st.t >= MAX_SEC || Date.now() > wallLimit) {
-        Object.assign(row, { outcome: 'timeout', t: +st.t.toFixed(1), steps: st.steps, distancePx: st.distancePx, biome: st.biome, loop: st.loop, killer: null, maxLevel: st.maxLevel, cards: st.picks, bosses: st.bosses });
+        Object.assign(row, { outcome: st.t >= MAX_SEC ? 'timeout' : 'stalled', t: +st.t.toFixed(1), steps: st.steps, distancePx: st.distancePx, biome: st.biome, loop: st.loop, killer: null, maxLevel: st.maxLevel, cards: st.picks, bosses: st.bosses });
         break;
       }
     }
@@ -100,7 +100,7 @@ async function runOne(job) {
   }
   row.fps = fps.length ? Math.round(fps.reduce((a, b) => a + b, 0) / fps.length) : null;
   row.blocked = blocked;
-  await ctx.close().catch(() => {});
+  await withTimeout(ctx.close(), 30000, 'закриття сторінки').catch(() => {});
   return row;
 }
 

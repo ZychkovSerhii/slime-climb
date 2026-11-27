@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import Enemy from './Enemy.js';
 import { animKey } from '../art/sprites/index.js';
+import { fxInt, randFloat } from '../systems/Rng.js';
 
 const CFG = BALANCE.enemies.bat;
 const WINTER_TINT = 0xb8dcff; // «Зимова летюча миша» (етап 10): той самий спрайт, холодний відтінок
@@ -20,7 +21,7 @@ export default class Bat extends Enemy {
     const key = BALANCE[biome]?.bat?.sprite ?? 'bat';
     const tex = scene.textures.getFrame(key);
     const minX = BALANCE.wallWidth + tex.width / 2;
-    super(scene, x ?? Phaser.Math.FloatBetween(minX, width - minX), y ?? -tex.height / 2, key, 'bat');
+    super(scene, x ?? randFloat(minX, width - minX), y ?? -tex.height / 2, key, 'bat');
     this.scrollsWithWorld = false;
     const cfg = BALANCE[biome]?.bat;
     this.winterMul = cfg?.speedMul ?? 1;
@@ -30,7 +31,7 @@ export default class Bat extends Enemy {
     if (biome === 'winter' && !this.trait) this.setBaseTint(WINTER_TINT);
     this.dive = null; // { hoverUntil, vx, vy } — пікірування посиленого
     // різний стартовий кадр — зграя не махає крилами синхронно
-    this.play({ key: animKey(key, 'fly'), startFrame: Phaser.Math.Between(0, 1) });
+    this.play({ key: animKey(key, 'fly'), startFrame: fxInt(0, 1) });
   }
 
   preUpdate(time, delta) {

@@ -41,3 +41,11 @@ export function pickCard(cards, strategy, r, pending = null) {
   }
   return META.find((c) => cards.includes(c)) ?? cards[0];
 }
+
+/**
+ * Безсмертя з підрахунком: скільки життів поставити ПЕРЕД ударом на amount (за замовчуванням 1),
+ * щоб він не вбив; null — удар і так не смертельний.
+ */
+export function immortalRefill(lives, amount = 1) {
+  return lives - amount <= 0 ? amount + 1 : null;
+}

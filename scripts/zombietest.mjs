@@ -76,10 +76,10 @@ async function fight() {
   }, 15000);
   if (total !== Z.summon.count) bad.push(`малих мерців ${total}, чекали ${Z.summon.count}`);
   // 4) гнила плоть: падає (шанс підкручено) і дає тимчасове серце
-  const rnd = Math.random;
-  Math.random = () => 0.01;
+  const { overrideRand } = await import('/src/systems/Rng.js'); // гра бере rand() із seed, не Math.random
+  overrideRand(() => 0.01);
   for (const m of minis()) m.takeHit(1e6, null, scene.nowMs);
-  Math.random = rnd;
+  overrideRand(null);
   const flesh = scene.pickups.getChildren().filter((p) => p.active && p.kind === 'flesh');
   if (!flesh.length) bad.push('гнила плоть не впала');
   else {
@@ -87,9 +87,9 @@ async function fight() {
     scene.collectGift(flesh[0]);
     if (!flesh[0].active) bad.push('плоть підібрано з повними життями');
     scene.health = { ...scene.health, lives: scene.maxLives - 1 };
-    Math.random = () => 0.01;
+    overrideRand(() => 0.01);
     scene.collectGift(flesh[0]);
-    Math.random = rnd;
+    overrideRand(null);
     if (flesh[0].active) bad.push('плоть не підібрано з неповними життями');
     if (!(scene.health.tempUntil > scene.nowMs)) bad.push('тимчасового серця немає');
     await wait(300);

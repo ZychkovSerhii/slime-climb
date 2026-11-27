@@ -6,6 +6,7 @@ import { sfx } from '../systems/Audio.js';
 import { animKey, frameOf } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
 import ZombieMini from './ZombieMini.js';
+import { randFloat } from '../systems/Rng.js';
 
 const Z = BALANCE.zombie;
 const ENTER_SPEED = 320;
@@ -118,7 +119,7 @@ export default class ZombieBoss extends Enemy {
       const w = summonWave(i);
       this.timers.push(scene.time.delayedCall(i * Z.summon.gapMs, () => {
         if (!this.active || scene.dead) return;
-        for (let k = 0; k < w.n; k++) scene.spawnEnemy(new ZombieMini(scene, Phaser.Math.FloatBetween(m, width - m)));
+        for (let k = 0; k < w.n; k++) scene.spawnEnemy(new ZombieMini(scene, randFloat(m, width - m)));
       }));
       if (w.last) break;
     }

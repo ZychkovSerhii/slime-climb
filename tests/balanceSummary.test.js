@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { isExternal } from '../scripts/bot/net.js';
+import { isExternal, withTimeout } from '../scripts/bot/net.js';
 import { renderMarkdown, summarize } from '../scripts/bot/summarize.js';
 
 const row = (t, extra = {}) => ({ variant: 'Норма', skill: 'mid', picks: 'meta', seed: 1, outcome: 'dead', t, distancePx: t * 100, killer: 'spike', fps: 50, bosses: {}, ...extra });
@@ -39,4 +39,17 @@ test('summarize: окремі групи за варіантом, скілом �
 test('renderMarkdown: таблиця з назвою варіанта', () => {
   const md = renderMarkdown(summarize([row(60)]));
   expect(md).toMatch(/\| Норма \|/);
+});
+
+test('withTimeout: зависле обіцяння відхиляється з міткою, швидке — проходить', async () => {
+  await expect(withTimeout(new Promise(() => {}), 20, 'evaluate')).rejects.toThrow(/evaluate.*20/);
+  await expect(withTimeout(Promise.resolve(5), 1000, 'x')).resolves.toBe(5);
+});
+
+test('summarize: stalled (годинник гри став) — окремо, не в медіанах і частках', () => {
+  const [g] = summarize([row(100), row(300), row(20, { outcome: 'stalled', bosses: { spider: { reachedT: 10, killedT: null } } })]);
+  expect(g.stalled).toBe(1);
+  expect(g.tMedian).toBe(200);
+  expect(g.bosses.spider).toBeUndefined();
+  expect(renderMarkdown([g])).toMatch(/завис/);
 });

@@ -7,3 +7,12 @@ export function isExternal(url, origin) {
     return true;
   }
 }
+
+/** Обіцяння з лімітом: зависла сторінка (swiftshader, нескінченний цикл) не тримає воркер до кінця job. */
+export function withTimeout(promise, ms, label) {
+  let timer;
+  const t = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label}: немає відповіді ${ms} мс`)), ms);
+  });
+  return Promise.race([promise, t]).finally(() => clearTimeout(timer));
+}

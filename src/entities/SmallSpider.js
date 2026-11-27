@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import Enemy from './Enemy.js';
 import { animKey } from '../art/sprites/index.js';
+import { fxInt } from '../systems/Rng.js';
 
 const CFG = BALANCE.enemies.smallSpider;
 
@@ -15,7 +16,7 @@ export default class SmallSpider extends Enemy {
     this.scrollsWithWorld = false;
     this.controlled = controlled;
     this.poisons = controlled;
-    this.play({ key: animKey('smallSpider', 'crawl'), startFrame: Phaser.Math.Between(0, 1) });
+    this.play({ key: animKey('smallSpider', 'crawl'), startFrame: fxInt(0, 1) });
   }
 
   preUpdate(time, delta) {

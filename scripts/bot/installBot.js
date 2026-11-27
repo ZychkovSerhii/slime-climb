@@ -5,7 +5,7 @@
 // З mortal після смерті заповнюється window.__report.result (див. scripts/balance.mjs).
 export async function installBot(opts = {}) {
   const { mortal = false, skill = 'pro', picks = 'meta', botSeed = 1 } = opts;
-  const { SKILLS, noticeDelay, pickCard } = await import('/scripts/bot/policy.js');
+  const { SKILLS, immortalRefill, noticeDelay, pickCard } = await import('/scripts/bot/policy.js');
   const { mulberry32 } = await import('/src/systems/Rng.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
@@ -17,12 +17,13 @@ export async function installBot(opts = {}) {
 
   // безсмертя з чесним підрахунком: справжня логіка шкоди, але життя відновлюються
   const origHurt = s.hurtPlayer.bind(s);
-  s.hurtPlayer = function () {
+  s.hurtPlayer = function (amount = 1) {
     if (this.paused || this.dead) return false;
     const before = this.health.invulnerableUntil;
-    const wouldDie = this.health.lives <= 1 && this.nowMs >= before;
-    // перед «смертельним» ударом повертаємо життя — гра йде далі, а смерть записуємо
-    if (wouldDie && !mortal) this.health = { ...this.health, lives: 2 }; // повернули 1 життя, щоб гра йшла далі
+    const refill = immortalRefill(this.health.lives, amount);
+    const wouldDie = refill !== null && this.nowMs >= before;
+    // перед «смертельним» ударом (і −3 від Пшикача) додаємо життів — гра йде далі, а смерть записуємо
+    if (wouldDie && !mortal) this.health = { ...this.health, lives: refill };
     const took = origHurt(...arguments);
     if (this.health.invulnerableUntil === before) return took; // невразливість — удару не було
     if (wouldDie) { report.deaths.push(+this.elapsedSec.toFixed(1)); report.stepsAtDeath ??= this.runSteps; }

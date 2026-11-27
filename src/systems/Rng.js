@@ -18,6 +18,7 @@ export function mulberry32(seed) {
 let seed = 0;
 let game = () => 0;
 let fx = () => 0;
+let override = null; // лише для тестових скриптів (spawntest, zombietest): підкрутити шанс
 
 /** Почати забіг з цим seed: обидва потоки з нуля. */
 export function seedRun(s) {
@@ -28,7 +29,12 @@ export function seedRun(s) {
 
 /** Геймплейний рандом (замість стандартного рандому JS). */
 export function rand() {
-  return game();
+  return override ? override() : game();
+}
+
+/** Тестові скрипти: підмінити геймплейний рандом (fn) або повернути (null). Потік гри не зсувається. */
+export function overrideRand(fn) {
+  override = fn;
 }
 
 /** Косметичний рандом — не впливає на rand(). */
@@ -48,3 +54,12 @@ export function parseSeed(search, fallback) {
 }
 
 seedRun(Date.now()); // до першого забігу (меню, тести) — як раніше, випадково
+
+/** Дробове в [lo, hi) з геймплейного потоку (замість FloatBetween Phaser — той бере стандартний рандом). */
+export const randFloat = (lo, hi) => lo + rand() * (hi - lo);
+
+/** Ціле в [lo, hi] з косметичного потоку (кадр анімації, позиція сніжинки). */
+export const fxInt = (lo, hi) => lo + Math.floor(fxRand() * (hi - lo + 1));
+
+/** Дробове в [lo, hi) з косметичного потоку. */
+export const fxFloat = (lo, hi) => lo + fxRand() * (hi - lo);

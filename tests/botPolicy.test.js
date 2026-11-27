@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { SKILLS, noticeDelay, pickCard } from '../scripts/bot/policy.js';
+import { SKILLS, immortalRefill, noticeDelay, pickCard } from '../scripts/bot/policy.js';
 
 test('pro: помічає одразу', () => {
   expect(noticeDelay(SKILLS.pro, () => 0)).toBe(0);
@@ -34,4 +34,12 @@ test('weapon:<id>: бере свою зброю або її прокачку, і
 test('вікно слота: своя зброя — ставимо в слот, чужа — «Не брати»', () => {
   expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'weapon:boomerang', Math.random, 'boomerang')).toBe('slot:0');
   expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'meta', Math.random, 'axe')).toBe('slot:keep');
+});
+
+test('безсмертя: удар, що вбив би (і −3 від Пшикача), — життів вистачає пережити', () => {
+  expect(immortalRefill(1, 1)).toBe(2);
+  expect(immortalRefill(2, 3)).toBe(4);
+  expect(immortalRefill(3, 3)).toBe(4);
+  expect(immortalRefill(3, 1)).toBeNull();
+  expect(immortalRefill(2, undefined)).toBeNull();
 });
