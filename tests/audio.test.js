@@ -35,7 +35,8 @@ describe('audio', () => {
   test('sound prefs: music and effects separately; the old shared "muted" carries over to both', () => {
     const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null) });
     expect(loadSoundPrefs(store({}))).toEqual({ music: false, sfx: false });
-    expect(loadSoundPrefs(store({ 'slime-climb:muted': '1' }))).toEqual({ music: true, sfx: true });
+    expect(loadSoundPrefs(store({ 'slime-climb:muted': '1' }))).toEqual({ music: true, sfx: false }); // 2026-11-28: ефекти завжди
+    expect(loadSoundPrefs(store({ 'slime-climb:sfxMuted': '1' }))).toEqual({ music: false, sfx: false });
     expect(loadSoundPrefs(store({ 'slime-climb:muted': '1', 'slime-climb:sfxMuted': '0' }))).toEqual({ music: true, sfx: false });
     expect(loadSoundPrefs(store({ 'slime-climb:musicMuted': '1' }))).toEqual({ music: true, sfx: false });
     expect(loadSoundPrefs(null)).toEqual({ music: false, sfx: false });
