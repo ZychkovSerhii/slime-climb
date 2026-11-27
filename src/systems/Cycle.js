@@ -1,5 +1,5 @@
 // Коло біомів (етап 6b, 9, 11, біоми 5–6): печера (павучиха) → зима (ведмідь, Шкодько) → бамбук (Коля) → лава (Казан) → трава (Мрець)
-// → портал → пекло (PR 1: без боса, durationSec) → печера наступного кола → …
+// → портал → пекло (Плаксій) → печера наступного кола → …
 // Чисті функції без Phaser. Відрізок — один біом з одним босом наприкінці.
 import { BALANCE } from '../config/balance.js';
 import { bossHpTuning, tuning } from './Tuning.js';
@@ -13,7 +13,8 @@ const B = BALANCE.boss;
  * 'bear' (?bear=1 — зима і ведмідь на bearBoss.debugAtSec, далі Шкодько),
  * 'lava' (?lava=1 — лава без боса), 'kazan' (?kazan=1 — лава і Казан на kazan.debugAtSec),
  * 'grass' (?grass=1 — трава без боса), 'zombie' (?zombie=1 — трава і Мрець-Велетень на zombie.debugAtSec),
- * 'hell' (?hell=1 — пекло без кінця), 'portal' (?portal=1 — трава, портал на portal.afterSec).
+ * 'hell' (?hell=1 — пекло без боса й без кінця), 'plaksiy' (?plaksiy=1 — пекло і Плаксій на plaksiy.debugAtSec),
+ * 'portal' (?portal=1 — трава, портал на portal.afterSec).
  * loop — з якого кола почати (?loop=N, етап 11: перевірка контуру й посилень).
  */
 export function firstSegment(start = 'cave', loop = 0) {
@@ -30,7 +31,8 @@ function firstSegmentAt(start) {
   if (start === 'kazan') return { biome: 'lava', boss: 'kazan', atSec: BALANCE.kazan.debugAtSec, loop: 0, startSec: 0 };
   if (start === 'grass') return { biome: 'grass', boss: null, atSec: Infinity, loop: 0, startSec: 0 };
   if (start === 'zombie') return { biome: 'grass', boss: 'zombie', atSec: BALANCE.zombie.debugAtSec, loop: 0, startSec: 0 };
-  if (start === 'hell') return { biome: 'hell', boss: null, atSec: Infinity, loop: 0, startSec: 0, endSec: Infinity };
+  if (start === 'hell') return { biome: 'hell', boss: null, atSec: Infinity, loop: 0, startSec: 0 };
+  if (start === 'plaksiy') return { biome: 'hell', boss: 'plaksiy', atSec: BALANCE.plaksiy.debugAtSec, loop: 0, startSec: 0 };
   if (start === 'portal') return { biome: 'grass', boss: null, atSec: Infinity, loop: 0, startSec: 0, portalAtSec: BALANCE.portal.afterSec };
   const atSec = start === 'spider' ? B.debugAtSec : B.atSec;
   return { biome: 'cave', boss: 'spider', atSec, loop: 0, startSec: 0 };
@@ -38,7 +40,7 @@ function firstSegmentAt(start) {
 
 /**
  * Відрізок після смерті боса seg.boss на секунді killSec. Після Мерця-Велетня (біом 5) — трава без боса з порталом
- * (portalAtSec); вхід — hellSegment, вихід з пекла — afterHell (нове коло).
+ * (portalAtSec); вхід — hellSegment (пекло з Плаксієм); після Плаксія — печера наступного кола (останній return).
  * Етап 10: зима ділиться на два відрізки — ведмідь (через bearBoss.afterSec після павучихи) і Шкодько
  * (через shkodko.afterSec після павучихи, але не раніше shkodkoGapSec після ведмедя). startSec — початок зими.
  */
@@ -66,14 +68,9 @@ export function nextSegment(seg, killSec) {
   return { biome: 'cave', boss: 'spider', atSec: killSec + B.atSec, loop: seg.loop + 1, startSec: killSec };
 }
 
-/** Гравець увійшов у портал на секунді tSec: пекло. PR 1 (без Плаксія) — кінець на endSec, далі afterHell. */
+/** Гравець увійшов у портал на секунді tSec: пекло, через plaksiy.afterSec — бос Плаксій. */
 export function hellSegment(seg, tSec) {
-  return { biome: 'hell', boss: null, atSec: Infinity, loop: seg.loop, startSec: tSec, endSec: tSec + BALANCE.hell.durationSec };
-}
-
-/** Пекло скінчилось на tSec: печера наступного кола (як після боса — тиша й плавний спавн рахує сцена). */
-export function afterHell(seg, tSec) {
-  return { biome: 'cave', boss: 'spider', atSec: tSec + B.atSec, loop: seg.loop + 1, startSec: tSec };
+  return { biome: 'hell', boss: 'plaksiy', atSec: tSec + BALANCE.plaksiy.afterSec, loop: seg.loop, startSec: tSec };
 }
 
 /**

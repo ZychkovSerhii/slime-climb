@@ -62,7 +62,7 @@ test('search is case-insensitive and by name', () => {
 test('category filter', () => {
   const r = queryCodex(all, { category: 'boss' });
   expect(r.every((e) => e.category === 'boss')).toBe(true);
-  expect(r.length).toBe(6);
+  expect(r.length).toBe(7); // + Плаксій (біом 6)
 });
 
 test('numeric sort: strongest first, entries without the value last', () => {

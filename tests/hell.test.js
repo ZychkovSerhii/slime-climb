@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { hellEnded, lavaPulse, pigGroupSize, pigRageDir, pigShouldSwing, portalDue, spiritHoverPoint, spiritMayFire } from '../src/systems/Hell.js';
+import { lavaPulse, pigGroupSize, pigRageDir, pigShouldSwing, portalDue, spiritHoverPoint, spiritMayFire } from '../src/systems/Hell.js';
 import { BIOME_TYPES, createSpawnState } from '../src/systems/Spawner.js';
 
 const E = BALANCE.enemies;
@@ -79,12 +79,5 @@ describe('портал і кінець пекла', () => {
     expect(portalDue(seg, 110, { alive: false, goneAtSec: 109 })).toBe(false);
     expect(portalDue(seg, 109 + BALANCE.portal.againSec, { alive: false, goneAtSec: 109 })).toBe(true);
     expect(portalDue({ biome: 'grass', boss: 'zombie' }, 1e6, { alive: false })).toBe(false);
-  });
-
-  test('пекло PR 1 скінчується на endSec; ?hell=1 — ніколи', () => {
-    expect(hellEnded({ biome: 'hell', endSec: 300 }, 299)).toBe(false);
-    expect(hellEnded({ biome: 'hell', endSec: 300 }, 300)).toBe(true);
-    expect(hellEnded({ biome: 'hell', endSec: Infinity }, 1e9)).toBe(false);
-    expect(hellEnded({ biome: 'cave', endSec: 1 }, 5)).toBe(false);
   });
 });
