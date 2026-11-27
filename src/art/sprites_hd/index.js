@@ -5,5 +5,12 @@
 
 import slime from './slime.js';
 import wall from './wall.js';
+import spike from './spike.js';
+import bat from './bat.js';
+import plant from './plant.js';
+import lion from './lion.js';
+import heart from './heart.js';
+import heartArmor from './heartArmor.js';
+import projectile from './projectile.js';
 
-export const HD_SPRITES = [slime, wall];
+export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile];

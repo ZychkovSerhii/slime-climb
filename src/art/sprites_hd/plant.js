@@ -1,0 +1,61 @@
+// HD-plant (апскейл ×2, docs/art-upscale/PLAN.md, етап 1): сітка вдвічі детальніша, cell 2, те саме полотно.
+// Стартову сітку дав docs/art-upscale/gen_hd.py (Scale2x + світло/тінь); правити можна прямо тут.
+// key, w, h і анімації беруться зі старого файлу — хітбокси й кадри ті самі.
+import { C } from '../palette.js';
+import base from '../sprites/plant.js';
+
+export default {
+  ...base,
+  cell: 2,
+  palette: { k: C.outline, v: C.leafDark, V: C.leaf, M: C.mossLight, e: 0x5e1c3c, f: C.petalDark, F: C.petal, H: 0xf28fb0, t: C.tooth, R: C.mouth, w: C.white },
+  frames: {
+    idle: [
+      '......................',
+      '......................',
+      '.........kkkkkk.......',
+      '.......kkkkkkkkkk.....',
+      '.......kkfHHHHekk.....',
+      '.....kkffFFFFFFfekk...',
+      '.....kkffFFFFFFfekk...',
+      '....kkffFFFFFFFFFfekk.',
+      '....kkefFFwwFFFFFffek.',
+      '....kkkeffwkffffFFeekk',
+      '.MMvkkkkkkkkkkkkttkkkk',
+      'MVVvkkkkkkkkkkkktkkkkk',
+      'MMVvkkkfHHHHHHHHFFfekk',
+      'MMVvkkffFFFFFFFFFffek.',
+      'MVvvkkefFFFFFFFFFfekk.',
+      'MVvvkkkffFFFFFffeek...',
+      'MVVv.kkeeffffekk......',
+      '.MVVv..kkeeeekk.......',
+      '..MVv..kkkkkkkk.......',
+      '..MVVv...kkkk.........',
+      'MMVVVv................',
+      'MMvvv.................',
+    ],
+    shoot: [
+      '......................',
+      '......................',
+      '.......kkkkkkkk.......',
+      '.....kkkkkkkkkkkk.....',
+      '.....kkfHHHHHHekkkk...',
+      '....kkffFFFFFFffekkkk.',
+      '....kkffFFwwFFfffftkkk',
+      '....kkffFFwkFFeeeettkk',
+      '.MMvkkffFFFFFfkkkk....',
+      'MVVvkkffFFffFfkkkk....',
+      'MMVvkkffFfkkRRRRRR....',
+      'MMVvkkffFfkkRRRRRR....',
+      'MVVvkkffFFHHFfkkkk....',
+      'MVvvkkffFFFFFfkkkkk...',
+      'MVvvkkefFFFFFfffttkk..',
+      'MVVvkkkffFFffffetkkk..',
+      'MVVv.kkeeffffeekkkk...',
+      '.MVVv..kkeeeekkkk.....',
+      '..MVv..kkkkkkkk.......',
+      '..MVVv...kkkk.........',
+      'MMVVVv................',
+      'MMvvv.................',
+    ],
+  },
+};
