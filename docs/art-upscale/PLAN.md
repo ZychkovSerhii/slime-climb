@@ -48,7 +48,7 @@
 Інструменти: `node scripts/art/dump.mjs <keys> | python3 scripts/art/preview.py out.png 4` — прев'ю «старе/HD» ×4, 1:1 і ×1,5 прямо з .js-файлів; `scripts/art/shot.mjs` — скриншот гри (`--query "hd=1"`). Генератори друкують .js, далі сітки правляться руками (перегенерація затре ручні правки!).
 
 ### Етап 2+ — решта біомів (по одному PR на біом)
-- [ ] Зима (`wallIce`, `icicle`, `elf`, `candy`, `bear`, `penguin`, `santa`, `gift`, `snowflake`, бос `shkodko` + `giftBomb`, `train`, `sack`, `slimeShkodko`, фон `winterNight`)
+- [x] Зима — 2026-11-28, гілка `feat/art-hd-2-winter`, генератор `mobs/winter.py` (`wallIce`, `icicle`, `elf`, `candy`, `bear`, `penguin`, `santa`, `gift`, `snowflake`, бос `shkodko` + `giftBomb`, `train`, `sack`, `slimeShkodko`, фон `winterNight`)
 - [ ] Бамбук (`wallBamboo`, `stake`, `ninja`, `smoke`, `shuriken`, `lantern`, бос `kolya` + `slug`, `slimeSpit`, `larva`, `slimeKolya`, фон+туман)
 - [ ] Лава (`wallLava`, `basalt`, `salamander`, `beam`, `spark`, `sparkling`, `lavaDrop`, бос `kazan` + `lid`, `magma`, `bubble`, `puddle`, `ladle`, `slimeKazan`, `hotSpring`, фон)
 - [ ] Трава/Майнкрафт-біом (`wallGrass`, `thornBush`, `hairySpider`, `archer`, `arrow`, `puffball`, бос `zombie`, `hen`, `flesh`, `heartRot`, `sun`, `moon`, фон)
