@@ -21,7 +21,8 @@
     "musictest": "node scripts/musictest.mjs",
     "zombietest": "node scripts/zombietest.mjs",
     "menutest": "node scripts/menutest.mjs",
-    "balance": "node scripts/balance.mjs"
+    "balance": "node scripts/balance.mjs",
+    "helltest": "node scripts/helltest.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

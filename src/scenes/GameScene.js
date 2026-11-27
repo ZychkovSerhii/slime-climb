@@ -23,6 +23,7 @@ import Combat from '../game/Combat.js';
 import LootEffects from '../game/LootEffects.js';
 import PauseController from '../game/PauseController.js';
 import SpawnDirector from '../game/SpawnDirector.js';
+import HellDirector from '../game/HellDirector.js';
 import SkillButtons from '../game/SkillButtons.js';
 import FormSkills from '../game/FormSkills.js';
 import { hasForm } from '../systems/Forms.js';
@@ -82,9 +83,9 @@ export default class GameScene extends Phaser.Scene {
     // (calm → before/after → prep → fight). killedAtSec — секунда смерті попереднього боса (тиша й плавний спавн).
     // Перевірка: ?boss=1 — павучиха на 6-й с, ?winter=1 — зима без боса, ?shkodko=1 — зима і Шкодько на 6-й с,
     // ?bamboo=1 — бамбук без боса, ?kolya=1 — бамбук і Коля на 6-й с (етап 9);
-    // ?lava=1 — лава без боса, ?kazan=1 — лава і Казан на 6-й с, ?loop=N — почати з кола N (етап 11); ?grass=1, ?zombie=1 — біом 5.
+    // ?lava=1 — лава без боса, ?kazan=1 — лава і Казан на 6-й с, ?loop=N — почати з кола N (етап 11); ?grass=1, ?zombie=1 — біом 5; ?hell=1, ?portal=1 — 6.
     const q = new URLSearchParams(window.location.search);
-    const start = ['zombie', 'grass', 'kazan', 'lava', 'bear', 'kolya', 'bamboo', 'shkodko', 'winter'].find((k) => q.get(k) === '1') ?? (q.get('boss') === '1' ? 'spider' : 'cave');
+    const start = ['hell', 'portal', 'zombie', 'grass', 'kazan', 'lava', 'bear', 'kolya', 'bamboo', 'shkodko', 'winter'].find((k) => q.get(k) === '1') ?? (q.get('boss') === '1' ? 'spider' : 'cave');
     this.seg = firstSegment(start, Math.max(0, Math.min(9, parseInt(q.get('loop') ?? '0', 10) || 0)));
     this.loop = this.seg.loop; // номер кола з 0: вороги й боси міцніші (Enemy читає scene.loop)
     this.stage = 'before';
@@ -94,11 +95,9 @@ export default class GameScene extends Phaser.Scene {
     this.biome = 'cave';
     this.settings = loadSettings(browserStorage());
     this.landedAt = -Infinity; // коли слизак востаннє приземлився (пільга від струменя саламандри)
-    // ?weapon=axe|chakra|shotgun — одразу з повністю вкачаною зброєю (для перевірки)
-    this.debugWeapon = new URLSearchParams(window.location.search).get('weapon');
+    this.debugWeapon = q.get('weapon'); // ?weapon=axe|chakra|shotgun — одразу з повністю вкачаною зброєю (для перевірки)
 
-    // Фон, стіни й погода біому
-    this.biomes = new BiomeDirector(this);
+    this.biomes = new BiomeDirector(this); // фон, стіни й погода біому
 
     // Групи об'єктів, що їдуть разом зі світом
     this.hazards = this.physics.add.group();
@@ -125,8 +124,8 @@ export default class GameScene extends Phaser.Scene {
     const debugCards = new URLSearchParams(window.location.search).get('cards');
     for (const id of debugCards ? debugCards.split(',') : []) this.applyPicked(id);
 
-    const hurt = () => this.hurtPlayer();
-    this.physics.add.overlap(this.player, this.hazards, hurt);
+    this.hell = new HellDirector(this); // біом 6: портал, вихід з пекла, підпал
+    this.physics.add.overlap(this.player, this.hazards, (p, h) => this.hurtPlayer() && h.burns && this.hell.burn()); // лава пекла підпалює
     this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
       if (this.paused || !enemy.active) return;
       enemy.onTouch?.(); // аура ведмедя сповільнює (етап 10)
@@ -138,7 +137,7 @@ export default class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.enemyProjectiles, (player, bullet) => {
       if (this.paused || !bullet.active) return;
       bullet.destroy();
-      this.hurtPlayer();
+      if (this.hurtPlayer() && bullet.burns) this.hell.burn(); // вогняна куля пекла підпалює (вигляд)
     });
 
     this.combat.bindHits();
@@ -568,6 +567,7 @@ export default class GameScene extends Phaser.Scene {
     const dt = clampDelta(delta);
     this.elapsedSec += dt / 1000;
     this.bosses.step(); // етап забігу, зміна біому, плашка й поява боса
+    this.hell.step(); // портал після Мерця, вихід з пекла, полум'я на слизаку
     this.currentScroll = scrollSpeed(this.elapsedSec, this.bossActive);
     const dy = (this.currentScroll * dt) / 1000;
     this.distancePx += dy;

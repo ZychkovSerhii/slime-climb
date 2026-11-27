@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { biomeIndex, bossHp, enemyHp, enhanced, firstSegment, loopMul, nextSegment, runStage } from '../src/systems/Cycle.js';
+import { afterHell, biomeIndex, bossHp, enemyHp, enhanced, firstSegment, hellSegment, loopMul, nextSegment, runStage } from '../src/systems/Cycle.js';
 
 const B = BALANCE.boss;
 
 describe('коло біомів', () => {
-  test('печера з павучихою → зима зі Шкодьком → бамбук з Колею → лава з Казаном → трава з Мерцем → печера наступного кола', () => {
+  test('печера з павучихою → зима зі Шкодьком → бамбук з Колею → лава з Казаном → трава з Мерцем → портал → пекло → печера наступного кола', () => {
     const s0 = firstSegment();
     expect(s0).toMatchObject({ biome: 'cave', boss: 'spider', atSec: B.atSec, loop: 0 });
     const s1 = nextSegment(nextSegment(s0, 130), 230); // етап 10: між ними ведмідь
@@ -16,8 +16,13 @@ describe('коло біомів', () => {
     expect(sL).toMatchObject({ biome: 'lava', boss: 'kazan', atSec: 700 + BALANCE.kazan.afterSec, loop: 0, startSec: 700 });
     const sG = nextSegment(sL, 900);
     expect(sG).toMatchObject({ biome: 'grass', boss: 'zombie', atSec: 900 + BALANCE.zombie.afterSec, loop: 0, startSec: 900 });
-    const s3 = nextSegment(sG, 1000);
-    expect(s3).toMatchObject({ biome: 'cave', boss: 'spider', atSec: 1000 + B.atSec, loop: 1 });
+    const sP = nextSegment(sG, 1000); // Мрець загинув: трава далі без боса, портал за portal.afterSec
+    expect(sP).toMatchObject({ biome: 'grass', boss: null, atSec: Infinity, loop: 0, portalAtSec: 1000 + BALANCE.portal.afterSec });
+    expect(runStage(1e6, sP, 1000)).toBe('after'); // без боса бою немає
+    const sH = hellSegment(sP, 1010);
+    expect(sH).toMatchObject({ biome: 'hell', boss: null, loop: 0, startSec: 1010, endSec: 1010 + BALANCE.hell.durationSec });
+    const s3 = afterHell(sH, 1190);
+    expect(s3).toMatchObject({ biome: 'cave', boss: 'spider', atSec: 1190 + B.atSec, loop: 1, startSec: 1190 });
     expect(nextSegment(s3, 1100)).toMatchObject({ boss: 'bear', loop: 1 });
   });
 
@@ -31,6 +36,8 @@ describe('коло біомів', () => {
     expect(firstSegment('kazan')).toMatchObject({ biome: 'lava', boss: 'kazan', atSec: BALANCE.kazan.debugAtSec });
     expect(firstSegment('grass')).toMatchObject({ biome: 'grass', boss: null });
     expect(firstSegment('zombie')).toMatchObject({ biome: 'grass', boss: 'zombie', atSec: BALANCE.zombie.debugAtSec });
+    expect(firstSegment('hell')).toMatchObject({ biome: 'hell', boss: null, endSec: Infinity });
+    expect(firstSegment('portal')).toMatchObject({ biome: 'grass', boss: null, portalAtSec: BALANCE.portal.afterSec });
   });
 
   test('етап 11: ?loop=N — будь-який старт з кола N (перевірка контуру й посилень)', () => {
@@ -63,8 +70,9 @@ describe('коло біомів', () => {
     expect(biomeIndex({ loop: 0, biome: 'bamboo' })).toBe(2);
     expect(biomeIndex({ loop: 0, biome: 'lava' })).toBe(3);
     expect(biomeIndex({ loop: 0, biome: 'grass' })).toBe(4);
-    expect(biomeIndex({ loop: 1, biome: 'cave' })).toBe(5); // біом 5: 5 біомів у колі
-    expect(biomeIndex({ loop: 1, biome: 'winter' })).toBe(6);
+    expect(biomeIndex({ loop: 0, biome: 'hell' })).toBe(5);
+    expect(biomeIndex({ loop: 1, biome: 'cave' })).toBe(6); // біом 6: 6 біомів у колі
+    expect(biomeIndex({ loop: 1, biome: 'winter' })).toBe(7);
   });
 
   test('етап 10: HP звичайних ворогів ×1,15 за біом, босів ×2 за коло (фідбек-8)', () => {

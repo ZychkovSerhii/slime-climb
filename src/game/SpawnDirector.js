@@ -34,6 +34,10 @@ import Rider from '../entities/Rider.js';
 import Puffball from '../entities/Puffball.js';
 import FleshPickup from '../entities/FleshPickup.js';
 import { fleshDrops, fleshEffect } from '../systems/Grass.js';
+import LavaPulse from '../entities/LavaPulse.js';
+import PigZombie from '../entities/PigZombie.js';
+import FireSpirit from '../entities/FireSpirit.js';
+import { pigGroupSize, spiritHoverPoint } from '../systems/Hell.js';
 import { rand } from '../systems/Rng.js';
 
 /**
@@ -95,6 +99,10 @@ export default class SpawnDirector {
       if (this.pendingPlants > 0) {
         this.pendingPlants -= 1;
         scene.spawnEnemy(new Plant(scene, side, y));
+      } else if (scene.biome === 'hell') {
+        const lava = new LavaPulse(scene, side, y); // біом 6: лава, що пульсує, з хітбоксом шипа
+        scene.hazards.add(lava);
+        lava.fitBody();
       } else {
         scene.hazards.add(new Spike(scene, side, y, scene.biomes.spikeTexture(scene.biome)));
       }
@@ -120,6 +128,7 @@ export default class SpawnDirector {
       else if (type === 'elf') scene.spawnEnemy(new Elf(scene));
       else if (type === 'penguin') this.spawnPenguins();
       else if (type === 'snowball') this.spawnSnowball();
+      else if (type === 'pigZombie' || type === 'fireSpirit') this.spawnHell(type);
       else this.spawnGrass(type);
     }
     this.stepWalkers();
@@ -199,6 +208,24 @@ export default class SpawnDirector {
     else if (type === 'archer') scene.spawnEnemy(new Archer(scene, away));
     else if (type === 'puffball' && !alive('puffball')) scene.spawnEnemy(new Puffball(scene, scene.player.side));
     else if (type === 'rider' && !alive('rider')) scene.spawnEnemy(new Rider(scene, away));
+  }
+
+  /**
+   * Біом 6: свинорили — групою 1–4 згори на стіні, де гравця немає (з проміжком gapPx); вогняний дух — згори в точці
+   * проходу, не більше maxAlive на екрані.
+   */
+  spawnHell(type) {
+    const scene = this.scene;
+    if (type === 'pigZombie') {
+      const side = otherSide(scene.player.side);
+      const h = scene.textures.getFrame('pigZombie').height;
+      const n = pigGroupSize(rand);
+      for (let i = 0; i < n; i++) scene.spawnEnemy(new PigZombie(scene, side, -h / 2 - i * BALANCE.enemies.pigZombie.gapPx));
+      return;
+    }
+    const alive = scene.enemies.getChildren().filter((e) => e.active && e.spirit).length;
+    if (alive >= BALANCE.enemies.fireSpirit.maxAlive) return;
+    scene.spawnEnemy(new FireSpirit(scene, spiritHoverPoint(rand, scene.scale.width, scene.scale.height).x));
   }
 
   /** Малий мрець загинув (біом 5): з шансом flesh.chance — гнила плоть на найближчій стіні, їде зі світом. */

@@ -1,0 +1,51 @@
+// Полум'я поверх слизака, поки він горить (лава й кулі пекла): лише вигляд.
+// Генератор — docs/art-upscale/mobs/hell.py (перегенерація затре ручні правки).
+
+export default {
+  key: 'playerFlame',
+  w: 32,
+  h: 32,
+  cell: 2,
+  palette: { O: 0xe8501a, y: 0xffa82e, Y: 0xfff0a0 },
+  frames: {
+    a: [
+      '................',
+      '................',
+      '................',
+      '.........O......',
+      '......O..O......',
+      '......O..OO.....',
+      '.....OO.OOO.O...',
+      '.....OOOyOOOO...',
+      '...O.OOOyOOOO...',
+      '...OOOOyyOOyO...',
+      '...OOOOyyyyyOO..',
+      '..OOOyOyYyyyOO..',
+      '..OOyyyyYyyyOO..',
+      '..OOyyYYYYyyOO..',
+      '..OOyyYYYYyyOO..',
+      '................',
+    ],
+    b: [
+      '................',
+      '................',
+      '................',
+      '.........O......',
+      '......O..O......',
+      '......O..OO.O...',
+      '.....OO.OOO.O...',
+      '.....OOOOOOOO...',
+      '.....OOOyOOOO...',
+      '...O.OOyyOOyO...',
+      '...OOOOyyyyyOO..',
+      '..OOOyOyYyyyOO..',
+      '..OOyyyyYyyyOO..',
+      '..OOyyYYYYyyOO..',
+      '..OOyyYYYYyyOO..',
+      '................',
+    ],
+  },
+  anims: {
+    burn: { frames: ['a', 'b'], fps: 10, repeat: -1 },
+  },
+};

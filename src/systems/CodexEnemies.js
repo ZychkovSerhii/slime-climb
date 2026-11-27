@@ -153,6 +153,21 @@ export const ENEMIES = {
     desc: `Його кличе «${BALANCE.zombie.name}» на ${pct(BALANCE.zombie.phases.summon)}% HP — ${BALANCE.zombie.summon.count} штук. Іде на тебе, зблизька перестає доворачувати.`,
     facts: [`З шансом ${pct(BALANCE.zombie.flesh.chance)}% лишає гнилу плоть на стіні`],
   }),
+  // ---- Пекло (біом 6)
+  pigZombie: () => ({
+    name: 'Свинорил-мрець',
+    biome: 'hell',
+    speed: E.pigZombie.speed,
+    desc: `Ходить групами по ${E.pigZombie.groupMin}–${E.pigZombie.groupMax} згори по стіні, де тебе немає, і рохкає. Поранений — верещить і мчить ${E.pigZombie.rageSpeed} px/с повз тебе.`,
+    facts: [`Ти на його стіні ближче ${E.pigZombie.reachPx} px — замах тесаком ${sec(E.pigZombie.windupMs)} с (блимає жовтим) і удар`, 'Від удару рятує стрибок на іншу стіну', 'Спокійний дотиком не шкодить, розлючений — шкодить'],
+  }),
+  fireSpirit: () => ({
+    name: 'Вогняний дух',
+    biome: 'hell',
+    speed: E.fireSpirit.speed,
+    desc: `Жаровня з вугільним обличчям. Злітає вгору проходу, спалахує й скрегоче, стоїть ${sec(E.fireSpirit.standMs)} с і пускає ${E.fireSpirit.volley} вогняні кулі туди, де ти. Потім перелітає.`,
+    facts: ['Куля — мінус 1 життя і підпал (лише вигляд)', 'Від куль рятує стрибок', `Не більше ${E.fireSpirit.maxAlive} на екрані`],
+  }),
   wagon: () => ({
     name: 'Вагон потяга',
     biome: 'winter',

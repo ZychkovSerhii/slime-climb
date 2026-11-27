@@ -3,7 +3,7 @@ import { spawnIntervalMs } from './Difficulty.js';
 
 /** Хто з'являється в біомі. Біом 1 (cave) — з BALANCE.enemies.<type>.from; зима й бамбук — з BALANCE.<біом>.from. */
 export const BIOME_TYPES = { cave: ['lion', 'bat', 'plant'], winter: ['elf', 'bat', 'penguin', 'snowball'], bamboo: ['lantern', 'bat', 'ninja', 'lion'], lava: ['salamander', 'spark', 'bat', 'snowball'],
-  grass: ['hairySpider', 'archer', 'puffball', 'rider'] };
+  grass: ['hairySpider', 'archer', 'puffball', 'rider'], hell: ['pigZombie', 'fireSpirit'] };
 
 /**
  * Стан розкладу: коли (секунда гри) наступна поява кожного типу.

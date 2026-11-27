@@ -1,7 +1,7 @@
 // Страховка боса 5 «Мрець-Велетень» (біом 5): справжній бій у браузері, без бота.
 // Перевіряє: тулуб над гравцем (не перекриває прохід), удар рукою по стіні гравця б'є, стрибок на іншу стіну рятує,
 // 65% — 10 малих мерців (сильний удар не проскакує фазу), гнила плоть падає й дає тимчасове серце, 40% — курка бере
-// шкоду й мрець невразливий, смерть курки — лють (музика, швидкість 240), смерть боса — наступне коло.
+// шкоду й мрець невразливий, смерть курки — лють (музика, швидкість 240), смерть боса — трава з порталом (біом 6).
 // Баланс і тривалість бою НЕ перевіряє. Використання: node scripts/zombietest.mjs (~1 хв)
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -117,7 +117,8 @@ async function fight() {
   // 7) смерть
   b.takeHit(1e6, null, scene.nowMs);
   if (b.active || scene.killedAtSec === null) bad.push('мрець не загинув');
-  if (scene.seg.biome !== 'cave' || scene.loop !== 1) bad.push(`після мерця ${scene.seg.biome}, коло ${scene.loop}`);
+  // біом 6: після мерця — трава далі, портал у пекло (див. helltest)
+  if (scene.seg.biome !== 'grass' || scene.seg.portalAtSec === undefined || scene.loop !== 0) bad.push(`після мерця ${scene.seg.biome}, портал ${scene.seg.portalAtSec}, коло ${scene.loop}`);
   if (minis().length) bad.push('малі мерці лишились після смерті боса');
   return bad;
 }

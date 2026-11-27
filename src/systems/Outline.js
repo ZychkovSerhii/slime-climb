@@ -5,7 +5,7 @@ const O = BALANCE.traits.outline;
 
 /** Колір контуру: у лаві — холодний, щоб не зливався з червоним фоном. */
 export function outlineColor(biome) {
-  return biome === 'lava' ? O.lavaColor : O.color;
+  return biome === 'lava' || biome === 'hell' ? O.lavaColor : O.color;
 }
 
 /** Прозорість контуру в момент tMs: косинусний пульс від alphaMin до alphaMax і назад за pulseMs. */

@@ -1,0 +1,47 @@
+// Плитка стіни пекла (біом 6): пористий брудно-червоний камінь з темними тріщинами й рожевими вкрапленнями.
+// Як wall.js: внутрішній край праворуч (жар під кромкою), права стіна віддзеркалюється; тайлиться по вертикалі.
+// Генератор — docs/art-upscale/mobs/hell.py (перегенерація затре ручні правки).
+
+export default {
+  key: 'wallHell',
+  w: 60,
+  h: 64,
+  cell: 2,
+  palette: { d: 0x4a1416, b: 0x6e2020, B: 0x8c2e28, p: 0x2a0a0c, c: 0x1c0607, r: 0xe07a8a, h: 0xc8481e },
+  frames: {
+    tile: [
+      'BBBbbbccbbdccbbbdbbbBBBccddhcc',
+      'BBBbbppcbbbbcppbbbbbBBcbdddbcc',
+      'BBBddBbcbbdbcrbbBbBBBBcdddbBcc',
+      'BBbbddccppbccbBBBBbbbbbccbbBcc',
+      'BpbdddcbBbddrBBBBBbdbbbbdbbBdc',
+      'BBdddbbcbbdbbBBBBbddbbbbbbbhdc',
+      'bdbpbbBccbbbbBBbbddddbBbbbbbdc',
+      'dbdBbpcbbbbbbBBbrdddbBrBbbbbdc',
+      'bbbbbBcBbbbbrbBbdddbBppBbdbhcc',
+      'bBBbbbBccbbbbbbbdccbBBBBdbbbcc',
+      'bBbbbbbcbbbbdbbbbbcBBBBbbdbbcc',
+      'BBBbbbcbBBbdddbbbbcbBBrdddbhcc',
+      'BBbbbbccBbdddbbbBccBbBppddbBdc',
+      'BppddbbcbbddbbBBBcbdbbBbdbbbdc',
+      'BBddbdbbpbdddbBBBbcdbbbbbbbbdc',
+      'bpbddbbbBdddbBBBBbccdbbbbbbbdc',
+      'bBbbdbpbbbbbBBBBbcddbBBbbddhcc',
+      'bbbbdbBppbbBBBbbdcdbbBBbbdbbcc',
+      'bppdddbBBBbbbbbdddccBBBbpbbBcc',
+      'bBBbddbBBBbbbbdbddcbBBBbBbbhcc',
+      'BBbbppbBBbbccdbbbcbpBBbbbbbBdc',
+      'BbbdBbBBBbbpcdbbbbbBBbbbbbbBdc',
+      'BBbrbbbBBbdBcbbBBBbbbbbbddbhdc',
+      'BBbbbBBBbddccbBBBbppbbbbbddbdc',
+      'BBbbbbbbpddcbBBBBbBbbbBbbddbcc',
+      'BbbbdbbbBdbbcBBBbbddbbbbdddbcc',
+      'bBbbdddppbbbccBBddddbBccppdBcc',
+      'BBbbdddBbBBcbBbbbdddbBbcBbbhcc',
+      'bbpdddbBBrBcbbbbddbbbBBcbbbBdc',
+      'BbBdddBBBBbbccbdddbbBBccbbBBdc',
+      'BbbdpbBBBBbdcdbbbbbbbbcbrbbhdc',
+      'bbddBBBBBbdcddbbbbbbbbBcBbbbdc',
+    ],
+  },
+};

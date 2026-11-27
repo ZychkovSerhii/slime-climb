@@ -184,7 +184,7 @@ export const TRACKS = {
   ...BOSS_TRACKS,
 };
 
-const BIOME_MUSIC = { cave: 'cave', winter: 'winter', bamboo: 'bamboo', lava: 'lava', grass: 'grass' };
+const BIOME_MUSIC = { cave: 'cave', winter: 'winter', bamboo: 'bamboo', lava: 'lava', grass: 'grass', hell: 'hell' };
 const BOSS_MUSIC = { spider: 'bossSpider', bear: 'bossBear', shkodko: 'bossShkodko', kolya: 'bossKolya', kazan: 'bossKazan', zombie: 'bossZombie' };
 const RAGE_MUSIC = { spider: 'rageSpider', shkodko: 'rageShkodko', kolya: 'rageKolya', kazan: 'rageKazan', zombie: 'rageZombie' };
 
