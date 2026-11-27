@@ -6,7 +6,7 @@ import { HD_SPRITES } from '../src/art/sprites_hd/index.js';
 import { BACKGROUNDS } from '../src/art/backgrounds/index.js';
 import { HD_BACKGROUNDS } from '../src/art/backgrounds_hd/index.js';
 import {
-  activeBackgrounds, activeSprite, activeSprites, bgCompatErrors, hdAvailable, isArtHd, mergeArt, setArtHd, spriteCompatErrors, wantHd,
+  activeBackgrounds, activeSprite, activeSprites, bgCompatErrors, isArtHd, mergeArt, setArtHd, spriteCompatErrors, wantHd,
 } from '../src/art/artMode.js';
 import { defaultSettings, loadSettings } from '../src/systems/Settings.js';
 
@@ -73,11 +73,11 @@ describe('mergeArt', () => {
 });
 
 describe('перемикач', () => {
-  test('за замовчуванням — стара графіка', () => {
+  test('до setArtHd модуль тримає стару (BootScene вмикає HD при старті)', () => {
     expect(isArtHd()).toBe(false);
     expect(activeSprites()).toBe(SPRITES);
     expect(activeBackgrounds()).toBe(BACKGROUNDS);
-    expect(defaultSettings().artHd).toBe(false);
+    expect('artHd' in defaultSettings()).toBe(false); // перемикача більше немає
   });
   test('HD-режим: кожен спрайт з HD-реєстру підмінено, кількість і порядок ключів ті самі', () => {
     setArtHd(true);
@@ -86,19 +86,11 @@ describe('перемикач', () => {
     for (const s of HD_SPRITES) expect(activeSprite(s.key)).toBe(s);
     expect(activeBackgrounds().map((b) => b.key)).toEqual(BACKGROUNDS.map((b) => b.key));
   });
-  test('hdAvailable — чи є що перемикати', () => {
-    expect(hdAvailable()).toBe(HD_SPRITES.length + HD_BACKGROUNDS.length > 0);
-  });
-  test('wantHd: ?hd=1 / ?hd=0 перемагає налаштування', () => {
-    expect(wantHd({ artHd: false }, '?hd=1')).toBe(true);
-    expect(wantHd({ artHd: true }, '?x=2&hd=0')).toBe(false);
-    expect(wantHd({ artHd: true }, '')).toBe(true);
-    expect(wantHd({ artHd: false }, '?seed=4')).toBe(false);
-  });
-  test('налаштування зберігає artHd, зламане значення → false', () => {
-    const st = (v) => ({ getItem: () => JSON.stringify(v) });
-    expect(loadSettings(st({ snow: true, artHd: true })).artHd).toBe(true);
-    expect(loadSettings(st({ artHd: 'так' })).artHd).toBe(false);
+  test('wantHd: HD завжди, лише ?hd=0 — стара', () => {
+    expect(wantHd('')).toBe(true);
+    expect(wantHd('?seed=4')).toBe(true);
+    expect(wantHd('?hd=1')).toBe(true);
+    expect(wantHd('?x=2&hd=0')).toBe(false);
   });
 });
 

@@ -187,7 +187,8 @@ export function loadSoundPrefs(store) {
     const v = read(key);
     return v === null ? legacy : v === '1';
   };
-  return { music: flag(MUSIC_MUTE_KEY), sfx: flag(SFX_MUTE_KEY) };
+  // 2026-11-28: перемикача «Ефекти» більше немає — ефекти завжди увімкнені (старе «вимк.» не діє)
+  return { music: flag(MUSIC_MUTE_KEY), sfx: false };
 }
 
 function getPrefs() {
