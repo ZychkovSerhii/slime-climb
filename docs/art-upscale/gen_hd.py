@@ -179,15 +179,8 @@ def chakra():
     return {'on': [''.join(x) for x in g]}
 
 
-# bat, plant, lion, smallSpider, slimeSpider перемальовані з нуля — їхні генератори в docs/art-upscale/mobs/.
-RECIPES = {'spike': spike, 'heart': heart, 'projectile': projectile,
-    'webShot': generic('webShot'),
-    'shotgun': generic('shotgun', {'M': ('L', 'm'), 'W': ('V', 'D')}),
-    'axe': generic('axe', {'M': ('L', 'm'), 'W': ('V', 'D')}),
-    'hat': generic('hat', {'S': ('T', 's'), 'R': (None, 'r')}),
-    'frost': generic('frost'),
-    'chakraVeins': chakra,
-}
+# Етап 1b/1c: усі спрайти печери перемальовані з нуля — генератори в docs/art-upscale/mobs/.
+RECIPES = {}  # етап 1c: усе, що робилось тут, перемальовано з нуля (mobs/items.py); лишено як інструмент
 
 PALETTES = {
     'spike': "{ k: C.outline, J: 0x2e3a3f, j: C.metalDark, i: C.metal, I: C.metalLight }",

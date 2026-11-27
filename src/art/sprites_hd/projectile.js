@@ -1,6 +1,5 @@
-// HD-projectile (апскейл ×2, docs/art-upscale/PLAN.md, етап 1): сітка вдвічі детальніша, cell 2, те саме полотно.
-// Стартову сітку дав docs/art-upscale/gen_hd.py (Scale2x + світло/тінь); правити можна прямо тут.
-// key, w, h і анімації беруться зі старого файлу — хітбокси й кадри ті самі.
+// HD-projectile (етап 1c, перемальований з нуля): cell 2, те саме полотно. Генератор — docs/art-upscale/mobs/items.py;
+// правити можна й тут. key, w, h, анімації — зі старого файлу.
 import { C } from '../palette.js';
 import base from '../sprites/projectile.js';
 
@@ -10,14 +9,14 @@ export default {
   palette: { g: C.slimeDark, G: C.slime, L: C.slimeLight, w: C.white },
   frames: {
     shot: [
-      '...LG...',
-      '.LLLLG..',
-      '.LwwLLg.',
-      'LLwwLGGg',
-      'GLLLLGGg',
-      '.GLGGGg.',
-      '..gGGgg.',
-      '...gg...',
+      '........',
+      '..LLLG..',
+      '.LwLLGG.',
+      '.LLLGGG.',
+      '.LGGGGg.',
+      '.GGGGgg.',
+      '..Gggg..',
+      '........',
     ],
   },
 };

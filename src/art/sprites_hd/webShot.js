@@ -1,6 +1,5 @@
-// HD-webShot (апскейл ×2, docs/art-upscale/PLAN.md, етап 1): сітка вдвічі детальніша, cell 2, те саме полотно.
-// Стартову сітку дав docs/art-upscale/gen_hd.py (Scale2x + світло/тінь); правити можна прямо тут.
-// key, w, h і анімації беруться зі старого файлу — хітбокси й кадри ті самі.
+// HD-webShot (етап 1c, перемальований з нуля): cell 2, те саме полотно. Генератор — docs/art-upscale/mobs/items.py;
+// правити можна й тут. key, w, h, анімації — зі старого файлу.
 import { C } from '../palette.js';
 import base from '../sprites/webShot.js';
 
@@ -10,14 +9,14 @@ export default {
   palette: base.palette,
   frames: {
     shot: [
-      '...ww...',
-      '.wwwwww.',
-      '.wggwww.',
-      'wwgggwww',
-      'wwwgggww',
-      '.wwwggw.',
-      '.wwwwww.',
-      '...ww...',
+      '........',
+      '..wwww..',
+      '.wwggww.',
+      '.wwwwgg.',
+      '.wgwggg.',
+      '.wwgggg.',
+      '..gggg..',
+      '........',
     ],
   },
 };
