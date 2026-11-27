@@ -3,14 +3,13 @@
 // а окрема сторінка codex.html перезапускала б Phaser і вимагала б окремої обробки «Назад» на Android.
 // Дані — src/systems/Codex.js (чисті функції). Тут лише відмальовка.
 import { buildCodex, BIOMES, CATEGORIES, queryCodex, SORTS } from '../systems/Codex.js';
-import { SPRITES } from '../art/sprites/index.js';
+import { activeSprite } from '../art/artMode.js';
 import { frameNames, gridOrigin } from '../art/grid.js';
 import { paintGrid } from '../art/paint.js';
 import { PNG_OVERRIDES } from '../art/overrides.js';
 
 const ICON = 64; // px CSS, квадрат під спрайт
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
-const SPRITE_BY_KEY = new Map(SPRITES.map((s) => [s.key, s]));
 
 const CSS = `
 .codex{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#0b1610;color:#e6f2e6;
@@ -39,7 +38,7 @@ const CSS = `
 
 /** Перший кадр спрайта: canvas з сітки, або PNG-заміна, якщо вона є (src/art/png/<key>.png). */
 function spriteIcon(key) {
-  const sprite = SPRITE_BY_KEY.get(key);
+  const sprite = activeSprite(key); // стара чи HD-версія — як у грі
   if (!sprite || sprite.draw) return null; // намальовані кодом Phaser (тінь) — у довіднику не потрібні
   const k = Math.min(ICON / sprite.w, ICON / sprite.h);
   const canvas = document.createElement('canvas');

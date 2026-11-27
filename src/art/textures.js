@@ -2,8 +2,8 @@ import * as Phaser from 'phaser';
 // Шар між описами арту (src/art/*) і Phaser: генерує текстури-стрічки кадрів, підміняє PNG, реєструє анімації.
 import { frameNames, gridOrigin } from './grid.js';
 import { paintGrid } from './paint.js';
-import { SPRITES, animKey } from './sprites/index.js';
-import { BACKGROUNDS } from './backgrounds/index.js';
+import { animKey } from './sprites/index.js';
+import { activeBackgrounds, activeSprites } from './artMode.js';
 import { PNG_OVERRIDES } from './overrides.js';
 
 const PNG_PREFIX = 'png:';
@@ -13,11 +13,11 @@ export function preloadArt(scene) {
   for (const [key, url] of Object.entries(PNG_OVERRIDES)) scene.load.image(PNG_PREFIX + key, url);
 }
 
-/** BootScene.create: усі текстури спрайтів і фонів + анімації. */
+/** BootScene.create: усі текстури спрайтів і фонів + анімації. Стара чи HD-версія — artMode (setArtHd до виклику). */
 export function buildArt(scene) {
-  for (const sprite of SPRITES) buildSprite(scene, sprite);
-  for (const bg of BACKGROUNDS) buildBackground(scene, bg);
-  for (const sprite of SPRITES) registerAnims(scene, sprite);
+  for (const sprite of activeSprites()) buildSprite(scene, sprite);
+  for (const bg of activeBackgrounds()) buildBackground(scene, bg);
+  for (const sprite of activeSprites()) registerAnims(scene, sprite);
 }
 
 /**
@@ -89,4 +89,4 @@ function registerAnims(scene, sprite) {
 }
 
 export { animKey };
-export const background = (key) => BACKGROUNDS.find((b) => b.key === key);
+export const background = (key) => activeBackgrounds().find((b) => b.key === key);
