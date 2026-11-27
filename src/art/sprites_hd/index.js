@@ -3,4 +3,23 @@
 // що в sprites/<key>.js. Старий файл не видаляємо, поки користувач не погодить перехід.
 // Новий HD-спрайт: файл <key>.js у цій папці + рядок тут. Перевірка в грі — меню «Графіка: HD» або ?hd=1.
 
-export const HD_SPRITES = [];
+import slime from './slime.js';
+import wall from './wall.js';
+import spike from './spike.js';
+import bat from './bat.js';
+import plant from './plant.js';
+import lion from './lion.js';
+import heart from './heart.js';
+import heartArmor from './heartArmor.js';
+import projectile from './projectile.js';
+import spider from './spider.js';
+import smallSpider from './smallSpider.js';
+import webShot from './webShot.js';
+import slimeSpider from './slimeSpider.js';
+import shotgun from './shotgun.js';
+import axe from './axe.js';
+import hat from './hat.js';
+import frost from './frost.js';
+import chakraVeins from './chakraVeins.js';
+
+export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile, spider, smallSpider, webShot, slimeSpider, shotgun, axe, hat, frost, chakraVeins];

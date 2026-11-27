@@ -50,11 +50,23 @@ export default {
     const n = Math.round((cw * ch) / cfg.sporeEvery);
     for (let i = 0; i < n; i++) {
       // спори не біля країв — щоб «сяйво» не обрізалось на стику плиток
-      const x = 1 + Math.floor(rnd() * (cw - 2));
-      const y = 1 + Math.floor(rnd() * (ch - 2));
-      g.fillStyle(cfg.halo, 1);
-      g.fillRect((x - 1) * cell, y * cell, cell * 3, cell);
-      g.fillRect(x * cell, (y - 1) * cell, cell, cell * 3);
+      const pad = cfg.glow ? cfg.glow[0].r : 1;
+      const x = pad + Math.floor(rnd() * (cw - 2 * pad));
+      const y = pad + Math.floor(rnd() * (ch - 2 * pad));
+      if (cfg.glow) {
+        // м'яке сяйво кільцями (HD-фон): [{ r, color }] від зовнішнього до внутрішнього; старий фон його не має
+        for (const { r, color } of cfg.glow) {
+          g.fillStyle(color, 1);
+          for (let yy = -r; yy <= r; yy++) {
+            const half = Math.floor(Math.sqrt(r * r + 0.5 - yy * yy));
+            g.fillRect((x - half) * cell, (y + yy) * cell, (half * 2 + 1) * cell, cell);
+          }
+        }
+      } else {
+        g.fillStyle(cfg.halo, 1);
+        g.fillRect((x - 1) * cell, y * cell, cell * 3, cell);
+        g.fillRect(x * cell, (y - 1) * cell, cell, cell * 3);
+      }
       g.fillStyle(cfg.spore, 1);
       g.fillRect(x * cell, y * cell, cell, cell);
     }
