@@ -179,10 +179,9 @@ def chakra():
     return {'on': [''.join(x) for x in g]}
 
 
-RECIPES = {'spike': spike, 'bat': bat, 'plant': plant, 'lion': lion, 'heart': heart, 'projectile': projectile,
-    'smallSpider': generic('smallSpider', {'A': ('c', None)}),
+# bat, plant, lion, smallSpider, slimeSpider перемальовані з нуля — їхні генератори в docs/art-upscale/mobs/.
+RECIPES = {'spike': spike, 'heart': heart, 'projectile': projectile,
     'webShot': generic('webShot'),
-    'slimeSpider': generic('slimeSpider', {'d': ('g', 'b')}),
     'shotgun': generic('shotgun', {'M': ('L', 'm'), 'W': ('V', 'D')}),
     'axe': generic('axe', {'M': ('L', 'm'), 'W': ('V', 'D')}),
     'hat': generic('hat', {'S': ('T', 's'), 'R': (None, 'r')}),

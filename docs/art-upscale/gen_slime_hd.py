@@ -17,8 +17,9 @@ EYE = [
 MOUTH = ['k..k', '.kk.']
 
 
-def mask(kind):
+def mask(kind, scale=1.0):
     cx, top, bot, hw, flat = SHAPE[kind]
+    hw *= scale
 
     def inside(u, v):
         if flat is None:
@@ -38,8 +39,8 @@ def mask(kind):
     return [[inside((x + .5) / N, (y + .5) / N) for x in range(N)] for y in range(N)]
 
 
-def frame(kind):
-    m = mask(kind)
+def frame(kind, scale=1.0, mouth=True, outline=True):
+    m = mask(kind, scale)
     for y in range(N):
         if 0 < sum(m[y]) <= 3:
             m[y] = [False] * N
@@ -85,7 +86,7 @@ def frame(kind):
                 g[y][x] = 'L'
     ew, eh = len(EYE[0]), len(EYE)
     eyrow = y0 + int(round((0.26 if kind != 'jump' else 0.30) * (y1 - y0)))
-    x1 = int(round((0.44 if kind != 'jump' else 0.41) * N)) - ew // 2
+    x1 = int(round(0.5 * N - (0.06 if kind != 'jump' else 0.09) * N * scale)) - ew // 2
     for X in (x1, x1 + ew + 1):
         for dy, r in enumerate(EYE):
             for dx, c in enumerate(r):
@@ -93,10 +94,12 @@ def frame(kind):
                     g[eyrow + dy][X + dx] = c
     mx = x1 + ew - 1
     my = eyrow + eh + 1
-    for dy, r in enumerate(MOUTH):
+    for dy, r in enumerate(MOUTH if mouth else []):
         for dx, c in enumerate(r):
             if c != '.':
                 g[my + dy][mx + dx] = c
+    if not outline:
+        return [''.join(r) for r in g]
     out = [row[:] for row in g]
     for y in range(N):
         for x in range(N):
@@ -140,4 +143,5 @@ def js():
     return '\n'.join(lines) + '\n'
 
 
-sys.stdout.write(js())
+if __name__ == '__main__':
+    sys.stdout.write(js())
