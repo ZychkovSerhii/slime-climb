@@ -1,7 +1,7 @@
 // Перемикач старої / HD-графіки (апскейл ×2, docs/art-upscale/PLAN.md). Без Phaser.
 // HD-спрайт — окремий файл у sprites_hd/ з тим самим key, w, h, назвами й порядком кадрів і анімаціями,
 // лише детальніша сітка (cell 2). Старі файли не чіпаємо: перемикач вирішує, яку версію малювати.
-// Режим ставить BootScene до buildArt; змінюється з меню — через перезапуск сторінки.
+// Режим ставить BootScene до buildArt: HD завжди, ?hd=0 — стара (лише для порівняння).
 import { SPRITES } from './sprites/index.js';
 import { HD_SPRITES } from './sprites_hd/index.js';
 import { BACKGROUNDS } from './backgrounds/index.js';
@@ -45,12 +45,12 @@ export function mergeArt(base, hd, compat, warn = (m) => console.warn(m)) {
   });
 }
 
-/** Увімкнути HD: ?hd=1 / ?hd=0 (для перевірок) сильніше за налаштування гравця. */
-export function wantHd(settings, search = '') {
-  const q = new URLSearchParams(search).get('hd');
-  if (q === '1') return true;
-  if (q === '0') return false;
-  return settings?.artHd === true;
+/**
+ * HD завжди (рішення користувача 2026-11-28: перемикач у меню прибрано). ?hd=0 — стара графіка лише для порівняння
+ * в браузері; гравець її більше не бачить.
+ */
+export function wantHd(search = '') {
+  return new URLSearchParams(search).get('hd') !== '0';
 }
 
 let hd = false;
@@ -64,8 +64,6 @@ export function setArtHd(on) {
 }
 
 export const isArtHd = () => hd;
-/** Є хоч один HD-спрайт чи фон — інакше перемикач у меню не показуємо. */
-export const hdAvailable = () => HD_SPRITES.length + HD_BACKGROUNDS.length > 0;
 export const activeSprites = () => sprites;
 export const activeBackgrounds = () => backgrounds;
 export const activeSprite = (key) => sprites.find((s) => s.key === key);

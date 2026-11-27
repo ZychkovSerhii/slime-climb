@@ -11,7 +11,6 @@ import { flush } from '../systems/Leaderboard.js';
 import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { patchNotes, patchNotesOpen } from '../patchnotes/index.js';
 import { markPatchNotesSeen, shouldShowPatchNotes } from '../systems/PatchNotes.js';
-import { hdAvailable, isArtHd } from '../art/artMode.js';
 
 /** Стартовий екран: назва, рекорд, Шаги, «Тапни, щоб почати», магазин, досягнення, довідник, музика й ефекти, сніг, туман. */
 export default class MenuScene extends Phaser.Scene {
@@ -96,16 +95,8 @@ export default class MenuScene extends Phaser.Scene {
     const forceNotes = new URLSearchParams(window.location.search).get('notes') === '1';
     if (forceNotes || (!navigator.webdriver && shouldShowPatchNotes(storage))) patchNotes().open(() => markPatchNotesSeen(storage));
 
-    // апскейл графіки: порівняти стару й HD-графіку на телефоні. Текстури будуються при старті, тож — перезапуск сторінки.
-    // Кнопки немає, поки в sprites_hd/ нічого немає. ?hd=1/0 у адресі сильніший за кнопку.
+    // HD-графіка завжди (2026-11-28): кнопки «Графіка: стара/HD» більше немає
     const buttons = [shopBtn, achBtn, codexBtn, lbBtn, musicBtn, sfxBtn, tuningBtn, snowBtn, fogBtn, embersBtn, notesBtn];
-    if (hdAvailable()) {
-      buttons.push(button(this, cx, height * 0.97, `Графіка: ${isArtHd() ? 'HD' : 'стара'}`, () => {
-        settings.artHd = !isArtHd();
-        saveSettings(storage, settings);
-        window.location.reload();
-      }, undefined, 30));
-    }
 
     // тап будь-де, крім кнопок, — старт гри
     let started = false;

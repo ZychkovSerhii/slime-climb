@@ -2,7 +2,7 @@
 const KEY = 'slime-climb.settings';
 
 export function defaultSettings() {
-  return { snow: true, fog: true, embers: true, artHd: false };
+  return { snow: true, fog: true, embers: true };
 }
 
 /** Будь-що (зламаний JSON, старі значення) → коректні налаштування. */
@@ -13,7 +13,6 @@ export function loadSettings(storage) {
     if (raw && typeof raw.snow === 'boolean') s.snow = raw.snow;
     if (raw && typeof raw.fog === 'boolean') s.fog = raw.fog;
     if (raw && typeof raw.embers === 'boolean') s.embers = raw.embers;
-    if (raw && typeof raw.artHd === 'boolean') s.artHd = raw.artHd; // апскейл графіки: HD-спрайти замість старих
   } catch {
     // лишаються типові
   }
