@@ -52,7 +52,7 @@ async function bossPath({ boss, next, loot, bonus }) {
   const loop0 = scene.loop;
 
   // вбиваємо боса базовим Enemy.takeHit: в обхід стель шкоди за фазу (Шкодько, Коля) і невразливості
-  const TYPES = ['boss', 'shkodko', 'kolya', 'bear', 'kazan', 'zombie'];
+  const TYPES = ['boss', 'shkodko', 'kolya', 'bear', 'kazan', 'zombie', 'plaksiy'];
   const target = scene.enemies.getChildren().find((e) => e.active && TYPES.includes(e.type));
   if (!target) return [...bad, 'боса немає серед ворогів'];
   let proto = Object.getPrototypeOf(target);
@@ -93,6 +93,7 @@ const SCENARIOS = {
   'Коля → лава з Казаном': { query: '?kolya=1', args: { boss: 'kolya', next: { boss: 'kazan', biome: 'lava' }, loot: true } },
   'Казан → трава з Мерцем': { query: '?kazan=1', args: { boss: 'kazan', next: { boss: 'zombie', biome: 'grass' }, loot: true } },
   'Мрець (без трофеїв) → трава з порталом (біом 6)': { query: '?zombie=1', args: { boss: 'zombie', next: { boss: null, biome: 'grass' }, loot: false } },
+  'Плаксій (без трофеїв) → печера наступного кола': { query: '?plaksiy=1', args: { boss: 'plaksiy', next: { boss: 'spider', biome: 'cave', loop: 1 }, loot: false } },
   'павучиха, усі трофеї вже взяті → +Шаги': {
     query: '?boss=1&cards=loot:armor,loot:venom,loot:oksana,loot:web,loot:form',
     args: { boss: 'spider', next: { boss: 'bear', biome: 'winter' }, loot: true, bonus: 1 },

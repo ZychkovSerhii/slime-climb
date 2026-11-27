@@ -46,19 +46,19 @@ export function dashTargetX(rng, x, cx) {
 }
 
 /**
- * Над якою стіною тріснути стелю. busy — { left, right }: над стіною вже падає камінь, що ще не пролетів гравця.
- * Ніколи не обидві разом: зайнята інша — лише та сама (або нічого, якщо зайнята й ця). Вільні обидві —
- * над стіною гравця з імовірністю ownWallChance.
+ * Над якою стіною тріснути стелю. busy — { left, right }: над стіною ще падає камінь, що не пролетів гравця.
+ * Ніколи не обидві разом. Одна зайнята — ще камінь над нею ж, поки серія streak < scream.streak, інакше нічого
+ * (чекаємо, поки звільняться обидві). Вільні обидві — нова серія: над стіною гравця з імовірністю ownWallChance.
  */
-export function stalactiteSide(rng, playerSide, busy) {
+export function stalactiteSide(rng, playerSide, busy, streak = 0) {
   const other = playerSide === 'left' ? 'right' : 'left';
   if (busy.left && busy.right) return null;
-  if (busy[other]) return busy[playerSide] ? null : playerSide;
-  if (busy[playerSide]) return other;
+  if (busy.left || busy.right) return streak < P.scream.streak ? (busy.left ? 'left' : 'right') : null;
   return rng() < P.scream.ownWallChance ? playerSide : other;
 }
 
-/** Камінь над стіною ще «тримає» її: попередження йде або камінь вище за гравця + passPx. */
-export function stalactiteBusy(stone, playerY) {
-  return Boolean(stone) && (stone.warning || (stone.active && stone.y < playerY + P.scream.passPx));
+/** Каміння над стіною ще «тримає» її: йде попередження або камінь вище за гравця + passPx. stones — масив або один. */
+export function stalactiteBusy(stones, playerY) {
+  const list = Array.isArray(stones) ? stones : [stones];
+  return list.some((s) => Boolean(s) && (s.warning || (s.active && s.y < playerY + P.scream.passPx)));
 }

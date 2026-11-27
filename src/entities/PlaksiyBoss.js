@@ -11,6 +11,8 @@ const P = BALANCE.plaksiy;
 const ENTER_SPEED = 320;
 const RAGE_TINT = 0xffc0b8;
 const CRACK = 0xffb060;
+const DANGER = 0xff3020;
+const CRACK_Y = 150; // тріщину малюємо під HUD (серця й смуга боса закривали верх екрана — скриншот)
 const STONE_W = 40; // ширина каменя на екрані (спрайт 24×64 ×1,67) — ширша за слизака біля стіни
 const SOB_MS = 4200;
 const WAIL_MS = 1900;
@@ -40,11 +42,12 @@ export default class PlaksiyBoss extends Enemy {
     this.followAt = 0;
     this.screamUntil = null;
     this.raged = false;
-    this.stones = { left: null, right: null };
+    this.stones = { left: [], right: [] }; // над кожною стіною: попередження { warning, dropAt, x, bornAt } або камінь
+    this.streak = 0;
     this.nextStoneAt = 0;
     this.nextSobAt = 0;
     this.nextWailAt = 0;
-    this.fx = scene.add.graphics().setDepth(6);
+    this.fx = scene.add.graphics().setDepth(-0.5); // над стінами (-1), під слизаком і каменями (0): смуга не перефарбовує слизака
     this.play(animKey('plaksiy', 'cry'));
   }
 
@@ -98,7 +101,7 @@ export default class PlaksiyBoss extends Enemy {
     this.play(animKey('plaksiy', 'scream'));
     this.nextStoneAt = now + 500;
     this.nextWailAt = now;
-    scene.events.emit('hud:banner', { text: 'Плаксій кричить! Каміння зі стелі!', ms: 1800 });
+    scene.events.emit('hud:banner', { text: 'Крик! Каміння зі стелі!', ms: 1800 });
     this.emitHud();
   }
 
@@ -127,16 +130,18 @@ export default class PlaksiyBoss extends Enemy {
     this.x += Phaser.Math.Clamp(this.dashTo - this.x, -6, 6);
     const playerY = scene.player.baseY ?? scene.player.y;
     for (const side of ['left', 'right']) {
-      const st = this.stones[side];
-      if (st?.warning && now >= st.dropAt) this.dropStone(side);
-      else if (st && !st.warning && !stalactiteBusy(st, playerY)) this.stones[side] = null;
+      this.stones[side] = this.stones[side]
+        .map((st) => (st.warning && now >= st.dropAt ? this.dropStone(st) : st))
+        .filter((st) => stalactiteBusy(st, playerY));
     }
     if (now < this.nextStoneAt) return;
-    const busy = { left: stalactiteBusy(this.stones.left, playerY), right: stalactiteBusy(this.stones.right, playerY) };
-    const side = stalactiteSide(rand, scene.player.side, busy);
+    const busy = { left: this.stones.left.length > 0, right: this.stones.right.length > 0 };
+    if (!busy.left && !busy.right) this.streak = 0; // обидві вільні — нова серія
+    const side = stalactiteSide(rand, scene.player.side, busy, this.streak);
     if (!side) return;
+    this.streak += 1;
     this.nextStoneAt = now + P.scream.everyMs;
-    this.stones[side] = { warning: true, dropAt: now + P.scream.warnMs, x: this.stoneX(side), bornAt: now };
+    this.stones[side].push({ warning: true, dropAt: now + P.scream.warnMs, x: this.stoneX(side), bornAt: now });
     sfx('crack');
   }
 
@@ -146,9 +151,10 @@ export default class PlaksiyBoss extends Enemy {
     return side === 'left' ? w + STONE_W / 2 : width - w - STONE_W / 2;
   }
 
-  dropStone(side) {
+  /** Попередження скінчилось: камінь падає (повертає його замість попередження в списку стіни). */
+  dropStone(warn) {
     const scene = this.scene;
-    const x = this.stones[side].x;
+    const x = warn.x;
     const stone = new Projectile(scene, x, -40, 'stalactite');
     stone.setFrame(frameOf('stalactite', rand() < 0.65 ? 'spike' : 'rock'));
     stone.setScale(STONE_W / 24);
@@ -156,9 +162,9 @@ export default class PlaksiyBoss extends Enemy {
     scene.enemyProjectiles.add(stone);
     stone.body.setSize(18, 52).setOffset(3, 8);
     stone.body.setVelocity(0, P.scream.fallSpeed);
-    this.stones[side] = stone;
     sfx('rockHit');
     scene.cameras.main.shake(120, 0.003);
+    return stone;
   }
 
   // ---------- рух і постріли ----------
@@ -252,25 +258,28 @@ export default class PlaksiyBoss extends Enemy {
     this.draw(now);
   }
 
-  /** Тріщини на стелі над стіною, де ось-ось упаде камінь: блимає, ширшає до падіння. */
+  /**
+   * Попередження каменя: червона смуга вздовж стіни від HUD до висоти слизака (густішає до падіння) і тріщина під HUD,
+   * з якої сиплються крихти. Верх екрана закритий HUD, тож лише тріщина на стелі не читалась (скриншот).
+   */
   draw(now) {
     const g = this.fx;
     g.clear();
-    for (const side of ['left', 'right']) {
-      const st = this.stones[side];
-      if (!st?.warning) continue;
+    const bottom = (this.scene.player.baseY ?? this.scene.player.y) + 40;
+    for (const st of [...this.stones.left, ...this.stones.right]) {
+      if (!st.warning) continue;
       const k = Math.min((now - st.bornAt) / P.scream.warnMs, 1);
       const pulse = 0.5 + 0.5 * Math.abs(Math.sin(now / 60));
-      g.fillStyle(0x000000, 0.35 + 0.3 * k).fillRect(st.x - STONE_W / 2, 0, STONE_W, 30 + 50 * k);
-      g.lineStyle(4, CRACK, pulse);
+      g.fillStyle(DANGER, 0.12 + 0.18 * k * pulse).fillRect(st.x - STONE_W / 2, 0, STONE_W, bottom);
+      g.lineStyle(5, CRACK, 0.6 + 0.4 * pulse);
       g.beginPath();
-      g.moveTo(st.x - 14, 4);
-      g.lineTo(st.x - 4, 18 + 20 * k);
-      g.lineTo(st.x + 6, 10);
-      g.lineTo(st.x + 14, 26 + 30 * k);
+      g.moveTo(st.x - 16, CRACK_Y);
+      g.lineTo(st.x - 4, CRACK_Y + 14 + 16 * k);
+      g.lineTo(st.x + 6, CRACK_Y + 6);
+      g.lineTo(st.x + 16, CRACK_Y + 20 + 22 * k);
       g.strokePath();
-      // крихти
-      for (let i = 0; i < 3; i++) g.fillStyle(CRACK, pulse).fillRect(st.x - 10 + i * 9, 30 + ((now / 4 + i * 37) % (40 + 80 * k)), 4, 4);
+      // крихти падають від тріщини
+      for (let i = 0; i < 3; i++) g.fillStyle(CRACK, pulse).fillRect(st.x - 10 + i * 9, CRACK_Y + 20 + ((now / 3 + i * 37) % (60 + 140 * k)), 5, 5);
     }
   }
 

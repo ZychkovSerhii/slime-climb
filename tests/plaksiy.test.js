@@ -53,11 +53,14 @@ describe('Плаксій: сталактити — одна стіна завж�
     expect(stalactiteSide(() => 0, 'left', free)).toBe('left');
     expect(stalactiteSide(() => 0.99, 'left', free)).toBe('right');
   });
-  test('інша зайнята — лише над тією самою; обидві зайняті — нічого', () => {
+  test('одна зайнята — серія над нею ж до streak, далі чекає; обидві — нічого (НІКОЛИ дві стіни разом)', () => {
     for (const r of [0, 0.5, 0.99]) {
-      expect(stalactiteSide(() => r, 'left', { left: false, right: true })).toBe('left');
-      expect(stalactiteSide(() => r, 'left', { left: true, right: false })).toBe('right');
-      expect(stalactiteSide(() => r, 'left', { left: true, right: true })).toBe(null);
+      for (const ps of ['left', 'right']) {
+        expect(stalactiteSide(() => r, ps, { left: false, right: true }, 1)).toBe('right');
+        expect(stalactiteSide(() => r, ps, { left: true, right: false }, 1)).toBe('left');
+        expect(stalactiteSide(() => r, ps, { left: true, right: false }, P.scream.streak)).toBe(null);
+        expect(stalactiteSide(() => r, ps, { left: true, right: true }, 0)).toBe(null);
+      }
     }
   });
   test('камінь тримає стіну, поки не пролетів гравця', () => {
@@ -66,6 +69,8 @@ describe('Плаксій: сталактити — одна стіна завж�
     expect(stalactiteBusy({ active: true, y: 100 }, 900)).toBe(true);
     expect(stalactiteBusy({ active: true, y: 900 + P.scream.passPx + 1 }, 900)).toBe(false);
     expect(stalactiteBusy({ active: false, y: 100 }, 900)).toBe(false);
+    expect(stalactiteBusy([{ active: false, y: 100 }, { warning: true }], 900)).toBe(true);
+    expect(stalactiteBusy([], 900)).toBe(false);
   });
   test('камінь встигає: від тріщини до гравця більше за стрибок (380 мс)', () => {
     const toPlayer = P.scream.warnMs + (1280 * BALANCE.playerYRatio / P.scream.fallSpeed) * 1000;

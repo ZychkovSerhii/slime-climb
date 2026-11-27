@@ -54,8 +54,8 @@ export const PLAKSIY = {
   phases: { scream: 0.55 },
   // крик (ТЗ + рішення користувача): screamMs невразливий, усе трясеться, на гравця падають сталактити й каміння.
   // [Claude]: кожні everyMs — тріщина на стелі над стіною warnMs, потім камінь падає fallSpeed. 0,7 — над стіною гравця.
-  // На обидві стіни разом не падає ніколи: поки над однією камінь не пролетів гравця, друга вільна (стрибок рятує).
-  scream: { ms: 15000, everyMs: 750, warnMs: 650, fallSpeed: 950, ownWallChance: 0.7, passPx: 90 },
+  // На обидві стіни разом не падає ніколи: серія до streak каменів над однією стіною, далі чекає, поки обидві вільні.
+  scream: { ms: 15000, everyMs: 750, warnMs: 650, fallSpeed: 950, ownWallChance: 0.7, passPx: 90, streak: 2 },
   rage: { shotMul: 0.65, speedMul: 1.2 }, // після крику [Claude]
   enhanced: { followMs: 450 }, // з 2-го кола (+1 атака): друга куля через followMs у нову точку гравця
   debugAtSec: 6, // ?plaksiy=1

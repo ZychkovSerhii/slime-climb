@@ -1,8 +1,8 @@
 // Страховка біому 6 «Пекло» (PR 1): справжня гра в браузері, без бота.
 // Перевіряє: портал з'являється після Мерця (?portal=1), пропущений — новий через againSec, вхід — пекло (фон, стіни,
 // лава замість шипів, тиша), свинорили групою на стіні без гравця, лють від шкоди (швидкість 700), удар тесаком
-// на стіні гравця і порятунок стрибком, вогняний дух стріляє кулями, що підпалюють, підпал від лави, вихід з пекла —
-// печера наступного кола. Баланс НЕ перевіряє. Використання: node scripts/helltest.mjs (~1,5 хв)
+// на стіні гравця і порятунок стрибком, вогняний дух стріляє кулями, що підпалюють, підпал від лави, наприкінці пекла —
+// бос Плаксій. Баланс НЕ перевіряє. Використання: node scripts/helltest.mjs (~1,5 хв)
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 
@@ -133,10 +133,9 @@ async function run() {
   await wait(BALANCE.hell.burn.burnMs + 300);
   if (H.flame) bad.push('полум\'я не згасло');
 
-  // 8) вихід з пекла (PR 1): печера наступного кола
-  scene.seg = { ...scene.seg, endSec: scene.elapsedSec + 0.3 };
-  if (!(await until(() => scene.biome === 'cave', 5000))) bad.push(`з пекла не вийшли: ${scene.biome}`);
-  if (scene.loop !== 1 || scene.seg.boss !== 'spider') bad.push(`після пекла коло ${scene.loop}, бос ${scene.seg.boss}`);
+  // 8) наприкінці пекла — Плаксій (сам бій і вихід у печеру — plaksiytest / bosstest)
+  if (scene.seg.boss !== 'plaksiy' || !Number.isFinite(scene.seg.atSec)) bad.push(`у пеклі бос ${scene.seg.boss}, atSec ${scene.seg.atSec}`);
+  else if (Math.abs(scene.seg.atSec - scene.seg.startSec - BALANCE.plaksiy.afterSec) > 0.01) bad.push(`Плаксій через ${scene.seg.atSec - scene.seg.startSec} с`);
   return bad;
 }
 
@@ -179,4 +178,4 @@ if (bad.length) {
   console.log(`helltest: ПРОВАЛ\n${bad.join('\n')}`);
   process.exit(1);
 }
-console.log('helltest: OK — портал, повтор, вхід, лава, свинорили, лють, тесак, дух, підпал, вихід');
+console.log('helltest: OK — портал, повтор, вхід, лава, свинорили, лють, тесак, дух, підпал, Плаксій у розкладі');
