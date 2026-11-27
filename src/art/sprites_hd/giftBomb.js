@@ -1,0 +1,56 @@
+// HD-подарунок-бомба Шкодька (етап 2): фіолетова коробка з бантом і ґнотом з іскрою; blink — світлий, перед вибухом.
+// Колір мусить відрізнятися від доброго червоного 'gift' з першого погляду.
+// Генератор — docs/art-upscale/mobs/winter.py (перегенерація затре ручні правки). key, w, h, анімації — зі старого файлу.
+import base from '../sprites/giftBomb.js';
+
+export default {
+  ...base,
+  cell: 2,
+  palette: { k: 0x0b1610, b: 0x7a3fa0, B: 0x4e2468, P: 0xa86ad0, y: 0xf2c440, Y: 0xfff1a8, o: 0xb07a14, w: 0xffffff, W: 0xeaf6ff, s: 0xa9c4d8, n: 0x4e2c12, r: 0xf06a1e },
+  frames: {
+    bomb: [
+      '...........kyk......',
+      '....kkkkk.knrkk.....',
+      '...kYYYyykYnYyyk....',
+      '...kYYYyoonYYyook...',
+      '...kyyyoYYnyyook....',
+      '.kkkkoooYyyooookkkk.',
+      'kPPPPPPPPYyPPPPPPPPk',
+      'kbbbbbbbbYybbbbbbbbk',
+      'kyyyyyyyyyyyyyyyyyyy',
+      '.kPPbbbbbYybbbbbBBkk',
+      '.kPPbbbbbYybbbbbBBk.',
+      '.kPPbbbbbYybbbbbBBk.',
+      '.kPPPbbbbYybbbbbBBk.',
+      '.kPPbbbbbYybbbbbBBk.',
+      '.kPPbbbbbYybbbbbBBk.',
+      '.kPPbbbbbYybbbbbBBk.',
+      '.kPPbbbbbYybbbbbBBk.',
+      '.kPPbbbbbYobbbbbBBk.',
+      '.kPPBBBBBYoBBBBBBBk.',
+      '..kkkkkkkYykkkkkkk..',
+    ],
+    blink: [
+      '...........kYYk.....',
+      '....kkkkk.knrkk.....',
+      '...kYYYyykYnYyyk....',
+      '...kYYYyoonYYyook...',
+      '...kyyyoYYnyyook....',
+      '.kkkkoooYyyooookkkk.',
+      'kwwwwwwwwYywwwwwwwwk',
+      'kWWWWWWWWYyWWWWWWWWk',
+      'kyyyyyyyyyyyyyyyyyyy',
+      '.kwwWWWWWYyWWWWWsskk',
+      '.kwwWWWWWYyWWWWWssk.',
+      '.kwwWWWWWYyWWWWWssk.',
+      '.kwwWWWWWYyWWWWWssk.',
+      '.kwwWWWWWYyWWWWWssk.',
+      '.kwwWWWWWYyWWWWWssk.',
+      '.kwwWWWWWYyWWWWWssk.',
+      '.kwwWWWWWYyWWWWWssk.',
+      '.kwwWWWWWYoWWWWWssk.',
+      '.kwwsssssYosssssssk.',
+      '..kkkkkkkYykkkkkkk..',
+    ],
+  },
+};

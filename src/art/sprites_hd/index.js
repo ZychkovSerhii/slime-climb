@@ -22,4 +22,18 @@ import hat from './hat.js';
 import frost from './frost.js';
 import chakraVeins from './chakraVeins.js';
 
-export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile, spider, smallSpider, webShot, slimeSpider, shotgun, axe, hat, frost, chakraVeins];
+import wallIce from './wallIce.js';
+import icicle from './icicle.js';
+import elf from './elf.js';
+import bear from './bear.js';
+import penguin from './penguin.js';
+import santa from './santa.js';
+import gift from './gift.js';
+import giftBomb from './giftBomb.js';
+import shkodko from './shkodko.js';
+import sack from './sack.js';
+import slimeShkodko from './slimeShkodko.js';
+import { wagon, loco } from './train.js';
+
+export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile, spider, smallSpider, webShot, slimeSpider, shotgun, axe, hat, frost, chakraVeins,
+  wallIce, icicle, elf, bear, penguin, santa, gift, giftBomb, shkodko, sack, slimeShkodko, wagon, loco];
