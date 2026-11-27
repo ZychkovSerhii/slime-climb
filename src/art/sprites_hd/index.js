@@ -3,4 +3,7 @@
 // що в sprites/<key>.js. Старий файл не видаляємо, поки користувач не погодить перехід.
 // Новий HD-спрайт: файл <key>.js у цій папці + рядок тут. Перевірка в грі — меню «Графіка: HD» або ?hd=1.
 
-export const HD_SPRITES = [];
+import slime from './slime.js';
+import wall from './wall.js';
+
+export const HD_SPRITES = [slime, wall];
