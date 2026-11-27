@@ -96,6 +96,14 @@ import flesh from './flesh.js';
 import heartRot from './heartRot.js';
 import sun from './sun.js';
 import moon from './moon.js';
+// біом 6 (пекло): одразу HD (cell 2), генератор — docs/art-upscale/mobs/hell.py
+import wallHell from './wallHell.js';
+import lavaPulse from './lavaPulse.js';
+import pigZombie from './pigZombie.js';
+import fireSpirit from './fireSpirit.js';
+import hellBall from './hellBall.js';
+import playerFlame from './playerFlame.js';
+import portal from './portal.js';
 
 export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog,
   wallIce, icicle, elf, candy, bear, penguin, santa, gift, snowflake,
@@ -106,7 +114,8 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   wallLava, basalt, salamander, beam, spark, sparkling, lavaDrop, kazan, lid, magma, bubble, puddle, ladle, slimeKazan, ember,
   orbitShuriken, snowball, lionBamboo, lavaBall,
   staffFire, staffBolt, fireball, boomerang, axeWave,
-  wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon];
+  wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
+  wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;

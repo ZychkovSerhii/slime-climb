@@ -1,4 +1,5 @@
-// Коло біомів (етап 6b, 9, 11, біом 5): печера (павучиха) → зима (ведмідь, Шкодько) → бамбук (Коля) → лава (Казан) → трава (Мрець) → печера → …
+// Коло біомів (етап 6b, 9, 11, біоми 5–6): печера (павучиха) → зима (ведмідь, Шкодько) → бамбук (Коля) → лава (Казан) → трава (Мрець)
+// → портал → пекло (PR 1: без боса, durationSec) → печера наступного кола → …
 // Чисті функції без Phaser. Відрізок — один біом з одним босом наприкінці.
 import { BALANCE } from '../config/balance.js';
 import { bossHpTuning, tuning } from './Tuning.js';
@@ -11,7 +12,8 @@ const B = BALANCE.boss;
  * 'bamboo' (?bamboo=1 — бамбук без боса), 'kolya' (?kolya=1 — бамбук і Коля на kolya.debugAtSec),
  * 'bear' (?bear=1 — зима і ведмідь на bearBoss.debugAtSec, далі Шкодько),
  * 'lava' (?lava=1 — лава без боса), 'kazan' (?kazan=1 — лава і Казан на kazan.debugAtSec),
- * 'grass' (?grass=1 — трава без боса), 'zombie' (?zombie=1 — трава і Мрець-Велетень на zombie.debugAtSec).
+ * 'grass' (?grass=1 — трава без боса), 'zombie' (?zombie=1 — трава і Мрець-Велетень на zombie.debugAtSec),
+ * 'hell' (?hell=1 — пекло без кінця), 'portal' (?portal=1 — трава, портал на portal.afterSec).
  * loop — з якого кола почати (?loop=N, етап 11: перевірка контуру й посилень).
  */
 export function firstSegment(start = 'cave', loop = 0) {
@@ -28,12 +30,15 @@ function firstSegmentAt(start) {
   if (start === 'kazan') return { biome: 'lava', boss: 'kazan', atSec: BALANCE.kazan.debugAtSec, loop: 0, startSec: 0 };
   if (start === 'grass') return { biome: 'grass', boss: null, atSec: Infinity, loop: 0, startSec: 0 };
   if (start === 'zombie') return { biome: 'grass', boss: 'zombie', atSec: BALANCE.zombie.debugAtSec, loop: 0, startSec: 0 };
+  if (start === 'hell') return { biome: 'hell', boss: null, atSec: Infinity, loop: 0, startSec: 0, endSec: Infinity };
+  if (start === 'portal') return { biome: 'grass', boss: null, atSec: Infinity, loop: 0, startSec: 0, portalAtSec: BALANCE.portal.afterSec };
   const atSec = start === 'spider' ? B.debugAtSec : B.atSec;
   return { biome: 'cave', boss: 'spider', atSec, loop: 0, startSec: 0 };
 }
 
 /**
- * Відрізок після смерті боса seg.boss на секунді killSec. Після Мерця-Велетня (біом 5) починається нове коло.
+ * Відрізок після смерті боса seg.boss на секунді killSec. Після Мерця-Велетня (біом 5) — трава без боса з порталом
+ * (portalAtSec); вхід — hellSegment, вихід з пекла — afterHell (нове коло).
  * Етап 10: зима ділиться на два відрізки — ведмідь (через bearBoss.afterSec після павучихи) і Шкодько
  * (через shkodko.afterSec після павучихи, але не раніше shkodkoGapSec після ведмедя). startSec — початок зими.
  */
@@ -54,7 +59,21 @@ export function nextSegment(seg, killSec) {
   if (seg.boss === 'kazan') {
     return { biome: 'grass', boss: 'zombie', atSec: killSec + BALANCE.zombie.afterSec, loop: seg.loop, startSec: killSec };
   }
+  if (seg.boss === 'zombie') {
+    // біом 6: трава триває далі без боса, доки гравець не торкнеться порталу (portalAtSec — коли він з'являється)
+    return { biome: 'grass', boss: null, atSec: Infinity, loop: seg.loop, startSec: seg.startSec, portalAtSec: killSec + BALANCE.portal.afterSec };
+  }
   return { biome: 'cave', boss: 'spider', atSec: killSec + B.atSec, loop: seg.loop + 1, startSec: killSec };
+}
+
+/** Гравець увійшов у портал на секунді tSec: пекло. PR 1 (без Плаксія) — кінець на endSec, далі afterHell. */
+export function hellSegment(seg, tSec) {
+  return { biome: 'hell', boss: null, atSec: Infinity, loop: seg.loop, startSec: tSec, endSec: tSec + BALANCE.hell.durationSec };
+}
+
+/** Пекло скінчилось на tSec: печера наступного кола (як після боса — тиша й плавний спавн рахує сцена). */
+export function afterHell(seg, tSec) {
+  return { biome: 'cave', boss: 'spider', atSec: tSec + B.atSec, loop: seg.loop + 1, startSec: tSec };
 }
 
 /**
@@ -69,8 +88,8 @@ export function runStage(tSec, seg, lastKillSec = null) {
   return lastKillSec === null ? 'before' : 'after';
 }
 
-// біом 5: у колі 5 біомів — печера 2-го кола тепер біом 5 (вороги ×1,15 міцніші, ніж коли їх було 4)
-const BIOME_ORDER = { cave: 0, winter: 1, bamboo: 2, lava: 3, grass: 4 };
+// біоми 5–6: у колі 6 біомів — печера 2-го кола тепер біом 6 (пекло — теж пройдений біом)
+const BIOME_ORDER = { cave: 0, winter: 1, bamboo: 2, lava: 3, grass: 4, hell: 5 };
 const BIOMES_PER_LOOP = Object.keys(BIOME_ORDER).length;
 const SC = BALANCE.scaling;
 

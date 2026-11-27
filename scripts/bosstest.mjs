@@ -92,7 +92,7 @@ const SCENARIOS = {
   'Шкодько → бамбук з Колею': { query: '?shkodko=1', args: { boss: 'shkodko', next: { boss: 'kolya', biome: 'bamboo' }, loot: true } },
   'Коля → лава з Казаном': { query: '?kolya=1', args: { boss: 'kolya', next: { boss: 'kazan', biome: 'lava' }, loot: true } },
   'Казан → трава з Мерцем': { query: '?kazan=1', args: { boss: 'kazan', next: { boss: 'zombie', biome: 'grass' }, loot: true } },
-  'Мрець (без трофеїв) → печера наступного кола': { query: '?zombie=1', args: { boss: 'zombie', next: { boss: 'spider', biome: 'cave', loop: 1 }, loot: false } },
+  'Мрець (без трофеїв) → трава з порталом (біом 6)': { query: '?zombie=1', args: { boss: 'zombie', next: { boss: null, biome: 'grass' }, loot: false } },
   'павучиха, усі трофеї вже взяті → +Шаги': {
     query: '?boss=1&cards=loot:armor,loot:venom,loot:oksana,loot:web,loot:form',
     args: { boss: 'spider', next: { boss: 'bear', biome: 'winter' }, loot: true, bonus: 1 },

@@ -198,4 +198,38 @@ const grass = {
   ],
 };
 
-export const BIOME_TRACKS = { menu, cave, winter, bamboo, lava, grass };
+// ---- Пекло (біом 6): ре мінор з фригійським Eb (півтон над тонікою — «пекельний» колорит), 112 bpm, 16 тактів (~34 с).
+// Важкий пилкоподібний бас на кожну восьму, тягучий «хор» трикутником; мелодія рідка, з півтоновими зітханнями.
+const hellChords = 'Dm Eb Dm C Dm Eb Bb A Dm Eb Dm C Gm A Dm A';
+const hell = {
+  bpm: 112,
+  loop: true,
+  voices: [
+    { wave: 'sawtooth', vol: 0.034, pattern: follow(prog(hellChords, 2), '0 - 0 - 0 - 0^ - 0 - 0 - 0 - 1 -') },
+    { wave: 'triangle', vol: 0.06, pattern: follow(prog(hellChords, 3), '0 . . . . . . . 2 . . . 1 . . .') },
+    {
+      wave: 'square',
+      vol: 0.026,
+      pattern: mel(
+        ...Array(2).fill('- - - - - - - - - - - - - - - -'),
+        'A4 . . . Bb4 . . . A4 . . . . . . .',
+        'G4 . . . . . . . C#5 . . . - - - -',
+        'D5 . . . . . F5 . E5 . . . Eb5 . . .',
+        'D5 . . . . . . . A4 . . . - - - -',
+        'Bb4 . . . A4 . G4 . F4 . . . G4 . . .',
+        'E4 . . . . . . . C#5 . . . E5 . . .',
+        'F5 . . . E5 . . . Eb5 . . . D5 . . .',
+        'D5 . . . . . . . - - - - - - - -',
+        'A4 . . . D5 . . . F5 . . . A5 . . .',
+        'G5 . . . F5 . E5 . C5 . . . - - - -',
+        'Bb4 . . . D5 . . . G5 . . . Bb4 . . .',
+        'A4 . . . C#5 . . . E5 . . . G5 . . .',
+        'F5 . . . E5 . D5 . C#5 . . . D5 . . .',
+        'A4 . . . . . . . - - - - - - - -',
+      ),
+    },
+    { wave: 'noise', vol: 0.03, pattern: times('k - - h k - h - k - - h k - x -', 16) },
+  ],
+};
+
+export const BIOME_TRACKS = { menu, cave, winter, bamboo, lava, grass, hell };

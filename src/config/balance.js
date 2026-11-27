@@ -1,7 +1,8 @@
 // Усі числа балансу гри. Змінюй тут — сцени й сутності читають тільки звідси.
 // Час — у секундах гри (sec) або мілісекундах (ms), відстані — у пікселях базової роздільності 720×1280.
-// Біом 5 (трава, Мрець-Велетень) — у сусідньому balanceGrass.js (стеля 650 рядків, tests/size.test.js); тут лише підключено.
+// Біом 5 (трава, Мрець-Велетень) і 6 (пекло, портал) — у balanceGrass.js і balanceHell.js (стеля 650 рядків, tests/size.test.js).
 import { GRASS, GRASS_ENEMIES, ZOMBIE } from './balanceGrass.js';
+import { HELL, HELL_ENEMIES, PORTAL } from './balanceHell.js';
 
 function deepFreeze(obj) {
   for (const v of Object.values(obj)) {
@@ -127,7 +128,7 @@ export const BALANCE = deepFreeze({
     // Бульбашка Казана (кипіння): пливе до гравця, лопається від дотику або через lifeMs радіусом popPx
     bubble: { hp: 35, xp: 1, points: 20, speed: 240, // фідбек-8: було 2 HP і 60 px/с (+300%)
       lifeMs: 4000, popPx: 50 },
-    ...GRASS_ENEMIES, // біом 5: Волохань, лучник, вершник, Пшикач, малий мрець — config/balanceGrass.js
+    ...GRASS_ENEMIES, ...HELL_ENEMIES, // біом 5 (Волохань, лучник, вершник, Пшикач, малий мрець) і 6 (свинорил, вогняний дух)
   },
   // Біоми. Біом 1 (cave) — як був: його спавн — spawnBaseMs і enemies.<type>.from нижче.
   // Зима настає після смерті павучихи (у 6b — далі Шкодько і чергування). from — секунди від початку зими.
@@ -182,7 +183,7 @@ export const BALANCE = deepFreeze({
     embers: { count: 22, speedMin: 18, speedMax: 45, alpha: 0.5 },
     transitionMs: 1500,
   },
-  grass: GRASS, // біом 5 — config/balanceGrass.js
+  grass: GRASS, hell: HELL, portal: PORTAL, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
 
   boss: {
     name: 'Твоя мамаша',
@@ -593,7 +594,7 @@ export const BALANCE = deepFreeze({
     stepsPerKill: { lion: 2, bat: 1, plant: 2, smallSpider: 0, boss: 60, elf: 1, penguin: 1, snowball: 2, bear: 30, santa: 40, shkodko: 100, wagon: 0,
       ninja: 2, lantern: 1, slugBiter: 1, slugSpitter: 1, kolya: 120, kolyaPart: 0, bearAura: 0,
       salamander: 2, spark: 1, sparkling: 0, bubble: 0, kazan: 150,
-      hairySpider: 2, archer: 2, rider: 3, puffball: 2, zombieMini: 0, zombie: 150 },
+      hairySpider: 2, archer: 2, rider: 3, puffball: 2, zombieMini: 0, zombie: 150, pigZombie: 2, fireSpirit: 2 },
     // Скіни лише візуальні. sprite — ключ спрайта в src/art/sprites (однаковий розмір полотна → хітбокс той самий)
     skins: [
       { id: 'slime', name: 'Слизак', price: 0, sprite: 'slime', shot: 'projectile' },

@@ -10,6 +10,7 @@ import { SHKODKO_LOOT_IDS } from './ShkodkoLoot.js';
 import { KOLYA_LOOT_IDS } from './KolyaLoot.js';
 import { KAZAN_LOOT_IDS } from './KazanLoot.js';
 import { ENEMIES } from './CodexEnemies.js';
+import { HELL_HAZARDS, hellBiome } from './CodexHell.js';
 
 export const CATEGORIES = [
   { id: 'character', name: 'Персонаж' },
@@ -22,7 +23,7 @@ export const CATEGORIES = [
   { id: 'skin', name: 'Скіни' },
 ];
 
-export const BIOMES = { cave: 'Печера', winter: 'Зима', bamboo: 'Туманний бамбук', lava: 'Лавові надра', grass: "Трав'яні пагорби" };
+export const BIOMES = { cave: 'Печера', winter: 'Зима', bamboo: 'Туманний бамбук', lava: 'Лавові надра', grass: "Трав'яні пагорби", hell: 'Пекло' };
 
 export const SORTS = [
   { id: 'category', name: 'Категорія' }, // порядок buildCodex: персонаж, зброя, … скіни
@@ -224,7 +225,7 @@ function enemies() {
     const i = info();
     const facts = [...(i.facts ?? [])];
     if (TRAIT_TEXT[id]) facts.push(`З 2-го кола посилений (контур): ${TRAIT_TEXT[id]()}`);
-    if (id !== 'santa' && id !== 'puffball') facts.unshift('Дотик — мінус 1 життя');
+    if (id !== 'santa' && id !== 'puffball' && id !== 'pigZombie') facts.unshift('Дотик — мінус 1 життя');
     facts.push(`Досвід: ${E[id].xp}, Шаги: ${BALANCE.meta.stepsPerKill[id] ?? 0}`);
     const sprite = { wagon: 'wagon', slugBiter: 'slug', slugSpitter: 'slug', rider: 'hairySpider', zombieMini: 'zombie' }[id] ?? id;
     return entry({ id: `enemy:${id}`, category: 'enemy', sprite, hp: i.hp ?? E[id].hp, ...i, facts });
@@ -391,7 +392,7 @@ function enemies() {
       facts: ['Дотик — мінус 1 життя'],
     }),
   ];
-  return [...list, ...hazards];
+  return [...list, ...hazards, ...HELL_HAZARDS.map(entry)]; // біом 6 — systems/CodexHell.js
 }
 
 function bosses() {
@@ -583,9 +584,10 @@ function biomes() {
         `Вороги: ${names(['hairySpider', 'archer', 'rider', 'puffball'])}`,
         'Пастки: колючі кущі',
         `Сонце йде над пагорбами ${Math.round(BALANCE.grass.night.dayMs / 1000)} с, далі ніч до кінця біому (вороги видно)`,
-        'Після Мерця — знову печера, але важча',
+        `Після Мерця — портал у ${BIOMES.hell.toLocaleLowerCase('uk')}`,
       ],
     }),
+    entry(hellBiome(names)),
   ];
 }
 
@@ -608,7 +610,7 @@ export function buildCodex() {
 }
 
 const lower = (s) => s.toLocaleLowerCase('uk');
-const BIOME_ORDER = { cave: 0, winter: 1, bamboo: 2, lava: 3, grass: 4 };
+const BIOME_ORDER = { cave: 0, winter: 1, bamboo: 2, lava: 3, grass: 4, hell: 5 };
 const sortValue = (e, key) => {
   const v = e[key];
   if (typeof v === 'string') return parseFloat(v); // «3–4» → 3

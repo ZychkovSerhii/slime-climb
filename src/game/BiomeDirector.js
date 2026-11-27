@@ -15,8 +15,9 @@ const TEX = {
   bamboo: { bg: 'bgBamboo', wall: 'wallBamboo', spike: 'stake' },
   lava: { bg: 'bgLava', wall: 'wallLava', spike: 'basalt' },
   grass: { bg: 'bgGrass', wall: 'wallGrass', spike: 'thornBush' }, // біом 5: колючий кущ замість шипа
+  hell: { bg: 'bgHell', wall: 'wallHell', spike: 'lavaPulse' }, // біом 6: лава (entities/LavaPulse — SpawnDirector)
 };
-const BIOME_BANNER = { winter: 'Зима', bamboo: 'Туманний бамбук', lava: 'Лавові надра', grass: "Трав'яні пагорби" };
+const BIOME_BANNER = { winter: 'Зима', bamboo: 'Туманний бамбук', lava: 'Лавові надра', grass: "Трав'яні пагорби", hell: 'Пекло' };
 
 /**
  * Вигляд біому: фон, стіни, перехід між біомами, погода (сніг, туман, іскри).
@@ -71,8 +72,9 @@ export default class BiomeDirector {
       this.fog = null;
     }
     // іскри — лише в лаві (етап 11), вимикаються в меню
-    if (biome === 'lava' && scene.settings.embers && !this.embers) this.embers = new Embers(scene);
-    else if (biome !== 'lava' && this.embers) {
+    const hot = biome === 'lava' || biome === 'hell'; // біом 6: ті самі іскри на фоні
+    if (hot && scene.settings.embers && !this.embers) this.embers = new Embers(scene);
+    else if (!hot && this.embers) {
       this.embers.destroy();
       this.embers = null;
     }

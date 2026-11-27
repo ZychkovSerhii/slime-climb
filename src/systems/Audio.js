@@ -124,6 +124,13 @@ export const SOUNDS = {
   cluck: [70, 70, 77].map((n, i) => ({ wave: 'square', from: midiToHz(n), to: midiToHz(n - 3), ms: i === 2 ? 200 : 70, vol: 0.08, at: i * 110 })),
   // гнила плоть з'їдена: «хрум-ням»
   chomp: [0, 1].map((i) => ({ noise: true, ms: 70, vol: 0.1, at: i * 160 })).concat([{ wave: 'square', from: 160, to: 80, ms: 160, vol: 0.08, at: 60 }]),
+  // біом 6: свинорил рохкає (спокійний) і верещить (лють); вогняний дух скрегоче перед залпом; портал гуде й спалахує; підпал
+  grunt: [0, 1].map((i) => ({ wave: 'sawtooth', from: 150, to: 110, ms: 120, vol: 0.06, vibrato: 20, at: i * 170 })),
+  squeal: [{ wave: 'square', from: 900, to: 1700, ms: 380, vol: 0.07, vibrato: 60 }, { noise: true, ms: 160, vol: 0.04 }],
+  screech: [{ wave: 'sawtooth', from: 1400, to: 900, ms: 260, vol: 0.05, vibrato: 90 }, { noise: true, ms: 220, vol: 0.05 }],
+  portalHum: [{ wave: 'sine', from: 70, to: 75, ms: 1400, vol: 0.14, vibrato: 4 }, { wave: 'triangle', from: 140, to: 150, ms: 1400, vol: 0.05, vibrato: 6 }],
+  portalEnter: [{ noise: true, ms: 400, vol: 0.12 }, { wave: 'sine', from: 200, to: 1600, ms: 500, vol: 0.12 }],
+  burn: [{ noise: true, ms: 350, vol: 0.09 }, { wave: 'sawtooth', from: 300, to: 140, ms: 260, vol: 0.05 }],
   levelUp: [60, 64, 67, 72].map((n, i) => ({ wave: 'square', from: midiToHz(n), to: midiToHz(n), ms: 90, vol: 0.1, at: i * 85 })),
   // сумне «ту-ту-ту-туууу»: три короткі ноти вниз по півтону і довга остання з вібрато
   gameOver: [
