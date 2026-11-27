@@ -13,6 +13,7 @@ import { pickNearest } from '../systems/Targeting.js';
 import Familiar from '../entities/Familiar.js';
 import GiftBomb from '../entities/GiftBomb.js';
 import Projectile from '../entities/Projectile.js';
+import { rand } from '../systems/Rng.js';
 
 const OKSANA_TINT = 0xffa8d8; // Оксанка — рожевувата, щоб не плутати з ворожими павучками
 const LARVA_SHOT_TINT = 0xb4ff8a; // плювок «Личинки-помічника» — зелений, як постріли слизака, а не рожевий ворожий
@@ -99,10 +100,10 @@ export default class LootEffects {
     const s = this.scene;
     const K = BALANCE.shkodkoLoot.sack;
     this.sack.play(animKey('sack', 'shake'));
-    let kind = rollSack(Math.random);
+    let kind = rollSack(rand);
     if (kind === 'bombs' && !this.throwFriendlyBombs(K.bombs)) kind = 'xp';
     if (kind === 'skill') {
-      const card = sackSkillCard(s.progression, Math.random);
+      const card = sackSkillCard(s.progression, rand);
       if (card) {
         // фідбек-9: писати, що саме посилилось («Сюрикени 3: …»), а не «навичка +1» — текст картки ДО взяття (наступний рівень)
         const { title, desc, perk } = cardText(card, s.progression.picks, s.progression.arsenal);

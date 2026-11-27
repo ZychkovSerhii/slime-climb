@@ -34,6 +34,7 @@ import Rider from '../entities/Rider.js';
 import Puffball from '../entities/Puffball.js';
 import FleshPickup from '../entities/FleshPickup.js';
 import { fleshDrops, fleshEffect } from '../systems/Grass.js';
+import { rand } from '../systems/Rng.js';
 
 /**
  * Що й коли з'являється: шипи, звичайні вороги за розкладом, черга «ходоків» (ніндзя, саламандра, лавова крапля),
@@ -77,16 +78,16 @@ export default class SpawnDirector {
     const scene = this.scene;
     if (!this.spikeState) {
       // перший виклик: одразу заповнюємо екран, щоб не чекати перших шипів
-      this.spikeState = createSpikeState(prefillStartWorld(scene.distancePx, scene.player.y), Math.random);
+      this.spikeState = createSpikeState(prefillStartWorld(scene.distancePx, scene.player.y), rand);
     }
     if (hazardsSuppressed(scene.stage)) {
       // біля боса шипів немає; план просто «проїжджає» цей відрізок, щоб потім не висипати пачку
-      this.spikeState = skipSpikes(this.spikeState, scene.distancePx, scrollSpeed(scene.elapsedSec, false), Math.random);
+      this.spikeState = skipSpikes(this.spikeState, scene.distancePx, scrollSpeed(scene.elapsedSec, false), rand);
       return;
     }
     // проміжки рахуємо за швидкістю БЕЗ сповільнення боса: шип, поставлений під час боса,
     // може доїхати до гравця вже після нього, на повній швидкості
-    const r = planSpikes(this.spikeState, scene.distancePx, scrollSpeed(scene.elapsedSec, false), Math.random);
+    const r = planSpikes(this.spikeState, scene.distancePx, scrollSpeed(scene.elapsedSec, false), rand);
     this.spikeState = r.state;
     for (const { side, w } of r.spikes) {
       // центр шипа: над верхнім краєм + наскільки світ уже проїхав після точки w
@@ -136,11 +137,11 @@ export default class SpawnDirector {
     const scene = this.scene;
     const fight = scene.bossActive ? `${scene.seg.boss}@${scene.seg.atSec}` : null;
     if (!fight && hazardsSuppressed(scene.stage)) return; // підготовка до боса і тиша після — без сердечок
-    const r = heartDue(this.heartState, { tSec: scene.elapsedSec, livesFull: scene.health.lives >= scene.maxLives, fight }, Math.random);
+    const r = heartDue(this.heartState, { tSec: scene.elapsedSec, livesFull: scene.health.lives >= scene.maxLives, fight }, rand);
     if (!r.spawn) return;
     const y = -scene.textures.getFrame('heart').height;
     const spikes = scene.hazards.getChildren().filter((h) => h.active && h.side).map((h) => ({ side: h.side, y: h.y }));
-    const side = heartSide(spikes, y, Math.random);
+    const side = heartSide(spikes, y, rand);
     if (!side) return; // обидві стіни зайняті — спробуємо наступного кадру
     this.heartState = r.state;
     const w = scene.distancePx - y;
@@ -156,7 +157,7 @@ export default class SpawnDirector {
   spawnSpring() {
     const scene = this.scene;
     const blocked = scene.bossActive || hazardsSuppressed(scene.stage);
-    const r = springDue(this.springState, { tSec: scene.elapsedSec, spiderDead: scene.killedAtSec !== null, blocked }, Math.random);
+    const r = springDue(this.springState, { tSec: scene.elapsedSec, spiderDead: scene.killedAtSec !== null, blocked }, rand);
     this.springState = r.state;
     if (r.spawn) this.springPending = true; // випало — чекаємо стіну без шипів (не перекидаючи шанс)
     if (!this.springPending || blocked) return;
@@ -166,7 +167,7 @@ export default class SpawnDirector {
     const gap = BALANCE.hotSpring.spikeGapPx; // джерело вище за сердечко — свій відступ від шипів
     const free = ['left', 'right'].filter((sd) => !spikes.some((o) => o.side === sd && Math.abs(o.y - y) < gap));
     if (!free.length) return; // обидві стіни в шипах — наступного кадру
-    const side = free[Math.floor(Math.random() * free.length)];
+    const side = free[Math.floor(rand() * free.length)];
     this.springPending = false;
     const w = scene.distancePx - y;
     this.spikeState = reserveFree(this.spikeState, side, w - gap - BALANCE.spikeHeight, w + gap, scene.distancePx, `spring${++this.heartSeq}`);
@@ -203,7 +204,7 @@ export default class SpawnDirector {
   /** Малий мрець загинув (біом 5): з шансом flesh.chance — гнила плоть на найближчій стіні, їде зі світом. */
   dropFlesh(x, y) {
     const scene = this.scene;
-    if (scene.dead || !fleshDrops(Math.random)) return;
+    if (scene.dead || !fleshDrops(rand)) return;
     const side = x < scene.scale.width / 2 ? 'left' : 'right';
     scene.pickups.add(new FleshPickup(scene, side, Math.min(Math.max(y, 40), scene.scale.height * 0.6)));
   }
@@ -211,7 +212,7 @@ export default class SpawnDirector {
   /** Дотик до гнилої плоті: 90% — тимчасове серце на tempMs, 10% — +1 життя; з повними життями — лежить далі. */
   useFlesh(flesh) {
     const scene = this.scene;
-    const kind = fleshEffect(Math.random, scene.health.lives >= scene.maxLives);
+    const kind = fleshEffect(rand, scene.health.lives >= scene.maxLives);
     if (!kind) return;
     flesh.destroy();
     sfx('chomp');
@@ -248,10 +249,10 @@ export default class SpawnDirector {
   spawnPenguins() {
     const scene = this.scene;
     const side = otherSide(scene.player.side);
-    scene.spawnEnemy(new Penguin(scene, side, penguinHp(Math.random)));
+    scene.spawnEnemy(new Penguin(scene, side, penguinHp(rand)));
     const t = scene.loop >= BALANCE.scaling.enhancedFromLoop ? BALANCE.traits.penguin : null;
     if (t) scene.time.delayedCall(t.pairGapMs, () => {
-      if (!scene.dead && !hazardsSuppressed(scene.stage)) scene.spawnEnemy(new Penguin(scene, side, penguinHp(Math.random)));
+      if (!scene.dead && !hazardsSuppressed(scene.stage)) scene.spawnEnemy(new Penguin(scene, side, penguinHp(rand)));
     });
   }
 
@@ -263,7 +264,7 @@ export default class SpawnDirector {
     const scene = this.scene;
     const busy = scene.enemies.getChildren().some((e) => e.active && e.ninja) || this.walkerQueue.some((q) => q.type === 'ninja');
     if (busy) return;
-    this.walkerQueue.push({ type: 'ninja', y: ninjaY(Math.random, scene.scale.height), until: scene.nowMs + BALANCE.wallWalk.maxWaitMs, id: `walk${++this.walkerSeq}` });
+    this.walkerQueue.push({ type: 'ninja', y: ninjaY(rand, scene.scale.height), until: scene.nowMs + BALANCE.wallWalk.maxWaitMs, id: `walk${++this.walkerSeq}` });
   }
 
   /**
@@ -280,7 +281,7 @@ export default class SpawnDirector {
     }
     this.salamanderWaiting = false;
     const S = BALANCE.enemies.salamander;
-    const y = scene.scale.height * (S.minYFrac + Math.random() * (S.maxYFrac - S.minYFrac));
+    const y = scene.scale.height * (S.minYFrac + rand() * (S.maxYFrac - S.minYFrac));
     this.walkerQueue.push({ type: 'salamander', y, until: scene.nowMs + BALANCE.wallWalk.maxWaitMs, id: `walk${++this.walkerSeq}` });
   }
 
@@ -306,9 +307,9 @@ export default class SpawnDirector {
     }
     if (scene.nowMs < this.dropAt) return;
     if (!dropsAllowed(scene.bossActive) || hazardsSuppressed(scene.stage) || this.lavaWallBusy) return;
-    const dropSideNow = dropSide(Math.random, { left: false, right: false });
+    const dropSideNow = dropSide(rand, { left: false, right: false });
     this.walkerQueue.push({ type: 'drop', dropSide: dropSideNow, until: scene.nowMs + BALANCE.wallWalk.maxWaitMs, id: `walk${++this.walkerSeq}` });
-    this.dropAt = scene.nowMs + nextDropMs(Math.random);
+    this.dropAt = scene.nowMs + nextDropMs(rand);
   }
 
   /** Убита іскра розпадається на дрібні (етап 11): віялом, не більше maxSmall на екрані. */
@@ -316,7 +317,7 @@ export default class SpawnDirector {
     const scene = this.scene;
     const alive = scene.enemies.getChildren().filter((e) => e.active && e.sparkling).length;
     const n = sparkSplit(scene.loop >= BALANCE.scaling.enhancedFromLoop, alive);
-    const base = Math.random() * Math.PI * 2;
+    const base = rand() * Math.PI * 2;
     for (let i = 0; i < n; i++) scene.spawnEnemy(new Sparkling(scene, x, y, base + (i * 2 * Math.PI) / n));
   }
 
@@ -367,7 +368,7 @@ export default class SpawnDirector {
   spawnWinterExtras() {
     const scene = this.scene;
     const suppressed = hazardsSuppressed(scene.stage);
-    const s = santaDue(this.santaState, scene.elapsedSec, Math.random, suppressed);
+    const s = santaDue(this.santaState, scene.elapsedSec, rand, suppressed);
     this.santaState = s.state;
     if (s.spawn) {
       scene.spawnEnemy(new Santa(scene));
@@ -375,11 +376,11 @@ export default class SpawnDirector {
       sfx('hohoho'); // фідбек-8: Санта з'явився — «йо-хо-хо»
       scene.events.emit('hud:banner', { text: 'Санта!', ms: 1200 });
     }
-    const g = giftDue(this.giftState, scene.nowMs, Math.random, suppressed);
+    const g = giftDue(this.giftState, scene.nowMs, rand, suppressed);
     this.giftState = g.state;
     if (g.spawn) {
       const w = BALANCE.wallWidth;
-      const gift = new Gift(scene, giftX(Math.random, w, scene.scale.width - w), -scene.textures.getFrame('gift').height / 2);
+      const gift = new Gift(scene, giftX(rand, w, scene.scale.width - w), -scene.textures.getFrame('gift').height / 2);
       scene.pickups.add(gift);
     }
   }

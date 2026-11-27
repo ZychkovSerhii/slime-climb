@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
+import { fxRand } from '../systems/Rng.js';
 
 const S = BALANCE.winter.snow;
 const WORLD_K = 0.4; // сніг трохи «їде» разом зі світом — інакше на швидкій прокрутці він ніби летить угору
@@ -14,7 +15,7 @@ export default class Snow {
       const f = scene.add.image(Phaser.Math.Between(0, width), Phaser.Math.Between(0, height), 'snowflake');
       f.setAlpha(S.alpha * Phaser.Math.FloatBetween(0.6, 1)).setDepth(DEPTH);
       f.speed = Phaser.Math.FloatBetween(S.minSpeed, S.maxSpeed);
-      f.phase = Math.random() * Math.PI * 2;
+      f.phase = fxRand() * Math.PI * 2;
       f.baseX = f.x;
       return f;
     });

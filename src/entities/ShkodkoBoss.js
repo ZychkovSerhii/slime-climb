@@ -10,6 +10,7 @@ import GiftBomb from './GiftBomb.js';
 import Gift from './Gift.js';
 import Candy from './Candy.js';
 import Train from './Train.js';
+import { rand } from '../systems/Rng.js';
 
 const S = BALANCE.shkodko;
 const RAGE_TINT = 0xff9a9a;
@@ -186,7 +187,7 @@ export default class ShkodkoBoss extends Enemy {
     const scene = this.scene;
     this.stopNo += 1;
     const b = danceBounds(scene.scale.width, this.halfW, scene.player.baseY);
-    this.target = danceTarget(this.stopNo, this.danceCfg.aimEvery, scene.player, b, Math.random);
+    this.target = danceTarget(this.stopNo, this.danceCfg.aimEvery, scene.player, b, rand);
     // фідбек-6 п.18: у фазі 1 на гравця — з попередженням і втричі швидше, з укусом
     if (this.target.aimed && this.danceCfg.aimSpeedMul && !this.rage) this.startWindup();
     else this.setState('dance');
@@ -205,7 +206,7 @@ export default class ShkodkoBoss extends Enemy {
     this.windupTween?.stop();
     this.setAlpha(1);
     const b = danceBounds(scene.scale.width, this.halfW, scene.player.baseY);
-    this.target = { ...danceTarget(this.danceCfg.aimEvery, this.danceCfg.aimEvery, scene.player, b, Math.random), lunge: true };
+    this.target = { ...danceTarget(this.danceCfg.aimEvery, this.danceCfg.aimEvery, scene.player, b, rand), lunge: true };
     sfx('throw');
     this.setState('dance');
   }
@@ -231,7 +232,7 @@ export default class ShkodkoBoss extends Enemy {
   throwBombs(n) {
     const scene = this.scene;
     const w = BALANCE.wallWidth + 20;
-    for (const t of bombTargets(n, scene.player, w, scene.scale.width - w, Math.random)) {
+    for (const t of bombTargets(n, scene.player, w, scene.scale.width - w, rand)) {
       scene.bombs.add(new GiftBomb(scene, this.x, this.y, t.x, t.y));
     }
     sfx('throw');
@@ -287,7 +288,7 @@ export default class ShkodkoBoss extends Enemy {
       const w = BALANCE.wallWidth;
       // фідбек-7: подарунки не лягають один на одного — рознесені по x від попередніх і по y, якщо з'явились в одному кадрі
       // фідбек-11: і не лягають у смугу цукерки, що падає (targetX — куди долетить на висоті гравця)
-      const x = pickGiftX(Math.random, w, scene.scale.width - w, [...this.rushGifts, ...this.rushCandies].filter((q) => q.active).map((q) => q.targetX ?? q.x), S.rush.minGapX);
+      const x = pickGiftX(rand, w, scene.scale.width - w, [...this.rushGifts, ...this.rushCandies].filter((q) => q.active).map((q) => q.targetX ?? q.x), S.rush.minGapX);
       // фідбек-9: подарунки вилітають із самого Шкодька (раніше падали з-за верху екрана — гравець не пов'язував їх з босом).
       // x — куди долетить на висоті гравця; щоб кілька за кадр не злипались, кожен наступний трохи пізніше по y.
       const g = new Gift(scene, this.x, this.y - this.rushStack * S.rush.stackGapPx);
@@ -333,7 +334,7 @@ export default class ShkodkoBoss extends Enemy {
     // давніші подарунки вже далеко внизу (за 0,7 с — ~330 px), розносити по x треба лише від свіжих
     const now = scene.nowMs;
     const busy = this.rushGifts.filter((q) => q.active && now - q.bornAt < S.rush.candyNearMs).map((q) => q.targetX);
-    const x = pickCandyX(Math.random, w, scene.scale.width - w, busy, S.rush.candyGapX);
+    const x = pickCandyX(rand, w, scene.scale.width - w, busy, S.rush.candyGapX);
     if (x === null) return false;
     const c = new Candy(scene, this.x, this.y).setScale(S.candy.scale); // хітбокс теж
     c.type = 'candy';

@@ -4,6 +4,7 @@ import { blastHits, bombFuseMs } from '../systems/ShkodkoPlanner.js';
 import { blastVictims } from '../systems/ShkodkoLoot.js';
 import { sfx } from '../systems/Audio.js';
 import { animKey } from '../art/sprites/index.js';
+import { rand } from '../systems/Rng.js';
 
 const S = BALANCE.shkodko.bomb;
 const ARC_PX = 90; // наскільки дуга кидка вища за пряму
@@ -56,7 +57,7 @@ export default class GiftBomb extends Phaser.GameObjects.Sprite {
     this.landed = true;
     this.rotation = 0;
     this.scrollsWithWorld = true; // лежить і їде зі світом, як шип
-    this.explodeAt = now + (this.friendly ? F.fuseMs : bombFuseMs(Math.random));
+    this.explodeAt = now + (this.friendly ? F.fuseMs : bombFuseMs(rand));
     this.play(animKey('giftBomb', 'blink'));
   }
 

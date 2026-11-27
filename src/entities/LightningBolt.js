@@ -1,3 +1,4 @@
+import { fxRand } from '../systems/Rng.js';
 // Розряд жезла блискавки (етап 14): ламана лінія від слизака через ланцюг цілей, гасне за FADE_MS.
 // Лише картинка — шкоду рахує Combat.
 const FADE_MS = 160;
@@ -33,7 +34,7 @@ function jagged(points) {
     const b = points[i];
     const n = Math.max(Math.round(Math.hypot(b.x - a.x, b.y - a.y) / SEG), 1);
     for (let k = 1; k < n; k++) {
-      out.push({ x: a.x + ((b.x - a.x) * k) / n + (Math.random() - 0.5) * JAG, y: a.y + ((b.y - a.y) * k) / n + (Math.random() - 0.5) * JAG });
+      out.push({ x: a.x + ((b.x - a.x) * k) / n + (fxRand() - 0.5) * JAG, y: a.y + ((b.y - a.y) * k) / n + (fxRand() - 0.5) * JAG });
     }
     out.push(b);
   }

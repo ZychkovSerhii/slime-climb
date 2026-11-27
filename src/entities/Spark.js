@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import { animKey } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
+import { rand } from '../systems/Rng.js';
 
 const CFG = BALANCE.enemies.spark;
 
@@ -16,7 +17,7 @@ export default class Spark extends Enemy {
     const minX = BALANCE.wallWidth + tex.width / 2;
     super(scene, Phaser.Math.FloatBetween(minX, width - minX), -tex.height / 2, 'spark', 'spark');
     this.scrollsWithWorld = false;
-    this.phase = Math.random() * Math.PI * 2;
+    this.phase = rand() * Math.PI * 2;
     this.play({ key: animKey('spark', 'fly'), startFrame: Phaser.Math.Between(0, 1) });
   }
 

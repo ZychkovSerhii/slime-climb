@@ -5,6 +5,7 @@ import { sfx } from '../systems/Audio.js';
 import Enemy from './Enemy.js';
 import Swarm from './Swarm.js';
 import { animKey } from '../art/sprites/index.js';
+import { rand } from '../systems/Rng.js';
 
 const B = BALANCE.boss;
 const WEB_COLOR = 0xdddddd;
@@ -29,7 +30,7 @@ export default class SpiderBoss extends Enemy {
     this.scrollsWithWorld = false;
     this.maxHp = this.hp;
     this.halfW = tex.width / 2;
-    this.rageAt = pickRageAt(Math.random);
+    this.rageAt = pickRageAt(rand);
     this.rage = false;
     this.swarmDone = false;
     this.attackNo = 0;
@@ -224,7 +225,7 @@ export default class SpiderBoss extends Enemy {
   startTelegraph() {
     const scene = this.scene;
     const T = this.timings();
-    this.strikeX = pickStrikeX(scene.player.x, Math.random, this.laneMin, this.laneMax);
+    this.strikeX = pickStrikeX(scene.player.x, rand, this.laneMin, this.laneMax);
     this.shadow.setPosition(this.strikeX, this.strikeY()).setVisible(true);
     // павучиха зсувається над точкою удару рівно за час попередження
     const dx = this.strikeX - this.x;

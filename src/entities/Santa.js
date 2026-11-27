@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import Enemy from './Enemy.js';
 import { animKey } from '../art/sprites/index.js';
+import { rand } from '../systems/Rng.js';
 
 const CFG = BALANCE.enemies.santa;
 
@@ -13,7 +14,7 @@ export default class Santa extends Enemy {
   constructor(scene) {
     const { width } = scene.scale;
     const tex = scene.textures.getFrame('santa');
-    const fromLeft = Math.random() < 0.5;
+    const fromLeft = rand() < 0.5;
     super(scene, fromLeft ? -tex.width / 2 : width + tex.width / 2, CFG.y, 'santa', 'santa');
     this.scrollsWithWorld = false;
     this.harmless = true;
