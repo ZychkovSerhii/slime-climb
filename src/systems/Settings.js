@@ -5,18 +5,12 @@ export function defaultSettings() {
   return { snow: true, fog: true, embers: true };
 }
 
-/** Будь-що (зламаний JSON, старі значення) → коректні налаштування. */
-export function loadSettings(storage) {
-  const s = defaultSettings();
-  try {
-    const raw = JSON.parse(storage?.getItem(KEY) ?? 'null');
-    if (raw && typeof raw.snow === 'boolean') s.snow = raw.snow;
-    if (raw && typeof raw.fog === 'boolean') s.fog = raw.fog;
-    if (raw && typeof raw.embers === 'boolean') s.embers = raw.embers;
-  } catch {
-    // лишаються типові
-  }
-  return s;
+/**
+ * Перемикачі снігу, туману й іскор прибрано з меню (рішення користувача 2026-11-28: «усе за замовчуванням»), тож
+ * збережене раніше «вимк.» більше не діє — завжди типові. storage лишився в підписі, щоб не чіпати виклики.
+ */
+export function loadSettings(_storage) {
+  return defaultSettings();
 }
 
 /** Повертає true, якщо сховище прийняло запис. Ніколи не кидає. */
