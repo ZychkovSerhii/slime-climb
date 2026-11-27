@@ -130,6 +130,12 @@ export const SOUNDS = {
   screech: [{ wave: 'sawtooth', from: 1400, to: 900, ms: 260, vol: 0.05, vibrato: 90 }, { noise: true, ms: 220, vol: 0.05 }],
   portalHum: [{ wave: 'sine', from: 70, to: 75, ms: 1400, vol: 0.14, vibrato: 4 }, { wave: 'triangle', from: 140, to: 150, ms: 1400, vol: 0.05, vibrato: 6 }],
   portalEnter: [{ noise: true, ms: 400, vol: 0.12 }, { wave: 'sine', from: 200, to: 1600, ms: 500, vol: 0.12 }],
+  // Плаксій (бос 6): плач між пострілами, різкий вереск перед кулею, довгий крик на 55%, тріск стелі й удар каменя
+  sob: [0, 1, 2].map((i) => ({ wave: 'triangle', from: 620 - i * 40, to: 420 - i * 40, ms: 260, vol: 0.06, vibrato: 9, at: i * 300 })),
+  shriek: [{ wave: 'sawtooth', from: 700, to: 1900, ms: 220, vol: 0.07, vibrato: 40 }, { noise: true, ms: 120, vol: 0.04 }],
+  wail: [{ wave: 'sawtooth', from: 900, to: 1300, ms: 1800, vol: 0.08, vibrato: 14 }, { wave: 'square', from: 450, to: 650, ms: 1800, vol: 0.04, vibrato: 10 }, { noise: true, ms: 1400, vol: 0.05 }],
+  crack: [{ noise: true, ms: 120, vol: 0.08 }, { noise: true, ms: 80, vol: 0.06, at: 140 }],
+  rockHit: [{ noise: true, ms: 200, vol: 0.12 }, { wave: 'square', from: 120, to: 50, ms: 160, vol: 0.08 }],
   burn: [{ noise: true, ms: 350, vol: 0.09 }, { wave: 'sawtooth', from: 300, to: 140, ms: 260, vol: 0.05 }],
   levelUp: [60, 64, 67, 72].map((n, i) => ({ wave: 'square', from: midiToHz(n), to: midiToHz(n), ms: 90, vol: 0.1, at: i * 85 })),
   // сумне «ту-ту-ту-туууу»: три короткі ноти вниз по півтону і довга остання з вібрато
