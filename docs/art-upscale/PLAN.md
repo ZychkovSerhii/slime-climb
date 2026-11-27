@@ -49,7 +49,7 @@
 
 ### Етап 2+ — решта біомів (по одному PR на біом)
 - [x] Зима — 2026-11-28, гілка `feat/art-hd-2-winter`, генератор `mobs/winter.py` (`wallIce`, `icicle`, `elf`, `candy`, `bear`, `penguin`, `santa`, `gift`, `snowflake`, бос `shkodko` + `giftBomb`, `train`, `sack`, `slimeShkodko`, фон `winterNight`)
-- [ ] Бамбук (`wallBamboo`, `stake`, `ninja`, `smoke`, `shuriken`, `lantern`, бос `kolya` + `slug`, `slimeSpit`, `larva`, `slimeKolya`, фон+туман)
+- [x] Бамбук (2026-11-28, гілка `feat/art-hd-3-bamboo`): `wallBamboo`, `stake`, `ninja`, `smoke`, `lantern`, `kolya`, `slug`, `larva` (13×10 по центру 27×21), `slimeKolya`, `batBamboo` — з нуля, `docs/art-upscale/mobs/bamboo.py`; `lionBamboo` — HD-левиця з туманною палітрою; фон і туман — `backgrounds_hd/bambooFog.js` (той самий малювальник з `cfg`). `shuriken`, `slimeSpit` уже cell 2 — не чіпали
 - [ ] Лава (`wallLava`, `basalt`, `salamander`, `beam`, `spark`, `sparkling`, `lavaDrop`, бос `kazan` + `lid`, `magma`, `bubble`, `puddle`, `ladle`, `slimeKazan`, `hotSpring`, фон)
 - [ ] Трава/Майнкрафт-біом (`wallGrass`, `thornBush`, `hairySpider`, `archer`, `arrow`, `puffball`, бос `zombie`, `hen`, `flesh`, `heartRot`, `sun`, `moon`, фон)
 - [ ] Скіни магазину (`skinAssassin`, `skinCommander`, `skinRaccoon`, `skinMurzik`, `skinDog` + їхні `shot*`): **разом зі слизаком або одразу після**, інакше скіни виглядатимуть дешевше за стандартного слизака

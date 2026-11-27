@@ -35,5 +35,18 @@ import sack from './sack.js';
 import slimeShkodko from './slimeShkodko.js';
 import { wagon, loco } from './train.js';
 
+import wallBamboo from './wallBamboo.js';
+import stake from './stake.js';
+import ninja from './ninja.js';
+import smoke from './smoke.js';
+import lantern from './lantern.js';
+import kolya from './kolya.js';
+import slug from './slug.js';
+import larva from './larva.js';
+import slimeKolya from './slimeKolya.js';
+import batBamboo from './batBamboo.js';
+import lionBamboo from './lionBamboo.js';
+
 export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile, spider, smallSpider, webShot, slimeSpider, shotgun, axe, hat, frost, chakraVeins,
-  wallIce, icicle, elf, bear, penguin, santa, gift, giftBomb, shkodko, sack, slimeShkodko, wagon, loco];
+  wallIce, icicle, elf, bear, penguin, santa, gift, giftBomb, shkodko, sack, slimeShkodko, wagon, loco,
+  wallBamboo, stake, ninja, smoke, lantern, kolya, slug, larva, slimeKolya, batBamboo, lionBamboo];
