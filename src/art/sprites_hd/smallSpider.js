@@ -1,37 +1,38 @@
-// HD-smallSpider (апскейл ×2, docs/art-upscale/PLAN.md, етап 1): сітка вдвічі детальніша, cell 2, те саме полотно.
-// Стартову сітку дав docs/art-upscale/gen_hd.py (Scale2x + світло/тінь); правити можна прямо тут.
-// key, w, h і анімації беруться зі старого файлу — хітбокси й кадри ті самі.
+// HD-павучок (етап 1, перемальований): 14×11 по 2 px. Генератор — docs/art-upscale/mobs/smallSpider.py.
+// key, w, h, анімація crawl — зі старого файлу.
 import { C } from '../palette.js';
 import base from '../sprites/smallSpider.js';
 
 export default {
   ...base,
   cell: 2,
-  palette: base.palette,
+  palette: { k: C.outline, a: C.spiderDark, A: C.spiderGrey, c: C.spiderLight, l: 0xc8c8dc, r: C.eyeRed, R: C.spiderMark },
   frames: {
     a: [
-      'cc..........cc',
-      'ccc........ccc',
-      '...ccchhccc...',
-      '..cAAAhhAAAc..',
-      'ccAArrAArrAAcc',
-      'ccAArrAArrAAcc',
-      '..cAAAAAAAAc..',
-      '...cAAAAAAc...',
-      'ccc........ccc',
-      'cc..........cc',
+      '..............',
+      '....k.kk..k...',
+      '...kckcAkkck..',
+      '....kcrArck...',
+      '...kkcaaAckk..',
+      'kkkccccAAacckk',
+      'ccckAAARaakkcc',
+      'cccccAaRaccccc',
+      'kkkkccaakcckkk',
+      '.kkcckkk.kcckk',
+      'kcckk.....kkcc',
     ],
     b: [
-      '..cc......cc..',
-      '.ccc......ccc.',
-      'cccccchhcccccc',
-      'cccAAAhhAAAccc',
-      '..cArrAArrAA..',
-      '..cArrAArrAA..',
-      'cccAAAAAAAAccc',
-      'ccccAAAAAAcccc',
-      '.ccc......ccc.',
-      '..cc......cc..',
+      '..............',
+      '......kk......',
+      '....kkcAk.k...',
+      'k..kccrArkck..',
+      'ckkkkcaaAckkkk',
+      'kccccccAAacccc',
+      '.kkkAAARaakkkk',
+      'kkkccAaRaccckk',
+      'ccckccaakcckcc',
+      'kccckkkk.kkccc',
+      '.kkk.......kkk',
     ],
   },
 };
