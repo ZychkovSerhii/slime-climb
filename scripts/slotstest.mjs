@@ -121,6 +121,23 @@ try {
       return { lift: p.lift, dy: p.baseY - p.y, ready: p.chargeReady };
     });
   };
+  // 2026-11-28: звичайний тап (~120 мс) заряду не витрачає і не піднімає
+  {
+    await page.mouse.move(mid.x, mid.y);
+    await page.mouse.down();
+    await page.waitForTimeout(120);
+    await page.mouse.up();
+    for (let i = 0; i < 40; i++) {
+      if (!(await page.evaluate(() => window.game.scene.getScene('Game').player.isJumping))) break;
+      await page.waitForTimeout(50);
+    }
+    const t = await page.evaluate(() => {
+      const p = window.game.scene.getScene('Game').player;
+      return { lift: p.lift, ready: p.chargeReady };
+    });
+    check(t.lift === 0 && t.ready, `короткий тап не витрачає заряд (lift ${t.lift}, ready ${t.ready})`);
+    await page.waitForTimeout(BALANCE.tapGuardMs + 100);
+  }
   const j1 = await holdJump();
   check(j1.lift > BALANCE.charge.liftPx * 0.5 && j1.dy > BALANCE.charge.liftPx * 0.5, `заряджений стрибок сів вище (на ${Math.round(j1.dy)} px)`);
   check(!j1.ready, 'заряд на кулдауні');

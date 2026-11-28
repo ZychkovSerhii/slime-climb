@@ -94,6 +94,8 @@ export function maxLivesFor(extraLifePicks) {
 export const LOOT_IDS = ['armor', 'venom', 'oksana', 'web', 'form'];
 const LOOT_PREFIX = 'loot:';
 export const lootCard = (id) => LOOT_PREFIX + id;
+/** Картка «Не брати» у вікні трофеїв (фідбек-6 п.5): нічого не дає, трофеї боса лишаються невзятими. */
+export const LOOT_SKIP = 'lootSkip';
 export function cardLoot(cardId) {
   return cardId.startsWith(LOOT_PREFIX) ? cardId.slice(LOOT_PREFIX.length) : null;
 }

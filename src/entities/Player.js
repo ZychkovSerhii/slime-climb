@@ -11,7 +11,8 @@ const METER = { w: 40, h: 6, dy: 34 };
  * Тап — стрибок; утримання — довший і вищий стрибок; повторний тап у польоті — розворот назад.
  * Рух крокує GameScene.update → step(dt), тож пауза гри зупиняє і стрибок.
  * Етап 14: заряджений стрибок (утримання, коли заряд готовий) сідає на крок вище й сповзає на місце (lift);
- * кулдаун видно шкалою під слизаком. Події: 'jumped', 'reversed', 'landed', 'charged' (заряд знову готовий).
+ * кулдаун видно шкалою під слизаком. Події: 'jumped', 'reversed', 'landed', 'charged' (заряд знову готовий),
+ * 'chargeFired' (утримання стало повним — заряджений стрибок спрацював; 2026-11-28).
  */
 export default class Player extends Phaser.Physics.Arcade.Sprite {
   constructor(scene) {
@@ -143,5 +144,21 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     const p = jumpPosition(r.jump, this.wallX(r.jump.from), this.wallX(r.jump.to), this.baseY);
     this.x = p.x;
     this.y = p.y;
+    if (r.fired) this.chargeBurst();
+  }
+
+  /** Заряд спрацював (повне утримання): зелене кільце від слизака + подія для звуку. */
+  chargeBurst() {
+    this.emit('chargeFired');
+    if (!this.visible) return;
+    const ring = this.scene.add.circle(this.x, this.y, BALANCE.playerSize / 2, 0x9cff57, 0).setStrokeStyle(5, 0x9cff57, 1).setDepth(21);
+    this.scene.tweens.add({
+      targets: ring,
+      scale: 2.4,
+      alpha: 0,
+      duration: 320,
+      onUpdate: () => ring.setPosition(this.x, this.y),
+      onComplete: () => ring.destroy(),
+    });
   }
 }

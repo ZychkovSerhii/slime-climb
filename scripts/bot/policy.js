@@ -28,6 +28,8 @@ const isSlot = (c) => c.startsWith('slot:');
  * pending — зброя, для якої відкрилось вікно «Куди поставити?» (картки 'slot:0' | 'slot:1' | 'slot:keep').
  */
 export function pickCard(cards, strategy, r, pending = null) {
+  // «Не брати» у вікні трофеїв бот не обирає — щоб звіти лишались порівнянними зі старими
+  if (cards.length > 1 && cards.includes('lootSkip')) cards = cards.filter((c) => c !== 'lootSkip');
   const want = strategy.startsWith('weapon:') ? strategy.slice('weapon:'.length) : null;
   if (cards.some(isSlot)) {
     if (want) return pending === want ? cards.find((c) => c !== 'slot:keep') ?? cards[0] : 'slot:keep';

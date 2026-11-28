@@ -43,3 +43,8 @@ test('безсмертя: удар, що вбив би (і −3 від Пшик�
   expect(immortalRefill(3, 1)).toBeNull();
   expect(immortalRefill(2, undefined)).toBeNull();
 });
+
+test('«Не брати» у вікні трофеїв бот не обирає ні в meta, ні в random', () => {
+  expect(pickCard(['loot:web', 'loot:armor', 'lootSkip'], 'meta', Math.random)).toBe('loot:web');
+  expect(pickCard(['loot:web', 'loot:armor', 'lootSkip'], 'random', () => 0.99)).toBe('loot:armor');
+});

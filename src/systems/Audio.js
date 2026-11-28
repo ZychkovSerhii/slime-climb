@@ -20,6 +20,8 @@ export function midiToHz(n) {
 export const SOUNDS = {
   jump: [{ wave: 'square', from: 330, to: 660, ms: 90, vol: 0.12 }],
   reverse: [{ wave: 'square', from: 660, to: 330, ms: 80, vol: 0.1 }],
+  // заряджений стрибок спрацював (повне утримання): швидкий злет угору, вище за звичайний стрибок
+  charge: [{ wave: 'square', from: 520, to: 1400, ms: 140, vol: 0.09 }, { wave: 'triangle', from: 1040, to: 2100, ms: 140, vol: 0.05, at: 40 }],
   shoot: [{ wave: 'square', from: 980, to: 520, ms: 45, vol: 0.04 }],
   hit: [{ noise: true, ms: 35, vol: 0.08 }],
   kill: [

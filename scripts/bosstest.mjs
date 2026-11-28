@@ -19,7 +19,7 @@ const browser = await chromium.launch({
 });
 
 /** Повний шлях боса. next — який бос і біом мають бути у відрізку після смерті; loot — чи є вікно трофеїв. */
-async function bossPath({ boss, next, loot, bonus }) {
+async function bossPath({ boss, next, loot, bonus, skip }) {
   const { scene, until, pickCards } = window.__t;
   const bad = [];
   const B = scene.bosses;
@@ -76,8 +76,13 @@ async function bossPath({ boss, next, loot, bonus }) {
   } else if (scene.lootCards) bad.push('трофеї запропоновано, а не мали');
   if (bonus && scene.runSteps - steps0 < bonus) bad.push(`Шагів додалось ${scene.runSteps - steps0}, чекали щонайменше ${bonus}`);
 
-  const picked = await pickCards(30000);
-  if (loot && !bonus && !picked.some((id) => id.startsWith('loot:'))) bad.push(`трофей не вибрано (вибрано: ${picked.join(',') || 'нічого'})`);
+  const relics0 = JSON.stringify(scene.progression.relics);
+  const picked = await pickCards(30000, skip);
+  if (skip) {
+    // «Не брати» (фідбек-6 п.5): остання картка вікна трофеїв; трофеїв не додається, вікно закривається
+    if (picked[0] !== 'lootSkip') bad.push(`останньою карткою трофеїв не «Не брати» (вибрано: ${picked.join(',') || 'нічого'})`);
+    if (JSON.stringify(scene.progression.relics) !== relics0) bad.push(`після «Не брати» трофеї змінились: ${JSON.stringify(scene.progression.relics)}`);
+  } else if (loot && !bonus && !picked.some((id) => id.startsWith('loot:'))) bad.push(`трофей не вибрано (вибрано: ${picked.join(',') || 'нічого'})`);
   if (!(await until(() => !scene.paused && !scene.levelUpOpen && scene.stage !== 'fight' && scene.biome === next.biome, 30000))) {
     bad.push(`після боса гра не пішла далі: paused=${scene.paused} levelUp=${scene.levelUpOpen} stage=${scene.stage} biome=${scene.biome}`);
   }
@@ -94,6 +99,7 @@ const SCENARIOS = {
   'Казан → трава з Мерцем': { query: '?kazan=1', args: { boss: 'kazan', next: { boss: 'zombie', biome: 'grass' }, loot: true } },
   'Мрець (без трофеїв) → трава з порталом (біом 6)': { query: '?zombie=1', args: { boss: 'zombie', next: { boss: null, biome: 'grass' }, loot: false } },
   'Плаксій (без трофеїв) → печера наступного кола': { query: '?plaksiy=1', args: { boss: 'plaksiy', next: { boss: 'spider', biome: 'cave', loop: 1 }, loot: false } },
+  'павучиха, «Не брати» трофей → зима': { query: '?boss=1', args: { boss: 'spider', next: { boss: 'bear', biome: 'winter' }, loot: true, skip: true } },
   'павучиха, усі трофеї вже взяті → +Шаги': {
     query: '?boss=1&cards=loot:armor,loot:venom,loot:oksana,loot:web,loot:form',
     args: { boss: 'spider', next: { boss: 'bear', biome: 'winter' }, loot: true, bonus: 1 },
@@ -112,7 +118,7 @@ function prepare() {
   window.__t = {
     scene,
     until,
-    pickCards: async (ms) => {
+    pickCards: async (ms, last = false) => {
       const picked = [];
       const lu = window.game.scene.getScene('LevelUp');
       for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(300)) {
@@ -120,9 +126,10 @@ function prepare() {
         if (!lu.sys.isActive()) continue;
         const cards = lu.sys.settings.data.cards;
         const rects = lu.children.list.filter((o) => o.type === 'Rectangle' && o.input && o.width < window.game.scale.width);
-        if (rects[0]) {
-          picked.push(cards[0]);
-          rects[0].emit('pointerdown');
+        const i = last ? cards.length - 1 : 0; // last — остання картка (у вікні трофеїв це «Не брати»)
+        if (rects[i]) {
+          picked.push(cards[i]);
+          rects[i].emit('pointerdown');
         }
       }
       return picked;
