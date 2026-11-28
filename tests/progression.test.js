@@ -282,6 +282,9 @@ describe('етап 10: досвід і лікування після 7 рівн�
     expect(healForLevels(8, 9)).toBe(0);
     expect(healForLevels(9, 10)).toBe(1);
     expect(healForLevels(10, 14)).toBe(2); // 12 і 14
+    // фідбек-12: рівень за боса лікує й непарний
+    expect(healForLevels(20, 21, 'game', true)).toBe(1);
+    expect(healForLevels(20, 21, 'none', true)).toBe(0);
   });
   test('перший лев — на 6-й секунді', () => {
     expect(B10.enemies.lion.from).toBe(6);

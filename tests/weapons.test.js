@@ -42,13 +42,13 @@ describe('fire timing', () => {
     expect(attacksIn(3000, { main: 'axe', fireIntervalMs: 1000 })).toBe(2);
   });
 
-  test('chakra: burst of 8, then reload ×2', () => {
+  test('chakra: burst of 5, then reload ×2', () => {
     const c = BALANCE.weapons.chakra;
     const burstMs = (c.burst - 1) * c.burstGapMs;
-    expect(attacksIn(burstMs + 10, { main: 'chakra', fireIntervalMs: 1000 })).toBe(8);
-    // 8 у першій черзі, далі перезарядка 2000 мс — нічого
-    expect(attacksIn(burstMs + 1990, { main: 'chakra', fireIntervalMs: 1000 })).toBe(8);
-    expect(attacksIn(burstMs + 2010, { main: 'chakra', fireIntervalMs: 1000 })).toBe(9);
+    expect(attacksIn(burstMs + 10, { main: 'chakra', fireIntervalMs: 1000 })).toBe(5);
+    // 5 у першій черзі, далі перезарядка 2000 мс — нічого
+    expect(attacksIn(burstMs + 1990, { main: 'chakra', fireIntervalMs: 1000 })).toBe(5);
+    expect(attacksIn(burstMs + 2010, { main: 'chakra', fireIntervalMs: 1000 })).toBe(6);
   });
 
   test('no target → no attack, but ready immediately when a target appears', () => {
@@ -61,12 +61,12 @@ describe('fire timing', () => {
   test('chakra burst survives a moment without a target', () => {
     let s = createFireState();
     s = stepFire(s, 10, { main: 'chakra', fireIntervalMs: 1000, hasTarget: true }).state;
-    expect(s.burstLeft).toBe(7);
+    expect(s.burstLeft).toBe(4);
     s = stepFire(s, 500, { main: 'chakra', fireIntervalMs: 1000, hasTarget: false }).state;
-    expect(s.burstLeft).toBe(7);
+    expect(s.burstLeft).toBe(4);
     const r = stepFire(s, 10, { main: 'chakra', fireIntervalMs: 1000, hasTarget: true });
     expect(r.fire).toBe(true);
-    expect(r.state.burstLeft).toBe(6);
+    expect(r.state.burstLeft).toBe(3);
   });
 });
 
@@ -120,9 +120,11 @@ describe('weapon upgrades (feedback-2)', () => {
     expect(W.shotgunAngles(0, 5)).toHaveLength(3);
     expect(W.shotgunAngles(0, 6)).toHaveLength(5);
   });
-  test('chakra: +10% speed, burst +4 from level 3', () => {
-    expect(W.chakraBurst(2)).toBe(8);
-    expect(W.chakraBurst(3)).toBe(12);
+  test('chakra: +10% speed, burst 5 +1 per level up to 15', () => {
+    expect(W.chakraBurst(0)).toBe(5);
+    expect(W.chakraBurst(3)).toBe(8);
+    expect(W.chakraBurst(10)).toBe(15);
+    expect(W.chakraBurst(25)).toBe(15);
     let st = W.createFireState();
     let shots = 0;
     for (let i = 0; i < 12; i++) {
@@ -131,7 +133,7 @@ describe('weapon upgrades (feedback-2)', () => {
       if (r.fire) shots++;
       if (st.burstLeft === 0) break;
     }
-    expect(shots).toBe(12);
+    expect(shots).toBe(8);
     expect(st.cooldownMs).toBeCloseTo(2000 / 1.1 ** 3);
   });
 });

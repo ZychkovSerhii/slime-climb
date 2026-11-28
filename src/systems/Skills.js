@@ -153,8 +153,19 @@ export function hitEffects(slowCard, relics) {
     dot = { dps: (dot?.dps ?? 0) + v.dps, durationMs: Math.max(dot?.durationMs ?? 0, v.durationMs) };
   }
   if (slow) slow.ice = ice;
-  const root = relics.includes('web') ? { ms: L.web.rootMs, bossMs: L.web.bossRootMs, tickMs: L.web.tickMs, damage: L.web.damage } : null;
+  const root = relics.includes('web') ? { ms: L.web.rootMs, bossMs: L.web.bossRootMs, bossCdMs: L.web.bossCdMs, tickMs: L.web.tickMs, damage: L.web.damage } : null;
   return { slow, dot, root };
+}
+
+/**
+ * «Дупа павучихи» (фідбек-12): чи приклеїть зараз. rootedAt — коли клеїло востаннє (null — ще ні).
+ * Звичайного ворога — лише раз за життя; боса — не частіше root.bossCdMs. Повертає тривалість у мс або 0.
+ */
+export function rootMsFor(root, { isBoss, rootedAt, nowMs }) {
+  if (!root) return 0;
+  if (rootedAt == null) return isBoss ? root.bossMs : root.ms;
+  if (!isBoss) return 0;
+  return nowMs - rootedAt >= (root.bossCdMs ?? 0) ? root.bossMs : 0;
 }
 
 /**
