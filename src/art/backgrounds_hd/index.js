@@ -3,5 +3,6 @@
 import slimeCave from './slimeCave.js';
 import winterNight from './winterNight.js';
 import { bgBambooHd, fogHd } from './bambooFog.js';
+import lavaEmbers from './lavaEmbers.js';
 
-export const HD_BACKGROUNDS = [slimeCave, winterNight, bgBambooHd, fogHd];
+export const HD_BACKGROUNDS = [slimeCave, winterNight, bgBambooHd, fogHd, lavaEmbers];

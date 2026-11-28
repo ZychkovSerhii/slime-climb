@@ -47,6 +47,22 @@ import slimeKolya from './slimeKolya.js';
 import batBamboo from './batBamboo.js';
 import lionBamboo from './lionBamboo.js';
 
+import wallLava from './wallLava.js';
+import basalt from './basalt.js';
+import puddle from './puddle.js';
+import lavaDrop from './lavaDrop.js';
+import beam from './beam.js';
+import spark from './spark.js';
+import batLava from './batLava.js';
+import salamander from './salamander.js';
+import kazan from './kazan.js';
+import lid from './lid.js';
+import bubble from './bubble.js';
+import ladle from './ladle.js';
+import slimeKazan from './slimeKazan.js';
+import hotSpring from './hotSpring.js';
+
 export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile, spider, smallSpider, webShot, slimeSpider, shotgun, axe, hat, frost, chakraVeins,
   wallIce, icicle, elf, bear, penguin, santa, gift, giftBomb, shkodko, sack, slimeShkodko, wagon, loco,
-  wallBamboo, stake, ninja, smoke, lantern, kolya, slug, larva, slimeKolya, batBamboo, lionBamboo];
+  wallBamboo, stake, ninja, smoke, lantern, kolya, slug, larva, slimeKolya, batBamboo, lionBamboo,
+  wallLava, basalt, puddle, lavaDrop, beam, spark, batLava, salamander, kazan, lid, bubble, ladle, slimeKazan, hotSpring];
