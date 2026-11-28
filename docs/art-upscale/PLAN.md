@@ -53,7 +53,7 @@
 - [x] Лава — етап 4, генератор `mobs/lava.py` (`sparkling`, `magma`, `lavaBall` уже cell 2 — не чіпали) (`wallLava`, `basalt`, `salamander`, `beam`, `spark`, `sparkling`, `lavaDrop`, бос `kazan` + `lid`, `magma`, `bubble`, `puddle`, `ladle`, `slimeKazan`, `hotSpring`, фон)
 - [ ] Трава/Майнкрафт-біом (`wallGrass`, `thornBush`, `hairySpider`, `archer`, `arrow`, `puffball`, бос `zombie`, `hen`, `flesh`, `heartRot`, `sun`, `moon`, фон)
 - [x] Скіни магазину — етап 6, `docs/art-upscale/mobs/skins.py` (`skinAssassin`, `skinCommander`, `skinRaccoon`, `skinMurzik`, `skinDog` + їхні `shot*`): **разом зі слизаком або одразу після**, інакше скіни виглядатимуть дешевше за стандартного слизака
-- [ ] Нова зброя (`boomerang`, `staffFire`, `staffBolt`, `fireball`, `orbitShuriken`, `snowball`, `ember`…)
+- [x] Нова зброя — етап 7, `docs/art-upscale/mobs/weapons.py`: з нуля лише ті, що були грубші за cell 2 — `staffFire`, `staffBolt`, `fireball` (cell 4), `axeWave`, `webBall` (cell 3; 13×13 по центру полотна 27). `boomerang`, `orbitShuriken`, `snowball`, `ember` та ін. уже cell 2 — не чіпали (як у попередніх етапах). Після цього етапу спрайтів з cell > 2 не лишилось.
 - [ ] UI-іконки/кодекс, якщо використовують ті самі текстури (перевірити)
 
 ### Фінал
