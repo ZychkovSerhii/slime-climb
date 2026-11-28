@@ -103,7 +103,7 @@ async function getTop(request, env, url) {
 // Статистика забігів (src/systems/RunStats.js): пачка 1–20 записів, невалідні відкидаються поштучно.
 const MAX_RUNS = 20;
 const MAX_RUN_T = 7200;
-const MAX_DATA = 2000;
+const MAX_DATA = 4000; // запас: найгірший реальний забіг ~1800 символів, а довгі забіги — найцінніші
 // спільна стеля на всі пристрої: ID вигадує клієнт, тож без неї скрипт заллє D1 (спільну з таблицею лідерів)
 const RUNS_PER_HOUR = 300;
 const HOUR_MS = 3_600_000;

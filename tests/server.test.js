@@ -180,7 +180,17 @@ describe('POST /runs', () => {
     expect(d).toMatchObject({ skill: 'human', picks: 'human', outcome: 'dead', rid: '1', build: 'abc1234' });
     expect(d.cards.length).toBeLessThanOrEqual(60);
     expect(Object.keys(d.hits).length).toBeLessThanOrEqual(30);
-    expect(row.data.length).toBeLessThanOrEqual(2000);
+    expect(row.data.length).toBeLessThanOrEqual(4000);
+  });
+  test('довгий забіг на межі списків (60 карток, 30 джерел, 12 босів) зберігається, а не відкидається', async () => {
+    const long = run(1, {
+      cards: Array.from({ length: 60 }, (_, i) => `upgrade:weapon-card-${i}`),
+      hits: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`enemy-source-${i}`, 999])),
+      bosses: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`boss-${i}`, { reachedT: 1234.5, killedT: 1300.5 }])),
+    });
+    expect((await runs(1, [long])).body).toEqual({ saved: 1, dropped: 0 });
+    const row = await env.DB.prepare('SELECT data FROM runs').first();
+    expect(row.data.length).toBeGreaterThan(2000);
   });
   test('спільна стеля: різні вигадані id не заллють базу (429 після ліміту на годину)', async () => {
     let saved = 0;
