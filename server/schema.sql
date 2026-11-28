@@ -10,3 +10,13 @@ CREATE TABLE IF NOT EXISTS scores (
   nick_at INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS scores_height ON scores (height DESC, updated_at ASC);
+
+-- Статистика забігів гравців: один рядок на смерть, data — увесь запис (формат бота балансу, src/systems/RunRecord.js).
+-- Без ніка й IP; device — окремий ID статистики. Стерти перед релізом: DELETE FROM runs;
+CREATE TABLE IF NOT EXISTS runs (
+  device TEXT NOT NULL, rid TEXT NOT NULL, build TEXT NOT NULL, variant TEXT NOT NULL,
+  t REAL NOT NULL, distance_px INTEGER NOT NULL, biome TEXT, loop INTEGER, killer TEXT,
+  max_level INTEGER, fps INTEGER, data TEXT NOT NULL, created_at INTEGER NOT NULL,
+  PRIMARY KEY (device, rid)
+);
+CREATE INDEX IF NOT EXISTS runs_build ON runs (build, variant);
