@@ -9,7 +9,7 @@ import { addXp, applyCard, cardUpgrade, createProgression, killXp, rollLevelUp, 
 import { weaponJumpMul } from '../systems/Weapons.js';
 import { clampDelta } from '../systems/Time.js';
 import { applyDamage, createHealth, heal, healForLevels, tempHeartLeft } from '../systems/Health.js';
-import { breakArmor, cardLoot, createInvis, isInvisible, jumpMul, maxLivesFor, stepArmor } from '../systems/Skills.js';
+import { LOOT_SKIP, breakArmor, cardLoot, createInvis, isInvisible, jumpMul, maxLivesFor, stepArmor } from '../systems/Skills.js';
 import { cardSlot } from '../systems/Arsenal.js';
 import { inPauseButton } from '../systems/Layout.js';
 import { heightPoints, killPoints } from '../systems/Score.js';
@@ -194,6 +194,7 @@ export default class GameScene extends Phaser.Scene {
       this.landedAt = this.nowMs;
     });
     this.player.on('reversed', () => sfx('reverse'));
+    this.player.on('chargeFired', () => sfx('charge'));
 
     if (this.seg.biome !== 'cave') this.enterBiome(this.seg.biome); // до перших шипів — щоб одразу були бурульки
     this.spawner.spawnSpikes(); // шипи видно з першого кадру
@@ -238,7 +239,7 @@ export default class GameScene extends Phaser.Scene {
       return;
     }
     if (this.lootCards) {
-      this.scene.launch('LevelUp', { cards: this.lootCards, title: this.lootTitle ?? `Трофей: ${BALANCE.boss.name}` });
+      this.scene.launch('LevelUp', { cards: [...this.lootCards, LOOT_SKIP], title: this.lootTitle ?? `Трофей: ${BALANCE.boss.name}` });
       return;
     }
     const r = rollLevelUp(this.progression, rand);
@@ -266,9 +267,9 @@ export default class GameScene extends Phaser.Scene {
   }
 
   onCardPicked(id) {
-    if (cardLoot(id)) this.lootCards = null;
+    if (cardLoot(id) || id === LOOT_SKIP) this.lootCards = null;
     else if (cardSlot(id) === null) this.levelUpQueue = Math.max(this.levelUpQueue - 1, 0);
-    this.applyPicked(id);
+    if (id !== LOOT_SKIP) this.applyPicked(id);
     this.emitHud();
     if (this.levelUpQueue > 0 || this.lootCards || this.progression.arsenal.pending) {
       this.launchLevelUp();

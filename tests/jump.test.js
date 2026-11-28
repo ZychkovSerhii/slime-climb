@@ -114,8 +114,46 @@ describe('заряджений стрибок (етап 14)', () => {
   });
   test('короткий дотик із зарядом майже не піднімає й заряду не витрачає', () => {
     const r = land(createJump('left', { holding: true, charged: true }), { releaseAt: 20 });
-    expect(r.lift).toBeLessThan(C.liftPx * C.minFrac);
+    expect(r.lift).toBe(0);
     expect(r.charged).toBe(false);
+  });
+  test('2026-11-28: звичайний тап (80–200 мс) заряду не витрачає й не піднімає — лише повне утримання', () => {
+    for (const ms of [80, 100, 150, 200, BALANCE.holdMaxMs - 10]) {
+      const r = land(createJump('left', { holding: true, charged: true }), { releaseAt: ms });
+      expect([ms, r.lift, r.charged]).toEqual([ms, 0, false]);
+    }
+  });
+  test('заряд спрацьовує рівно раз — у мить повного утримання (fired)', () => {
+    let j = createJump('left', { holding: true, charged: true });
+    const fired = [];
+    for (let t = 0; t < 5000; t++) {
+      const r = stepJump(j, 1);
+      if (r.fired) fired.push(t + 1);
+      if (r.landedSide) break;
+      j = r.jump;
+    }
+    expect(fired).toEqual([BALANCE.holdMaxMs]);
+  });
+  test('без заряду (кулдаун) повне утримання не спрацьовує', () => {
+    let j = createJump('left', { holding: true, charged: false });
+    for (let t = 0; t < 5000; t++) {
+      const r = stepJump(j, 1);
+      expect(r.fired ?? false).toBe(false);
+      if (r.landedSide) break;
+      j = r.jump;
+    }
+  });
+  test('підйом набирається плавно: без ривка висоти посеред польоту', () => {
+    let j = createJump('left', { holding: true, charged: true });
+    let prev = jumpPosition(j, 0, 100, 900).y;
+    for (let t = 0; t < 5000; t++) {
+      const r = stepJump(j, 1);
+      if (r.landedSide) break;
+      j = r.jump;
+      const y = jumpPosition(j, 0, 100, 900).y;
+      expect(Math.abs(y - prev)).toBeLessThan(3);
+      prev = y;
+    }
   });
   test('розворот повертає на висоту старту й заряду не витрачає', () => {
     const r = land(createJump('left', { holding: true, charged: true, startLift: 12 }), { reverseAt: 100 });
@@ -125,9 +163,10 @@ describe('заряджений стрибок (етап 14)', () => {
   });
   test('позиція: старт з поточного підйому, кінець — на підйомі приземлення, без стрибків висоти', () => {
     const base = 900;
-    const j = { ...createJump('left', { charged: true, startLift: 20 }), holdMs: BALANCE.holdMaxMs };
+    const j = { ...createJump('left', { charged: true, startLift: 20 }), holdMs: BALANCE.holdMaxMs, chargedAtK: 0.2 };
     expect(jumpPosition({ ...j, k: 0 }, 0, 100, base).y).toBeCloseTo(base - 20, 6);
     expect(jumpPosition({ ...j, k: 1 }, 0, 100, base).y).toBeCloseTo(base - landingLift(j), 4);
+    expect(landingLift(j)).toBe(C.liftPx);
   });
   test('сповзає на місце за slideMs і не нижче baseY', () => {
     expect(slideLift(C.liftPx, C.slideMs / 2)).toBeCloseTo(C.liftPx / 2, 6);

@@ -1,7 +1,7 @@
 // Тексти карток вікна рівня. Чисті функції без Phaser: їх читає і LevelUpScene, і довідник (етап 7).
 import { BALANCE } from '../config/balance.js';
 import { cardUpgrade, cardWeapon, damageCardBonus, iceStats } from './Progression.js';
-import { cardLoot, hatStats, invisStats, maxLivesFor, shurikenStats } from './Skills.js';
+import { LOOT_SKIP, cardLoot, hatStats, invisStats, maxLivesFor, shurikenStats } from './Skills.js';
 import { KEEP_SLOTS, cardSlot, slotName } from './Arsenal.js';
 
 export const WEAPON_DESC = {
@@ -158,6 +158,7 @@ export function cardText(id, picks, arsenal) {
   if (weaponId) return weaponText(weaponId, arsenal);
   const upId = cardUpgrade(id);
   if (upId) return upgradeText(upId, arsenal);
+  if (id === LOOT_SKIP) return { title: 'Не брати', desc: 'жодного трофея зараз,\nїх запропонують на наступному колі' };
   const loot = cardLoot(id);
   if (loot) return LOOT_TEXT[loot]();
   const c = BALANCE.cards;
