@@ -52,7 +52,7 @@
 - [x] Бамбук (2026-11-28, гілка `feat/art-hd-3-bamboo`): `wallBamboo`, `stake`, `ninja`, `smoke`, `lantern`, `kolya`, `slug`, `larva` (13×10 по центру 27×21), `slimeKolya`, `batBamboo` — з нуля, `docs/art-upscale/mobs/bamboo.py`; `lionBamboo` — HD-левиця з туманною палітрою; фон і туман — `backgrounds_hd/bambooFog.js` (той самий малювальник з `cfg`). `shuriken`, `slimeSpit` уже cell 2 — не чіпали
 - [x] Лава — етап 4, генератор `mobs/lava.py` (`sparkling`, `magma`, `lavaBall` уже cell 2 — не чіпали) (`wallLava`, `basalt`, `salamander`, `beam`, `spark`, `sparkling`, `lavaDrop`, бос `kazan` + `lid`, `magma`, `bubble`, `puddle`, `ladle`, `slimeKazan`, `hotSpring`, фон)
 - [ ] Трава/Майнкрафт-біом (`wallGrass`, `thornBush`, `hairySpider`, `archer`, `arrow`, `puffball`, бос `zombie`, `hen`, `flesh`, `heartRot`, `sun`, `moon`, фон)
-- [ ] Скіни магазину (`skinAssassin`, `skinCommander`, `skinRaccoon`, `skinMurzik`, `skinDog` + їхні `shot*`): **разом зі слизаком або одразу після**, інакше скіни виглядатимуть дешевше за стандартного слизака
+- [x] Скіни магазину — етап 6, `docs/art-upscale/mobs/skins.py` (`skinAssassin`, `skinCommander`, `skinRaccoon`, `skinMurzik`, `skinDog` + їхні `shot*`): **разом зі слизаком або одразу після**, інакше скіни виглядатимуть дешевше за стандартного слизака
 - [ ] Нова зброя (`boomerang`, `staffFire`, `staffBolt`, `fireball`, `orbitShuriken`, `snowball`, `ember`…)
 - [ ] UI-іконки/кодекс, якщо використовують ті самі текстури (перевірити)
 
