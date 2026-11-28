@@ -40,17 +40,35 @@ const bgBamboo = {
   parallax: 0.3,
   tileW: 600,
   tileH: 576,
-  draw(g, w, h) {
-    slimeCave.draw(g, w, h, CFG);
+  // cfg — для HD-версії (backgrounds_hd/bambooFog.js): та сама геометрія в пікселях (стебло 16 px, колінце 4 px),
+  // а клітинка менша — відблиск, тінь і світлий валик колінця (stalkLight/stalkShade/nodeLight, необов'язкові).
+  draw(g, w, h, cfg = CFG) {
+    slimeCave.draw(g, w, h, cfg);
+    const px = cfg.stalkPx ?? cfg.cell; // одиниця геометрії стебел у пікселях (старий фон: 4)
+    const c = cfg.cell;
     // стебла лише всередині плитки (краї мусять стикуватися)
     const clip = (x, width) => [Math.max(x, 0), Math.min(x + width, w) - Math.max(x, 0)];
-    for (const x of CFG.stalks) {
-      if (x + CFG.cell * 5 > w) continue;
-      g.fillStyle(CFG.stalk, 1);
-      g.fillRect(x, 0, CFG.cell * 4, h);
-      g.fillStyle(CFG.node, 1);
-      const [nx, nw] = clip(x - CFG.cell, CFG.cell * 6);
-      for (let y = x % CFG.nodeEvery; y < h; y += CFG.nodeEvery) g.fillRect(nx, y, nw, CFG.cell);
+    for (const x of cfg.stalks) {
+      if (x + px * 5 > w) continue;
+      g.fillStyle(cfg.stalk, 1);
+      g.fillRect(x, 0, px * 4, h);
+      if (cfg.stalkLight) {
+        g.fillStyle(cfg.stalkLight, 1);
+        g.fillRect(x + c, 0, c, h);
+      }
+      if (cfg.stalkShade) {
+        g.fillStyle(cfg.stalkShade, 1);
+        g.fillRect(x + px * 4 - c, 0, c, h);
+      }
+      const [nx, nw] = clip(x - px, px * 6);
+      for (let y = x % cfg.nodeEvery; y < h; y += cfg.nodeEvery) {
+        g.fillStyle(cfg.node, 1);
+        g.fillRect(nx, y, nw, px);
+        if (cfg.nodeLight && y + px + c <= h) {
+          g.fillStyle(cfg.nodeLight, 1);
+          g.fillRect(x, y + px, px * 4, c);
+        }
+      }
     }
   },
 };
@@ -60,13 +78,13 @@ const fog = {
   parallax: 0.15,
   tileW: 480,
   tileH: 480,
-  draw(g, w, h) {
-    const cell = FOG.cell;
+  draw(g, w, h, cfg = FOG) {
+    const cell = cfg.cell;
     const cw = Math.ceil(w / cell);
     const ch = Math.ceil(h / cell);
-    const rnd = rng(FOG.seed);
-    const gw = Math.max(1, Math.round(cw / FOG.step));
-    const gh = Math.max(1, Math.round(ch / FOG.step));
+    const rnd = rng(cfg.seed);
+    const gw = Math.max(1, Math.round(cw / cfg.step));
+    const gh = Math.max(1, Math.round(ch / cfg.step));
     const lat = Array.from({ length: gh }, () => Array.from({ length: gw }, rnd));
     const L = (x, y) => lat[((y % gh) + gh) % gh][((x % gw) + gw) % gw];
     for (let y = 0; y < ch; y++) {
@@ -79,9 +97,9 @@ const fog = {
         const ty = fy - y0;
         const v = L(x0, y0) * (1 - tx) * (1 - ty) + L(x0 + 1, y0) * tx * (1 - ty) + L(x0, y0 + 1) * (1 - tx) * ty + L(x0 + 1, y0 + 1) * tx * ty;
         let a = 0;
-        for (const [lvl, alpha] of FOG.levels) if (v >= lvl) a = alpha;
+        for (const [lvl, alpha] of cfg.levels) if (v >= lvl) a = alpha;
         if (!a) continue;
-        g.fillStyle(FOG.color, a);
+        g.fillStyle(cfg.color, a);
         g.fillRect(x * cell, y * cell, cell, cell);
       }
     }
