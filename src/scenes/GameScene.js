@@ -26,9 +26,10 @@ import SpawnDirector from '../game/SpawnDirector.js';
 import HellDirector from '../game/HellDirector.js';
 import SkillButtons from '../game/SkillButtons.js';
 import FormSkills from '../game/FormSkills.js';
+import RunRecorder from '../game/RunRecorder.js';
+import { endRun } from '../game/endRun.js';
 import { hasForm } from '../systems/Forms.js';
 import { loadTuning, setTuning, tuning } from '../systems/Tuning.js';
-import { isEligibleRun } from '../systems/LeaderboardRules.js';
 import { canBoil, useBoil } from '../systems/KazanLoot.js';
 import { parseSeed, rand, seedRun } from '../systems/Rng.js';
 
@@ -141,6 +142,7 @@ export default class GameScene extends Phaser.Scene {
     });
 
     this.combat.bindHits();
+    this.recorder = new RunRecorder(this); // статистика забігів (вимкнена під ботом і з параметрами URL)
 
     const onKilled = ({ type, x, y }) => {
       if (this.dead) return;
@@ -330,6 +332,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.armor?.on && this.nowMs >= this.health.invulnerableUntil) {
       this.armor = breakArmor(this.armor, this.nowMs);
       this.health = { ...this.health, invulnerableUntil: this.nowMs + BALANCE.invulnerableMs };
+      this.events.emit('player:hurt', 1); // як у бота: броня — теж удар
       sfx('hurt');
       this.blink();
       return true;
@@ -343,17 +346,9 @@ export default class GameScene extends Phaser.Scene {
     const r = applyDamage(this.health, this.nowMs, amount);
     this.health = r.health;
     if (!r.tookDamage) return false;
+    this.events.emit('player:hurt', amount); // статистика забігу: і удар, що вбив
     if (r.died) {
-      this.dead = true;
-      stopMusic();
-      sfx('gameOver');
-      this.emitHud();
-      this.scene.stop('Hud');
-      // таблиця лідерів (етап 12): лише висота і лише «Норма» без параметрів URL
-      this.scene.start('GameOver', {
-        score: this.score, timeSec: this.elapsedSec, steps: this.runSteps, totalSteps: this.meta.steps,
-        height: heightPoints(this.distancePx), eligible: isEligibleRun({ tuning: tuning(), search: window.location.search }),
-      });
+      endRun(this);
       return true;
     }
     sfx('hurt');

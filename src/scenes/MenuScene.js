@@ -7,6 +7,7 @@ import { codex, codexOpen } from '../codex/index.js';
 import { isDefault, loadTuning, presetName } from '../systems/Tuning.js';
 import { leaderboard, leaderboardOpen } from '../leaderboard/index.js';
 import { flush } from '../systems/Leaderboard.js';
+import { flushRuns, setStatsEnabled, statsEnabled } from '../systems/RunStats.js';
 import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { patchNotes, patchNotesOpen } from '../patchnotes/index.js';
 import { markPatchNotesSeen, shouldShowPatchNotes } from '../systems/PatchNotes.js';
@@ -45,6 +46,7 @@ export default class MenuScene extends Phaser.Scene {
     const lbBtn = button(this, cx + width * 0.2, height * 0.79, 'Лідери', () => leaderboard().open());
     // результат, що не пішов офлайн, — спробувати ще раз (без очікування)
     flush(storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS });
+    flushRuns(storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS });
 
     // звук v2: лишився лише перемикач музики (2026-11-28: «Ефекти», сніг, туман, іскри й графіку прибрано — усе за замовчуванням)
     playMusic('menu');
@@ -53,6 +55,12 @@ export default class MenuScene extends Phaser.Scene {
       setMusicMuted(!isMusicMuted());
       musicBtn.setText(musicLabel());
     }, undefined, 30);
+    // статистика забігів (2026-11-28): анонімний запис кожної смерті для балансу; вимкнення стирає чергу
+    const statsLabel = () => `Статистика: ${statsEnabled(storage) ? 'увімк.' : 'вимк.'}`;
+    const statsBtn = button(this, cx, height * 0.91, statsLabel(), () => {
+      setStatsEnabled(storage, !statsEnabled(storage));
+      statsBtn.setText(statsLabel());
+    }, undefined, 26);
     // режим налаштувань складності (після етапу 10): підбір балансу без перезбирання; звук v2 — у лівий верхній кут
     const tuningName = presetName(loadTuning(storage));
     const tuningBtn = button(this, 0, 50, `Складність: ${tuningName}`, () => this.scene.start('Tuning'), isDefault(loadTuning(storage)) ? undefined : '#ffd84a', 28);
@@ -70,7 +78,7 @@ export default class MenuScene extends Phaser.Scene {
     const forceNotes = new URLSearchParams(window.location.search).get('notes') === '1';
     if (forceNotes || (!navigator.webdriver && shouldShowPatchNotes(storage))) patchNotes().open(() => markPatchNotesSeen(storage));
 
-    const buttons = [shopBtn, achBtn, codexBtn, lbBtn, musicBtn, tuningBtn, notesBtn];
+    const buttons = [shopBtn, achBtn, codexBtn, lbBtn, musicBtn, statsBtn, tuningBtn, notesBtn];
 
     // тап будь-де, крім кнопок, — старт гри
     let started = false;
