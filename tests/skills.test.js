@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   activateInvis, applyDot, breakArmor, cardLoot, createArmor, createInvis, hatStats, hitEffects, invisCharge,
-  invisReady, invisStats, isInvisible, jumpMul, LOOT_IDS, lootCard, maxLivesFor, playerShotTexture, rollLoot, stepArmor, stepDot,
+  invisReady, invisStats, isInvisible, jumpMul, LOOT_IDS, lootCard, maxLivesFor, playerShotTexture, rollLoot, rootMsFor, stepArmor, stepDot,
 } from '../src/systems/Skills.js';
 import { applyCard, availableCards, createProgression } from '../src/systems/Progression.js';
 import { BALANCE } from '../src/config/balance.js';
@@ -81,13 +81,22 @@ describe('spider loot', () => {
     expect(stepArmor(a, 35999).on).toBe(false);
     expect(stepArmor(a, 36000).on).toBe(true);
   });
+  test('фідбек-12: павутина клеїть звичайного лише раз, боса — раз на 8 с по 0,2 с', () => {
+    const root = hitEffects(null, ['web']).root;
+    expect(rootMsFor(root, { isBoss: false, rootedAt: null, nowMs: 0 })).toBe(400);
+    expect(rootMsFor(root, { isBoss: false, rootedAt: 0, nowMs: 60000 })).toBe(0);
+    expect(rootMsFor(root, { isBoss: true, rootedAt: null, nowMs: 0 })).toBe(200);
+    expect(rootMsFor(root, { isBoss: true, rootedAt: 0, nowMs: 7999 })).toBe(0);
+    expect(rootMsFor(root, { isBoss: true, rootedAt: 0, nowMs: 8000 })).toBe(200);
+    expect(rootMsFor(null, { isBoss: false, rootedAt: null, nowMs: 0 })).toBe(0);
+  });
   test('hit effects: venom gives the stronger slow and a dot; web roots', () => {
     const card = { factor: 0.6, durationMs: 2000 };
     expect(hitEffects(card, ['venom']).slow).toMatchObject(card); // картка сильніша — лишається вона
     expect(hitEffects(null, ['venom']).slow.factor).toBe(0.83); // фідбек-8
     expect(hitEffects(null, ['venom']).dot).toEqual({ dps: 1.2, durationMs: 3000 });
     expect(hitEffects(null, []).root).toBeNull();
-    expect(hitEffects(null, ['web']).root).toEqual({ ms: 400, bossMs: 100, tickMs: 500, damage: 0.5 });
+    expect(hitEffects(null, ['web']).root).toEqual({ ms: 400, bossMs: 200, bossCdMs: 8000, tickMs: 500, damage: 0.5 });
   });
   test('dot: 1 damage per second for 3 s, refresh does not stack', () => {
     let d = applyDot(null, { dps: 1, durationMs: 3000 }, 0);

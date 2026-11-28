@@ -49,7 +49,7 @@ export function weaponPerks(weaponId) {
     ],
     fire: () => [[a.spreadAt, `вогонь перекидається на сусіда (×${num(a.spreadMul)})`], [a.explodeAt, 'згорілі вороги вибухають']],
     boomerang: () => [[a.twinAt, 'два бумеранги'], [a.shieldAt, 'повернувшись, крутиться щитом над слизаком']],
-    chakra: () => [[a.extraAt, `черга довша на ${a.extraBurst} постріли`], [a.homingAt, 'кулі черги самонаводяться на ціль']],
+    chakra: () => [[a.homingAt, 'кулі черги самонаводяться на ціль']],
   }[weaponId];
   return (list ? list() : []).map(([at, text]) => ({ at, text })).sort((x, y) => x.at - y.at);
 }
@@ -71,7 +71,7 @@ export const UPGRADE_BASE = {
   lightning: (U) => `+${num(U.lightning.damageAdd)} шкоди розряду,\nшвидкість атаки +${pct(U.lightning.speedStep - 1)}%`,
   fire: (U) => `+${num(U.fire.damageAdd)} шкоди, горіння +${pct(U.fire.burnStep)}%\nі на ${num(U.fire.burnMsStep / 1000)} с довше, атака +${pct(U.fire.speedStep - 1)}%`,
   boomerang: (U) => `+${num(U.boomerang.damageAdd)} шкоди, далі на ${pct(U.boomerang.rangeStep - 1)}%,\nшвидкість атаки +${pct(U.boomerang.speedStep - 1)}%`,
-  chakra: (U) => `+${num(U.damageAdd)} шкоди кожному пострілу,\nшвидкість атаки +${pct(U.chakra.speedStep - 1)}%`,
+  chakra: (U) => `+${num(U.damageAdd)} шкоди, +${U.chakra.burstStep} постріл у черзі (до ${U.chakra.burstMax}),\nшвидкість атаки +${pct(U.chakra.speedStep - 1)}%`,
 };
 
 /**
@@ -103,7 +103,7 @@ export const LOOT_TEXT = {
   oksana: () => ({ title: 'Дитинча павучихи Оксанка', desc: `невмируща помічниця: кидається на ворога\nраз на ${BALANCE.bossLoot.oksana.intervalMs / 1000} с, шкода ${BALANCE.bossLoot.oksana.damage},\nросте з «Уроном» і з кожним біомом` }),
   web: () => {
     const w = BALANCE.bossLoot.web;
-    return { title: 'Дупа павучихи', desc: `кулі павутини приклеюють ворога на ${num(w.rootMs / 1000)} с\n(боса — на ${num(w.bossRootMs / 1000)} с), ${num(w.damage)} шкоди раз на ${num(w.tickMs / 1000)} с` };
+    return { title: 'Дупа павучихи', desc: `павутина раз приклеює ворога на ${num(w.rootMs / 1000)} с\n(боса — на ${num(w.bossRootMs / 1000)} с раз на ${num(w.bossCdMs / 1000)} с), ${num(w.damage)} шкоди раз на ${num(w.tickMs / 1000)} с` };
   },
   form: () => ({ title: 'Ти став павуком', desc: `скін павука, стрибок на ${Math.round((BALANCE.bossLoot.form.jumpSpeedMul - 1) * 100)}% швидший;\nкнопка «Рій»: ${BALANCE.forms.swarm.count} павучків на ворогів, раз на ${BALANCE.forms.cdMs / 1000} с` }),
   sack: () => ({

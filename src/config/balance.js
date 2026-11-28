@@ -78,7 +78,7 @@ export const BALANCE = deepFreeze({
     // Фідбек після 6b: «зима складна через ельфів і цукерки». Було throwMs 2600, firstThrowMs 700, windupMs 300,
     // candySpeed 300, wraps 2: ельф проходив екран до 3 разів і кидав ~4 льодяники за життя.
     // етап 10: ельф ×1,4 (scale, хітбокс теж), льодяник ×2 (candyScale)
-    elf: { scale: 1.4, candyScale: 2, hp: 8, // фідбек-8: було 9
+    elf: { scale: 1.4, candyScale: 2, hp: 7, // фідбек-12: було 8 (фідбек-8: 9)
       xp: 3, points: 30, speed: 250, homingStopPx: 240, throwMs: 3600, firstThrowMs: 1300, windupMs: 450, candySpeed: 240, wraps: 1 },
     // Білий ведмідь — тепер міні-бос: див. bearBoss нижче (етап 10, §10.2).
     // Пінгвін (етап 10, §10.3, рішення користувача: діагональ). Було у фідбеку-3: ходок по стіні — «надто безполезні».
@@ -86,7 +86,7 @@ export const BALANCE = deepFreeze({
     // Вилетів за край — раз (wraps) з'являється згори біля протилежної стіни і знову атакує.
     // Снігова куля (фідбек-6 п.15): котиться по стіні, де гравця немає, донизу на speed px/с (швидше за світ), росте
     // від startScale до maxScale за growMs. 20 HP — слово користувача (×множник біому, як усім). Решта — припущення.
-    snowball: { hp: 27, // фідбек-9: було 33 (фідбек-8: 40)
+    snowball: { hp: 23, // фідбек-12: було 27 (фідбек-9: 33, фідбек-8: 40)
       xp: 6, points: 60, speed: 90, // фідбек-9: −60 (було 150)
       startScale: 0.8, maxScale: 2.2, growMs: 3500, spinPerSec: 5 },
     penguin: { hp: 3, hpMax: 4, xp: 3, points: 30, warnMs: 400, slideSpeed: 420, edgeY: 70, wraps: 1 },
@@ -118,7 +118,7 @@ export const BALANCE = deepFreeze({
     // Лава (етап 11, §11.2). Саламандра: вилазить із тріщини на протилежній стіні, лінія-попередження, горизонтальний струмінь.
     salamander: { hp: 25, // фідбек-9: було 12 (фідбек-8: 4)
       xp: 4, points: 40, emergeMs: 600, warnMs: 700, breathMs: 300, hideMs: 1000, landGraceMs: 300, beamHalfH: 18, // видих коротший за стрибок (380 мс)
-      dodgeSec: 0.6, minYFrac: 0.15, maxYFrac: 0.45 }, // сидить вище гравця; струмінь — на висоті гравця (baseY)
+      dodgeSec: 0.6, minYFrac: 0.06, maxYFrac: 0.12 }, // фідбек-12: майже під стелею (було 0,15–0,45); струмінь — униз по стіні
     // Іскра: зигзагом до гравця; убита — розпадається на дрібні (sparkling), дрібних на екрані не більше maxSmall
     spark: { hp: 15, xp: 3, points: 30, speed: 300, // фідбек-8: було 3 HP і 150 px/с
       zigzagPx: 60, zigzagMs: 900, splits: 2, maxSmall: 6 },
@@ -158,7 +158,7 @@ export const BALANCE = deepFreeze({
   bamboo: {
     from: { lantern: 3, bat: 8, ninja: 10, lion: 6 },
     spawnBaseMs: { lantern: Math.round(9700 * 0.9), bat: Math.round(8750 * 0.9), ninja: Math.round(13750 * 0.9),
-      lion: Math.round(6300 * 0.9) }, // фідбек-11: левиця з печери; інтервал ×0,9 від печерного — [Claude]
+      lion: Math.round(6300 * 0.9 * 1.5) }, // фідбек-11: левиця з печери ×0,9 — [Claude]; фідбек-12: ×1,5 рідше (на підлозі ×0,5 — раз на ~4,3 с, було ~2,3 с) — [Claude]
     // фідбек-11: своя левиця — та сама поведінка, свій колір (спрайт lionBamboo), HP 18 (× біом, як усім)
     lion: { name: 'Туманна левиця', sprite: 'lionBamboo', hp: 18 },
     // фідбек-9: своя миша (спрайт batBamboo), швидкість 480 числом (було 359 × 1,15 ≈ 413), HP 12 (було 4)
@@ -398,7 +398,7 @@ export const BALANCE = deepFreeze({
 
   // Спавн
   spawnBaseMs: { lion: 6300, bat: 4200, plant: 9450 }, // фідбек-2: −5% частоти (було 6000/4000/9000); перші появи — як були
-  spawnMinFactor: 0.4, // інтервал спавну падає до цієї частки за spawnRampSec
+  spawnMinFactor: 0.5, // інтервал спавну падає до цієї частки за spawnRampSec; фідбек-12 «забагато противників» (відео, бамбук 8:30): було 0,4 — [Claude]
   spawnRampSec: 180,
 
   // Досвід
@@ -430,7 +430,7 @@ export const BALANCE = deepFreeze({
     axe: { name: 'Сокира Рагнара', short: 'Сокира', steps: 1, damageMul: 4, radiusFrac: 1 / 3, triggerFrac: 0.55, intervalMul: 1.5, swingMs: 240 },
     // черга з burst пострілів через burstGapMs, потім перезарядка ×reloadMul; стрибки швидші
     chakra: { name: 'Ворота чакри', short: 'Чакра', steps: 2, // фідбек-8: було 3
-      burst: 8, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.3 }, // фідбек-10: стрибки +30% (було +50%)
+      burst: 5 /* фідбек-12: було 8; +burstStep за прокачку до burstMax */, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.3 }, // фідбек-10: стрибки +30% (було +50%)
     // 3 кулі: у ціль і дві під ±spreadDeg від неї
     // фідбек-6: «занадто імбовий» — кожна куля ×1 (було ×1,25)
     shotgun: { name: 'Дробовик Хулігана', short: 'Дробовик', steps: 2, damageMul: 1, spreadDeg: 25 },
@@ -489,9 +489,9 @@ export const BALANCE = deepFreeze({
     // крутиться над слизаком shieldMs радіусом shieldPx і б'є кожного не частіше shieldCdMs
     boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25
       rangeStep: 1.04, rangeMaxPx: 700 /* фідбек-11: було 560 */, twinAt: 4, twinDeg: 14, shieldAt: 8, shieldMs: 1500, shieldPx: 64, shieldCdMs: 400 },
-    // ворота чакри: +10% швидкості атаки; на extraAt — черга довша на extraBurst
+    // ворота чакри: +10% швидкості атаки і +burstStep постріл у черзі (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
     // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
-    chakra: { speedStep: 1.1, extraAt: 3, extraBurst: 4, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
+    chakra: { speedStep: 1.1, burstStep: 1, burstMax: 15, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
   },
 
   // Етап 14: два слоти зброї. newWeaponChance — частка вікон, де 3-тя картка нова зброя, а не прокачка зброї в слоті;
@@ -526,7 +526,7 @@ export const BALANCE = deepFreeze({
     venom: { slowFactor: 0.83, slowMs: 3000, dps: 1.2, durationMs: 3000 }, // фідбек-8: −17% (було −10%), 1,2/с (було 1) // «Ядовита морда»
     oksana: { intervalMs: 1200, speed: 1100, damage: 3 }, // фідбек-6: було 1 — у зимі вже нічого не важила; далі росте ще й з біомом (як HP ворогів)
     // «Дитинча павучихи Оксанка»; росте з картками «Урон»
-    web: { rootMs: 400, /* фідбек-11: було 500 */ bossRootMs: 100, tickMs: 500, damage: 0.5 }, // фідбек-8: було 900/150 мс без шкоди; поки приклеєний — damage раз на tickMs (перший — одразу) // «Дупа павучихи»: павутина приклеює ворога
+    web: { rootMs: 400, /* фідбек-11: було 500 */ bossRootMs: 200 /* фідбек-12: було 100 */, bossCdMs: 8000, tickMs: 500, damage: 0.5 }, // фідбек-12: звичайного ворога приклеює лише раз за життя, боса — не частіше bossCdMs (від початку приклеювання) // фідбек-8: було 900/150 мс без шкоди; поки приклеєний — damage раз на tickMs (перший — одразу) // «Дупа павучихи»: павутина приклеює ворога
     form: { jumpSpeedMul: 1.3 }, // «Ти став павуком»; фідбек-11: +30% (було +80%)
     maxJumpMul: 2.2, // [рішення] стеля множника стрибка (чакра ×1,5 × павук ×1,8 = ×2,7 — керувати вже неможливо)
   },

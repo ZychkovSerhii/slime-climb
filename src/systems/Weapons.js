@@ -49,7 +49,7 @@ export function hasMiniAxe(main, upgrades) {
 
 /** Розмір черги чакри з урахуванням прокачки. */
 export function chakraBurst(upgrades = 0) {
-  return BALANCE.weapons.chakra.burst + (upgrades >= U.chakra.extraAt ? U.chakra.extraBurst : 0);
+  return Math.min(BALANCE.weapons.chakra.burst + upgrades * U.chakra.burstStep, U.chakra.burstMax);
 }
 
 /** Множник інтервалу атаки від прокачки основної зброї (<1 — частіше). */

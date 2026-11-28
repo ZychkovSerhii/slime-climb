@@ -45,10 +45,11 @@ export function heal(h, amount, maxLives = BALANCE.maxLives) {
  * Скільки життів повертає перехід з рівня fromLevel на toLevel (етап 10, §10.5):
  * рівні до healLateFrom включно — по healPerLevel; далі — лише парні.
  * mode — режим налаштувань: 'game' (як вище), 'every' (кожен рівень), 'even' (лише парні), 'none'.
+ * bossKill — фідбек-12: рівні за вбивство боса лікують завжди (крім режиму 'none').
  */
-export function healForLevels(fromLevel, toLevel, mode = tuning().heal) {
+export function healForLevels(fromLevel, toLevel, mode = tuning().heal, bossKill = false) {
   if (mode === 'none') return 0;
-  const heals = (l) => (mode === 'every' ? true : mode === 'even' ? l % 2 === 0 : l <= BALANCE.healLateFrom || l % 2 === 0);
+  const heals = (l) => (mode === 'every' || bossKill ? true : mode === 'even' ? l % 2 === 0 : l <= BALANCE.healLateFrom || l % 2 === 0);
   let n = 0;
   for (let l = fromLevel + 1; l <= toLevel; l++) if (heals(l)) n += BALANCE.healPerLevel;
   return n;

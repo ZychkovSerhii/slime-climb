@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
-import { applyDot, stepDot } from '../systems/Skills.js';
+import { applyDot, rootMsFor, stepDot } from '../systems/Skills.js';
 import { wrapAxis } from '../systems/Biome.js';
 import { bossHp, enemyHp, enhanced, loopMul } from '../systems/Cycle.js';
 import { outlineAlpha, outlineColor } from '../systems/Outline.js';
@@ -49,6 +49,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.invulnerable = false;
     this.baseTint = null;
     this.rootUntil = 0;
+    this.rootedAt = null; // фідбек-12: коли павутина клеїла востаннє (звичайного — лише раз)
     this.dot = null;
     // етап 14: горіння вогняного жезла — окремо від отрути, не перебивають одне одного; burnFx { spread, explode }
     this.burn = null;
@@ -218,8 +219,10 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.burn = applyDot(this.burn, fx.burn, nowMs);
       this.burnFx = fx.burn;
     }
-    if (fx?.root && nowMs >= this.rootUntil) {
-      this.rootUntil = nowMs + (this.isBoss ? fx.root.bossMs : fx.root.ms);
+    const rootMs = fx?.root && nowMs >= this.rootUntil ? rootMsFor(fx.root, { isBoss: this.isBoss, rootedAt: this.rootedAt, nowMs }) : 0;
+    if (rootMs > 0) {
+      this.rootedAt = nowMs;
+      this.rootUntil = nowMs + rootMs;
       // фідбек-8: павутина шкодить, поки ворог приклеєний — перший тик одразу, далі раз на tickMs
       if (fx.root.damage) this.webDot = { damage: fx.root.damage, tickMs: fx.root.tickMs, nextAt: nowMs };
     }

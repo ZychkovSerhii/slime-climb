@@ -12,9 +12,9 @@ describe('scrollSpeed', () => {
 
 describe('spawnIntervalMs', () => {
   test('starts at spawnBaseMs', () => expect(spawnIntervalMs('bat', 0)).toBe(4200));
-  test('reaches spawnMinFactor at 180 s', () => expect(spawnIntervalMs('bat', 180)).toBe(1680));
-  test('stays constant after 180 s', () => expect(spawnIntervalMs('bat', 999)).toBe(1680));
-  test('is linear in between', () => expect(spawnIntervalMs('bat', 90)).toBe(2940));
+  test('reaches spawnMinFactor at 180 s', () => expect(spawnIntervalMs('bat', 180)).toBe(BALANCE.spawnBaseMs.bat * BALANCE.spawnMinFactor));
+  test('stays constant after 180 s', () => expect(spawnIntervalMs('bat', 999)).toBe(2100));
+  test('is linear in between', () => expect(spawnIntervalMs('bat', 90)).toBe(3150));
 });
 
 test('бамбук: інтервали ×0,9 від зими (на ~10% більше ворогів)', async () => {

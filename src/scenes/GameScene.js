@@ -153,7 +153,7 @@ export default class GameScene extends Phaser.Scene {
       if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type);
       // Санта дає рівень: рівно стільки досвіду, скільки бракує до наступного
       const xp = type === 'santa' ? xpToLevelUp(this.progression.xp, xpToNext(this.progression.level)) : killXp(type, { biome: this.biomeIdx });
-      this.gainXp(xp);
+      this.gainXp(xp, Boolean(BOSS_OF_KILL[type]));
     };
     const onPicked = (id) => this.onCardPicked(id);
     const onRage = () => this.bosses.onRage();
@@ -210,12 +210,12 @@ export default class GameScene extends Phaser.Scene {
   }
 
   /** Досвід (вбивства, подарунки): нові рівні лікують і відкривають вікно карток. */
-  gainXp(amount) {
+  gainXp(amount, bossKill = false) {
     const before = this.progression.level;
     const r = addXp(this.progression, Math.max(1, Math.round(amount * tuning().xp))); // множник режиму налаштувань
     this.progression = r.progression;
     this.levelUpQueue += r.levelsGained;
-    const healed = healForLevels(before, this.progression.level); // з 8-го рівня лікує кожен другий (етап 10)
+    const healed = healForLevels(before, this.progression.level, undefined, bossKill); // з 8-го — кожен другий (етап 10), за боса — завжди (фідбек-12)
     if (healed > 0) this.health = heal(this.health, healed, this.maxLives);
     if ((this.levelUpQueue > 0 || this.lootCards) && !this.levelUpOpen && !this.introOpen) this.openLevelUp();
   }
