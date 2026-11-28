@@ -15,14 +15,15 @@
 
 `game/RunRecorder.js` (у `GameScene`) → `endRun` передає рядок у `GameOver` → `RunStats.enqueueRun` (черга в `localStorage`, до 20, найстаріші випадають) → `flushRuns` на GAME OVER і в меню → `POST /runs` того самого Worker'а, що й таблиця лідерів → D1, таблиця `runs` (`server/schema.sql`).
 
-Сервер: пачка 1–20, невалідні рядки відкидаються поштучно (`dropped`), повтор того самого `rid` не дублюється, з одного пристрою — не частіше раз на 20 с (інакше 429, клієнт спробує пізніше).
+Сервер: пачка 1–20, невалідні рядки відкидаються поштучно (`dropped`), повтор того самого `rid` не дублюється, з одного пристрою — не частіше раз на 20 с і не більше 300 записів на годину на всіх разом (інакше 429, клієнт спробує пізніше). Сервер зберігає лише відомі поля (`cards` ≤ 60, `hits` ≤ 30 ключів, `skill`/`picks`/`outcome` примусово `human`/`human`/`dead`).
 
 ## Як Claude читає дані
 
 1. Cloudflare MCP, `d1_database_query` на базі `slime-climb`:
    `SELECT data FROM runs WHERE build = 'abc1234';` (або без `WHERE` — усе; кількість по збірках: `SELECT build, variant, COUNT(*) FROM runs GROUP BY 1, 2;`).
 2. Зберегти результат у файл JSONL — по рядку на запис (`{"data":"…"}` теж годиться).
-3. `node scripts/runs-report.mjs runs.jsonl --build abc1234 [--bot results.jsonl]` — markdown: люди (рядок `human`) і, якщо дано, бот тією самою таблицею.
+3. Записи `build = 'dev'` — це твої/Claude dev-сесії (`npm run dev` шле в бойову базу): фільтруй `--build`.
+4. `node scripts/runs-report.mjs runs.jsonl --build abc1234 [--bot results.jsonl]` — markdown: люди (рядок `human`) і, якщо дано, бот тією самою таблицею.
 
 ## Обмеження (читати перед висновками)
 

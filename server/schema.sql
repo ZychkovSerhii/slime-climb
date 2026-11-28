@@ -20,3 +20,4 @@ CREATE TABLE IF NOT EXISTS runs (
   PRIMARY KEY (device, rid)
 );
 CREATE INDEX IF NOT EXISTS runs_build ON runs (build, variant);
+CREATE INDEX IF NOT EXISTS runs_created ON runs (created_at);

@@ -152,7 +152,7 @@ describe('POST /runs', () => {
   test.each([
     ['t поза 0…7200', { t: 8000 }], ['t не число', { t: 'x' }], ['build з великих', { build: 'ABC' }],
     ['build задовгий', { build: 'a'.repeat(13) }], ['variant задовгий', { variant: 'x'.repeat(17) }],
-    ['JSON > 4000', { cards: Array(800).fill('damage') }], ['без rid', { rid: undefined }],
+    ['distancePx не ціле', { distancePx: 10.5 }], ['без rid', { rid: undefined }],
   ])('відкидає: %s', async (_name, over) => {
     const r = await runs(1, [run(1, over)]);
     expect(r).toMatchObject({ status: 200, body: { saved: 0, dropped: 1 } });
@@ -169,5 +169,30 @@ describe('POST /runs', () => {
     expect((await runs(1, [])).status).toBe(400);
     expect((await call('POST', '/runs', { id: 'nope', runs: [run(1)] })).status).toBe(400);
     expect(await count()).toBe(0);
+  });
+  test('data — лише відомі поля, skill/picks/outcome примусово human/dead, списки обрізано', async () => {
+    const big = run(1, { junk: 'x'.repeat(3000), skill: 'pro', picks: 'meta', outcome: 'timeout', cards: Array(100).fill('damage'),
+      hits: Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`k${i}`, 1])) });
+    expect((await runs(1, [big])).body).toEqual({ saved: 1, dropped: 0 });
+    const row = await env.DB.prepare('SELECT data FROM runs').first();
+    const d = JSON.parse(row.data);
+    expect(d.junk).toBeUndefined();
+    expect(d).toMatchObject({ skill: 'human', picks: 'human', outcome: 'dead', rid: '1', build: 'abc1234' });
+    expect(d.cards.length).toBeLessThanOrEqual(60);
+    expect(Object.keys(d.hits).length).toBeLessThanOrEqual(30);
+    expect(row.data.length).toBeLessThanOrEqual(2000);
+  });
+  test('спільна стеля: різні вигадані id не заллють базу (429 після ліміту на годину)', async () => {
+    let saved = 0;
+    let limited = 0;
+    for (let d = 1; d <= 30; d++) {
+      const r = await runs(d, Array.from({ length: 20 }, (_, i) => run(i + 1)));
+      if (r.status === 429) limited += 1;
+      else saved += r.body.saved;
+    }
+    expect(saved).toBeLessThanOrEqual(300);
+    expect(limited).toBeGreaterThan(0);
+    now += 3_600_001;
+    expect((await runs(99, [run(1)])).status).toBe(200);
   });
 });

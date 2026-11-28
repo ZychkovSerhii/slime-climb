@@ -103,11 +103,35 @@ async function getTop(request, env, url) {
 // Статистика забігів (src/systems/RunStats.js): пачка 1–20 записів, невалідні відкидаються поштучно.
 const MAX_RUNS = 20;
 const MAX_RUN_T = 7200;
-const MAX_DATA = 4000;
+const MAX_DATA = 2000;
+// спільна стеля на всі пристрої: ID вигадує клієнт, тож без неї скрипт заллє D1 (спільну з таблицею лідерів)
+const RUNS_PER_HOUR = 300;
+const HOUR_MS = 3_600_000;
 const BUILD_RE = /^[0-9a-z]{1,12}$/;
 const RID_RE = /^[0-9]{1,16}$/;
 const intOrNull = (x) => (Number.isFinite(x) ? Math.round(x) : null);
-const strOrNull = (x, max = 32) => (typeof x === 'string' ? x.slice(0, max) : null);
+
+const str = (x, max = 24) => (typeof x === 'string' ? x.slice(0, max) : null);
+const num = (x) => (Number.isFinite(x) ? x : null);
+
+/** Лише відомі поля з обрізаними списками: невідоме й зайве не потрапляє в базу; skill/picks/outcome — завжди люди. */
+function sanitizeRun(r) {
+  const cards = Array.isArray(r.cards) ? r.cards.slice(0, 60).map((c) => str(c)).filter(Boolean) : [];
+  const hits = {};
+  for (const [k, v] of Object.entries(r.hits && typeof r.hits === 'object' ? r.hits : {}).slice(0, 30)) {
+    if (Number.isInteger(v) && v >= 0) hits[k.slice(0, 24)] = Math.min(v, 9999);
+  }
+  const bosses = {};
+  for (const [k, v] of Object.entries(r.bosses && typeof r.bosses === 'object' ? r.bosses : {}).slice(0, 12)) {
+    if (v && typeof v === 'object') bosses[k.slice(0, 24)] = { reachedT: num(v.reachedT), killedT: num(v.killedT) };
+  }
+  const slots = Array.isArray(r.slots) ? r.slots.slice(0, 2).map((x) => str(x)) : [];
+  return {
+    rid: r.rid, build: r.build, variant: r.variant, skill: 'human', picks: 'human', outcome: 'dead',
+    t: r.t, steps: intOrNull(r.steps), distancePx: r.distancePx, biome: str(r.biome), stage: str(r.stage), loop: intOrNull(r.loop),
+    killer: str(r.killer), maxLevel: intOrNull(r.maxLevel), cards, bosses, hits, slots, fps: intOrNull(r.fps),
+  };
+}
 
 function validRun(r) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
@@ -118,9 +142,10 @@ function validRun(r) {
   if (typeof t !== 'number' || !Number.isFinite(t) || t < 0 || t > MAX_RUN_T) return null;
   if (!Number.isInteger(distancePx) || distancePx < 0) return null;
   if (!isPlausible({ height: heightPoints(distancePx), timeSec: t })) return null;
-  const data = JSON.stringify(r);
+  const clean = sanitizeRun(r);
+  const data = JSON.stringify(clean);
   if (data.length > MAX_DATA) return null;
-  return { rid, build, variant, t, distancePx, data };
+  return { ...clean, data };
 }
 
 async function postRuns(request, env, now) {
@@ -131,6 +156,8 @@ async function postRuns(request, env, now) {
   }
   const last = await env.DB.prepare('SELECT MAX(created_at) AS at FROM runs WHERE device = ?').bind(body.id).first();
   if (last?.at != null && now - last.at < MIN_GAP_MS) return json(request, 429, { error: 'too_often' });
+  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM runs WHERE created_at > ?').bind(now - HOUR_MS).first();
+  if (Number(recent?.n ?? 0) >= RUNS_PER_HOUR) return json(request, 429, { error: 'too_often' });
   let saved = 0;
   let dropped = 0;
   for (const raw of list) {
@@ -144,8 +171,7 @@ async function postRuns(request, env, now) {
         `INSERT OR IGNORE INTO runs (device, rid, build, variant, t, distance_px, biome, loop, killer, max_level, fps, data, created_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`,
       )
-      .bind(body.id, v.rid, v.build, v.variant, v.t, v.distancePx, strOrNull(raw.biome), intOrNull(raw.loop), strOrNull(raw.killer),
-        intOrNull(raw.maxLevel), intOrNull(raw.fps), v.data, now)
+      .bind(body.id, v.rid, v.build, v.variant, v.t, v.distancePx, v.biome, v.loop, v.killer, v.maxLevel, v.fps, v.data, now)
       .run();
     saved += res?.meta?.changes ?? 0;
   }
