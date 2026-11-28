@@ -26,12 +26,12 @@ const write = (storage, key, value) => {
 };
 
 /** Випадковий ID пристрою (16 hex), створюється один раз. Зі зламаним сховищем — новий щоразу. */
-export function playerId(storage, random = Math.random) {
-  const saved = read(storage, ID_KEY);
+export function playerId(storage, random = Math.random, key = ID_KEY) {
+  const saved = read(storage, key);
   if (saved && /^[0-9a-f]{16}$/.test(saved)) return saved;
   let id = '';
   for (let i = 0; i < 16; i++) id += Math.floor(random() * 16).toString(16);
-  write(storage, ID_KEY, id);
+  write(storage, key, id);
   return id;
 }
 
@@ -90,6 +90,9 @@ async function request(url, init, { fetchFn = globalThis.fetch, timeoutMs = DEFA
 }
 
 const jsonPost = (body) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+/** POST JSON з таймаутом; {status, body} або null. Спільне з RunStats. */
+export const postJson = (url, body, opts) => request(url, jsonPost(body), opts);
 
 /** Надсилає результат із черги. Див. statusLine щодо статусів. */
 export async function flush(storage, { url = '', fetchFn, timeoutMs } = {}) {
