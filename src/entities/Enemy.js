@@ -4,6 +4,7 @@ import { applyDot, stepDot } from '../systems/Skills.js';
 import { wrapAxis } from '../systems/Biome.js';
 import { bossHp, enemyHp, enhanced, loopMul } from '../systems/Cycle.js';
 import { outlineAlpha, outlineColor } from '../systems/Outline.js';
+import { slowLook } from '../systems/SlowLook.js';
 
 // боси: свої блоки балансу, трішки сповільнюються, не «замерзають» (див. takeHit)
 // kolyaPart — уламок Колі: HP задає сам бос при поділі
@@ -129,9 +130,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     }
     this.syncFlame();
     // під сповільненням ворог тонується синім, приклеєний павутиною — білим
-    const rooted = now < this.rootUntil;
-    const iced = now < this.iceUntil;
-    const slowed = rooted ? 'root' : iced ? 'ice' : this.speedMul(now) < 1;
+    // лише від влучань: множник кола/складності (loopSpeed) синім не фарбує
+    const slowed = slowLook({ now, rootUntil: this.rootUntil, iceUntil: this.iceUntil, slowUntil: this.slowUntil, slowFactor: this.slowFactor });
     if (slowed !== this.tintedSlow) {
       this.tintedSlow = slowed;
       if (this.anims) this.anims.timeScale = slowed === 'ice' ? ICE_ANIM_SPEED : 1;
