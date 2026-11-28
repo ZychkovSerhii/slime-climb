@@ -10,3 +10,5 @@ playtest-*.png
 server/.wrangler/
 deathtest-*.png
 balance-results/
+
+apk/
