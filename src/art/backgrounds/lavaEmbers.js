@@ -23,19 +23,28 @@ export default {
   parallax: 0.3,
   tileW: 600,
   tileH: 576,
-  draw(g, w, h) {
-    slimeCave.draw(g, w, h, CFG);
-    const c = CFG.cell;
-    for (const [x0, y0, n] of CFG.cracks) {
+  // cfg — для HD-версії (backgrounds_hd/lavaEmbers.js): тріщини тієї самої геометрії в пікселях (crackPx), з ореолом і жаром.
+  draw(g, w, h, cfg = CFG) {
+    slimeCave.draw(g, w, h, cfg);
+    const c = cfg.crackPx ?? cfg.cell;
+    for (const [x0, y0, n] of cfg.cracks) {
       let x = x0;
       for (let i = 0; i < n; i++) {
         const y = y0 + i * c * 2;
         if (x < 0 || x + c > w || y + 2 * c > h) break;
-        g.fillStyle(CFG.crack, 1);
+        if (cfg.crackHalo) {
+          g.fillStyle(cfg.crackHalo, 1);
+          g.fillRect(x - cfg.cell, y, c + 2 * cfg.cell, 2 * c);
+        }
+        g.fillStyle(cfg.crack, 1);
         g.fillRect(x, y, c, 2 * c);
         if (i % 2) {
-          g.fillStyle(CFG.crackHot, 1);
+          g.fillStyle(cfg.crackHot, 1);
           g.fillRect(x, y + c, c, c);
+          if (cfg.crackCore) {
+            g.fillStyle(cfg.crackCore, 1);
+            g.fillRect(x + cfg.cell / 2, y + c + cfg.cell / 2, c - cfg.cell, c - cfg.cell);
+          }
         }
         x += i % 2 ? c : -c;
       }
