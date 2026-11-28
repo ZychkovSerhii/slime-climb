@@ -15,6 +15,7 @@
     "bosstest": "node scripts/bosstest.mjs",
     "combattest": "node scripts/combattest.mjs",
     "android:sync": "npm run build && npx cap sync android",
+    "apk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-apk.ps1",
     "shkodkotest": "node scripts/shkodkotest.mjs",
     "slotstest": "node scripts/slotstest.mjs",
     "formtest": "node scripts/formtest.mjs",
