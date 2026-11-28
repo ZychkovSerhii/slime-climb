@@ -7,6 +7,7 @@ export async function installBot(opts = {}) {
   const { mortal = false, skill = 'pro', picks = 'meta', botSeed = 1 } = opts;
   const { SKILLS, immortalRefill, noticeDelay, pickCard } = await import('/scripts/bot/policy.js');
   const { mulberry32 } = await import('/src/systems/Rng.js');
+  const { hitSource } = await import('/src/game/hitSource.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
   const g = window.game;
@@ -28,17 +29,7 @@ export async function installBot(opts = {}) {
     if (this.health.invulnerableUntil === before) return took; // невразливість — удару не було
     if (wouldDie) { report.deaths.push(+this.elapsedSec.toFixed(1)); report.stepsAtDeath ??= this.runSteps; }
     const p = this.player;
-    let src = '?';
-    let best = Infinity;
-    for (const grp of [this.hazards, this.enemies, this.enemyProjectiles, this.bombs]) {
-      for (const o of grp.getChildren()) {
-        const d = Math.hypot(o.x - p.x, o.y - p.y);
-        if (d < best) {
-          best = d;
-          src = grp === this.hazards ? 'spike' : grp === this.bombs ? 'bomb' : grp === this.enemyProjectiles ? (o.type || 'plantBullet') : o.type;
-        }
-      }
-    }
+    const src = hitSource(this);
     report.hits.push({ t: +this.elapsedSec.toFixed(1), src });
     if (mortal && this.dead && !report.result) {
       report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses };

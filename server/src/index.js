@@ -1,6 +1,7 @@
 // Cloudflare Worker таблиці лідерів (етап 12). D1: binding DB, схема — server/schema.sql.
 // Правила (нік, мат, правдоподібність) — ті самі, що в грі: src/systems/LeaderboardRules.js.
 import { isPlausible, validateNick } from '../../src/systems/LeaderboardRules.js';
+import { heightPoints } from '../../src/systems/Score.js';
 
 const TOP_LIMIT = 50;
 const MIN_GAP_MS = 20_000;
@@ -99,6 +100,84 @@ async function getTop(request, env, url) {
   return json(request, 200, { top: results.map((r) => ({ nick: r.nick, height: r.height })), me });
 }
 
+// Статистика забігів (src/systems/RunStats.js): пачка 1–20 записів, невалідні відкидаються поштучно.
+const MAX_RUNS = 20;
+const MAX_RUN_T = 7200;
+const MAX_DATA = 4000; // запас: найгірший реальний забіг ~1800 символів, а довгі забіги — найцінніші
+// спільна стеля на всі пристрої: ID вигадує клієнт, тож без неї скрипт заллє D1 (спільну з таблицею лідерів)
+const RUNS_PER_HOUR = 300;
+const HOUR_MS = 3_600_000;
+const BUILD_RE = /^[0-9a-z]{1,12}$/;
+const RID_RE = /^[0-9]{1,16}$/;
+const intOrNull = (x) => (Number.isFinite(x) ? Math.round(x) : null);
+
+const str = (x, max = 24) => (typeof x === 'string' ? x.slice(0, max) : null);
+const num = (x) => (Number.isFinite(x) ? x : null);
+
+/** Лише відомі поля з обрізаними списками: невідоме й зайве не потрапляє в базу; skill/picks/outcome — завжди люди. */
+function sanitizeRun(r) {
+  const cards = Array.isArray(r.cards) ? r.cards.slice(0, 60).map((c) => str(c)).filter(Boolean) : [];
+  const hits = {};
+  for (const [k, v] of Object.entries(r.hits && typeof r.hits === 'object' ? r.hits : {}).slice(0, 30)) {
+    if (Number.isInteger(v) && v >= 0) hits[k.slice(0, 24)] = Math.min(v, 9999);
+  }
+  const bosses = {};
+  for (const [k, v] of Object.entries(r.bosses && typeof r.bosses === 'object' ? r.bosses : {}).slice(0, 12)) {
+    if (v && typeof v === 'object') bosses[k.slice(0, 24)] = { reachedT: num(v.reachedT), killedT: num(v.killedT) };
+  }
+  const slots = Array.isArray(r.slots) ? r.slots.slice(0, 2).map((x) => str(x)) : [];
+  return {
+    rid: r.rid, build: r.build, variant: r.variant, skill: 'human', picks: 'human', outcome: 'dead',
+    t: r.t, steps: intOrNull(r.steps), distancePx: r.distancePx, biome: str(r.biome), stage: str(r.stage), loop: intOrNull(r.loop),
+    killer: str(r.killer), maxLevel: intOrNull(r.maxLevel), cards, bosses, hits, slots, fps: intOrNull(r.fps),
+  };
+}
+
+function validRun(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const { rid, build, variant, t, distancePx } = r;
+  if (typeof rid !== 'string' || !RID_RE.test(rid)) return null;
+  if (typeof build !== 'string' || !BUILD_RE.test(build)) return null;
+  if (typeof variant !== 'string' || !variant || variant.length > 16) return null;
+  if (typeof t !== 'number' || !Number.isFinite(t) || t < 0 || t > MAX_RUN_T) return null;
+  if (!Number.isInteger(distancePx) || distancePx < 0) return null;
+  if (!isPlausible({ height: heightPoints(distancePx), timeSec: t })) return null;
+  const clean = sanitizeRun(r);
+  const data = JSON.stringify(clean);
+  if (data.length > MAX_DATA) return null;
+  return { ...clean, data };
+}
+
+async function postRuns(request, env, now) {
+  const body = await readBody(request);
+  const list = body?.runs;
+  if (!body || !ID_RE.test(body.id ?? '') || !Array.isArray(list) || list.length < 1 || list.length > MAX_RUNS) {
+    return json(request, 400, { error: 'bad_request' });
+  }
+  const last = await env.DB.prepare('SELECT MAX(created_at) AS at FROM runs WHERE device = ?').bind(body.id).first();
+  if (last?.at != null && now - last.at < MIN_GAP_MS) return json(request, 429, { error: 'too_often' });
+  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM runs WHERE created_at > ?').bind(now - HOUR_MS).first();
+  if (Number(recent?.n ?? 0) >= RUNS_PER_HOUR) return json(request, 429, { error: 'too_often' });
+  let saved = 0;
+  let dropped = 0;
+  for (const raw of list) {
+    const v = validRun(raw);
+    if (!v) {
+      dropped += 1;
+      continue;
+    }
+    const res = await env.DB
+      .prepare(
+        `INSERT OR IGNORE INTO runs (device, rid, build, variant, t, distance_px, biome, loop, killer, max_level, fps, data, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`,
+      )
+      .bind(body.id, v.rid, v.build, v.variant, v.t, v.distancePx, v.biome, v.loop, v.killer, v.maxLevel, v.fps, v.data, now)
+      .run();
+    saved += res?.meta?.changes ?? 0;
+  }
+  return json(request, 200, { saved, dropped });
+}
+
 /** Обробник з явним часом — для тестів. */
 export async function handle(request, env, now) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request) });
@@ -106,6 +185,7 @@ export async function handle(request, env, now) {
   try {
     if (request.method === 'POST' && url.pathname === '/score') return await postScore(request, env, now);
     if (request.method === 'POST' && url.pathname === '/nick') return await postNick(request, env, now);
+    if (request.method === 'POST' && url.pathname === '/runs') return await postRuns(request, env, now);
     if (request.method === 'GET' && url.pathname === '/top') return await getTop(request, env, url);
   } catch {
     return json(request, 500, { error: 'server' });

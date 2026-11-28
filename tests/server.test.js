@@ -123,3 +123,86 @@ describe('CORS і маршрути', () => {
     expect((await call('GET', '/nope')).status).toBe(404);
   });
 });
+
+describe('POST /runs', () => {
+  const run = (rid, over = {}) => ({ rid: String(rid), build: 'abc1234', variant: 'Норма', skill: 'human', picks: 'human', outcome: 'dead', t: 100, distancePx: 1000, biome: 'cave', loop: 0, killer: 'bat', maxLevel: 3, fps: 50, cards: [], bosses: {}, hits: {}, ...over });
+  const runs = (id, list) => call('POST', '/runs', { id: ID(id), runs: list });
+  const count = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM runs').first()).n;
+
+  test('2 валідних → saved 2, рядки з колонками', async () => {
+    const r = await runs(1, [run(1), run(2)]);
+    expect(r).toMatchObject({ status: 200, body: { saved: 2, dropped: 0 } });
+    expect(await count()).toBe(2);
+    const row = await env.DB.prepare("SELECT * FROM runs WHERE rid = '1'").first();
+    expect(row).toMatchObject({ device: ID(1), build: 'abc1234', variant: 'Норма', t: 100, distance_px: 1000, biome: 'cave', killer: 'bat', max_level: 3, fps: 50, created_at: now });
+    expect(JSON.parse(row.data).rid).toBe('1');
+  });
+  test('повтор тієї самої пачки через 21 с не дублює (ризик 1)', async () => {
+    await runs(1, [run(1), run(2)]);
+    now += 21_000;
+    const r = await runs(1, [run(1), run(2)]);
+    expect(r).toMatchObject({ status: 200, body: { saved: 0, dropped: 0 } });
+    expect(await count()).toBe(2);
+  });
+  test('валідний + неправдоподібний → saved 1, dropped 1 (ризик 4)', async () => {
+    const r = await runs(1, [run(1), run(2, { distancePx: 10_000_000, t: 5 })]);
+    expect(r).toMatchObject({ status: 200, body: { saved: 1, dropped: 1 } });
+    expect(await count()).toBe(1);
+  });
+  test.each([
+    ['t поза 0…7200', { t: 8000 }], ['t не число', { t: 'x' }], ['build з великих', { build: 'ABC' }],
+    ['build задовгий', { build: 'a'.repeat(13) }], ['variant задовгий', { variant: 'x'.repeat(17) }],
+    ['distancePx не ціле', { distancePx: 10.5 }], ['без rid', { rid: undefined }],
+  ])('відкидає: %s', async (_name, over) => {
+    const r = await runs(1, [run(1, over)]);
+    expect(r).toMatchObject({ status: 200, body: { saved: 0, dropped: 1 } });
+  });
+  test('друга пачка через 5 с → 429', async () => {
+    await runs(1, [run(1)]);
+    now += 5_000;
+    expect((await runs(1, [run(2)])).status).toBe(429);
+    expect((await runs(2, [run(2)])).status).toBe(200);
+  });
+  test('21 рядок / не масив / порожньо / поганий id → 400', async () => {
+    expect((await runs(1, Array.from({ length: 21 }, (_, i) => run(i)))).status).toBe(400);
+    expect((await runs(1, 'x')).status).toBe(400);
+    expect((await runs(1, [])).status).toBe(400);
+    expect((await call('POST', '/runs', { id: 'nope', runs: [run(1)] })).status).toBe(400);
+    expect(await count()).toBe(0);
+  });
+  test('data — лише відомі поля, skill/picks/outcome примусово human/dead, списки обрізано', async () => {
+    const big = run(1, { junk: 'x'.repeat(3000), skill: 'pro', picks: 'meta', outcome: 'timeout', cards: Array(100).fill('damage'),
+      hits: Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`k${i}`, 1])) });
+    expect((await runs(1, [big])).body).toEqual({ saved: 1, dropped: 0 });
+    const row = await env.DB.prepare('SELECT data FROM runs').first();
+    const d = JSON.parse(row.data);
+    expect(d.junk).toBeUndefined();
+    expect(d).toMatchObject({ skill: 'human', picks: 'human', outcome: 'dead', rid: '1', build: 'abc1234' });
+    expect(d.cards.length).toBeLessThanOrEqual(60);
+    expect(Object.keys(d.hits).length).toBeLessThanOrEqual(30);
+    expect(row.data.length).toBeLessThanOrEqual(4000);
+  });
+  test('довгий забіг на межі списків (60 карток, 30 джерел, 12 босів) зберігається, а не відкидається', async () => {
+    const long = run(1, {
+      cards: Array.from({ length: 60 }, (_, i) => `upgrade:weapon-card-${i}`),
+      hits: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`enemy-source-${i}`, 999])),
+      bosses: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`boss-${i}`, { reachedT: 1234.5, killedT: 1300.5 }])),
+    });
+    expect((await runs(1, [long])).body).toEqual({ saved: 1, dropped: 0 });
+    const row = await env.DB.prepare('SELECT data FROM runs').first();
+    expect(row.data.length).toBeGreaterThan(2000);
+  });
+  test('спільна стеля: різні вигадані id не заллють базу (429 після ліміту на годину)', async () => {
+    let saved = 0;
+    let limited = 0;
+    for (let d = 1; d <= 30; d++) {
+      const r = await runs(d, Array.from({ length: 20 }, (_, i) => run(i + 1)));
+      if (r.status === 429) limited += 1;
+      else saved += r.body.saved;
+    }
+    expect(saved).toBeLessThanOrEqual(300);
+    expect(limited).toBeGreaterThan(0);
+    now += 3_600_001;
+    expect((await runs(99, [run(1)])).status).toBe(200);
+  });
+});

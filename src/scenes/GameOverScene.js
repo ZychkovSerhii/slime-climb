@@ -5,6 +5,7 @@ import { enqueueResult, fetchTop, flush, statusLine } from '../systems/Leaderboa
 import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { leaderboard, leaderboardOpen } from '../leaderboard/index.js';
 import { showBanner } from '../ads/AdService.js';
+import { enqueueRun, flushRuns } from '../systems/RunStats.js';
 
 // Захист від випадкового тапу: гравець міг тапати для стрибка в момент смерті
 const INPUT_DELAY_MS = 600;
@@ -14,7 +15,7 @@ export default class GameOverScene extends Phaser.Scene {
     super('GameOver');
   }
 
-  create({ score = 0, timeSec = 0, steps = 0, totalSteps = 0, height: climb = 0, eligible = false } = {}) {
+  create({ score = 0, timeSec = 0, steps = 0, totalSteps = 0, height: climb = 0, eligible = false, run = null } = {}) {
     // зміна розміру екрана → перебудувати екран
     const onResize = () => this.scene.restart(this.sys.settings.data);
     this.scale.once(Phaser.Scale.Events.RESIZE, onResize);
@@ -29,6 +30,9 @@ export default class GameOverScene extends Phaser.Scene {
     if (!data.lb) {
       data.lb = { eligible: eligible && Boolean(LEADERBOARD_URL), result: null };
       if (data.lb.eligible) enqueueResult(storage, { height: climb, timeSec });
+      // статистика забігів: запис у чергу й спроба відправки — теж один раз (поза resize)
+      if (run) enqueueRun(storage, run);
+      flushRuns(storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS });
     }
     // місце для реклами (фідбек-7): банер знизу; перебудова екрана знищує старий через SHUTDOWN
     const banner = showBanner(this);
