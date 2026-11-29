@@ -4,7 +4,14 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 
-if (-not $env:JAVA_HOME) { $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr' }
+# Gradle 8.14 не запускається на Java 25 («Unsupported class file major version 69»), а JBR Android Studio
+# з листопада 2026 — саме 25. Тож спершу JDK 21 з ~/.jdks (його ставить Studio), інакше — JBR Studio.
+if (-not $env:JAVA_HOME) {
+  $jdk21 = Get-ChildItem "$env:USERPROFILE\.jdks" -Directory -Filter '*21*' -ErrorAction SilentlyContinue |
+    Sort-Object Name -Descending | Select-Object -First 1
+  $env:JAVA_HOME = if ($jdk21) { $jdk21.FullName } else { 'C:\Program Files\Android\Android Studio\jbr' }
+}
+Write-Output "JAVA_HOME: $env:JAVA_HOME"
 
 # Коміт збірки в статистику забігів (vite.config.js -> __BUILD__); без нього APK писав би 'dev', як dev-сервер.
 # Незакомічені зміни в мітку не потрапляють — збирай APK з чистого дерева, щоб мітка означала саме цей код.
