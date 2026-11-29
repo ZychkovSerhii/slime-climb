@@ -42,3 +42,16 @@ export function dueSpawns(state, tSec, suppressed, intervalMul = 1) {
   }
   return { state: { nextAt, biome }, spawn };
 }
+
+/**
+ * Фідбек-13: вороги після боса. Перший — рівно на atSec; решта — у тому ж порядку: keepGaps (новий біом) — з тими ж
+ * проміжками, що були в розкладі, інакше (той самий біом, розклад «відсунутий» боєм) — через staggerSec одне за одним.
+ */
+export function resumeSpawns(state, atSec, staggerSec, keepGaps = false) {
+  const types = Object.keys(state.nextAt).sort((a, b) => state.nextAt[a] - state.nextAt[b]);
+  if (!types.length) return state;
+  const min = state.nextAt[types[0]];
+  const nextAt = {};
+  types.forEach((t, i) => { nextAt[t] = keepGaps ? atSec + (state.nextAt[t] - min) : atSec + i * staggerSec; });
+  return { ...state, nextAt };
+}

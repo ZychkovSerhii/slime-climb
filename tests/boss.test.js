@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import {
   afterBossSpawnMul,
+  afterBossTimes,
+  enemiesHeld,
   attackTimings,
   bannerVisible,
   hazardsSuppressed,
@@ -29,13 +31,30 @@ test('spikes and ordinary enemies are suppressed in prep, fight and calm', () =>
 
 describe('afterBossSpawnMul', () => {
   test('1 before the kill', () => expect(afterBossSpawnMul(100, null)).toBe(1));
-  test('starts at afterRampMul when the calm ends and returns to 1 over afterRampSec', () => {
+  test('starts at afterRampMul when enemies return and goes back to 1 over afterRampSec', () => {
     const k = 150;
-    const end = k + B.calmSec;
+    const end = k + B.enemiesSec;
     expect(afterBossSpawnMul(end, k)).toBeCloseTo(B.afterRampMul, 9);
     expect(afterBossSpawnMul(end + B.afterRampSec / 2, k)).toBeCloseTo((B.afterRampMul + 1) / 2, 9);
     expect(afterBossSpawnMul(end + B.afterRampSec, k)).toBeCloseTo(1, 9); // calmSec 4,2 — не точне в двійковому
     expect(afterBossSpawnMul(end + 999, k)).toBe(1);
+  });
+  test('фідбек-13: ведмеді — без розрідження', () => {
+    expect(afterBossSpawnMul(150 + 5, 150, afterBossTimes('bear'))).toBe(1);
+    expect(afterBossSpawnMul(150 + 4, 150, afterBossTimes('lavaBear'))).toBe(1);
+  });
+});
+
+describe('фідбек-13: паузи після боса', () => {
+  test('шипи через 3 с, вороги через 5 с; Вулканічний ведмідь — 2 і 4 с', () => {
+    expect(afterBossTimes('shkodko')).toMatchObject({ calmSec: 3, enemiesSec: 5 });
+    expect(afterBossTimes('bear')).toMatchObject({ calmSec: 3, enemiesSec: 5 });
+    expect(afterBossTimes('lavaBear')).toMatchObject({ calmSec: 2, enemiesSec: 4 });
+  });
+  test('enemiesHeld: до killed + enemiesSec', () => {
+    expect(enemiesHeld(104.9, 100)).toBe(true);
+    expect(enemiesHeld(105, 100)).toBe(false);
+    expect(enemiesHeld(105, null)).toBe(false);
   });
 });
 

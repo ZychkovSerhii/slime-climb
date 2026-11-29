@@ -1,7 +1,7 @@
 import { BALANCE } from '../config/balance.js';
 import { scrollSpeed } from '../systems/Difficulty.js';
-import { createSpawnState, dueSpawns } from '../systems/Spawner.js';
-import { afterBossSpawnMul, hazardsSuppressed } from '../systems/BossPlanner.js';
+import { createSpawnState, dueSpawns, resumeSpawns } from '../systems/Spawner.js';
+import { afterBossSpawnMul, enemiesHeld, hazardsSuppressed } from '../systems/BossPlanner.js';
 import { createGiftState, createSantaState, giftDue, giftX, penguinHp, santaDue } from '../systems/Biome.js';
 import { ninjaInterval, otherSide, spikesBlock } from '../systems/WallWalkers.js';
 import { ninjaDodgeWindow, ninjaY } from '../systems/Bamboo.js';
@@ -69,6 +69,7 @@ export default class SpawnDirector {
   /** Новий біом: розклад ворогів з startSec, Санта й подарунки зими, перша лавова крапля (кличе GameScene.enterBiome). */
   onBiome(biome, startSec, fromMul = 1) {
     this.spawnState = createSpawnState(biome, startSec, fromMul);
+    if (startSec > 0) this.spawnState = resumeSpawns(this.spawnState, startSec, 0, true); // фідбек-13: перший ворог рівно на startSec
     if (biome === 'winter') {
       this.santaState = createSantaState(startSec);
       this.giftState = createGiftState(startSec * 1000);
@@ -109,11 +110,20 @@ export default class SpawnDirector {
     }
   }
 
-  /** Звичайні вороги за розкладом Spawner. */
+  /** Фідбек-13: бос помер, біом той самий (ведмеді) — розклад, відсунутий боєм, стискаємо: вороги одразу після enemiesSec. */
+  resumeAfterBoss() {
+    const scene = this.scene;
+    const after = scene.seg.after;
+    this.spawnState = resumeSpawns(this.spawnState, scene.killedAtSec + after.enemiesSec, BALANCE.boss.staggerSec);
+  }
+
+  /** Звичайні вороги за розкладом Spawner. Після боса до enemiesSec розклад стоїть (не відсувається), далі — як заплановано. */
   spawnEnemies() {
     const scene = this.scene;
-    const mul = afterBossSpawnMul(scene.elapsedSec, scene.killedAtSec);
-    const r = dueSpawns(this.spawnState, scene.elapsedSec, hazardsSuppressed(scene.stage), mul);
+    const after = scene.seg.after;
+    const held = scene.stage !== 'prep' && scene.stage !== 'fight' && enemiesHeld(scene.elapsedSec, scene.killedAtSec, after);
+    const mul = afterBossSpawnMul(scene.elapsedSec, scene.killedAtSec, after);
+    const r = held ? { state: this.spawnState, spawn: [] } : dueSpawns(this.spawnState, scene.elapsedSec, hazardsSuppressed(scene.stage), mul);
     this.spawnState = r.state;
     for (const type of r.spawn) {
       // лев біжить по стіні, де гравця НЕМАЄ: загроза — ривок, від якого можна відскочити,

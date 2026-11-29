@@ -3,6 +3,7 @@
 // Чисті функції без Phaser. Відрізок — один біом з одним босом наприкінці.
 import { BALANCE } from '../config/balance.js';
 import { bossHpTuning, tuning } from './Tuning.js';
+import { afterBossTimes } from './BossPlanner.js';
 
 const B = BALANCE.boss;
 
@@ -45,6 +46,10 @@ function firstSegmentAt(start) {
  * (через shkodko.afterSec після павучихи, але не раніше shkodkoGapSec після ведмедя). startSec — початок зими.
  */
 export function nextSegment(seg, killSec) {
+  return { ...nextSegmentAt(seg, killSec), after: afterBossTimes(seg.boss) }; // фідбек-13: паузи після саме цього боса
+}
+
+function nextSegmentAt(seg, killSec) {
   if (seg.boss === 'spider') {
     return { biome: 'winter', boss: 'bear', atSec: killSec + BALANCE.bearBoss.afterSec, loop: seg.loop, startSec: killSec };
   }
@@ -70,7 +75,7 @@ export function nextSegment(seg, killSec) {
 
 /** Гравець увійшов у портал на секунді tSec: пекло, через plaksiy.afterSec — бос Плаксій. */
 export function hellSegment(seg, tSec) {
-  return { biome: 'hell', boss: 'plaksiy', atSec: tSec + BALANCE.plaksiy.afterSec, loop: seg.loop, startSec: tSec };
+  return { biome: 'hell', boss: 'plaksiy', atSec: tSec + BALANCE.plaksiy.afterSec, loop: seg.loop, startSec: tSec, after: afterBossTimes() };
 }
 
 /**
@@ -79,7 +84,7 @@ export function hellSegment(seg, tSec) {
  * lastKillSec — секунда смерті попереднього боса або null.
  */
 export function runStage(tSec, seg, lastKillSec = null) {
-  if (lastKillSec !== null && tSec < lastKillSec + B.calmSec) return 'calm';
+  if (lastKillSec !== null && tSec < lastKillSec + (seg.after?.calmSec ?? B.calmSec)) return 'calm';
   if (seg.boss && tSec >= seg.atSec) return 'fight';
   if (seg.boss && tSec >= seg.atSec - B.prepSec) return 'prep';
   return lastKillSec === null ? 'before' : 'after';

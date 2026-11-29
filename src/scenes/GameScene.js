@@ -505,9 +505,9 @@ export default class GameScene extends Phaser.Scene {
   enterBiome(biome) {
     const from = this.biome;
     this.biome = biome;
-    // після боса — тиша calmSec; перші появи біому рахуються від її кінця
+    // після боса — перший ворог через enemiesSec від смерті боса (фідбек-13), решта — з проміжками розкладу біому
     const afterBoss = this.elapsedSec >= 0.5;
-    const startSec = afterBoss ? this.elapsedSec + BALANCE.boss.calmSec : 0;
+    const startSec = afterBoss ? (this.killedAtSec ?? this.elapsedSec) + (this.seg.after?.enemiesSec ?? BALANCE.boss.enemiesSec) : 0;
     this.spawner.onBiome(biome, startSec, afterBoss ? BALANCE.boss.afterFromMul : 1); // фідбек-8: перші вороги на 30% раніше
     const instant = from === biome || this.elapsedSec < 0.5;
     this.biomes.enter(biome, instant);

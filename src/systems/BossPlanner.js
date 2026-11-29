@@ -12,15 +12,25 @@ export function hazardsSuppressed(stage) {
   return stage === 'prep' || stage === 'fight' || stage === 'calm';
 }
 
+/** Фідбек-13: паузи після смерті боса boss (null — типові; портал у пекло) — calmSec, enemiesSec, afterRampMul, afterRampSec. */
+export function afterBossTimes(boss = null) {
+  return { calmSec: B.calmSec, enemiesSec: B.enemiesSec, afterRampMul: B.afterRampMul, afterRampSec: B.afterRampSec, ...(B.afterBy[boss] ?? {}) };
+}
+
+/** Чи вороги ще чекають після смерті боса (до killedAtSec + enemiesSec). */
+export function enemiesHeld(tSec, killedAtSec, after = afterBossTimes()) {
+  return killedAtSec !== null && tSec < killedAtSec + after.enemiesSec;
+}
+
 /**
- * Множник інтервалів спавну після боса: коли тиша закінчилась — afterRampMul,
+ * Множник інтервалів спавну після боса: коли вороги повернулись (enemiesSec) — afterRampMul,
  * далі лінійно до 1 за afterRampSec. До смерті боса — 1.
  */
-export function afterBossSpawnMul(tSec, killedAtSec) {
+export function afterBossSpawnMul(tSec, killedAtSec, after = afterBossTimes()) {
   if (killedAtSec === null) return 1;
-  const k = (tSec - killedAtSec - B.calmSec) / B.afterRampSec;
+  const k = (tSec - killedAtSec - after.enemiesSec) / after.afterRampSec;
   if (k >= 1) return 1;
-  return B.afterRampMul - (B.afterRampMul - 1) * Math.max(k, 0);
+  return after.afterRampMul - (after.afterRampMul - 1) * Math.max(k, 0);
 }
 
 /**

@@ -141,6 +141,7 @@ export default class BossDirector {
     this.bossSpawned = false;
     this.bannerShown = false;
     this.clearBossAttacks();
+    if (scene.seg.biome === scene.biome) scene.spawner.resumeAfterBoss(); // фідбек-13: ведмеді — вороги того ж біому одразу після паузи
     // унікальні картки боса: 2 з ще не взятих (кожна — раз за забіг). У Шкодька й Колі їх лише 2, тож на наступному колі
     // пропонується та, яку не взяли. Усе вже взято — +50% Шагів боса (§0). Ведмідь (етап 10) трофеїв не має.
     const boss = BOSSES[BOSS_OF_KILL[type]];

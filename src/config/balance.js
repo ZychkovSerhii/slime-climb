@@ -193,11 +193,10 @@ export const BALANCE = deepFreeze({
     // Підготовка: за prepSec до боса шипи й вороги зникають і не з'являються; плашка — останні bannerSec
     prepSec: 4,
     bannerSec: 2,
-    calmSec: 3.4, // фідбек-11: −20% (було 4,2); після смерті боса стільки секунд нічого небезпечного (фідбек-8: −30%, було 6)
-    afterFromMul: 0.56, // фідбек-11: ×0,8 (було 0,7); фідбек-8: після боса перші вороги нового біому з'являються на 30% раніше (from × 0,7)
-    // далі інтервали спавну ворогів ×rampMul і за rampSec плавно повертаються до звичайних
-    afterRampMul: 2,
-    afterRampSec: 20,
+    // фідбек-13: після смерті боса шипи — через calmSec (було 3,4), вороги — через enemiesSec: перший рівно тоді, решта того ж біому
+    // за staggerSec одне за одним; у новому біомі — з проміжками from × afterFromMul. Далі інтервали ×afterRampMul → 1 за afterRampSec
+    calmSec: 3, enemiesSec: 5, staggerSec: 0.7, afterFromMul: 0.56, afterRampMul: 1.5, afterRampSec: 15, // ramp було 2 / 20 с
+    afterBy: { bear: { afterRampMul: 1 }, lavaBear: { calmSec: 2, enemiesSec: 4, afterRampMul: 1 } }, // міні-боси — без розрідження
     // Фаза 1: тінь-попередження, потім удар на павутині
     telegraphMs: 850, // правки після 4a: було 1000
     strikeChance: 0.6, // імовірність удару прямо над гравцем
