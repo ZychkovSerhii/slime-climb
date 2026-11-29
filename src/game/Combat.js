@@ -136,7 +136,8 @@ export default class Combat {
         restMs: M.restMs,
         spin: true,
         scale: 0.6,
-        damage: () => M.damage,
+        // фідбек-13: +perLevel за кожну прокачку сокири після miniAxeAt
+        damage: () => M.damage + M.perLevel * Math.max(weaponUpgrades(scene.progression, 'axe') - BALANCE.weaponUpgrades.axe.miniAxeAt, 0),
       });
     }
   }

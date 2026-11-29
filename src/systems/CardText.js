@@ -37,7 +37,7 @@ export function weaponPerks(weaponId) {
   const a = U[weaponId];
   const list = {
     axe: () => [
-      [a.miniAxeAt, 'міні-сокира-помічниця'],
+      [a.miniAxeAt, `міні-сокира-помічниця (${num(a.miniAxe.damage)} шкоди, +${num(a.miniAxe.perLevel)} за прокачку)`],
       [a.waveAt, `кожен ${a.waveEvery}-й розмах — ударна хвиля вдалину (×${num(a.waveMul)} шкоди розмаху, пробиває)`],
       [a.bloodAt, `кровожерність: ${a.bloodKills} вбивств сокирою — +1 життя (не частіше ${a.bloodCdMs / 1000} с)`],
     ],

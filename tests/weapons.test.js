@@ -105,7 +105,7 @@ describe('weapon upgrades (feedback-2)', () => {
   test('per-weapon damage per upgrade on top of the weapon multiplier', () => {
     expect(W.attackDamage('axe', 1, 0)).toBe(4);
     expect(W.attackDamage('axe', 1, 2)).toBeCloseTo(5.2); // фідбек-10: сокира +0,6 за прокачку
-    expect(W.attackDamage('shotgun', 2, 1)).toBeCloseTo(2.2); // фідбек-8: дробовик +0,2 на кулю
+    expect(W.attackDamage('shotgun', 2, 1)).toBeCloseTo(2.3); // фідбек-13: дробовик +0,3 на кулю
     expect(W.attackDamage(null, 2, 3)).toBe(2); // стартовий постріл не прокачується
   });
   test('axe: bigger radius, faster swings, mini axe at 5', () => {
@@ -115,10 +115,10 @@ describe('weapon upgrades (feedback-2)', () => {
     expect(W.hasMiniAxe('axe', 5)).toBe(true);
     expect(W.hasMiniAxe('shotgun', 5)).toBe(false);
   });
-  test('shotgun: +5% speed, 2 extra pellets from level 6', () => {
+  test('shotgun: +5% speed, 2 extra pellets from level 5 (фідбек-13)', () => {
     expect(W.upgradeIntervalMul('shotgun', 1)).toBeCloseTo(1 / 1.05);
-    expect(W.shotgunAngles(0, 5)).toHaveLength(3);
-    expect(W.shotgunAngles(0, 6)).toHaveLength(5);
+    expect(W.shotgunAngles(0, 4)).toHaveLength(3);
+    expect(W.shotgunAngles(0, 5)).toHaveLength(5);
   });
   test('chakra: +10% speed, burst 5 +1 per level up to 15', () => {
     expect(W.chakraBurst(0)).toBe(5);
