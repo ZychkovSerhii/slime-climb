@@ -4,8 +4,9 @@ import { inFormButton } from '../systems/Layout.js';
 import { sfx } from '../systems/Audio.js';
 import FriendlySpider from '../entities/FriendlySpider.js';
 import RideTrain from '../entities/RideTrain.js';
+import AllyDead from '../entities/AllyDead.js';
 
-const LABELS = { swarm: 'РІЙ', train: 'ПОТЯГ', clones: 'КЛОНИ' };
+const LABELS = { swarm: 'РІЙ', train: 'ПОТЯГ', clones: 'КЛОНИ', raise: 'МЕРЦІ' };
 const GRACE_MS = 500; // після поїздки — ще трохи невразливості, щоб зорієнтуватись
 
 /**
@@ -21,6 +22,7 @@ export default class FormSkills {
     this.spiders = [];
     this.ride = null;
     this.clones = null; // { until, sprites }
+    this.army = []; // фідбек-13: «Армія мерців» (кнопка raise)
   }
 
   bind(shutdownEvent) {
@@ -30,8 +32,11 @@ export default class FormSkills {
     scene.events.once(shutdownEvent, () => scene.events.off('skill:form', onForm));
   }
 
+  /** Кнопки трансформацій і (фідбек-13) «МЕРЦІ» з трофея Мерця-Велетня — вона не трансформація, діє завжди. */
   abilities() {
-    return formAbilities(this.scene.progression);
+    const p = this.scene.progression;
+    const list = formAbilities(p);
+    return p.relics.includes('necro') ? [...list, 'raise'] : list;
   }
 
   /** Стан кнопок для HUD: [{ id, label, charge, active }] або null. */
@@ -45,6 +50,7 @@ export default class FormSkills {
   isActive(id) {
     if (id === 'swarm') return this.spiders.length > 0;
     if (id === 'train') return Boolean(this.ride);
+    if (id === 'raise') return this.army.length > 0;
     return Boolean(this.clones);
   }
 
@@ -56,6 +62,7 @@ export default class FormSkills {
     if (id === 'swarm') this.startSwarm();
     if (id === 'train') this.startRide();
     if (id === 'clones') this.startClones();
+    if (id === 'raise') this.startArmy();
     scene.emitHud();
   }
 
@@ -70,6 +77,21 @@ export default class FormSkills {
     }
     sfx('swarm');
     s.floatText('Рій!', '#9cff57');
+  }
+
+  /** Фідбек-13: count малих мерців довкола слизака; попередні (якщо ще живі) розсипаються. */
+  startArmy() {
+    const s = this.scene;
+    const p = s.player;
+    const A = BALANCE.zombieLoot.army;
+    for (const d of this.army) d.destroy();
+    this.army = [];
+    for (let i = 0; i < A.count; i++) {
+      const a = (i * Math.PI * 2) / A.count;
+      this.army.push(new AllyDead(s, p.x + Math.cos(a) * 50, p.y + Math.sin(a) * 40, i));
+    }
+    sfx('swarm');
+    s.floatText('Мерці, вперед!', '#a8ff9a');
   }
 
   startRide() {
@@ -116,6 +138,10 @@ export default class FormSkills {
     if (this.spiders.length) {
       const targets = s.visibleEnemies();
       this.spiders = this.spiders.filter((sp) => sp.step(dt, targets));
+    }
+    if (this.army.length) {
+      const targets = s.visibleEnemies();
+      this.army = this.army.filter((d) => d.step(dt, targets));
     }
     if (this.ride) {
       const going = this.ride.step(dt, s.enemies.getChildren());

@@ -7,6 +7,7 @@ import { playMusic, sfx } from '../systems/Audio.js';
 import { SHKODKO_LOOT_IDS } from '../systems/ShkodkoLoot.js';
 import { KOLYA_LOOT_IDS, lootStepsBonus } from '../systems/KolyaLoot.js';
 import { KAZAN_LOOT_IDS } from '../systems/KazanLoot.js';
+import { ZOMBIE_LOOT_IDS } from '../systems/ZombieLoot.js';
 import { bossIntroInfo } from '../systems/BossIntro.js';
 import { biomeMusic, bossMusic, rageMusic } from '../systems/Music.js';
 import Bat from '../entities/Bat.js';
@@ -30,8 +31,8 @@ const BOSSES = {
   bear: { name: BALANCE.bearBoss.name, make: (s) => new BearBoss(s), loot: null },
   lavaBear: { name: BALANCE.lavaBear.name, make: (s) => new BearBoss(s, 'lavaBear'), loot: null }, // фідбек-13: міні-бос лави
   kazan: { name: BALANCE.kazan.name, make: (s) => new KazanBoss(s), loot: (relics) => rollLoot(relics, rand, KAZAN_LOOT_IDS, BALANCE.kazanLoot.offer) }, // етап 11
-  // біом 5: без трофеїв (не просились) — як ведмідь
-  zombie: { name: BALANCE.zombie.name, make: (s) => new ZombieBoss(s), loot: null },
+  // фідбек-13: унікальна картка «Армія мерців» (була без трофеїв)
+  zombie: { name: BALANCE.zombie.name, make: (s) => new ZombieBoss(s), loot: (relics) => rollLoot(relics, rand, ZOMBIE_LOOT_IDS, BALANCE.zombieLoot.offer) },
   // біом 6: без трофеїв (рішення користувача 2026-11-28) — лише Шаги й очки
   plaksiy: { name: BALANCE.plaksiy.name, make: (s) => new PlaksiyBoss(s), loot: null },
 };

@@ -68,7 +68,7 @@ export default class LootEffects {
     if (id === 'larva' && !this.larva) this.larva = s.add.sprite(s.player.x, s.player.y, 'larva').setDepth(s.player.depth + 1);
     const names = {
       armor: 'Кожух з павучихи', venom: 'Ядовита морда', oksana: 'Оксанка з тобою', web: 'Дупа павучихи', form: 'Ти став павуком',
-      sack: 'Мішок Шкодька', iam: 'Я ШКОДЬКО', larva: 'Личинка-помічник', iamkolya: 'Я КОЛЯ', ladle: 'Черпачок', iamkazan: 'Я КАЗАН',
+      sack: 'Мішок Шкодька', iam: 'Я ШКОДЬКО', larva: 'Личинка-помічник', iamkolya: 'Я КОЛЯ', ladle: 'Черпачок', iamkazan: 'Я КАЗАН', necro: 'Армія мерців',
     };
     s.events.emit('hud:banner', { text: names[id], ms: 1500 });
   }

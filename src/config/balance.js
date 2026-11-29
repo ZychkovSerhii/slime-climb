@@ -1,7 +1,7 @@
 // Усі числа балансу гри. Змінюй тут — сцени й сутності читають тільки звідси.
 // Час — у секундах гри (sec) або мілісекундах (ms), відстані — у пікселях базової роздільності 720×1280.
 // Біом 5 (трава, Мрець-Велетень) і 6 (пекло, портал) — у balanceGrass.js і balanceHell.js (стеля 650 рядків, tests/size.test.js); бос 6 — теж там.
-import { GRASS, GRASS_ENEMIES, ZOMBIE } from './balanceGrass.js';
+import { GRASS, GRASS_ENEMIES, ZOMBIE, ZOMBIE_LOOT } from './balanceGrass.js';
 import { HELL, HELL_ENEMIES, PLAKSIY, PLAKSIY_ACHIEVEMENTS, PORTAL } from './balanceHell.js';
 import { LAVA_BEAR } from './balanceLavaBear.js'; // фідбек-13: міні-бос лави
 
@@ -183,7 +183,7 @@ export const BALANCE = deepFreeze({
     embers: { count: 22, speedMin: 18, speedMax: 45, alpha: 0.5 },
     transitionMs: 1500,
   },
-  grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
+  grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, zombieLoot: ZOMBIE_LOOT, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
 
   boss: {
     name: 'Твоя мамаша',

@@ -131,6 +131,12 @@ export const LOOT_TEXT = {
     const L = BALANCE.kazanLoot.ladle;
     return { title: 'Черпачок', desc: `кружляє довкола й хлюпає лавою\nраз на ${num(L.everyMs / 1000)} с на ${L.damage} (росте з «Уроном»)` };
   },
+  necro: () => {
+    const A = BALANCE.zombieLoot.army;
+    return { title: 'Армія мерців', desc: `кнопка «Мерці»: ${A.count} малих мерців раз на ${BALANCE.forms.cdMs / 1000} с,
+б'ють ворогів по ${A.damage}, гинуть від ${A.hits} ударів
+(бос — з одного) і лишають гнилу плоть` };
+  },
   iamkazan: () => {
     const I = BALANCE.kazanLoot.iam;
     return {

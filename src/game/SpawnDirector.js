@@ -238,10 +238,10 @@ export default class SpawnDirector {
     scene.spawnEnemy(new FireSpirit(scene, spiritHoverPoint(rand, scene.scale.width, scene.scale.height).x));
   }
 
-  /** Малий мрець загинув (біом 5): з шансом flesh.chance — гнила плоть на найближчій стіні, їде зі світом. */
-  dropFlesh(x, y) {
+  /** Малий мрець загинув (біом 5): з шансом flesh.chance (always — мрець «Армії мерців», фідбек-13: завжди) — гнила плоть на найближчій стіні, їде зі світом. */
+  dropFlesh(x, y, always = false) {
     const scene = this.scene;
-    if (scene.dead || !fleshDrops(rand)) return;
+    if (scene.dead || (!always && !fleshDrops(rand))) return;
     const side = x < scene.scale.width / 2 ? 'left' : 'right';
     scene.pickups.add(new FleshPickup(scene, side, Math.min(Math.max(y, 40), scene.scale.height * 0.6)));
   }

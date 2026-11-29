@@ -9,6 +9,7 @@ import { invisStats, LOOT_IDS, lootCard } from './Skills.js';
 import { SHKODKO_LOOT_IDS } from './ShkodkoLoot.js';
 import { KOLYA_LOOT_IDS } from './KolyaLoot.js';
 import { KAZAN_LOOT_IDS } from './KazanLoot.js';
+import { ZOMBIE_LOOT_IDS } from './ZombieLoot.js'; // фідбек-13
 import { ENEMIES } from './CodexEnemies.js';
 import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
 
@@ -171,7 +172,7 @@ function skills() {
   });
 }
 
-const LOOT_SPRITES = { oksana: 'smallSpider', web: 'webShot', form: 'slimeSpider', sack: 'sack', iam: 'slimeShkodko', larva: 'larva', iamkolya: 'slimeKolya', ladle: 'ladle', iamkazan: 'slimeKazan' };
+const LOOT_SPRITES = { oksana: 'smallSpider', web: 'webShot', form: 'slimeSpider', sack: 'sack', iam: 'slimeShkodko', larva: 'larva', iamkolya: 'slimeKolya', ladle: 'ladle', iamkazan: 'slimeKazan', necro: 'zombie' };
 
 function loot() {
   const make = (id, from) => {
@@ -184,6 +185,7 @@ function loot() {
     if (id === 'larva') damage = BALANCE.kolyaLoot.larva.damage;
     if (id === 'ladle') damage = BALANCE.kazanLoot.ladle.damage;
     if (id === 'iamkazan') damage = BALANCE.kazanLoot.iam.damage;
+    if (id === 'necro') damage = BALANCE.zombieLoot.army.damage;
     return entry({
       id: lootCard(id),
       category: 'loot',
@@ -199,6 +201,7 @@ function loot() {
     ...SHKODKO_LOOT_IDS.map((id) => make(id, `Трофей з «${BALANCE.shkodko.name}»: 1 з ${BALANCE.shkodkoLoot.offer}, невзята лишається на наступне коло`)),
     ...KOLYA_LOOT_IDS.map((id) => make(id, `Трофей з «${BALANCE.kolya.name}»: 1 з ${BALANCE.kolyaLoot.offer}, невзята лишається на наступне коло`)),
     ...KAZAN_LOOT_IDS.map((id) => make(id, `Трофей з «${BALANCE.kazan.name}»: 1 з ${BALANCE.kazanLoot.offer}, невзята лишається на наступне коло`)),
+    ...ZOMBIE_LOOT_IDS.map((id) => make(id, `Трофей з «${BALANCE.zombie.name}»: невзятий лишається на наступне коло`)), // фідбек-13
   ];
 }
 
@@ -514,7 +517,7 @@ function zombieBoss(cycleFact) {
       `На ${pct(Zb.phases.summon)}% HP кличе ${Zb.summon.count} малих мерців; з них падає гнила плоть`,
       `На ${pct(Zb.phases.hen)}% HP сідає на курку (${Zb.hen.hp} HP): поки сидить, б'єш курку, а вона ухиляється від куль`,
       `Курку збито — мрець ×${num(Zb.after.speedMul)} швидший і б'є в ${num(Zb.after.strikeMul)} раза частіше`,
-      `Нагорода: ${BALANCE.meta.stepsPerKill.zombie} Шагів, без трофея`,
+      `Нагорода: ${BALANCE.meta.stepsPerKill.zombie} Шагів і трофей «Армія мерців»`, // фідбек-13
       cycleFact,
     ],
   });
