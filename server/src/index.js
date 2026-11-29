@@ -113,8 +113,24 @@ const intOrNull = (x) => (Number.isFinite(x) ? Math.round(x) : null);
 
 const str = (x, max = 24) => (typeof x === 'string' ? x.slice(0, max) : null);
 const num = (x) => (Number.isFinite(x) ? x : null);
+// версія протоколу /runs у відповіді: з v2 клієнт шле й кинуті забіги (outcome 'quit')
+const RUNS_V = 2;
+const OUTCOMES = new Set(['dead', 'quit']);
+const DEV_STR = { platform: 12, maker: 32, model: 32, os: 12, osVer: 16, webView: 24, screen: 12, lang: 12 };
+const DEV_NUM = ['dpr', 'memGb', 'cores'];
 
-/** Лише відомі поля з обрізаними списками: невідоме й зайве не потрапляє в базу; skill/picks/outcome — завжди люди. */
+/** Пристрій (src/systems/DeviceInfo.js): лише відомі поля — ім'я пристрою чи щось інше сюди не пройде. */
+function sanitizeDev(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  const out = {};
+  for (const [k, max] of Object.entries(DEV_STR)) out[k] = str(d[k], max);
+  for (const k of DEV_NUM) out[k] = num(d[k]) != null && d[k] >= 0 && d[k] < 1000 ? d[k] : null;
+  out.virtual = typeof d.virtual === 'boolean' ? d.virtual : null;
+  return out;
+}
+const count = (x) => (Number.isInteger(x) && x >= 0 ? Math.min(x, 1_000_000) : null);
+
+/** Лише відомі поля з обрізаними списками: невідоме й зайве не потрапляє в базу; skill/picks — завжди люди, outcome — dead|quit. */
 function sanitizeRun(r) {
   const cards = Array.isArray(r.cards) ? r.cards.slice(0, 60).map((c) => str(c)).filter(Boolean) : [];
   const hits = {};
@@ -126,10 +142,12 @@ function sanitizeRun(r) {
     if (v && typeof v === 'object') bosses[k.slice(0, 24)] = { reachedT: num(v.reachedT), killedT: num(v.killedT) };
   }
   const slots = Array.isArray(r.slots) ? r.slots.slice(0, 2).map((x) => str(x)) : [];
+  const outcome = OUTCOMES.has(r.outcome) ? r.outcome : 'dead';
   return {
-    rid: r.rid, build: r.build, variant: r.variant, skill: 'human', picks: 'human', outcome: 'dead',
+    rid: r.rid, build: r.build, variant: r.variant, skill: 'human', picks: 'human', outcome,
     t: r.t, steps: intOrNull(r.steps), distancePx: r.distancePx, biome: str(r.biome), stage: str(r.stage), loop: intOrNull(r.loop),
-    killer: str(r.killer), maxLevel: intOrNull(r.maxLevel), cards, bosses, hits, slots, fps: intOrNull(r.fps),
+    killer: outcome === 'dead' ? str(r.killer) : null, maxLevel: intOrNull(r.maxLevel), cards, bosses, hits, slots, fps: intOrNull(r.fps),
+    jumps: count(r.jumps), charged: count(r.charged), pauses: count(r.pauses), runNo: count(r.runNo), dev: sanitizeDev(r.dev),
   };
 }
 
@@ -175,7 +193,7 @@ async function postRuns(request, env, now) {
       .run();
     saved += res?.meta?.changes ?? 0;
   }
-  return json(request, 200, { saved, dropped });
+  return json(request, 200, { saved, dropped, v: RUNS_V });
 }
 
 /** Обробник з явним часом — для тестів. */

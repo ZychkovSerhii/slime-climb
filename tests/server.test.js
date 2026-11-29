@@ -129,6 +129,19 @@ describe('POST /runs', () => {
   const runs = (id, list) => call('POST', '/runs', { id: ID(id), runs: list });
   const count = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM runs').first()).n;
 
+  test('пристрій, лічильники й quit зберігаються; чуже поле в dev — ні; відповідь v 2', async () => {
+    const dev = { platform: 'android', maker: 'samsung', model: 'SM-A525F', osVer: '14', screen: '412x915', dpr: 2.63, memGb: 4, cores: 8, virtual: false, name: 'Телефон Сергія' };
+    const r = await runs(1, [run(1, { dev, jumps: 120, charged: 4, pauses: 2, runNo: 9 }), run(2, { outcome: 'quit', killer: 'bat' }), run(3, { outcome: 'win' })]);
+    expect(r.body).toEqual({ saved: 3, dropped: 0, v: 2 });
+    const data = async (rid) => JSON.parse((await env.DB.prepare('SELECT data FROM runs WHERE rid = ?').bind(rid).first()).data);
+    const d1 = await data('1');
+    expect(d1).toMatchObject({ jumps: 120, charged: 4, pauses: 2, runNo: 9, dev: { model: 'SM-A525F', memGb: 4, virtual: false } });
+    expect(d1.dev.name).toBeUndefined();
+    expect(await data('2')).toMatchObject({ outcome: 'quit', killer: null });
+    expect((await data('3')).outcome).toBe('dead');
+    const col = await env.DB.prepare("SELECT killer FROM runs WHERE rid = '2'").first();
+    expect(col.killer).toBeNull();
+  });
   test('2 валідних → saved 2, рядки з колонками', async () => {
     const r = await runs(1, [run(1), run(2)]);
     expect(r).toMatchObject({ status: 200, body: { saved: 2, dropped: 0 } });
@@ -173,7 +186,7 @@ describe('POST /runs', () => {
   test('data — лише відомі поля, skill/picks/outcome примусово human/dead, списки обрізано', async () => {
     const big = run(1, { junk: 'x'.repeat(3000), skill: 'pro', picks: 'meta', outcome: 'timeout', cards: Array(100).fill('damage'),
       hits: Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`k${i}`, 1])) });
-    expect((await runs(1, [big])).body).toEqual({ saved: 1, dropped: 0 });
+    expect((await runs(1, [big])).body).toEqual({ saved: 1, dropped: 0, v: 2 });
     const row = await env.DB.prepare('SELECT data FROM runs').first();
     const d = JSON.parse(row.data);
     expect(d.junk).toBeUndefined();
@@ -182,15 +195,18 @@ describe('POST /runs', () => {
     expect(Object.keys(d.hits).length).toBeLessThanOrEqual(30);
     expect(row.data.length).toBeLessThanOrEqual(4000);
   });
-  test('довгий забіг на межі списків (60 карток, 30 джерел, 12 босів) зберігається, а не відкидається', async () => {
+  test('довгий забіг на межі списків (60 карток, 30 джерел, 12 босів, повний dev) зберігається, а не відкидається', async () => {
+    const dev = Object.fromEntries(['platform', 'maker', 'model', 'os', 'osVer', 'webView', 'screen', 'lang'].map((k) => [k, 'x'.repeat(40)]));
     const long = run(1, {
+      dev: { ...dev, dpr: 2.625, memGb: 0.25, cores: 12, virtual: true }, jumps: 99999, charged: 9999, pauses: 99, runNo: 9999,
       cards: Array.from({ length: 60 }, (_, i) => `upgrade:weapon-card-${i}`),
       hits: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`enemy-source-${i}`, 999])),
       bosses: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`boss-${i}`, { reachedT: 1234.5, killedT: 1300.5 }])),
     });
-    expect((await runs(1, [long])).body).toEqual({ saved: 1, dropped: 0 });
+    expect((await runs(1, [long])).body).toEqual({ saved: 1, dropped: 0, v: 2 });
     const row = await env.DB.prepare('SELECT data FROM runs').first();
     expect(row.data.length).toBeGreaterThan(2000);
+    expect(JSON.parse(row.data).dev.model).toHaveLength(32);
   });
   test('спільна стеля: різні вигадані id не заллють базу (429 після ліміту на годину)', async () => {
     let saved = 0;

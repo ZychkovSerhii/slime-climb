@@ -9,6 +9,7 @@ import { leaderboard, leaderboardOpen } from './leaderboard/index.js';
 import { patchNotes, patchNotesOpen } from './patchnotes/index.js';
 import { backAction } from './systems/Navigation.js';
 import { setAppBackground } from './systems/Audio.js';
+import { loadDeviceInfo } from './systems/DeviceInfo.js';
 import BootScene from './scenes/BootScene.js';
 import MenuScene from './scenes/MenuScene.js';
 import GameScene from './scenes/GameScene.js';
@@ -19,6 +20,9 @@ import ShopScene from './scenes/ShopScene.js';
 import AchievementsScene from './scenes/AchievementsScene.js';
 import BossIntroScene from './scenes/BossIntroScene.js';
 import TuningScene from './scenes/TuningScene.js';
+
+// статистика забігів: модель і Android з нативного плагіна — раз на старті (не кидає; до відповіді — браузерна частина)
+loadDeviceInfo();
 
 export const GAME_WIDTH = 720;
 export const GAME_HEIGHT = 1280;

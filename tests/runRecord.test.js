@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { finishRecord, newRecord, recordBoss, recordFps, recordHit, recordPick } from '../src/systems/RunRecord.js';
+import { finishRecord, newRecord, recordBoss, recordCharge, recordFps, recordHit, recordJump, recordPause, recordPick } from '../src/systems/RunRecord.js';
 import { summarize } from '../scripts/bot/summarize.js';
 
 const END = { t: 150.04, steps: 80, distancePx: 20000.6, biome: 'winter', stage: 'after', loop: 0, maxLevel: 7, slots: ['start', 'shotgun'] };
@@ -22,8 +22,19 @@ describe('RunRecord', () => {
       rid: '1700000000000', build: 'abc1234', variant: 'Норма', skill: 'human', picks: 'human', outcome: 'dead',
       t: 150, steps: 80, distancePx: 20001, biome: 'winter', stage: 'after', loop: 0, killer: 'bat', maxLevel: 7,
       cards: ['damage'], bosses: { spider: { reachedT: 60, killedT: 120.5 } }, hits: { spike: 1, bat: 1 },
-      slots: ['start', 'shotgun'], fps: 46,
+      slots: ['start', 'shotgun'], fps: 46, jumps: 0, charged: 0, pauses: 0, runNo: null, dev: null,
     });
+  });
+  test('стрибки, заряди, паузи, номер забігу й пристрій', () => {
+    let r = newRecord({ startedAtMs: 1, variant: 'Норма', build: 'dev', dev: { model: 'SM-A525F' }, runNo: 7 });
+    r = recordJump(recordJump(recordJump(r)));
+    r = recordCharge(r);
+    r = recordPause(r);
+    expect(finishRecord(r, END)).toMatchObject({ jumps: 3, charged: 1, pauses: 1, runNo: 7, dev: { model: 'SM-A525F' } });
+  });
+  test('кинутий забіг: outcome quit, вбивці немає', () => {
+    const r = recordHit(newRecord({ startedAtMs: 1, variant: 'Норма', build: 'dev' }), 3, 'spike');
+    expect(finishRecord(r, END, 'quit')).toMatchObject({ outcome: 'quit', killer: null });
   });
   test('summarize групує людей окремо', () => {
     const g = summarize([fullRun(1), fullRun(2)]);

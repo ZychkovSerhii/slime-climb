@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { enqueueRun, flushRuns, MAX_PENDING, pendingRuns, setStatsEnabled, statsEnabled } from '../src/systems/RunStats.js';
+import { enqueueRun, flushRuns, MAX_PENDING, nextRunNo, pendingRuns, serverTakesQuits, setStatsEnabled, statsEnabled } from '../src/systems/RunStats.js';
 import { playerId } from '../src/systems/Leaderboard.js';
 
 const memStorage = () => {
@@ -128,4 +128,39 @@ test('ID статистики ≠ ID таблиці лідерів на тому
   expect(statsId).not.toBe(lb);
   expect(playerId(s)).toBe(lb);
   expect(s.getItem('slime-climb.stats.id')).toBe(statsId);
+});
+
+describe('номер забігу', () => {
+  test('1, 2, 3… і переживає перезапуск', () => {
+    const s = memStorage();
+    expect([nextRunNo(s), nextRunNo(s), nextRunNo(s)]).toEqual([1, 2, 3]);
+  });
+  test('сміття в сховищі → з 1; зламане сховище → null, не кидає', () => {
+    const s = memStorage();
+    s.setItem('slime-climb.stats.runNo', 'abc');
+    expect(nextRunNo(s)).toBe(1);
+    expect(nextRunNo(brokenStorage())).toBeNull();
+  });
+});
+
+describe('кинуті забіги (outcome quit)', () => {
+  const quit = (i) => ({ ...row(i), outcome: 'quit' });
+  test('старий сервер (без v) → quit у чергу не йде, смерть іде', async () => {
+    const s = memStorage();
+    enqueueRun(s, quit(1));
+    expect(pendingRuns(s)).toEqual([]);
+    enqueueRun(s, row(2));
+    await flushRuns(s, opts(reply(200, { saved: 1, dropped: 0 })));
+    expect(serverTakesQuits(s)).toBe(false);
+    enqueueRun(s, quit(3));
+    expect(pendingRuns(s)).toEqual([]);
+  });
+  test('сервер відповів v 2 → quit іде в чергу', async () => {
+    const s = memStorage();
+    enqueueRun(s, row(1));
+    await flushRuns(s, opts(reply(200, { saved: 1, dropped: 0, v: 2 })));
+    expect(serverTakesQuits(s)).toBe(true);
+    enqueueRun(s, quit(2));
+    expect(pendingRuns(s).map((r) => r.outcome)).toEqual(['quit']);
+  });
 });
