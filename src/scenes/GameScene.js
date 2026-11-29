@@ -447,7 +447,7 @@ export default class GameScene extends Phaser.Scene {
     gift.onCollect?.(); // подарунковий дощ Шкодька рахує зібрані
     // подарунковий дощ Шкодька дає фіксований досвід; звичайний зимовий подарунок — випадковий бонус (фідбек-3)
     if (gift.xp !== undefined) {
-      this.gainXp(gift.xp);
+      this.gainXp(gift.xp, true); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
       return;
     }
     this.giftBonus(rollGift(rand, { livesFull: this.health.lives >= this.maxLives }));
