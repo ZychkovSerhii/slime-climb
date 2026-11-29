@@ -3,6 +3,7 @@
 // Біом 5 (трава, Мрець-Велетень) і 6 (пекло, портал) — у balanceGrass.js і balanceHell.js (стеля 650 рядків, tests/size.test.js); бос 6 — теж там.
 import { GRASS, GRASS_ENEMIES, ZOMBIE } from './balanceGrass.js';
 import { HELL, HELL_ENEMIES, PLAKSIY, PLAKSIY_ACHIEVEMENTS, PORTAL } from './balanceHell.js';
+import { LAVA_BEAR } from './balanceLavaBear.js'; // фідбек-13: міні-бос лави
 
 function deepFreeze(obj) {
   for (const v of Object.values(obj)) if (v && typeof v === 'object') deepFreeze(v);
@@ -182,7 +183,7 @@ export const BALANCE = deepFreeze({
     embers: { count: 22, speedMin: 18, speedMax: 45, alpha: 0.5 },
     transitionMs: 1500,
   },
-  grass: GRASS, hell: HELL, portal: PORTAL, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
+  grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
 
   boss: {
     name: 'Твоя мамаша',
@@ -589,7 +590,7 @@ export const BALANCE = deepFreeze({
   // Ціль специфікації: ~120–180 Шагів за нормальний забіг (боса вбито, смерть на 3:00–3:30) — ще не перевірено плейтестом.
   meta: {
     // Шаги за вбивство. smallSpider — павучки рою павучихи: їх за бій десятки, тому 0 [рішення], інакше рій давав би більше за саму павучиху
-    stepsPerKill: { lion: 2, bat: 1, plant: 2, smallSpider: 0, boss: 60, elf: 1, penguin: 1, snowball: 2, bear: 30, santa: 40, shkodko: 100, wagon: 0,
+    stepsPerKill: { lion: 2, bat: 1, plant: 2, smallSpider: 0, boss: 60, elf: 1, penguin: 1, snowball: 2, bear: 30, lavaBear: 50 /* фідбек-13 [Claude] */, santa: 40, shkodko: 100, wagon: 0,
       ninja: 2, lantern: 1, slugBiter: 1, slugSpitter: 1, kolya: 120, kolyaPart: 0, bearAura: 0,
       salamander: 2, spark: 1, sparkling: 0, bubble: 0, kazan: 150,
       hairySpider: 2, archer: 2, rider: 3, puffball: 2, zombieMini: 0, zombie: 180, pigZombie: 2, fireSpirit: 2, plaksiy: 220 }, // Мрець: було 150

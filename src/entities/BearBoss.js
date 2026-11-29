@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
-import { attackNow, bearBatsDue, bearJumps, bearZone, crawlMs, rearDue, reenterSide } from '../systems/BearPlanner.js';
+import { attackNow, bearBatsDue, bearCfg, bearJumps, bearZone, crawlMs, rearDue, reenterSide } from '../systems/BearPlanner.js';
 import { otherSide } from '../systems/WallWalkers.js';
 import { sfx } from '../systems/Audio.js';
 import { animKey } from '../art/sprites/index.js';
@@ -11,7 +11,6 @@ import { rand, randFloat } from '../systems/Rng.js';
 const BB = BALANCE.bearBoss;
 const J = BB.jump;
 const ARROW_COLOR = 0xffe27a;
-const RING_COLOR = 0xcfe8ff;
 const BODY_PX = 52; // хітбокс у пікселях полотна (×scale): без прозорих полів спрайта
 
 /**
@@ -22,10 +21,13 @@ const BODY_PX = 52; // хітбокс у пікселях полотна (×scal
  *   Після серії — знову 'crawl': з шансом sameWallChance на стіні гравця (над ним), інакше на протилежній.
  * Раз на rearEveryMs під час повзання — 'rear' (rearWarnMs, коло росте) → ричання: аура з власним HP (BearAura).
  * Поки аура ціла, ведмідь невразливий, але стрибає далі. На batsAt HP — раз 2 зимові летючі миші.
+ * Фідбек-13: type 'lavaBear' — Вулканічний ведмідь лави: та сама поведінка, свої ім'я, спрайт, HP, аура й миші надр.
  */
 export default class BearBoss extends Enemy {
-  constructor(scene) {
-    super(scene, 0, 0, 'bear', 'bear');
+  constructor(scene, type = 'bear') {
+    const cfg = bearCfg(type);
+    super(scene, 0, 0, cfg.texture, type);
+    this.cfg = cfg;
     this.setScale(BB.scale);
     this.scrollsWithWorld = false;
     this.maxHp = this.hp;
@@ -45,7 +47,7 @@ export default class BearBoss extends Enemy {
   }
 
   emitHud() {
-    this.scene.events.emit('hud:boss', { hp: this.hp, maxHp: this.maxHp, name: BB.name, invulnerable: this.invulnerable });
+    this.scene.events.emit('hud:boss', { hp: this.hp, maxHp: this.maxHp, name: this.cfg.name, invulnerable: this.invulnerable });
   }
 
   setAct(act, ms = 0) {
@@ -64,7 +66,7 @@ export default class BearBoss extends Enemy {
     this.setPosition(this.wallX(side), y);
     this.setRotation(-Math.PI / 2);
     this.setFlipY(side === 'left');
-    this.play(animKey('bear', 'walk'), true);
+    this.play(animKey(this.cfg.texture, 'walk'), true);
   }
 
   get zone() {
@@ -84,7 +86,7 @@ export default class BearBoss extends Enemy {
     if (!this.active) return;
     if (bearBatsDue(this.hp / this.maxHp, this.batsDone)) {
       this.batsDone = true;
-      this.scene.spawnBearBats();
+      this.scene.spawnBearBats(this.cfg.batsBiome);
     }
     this.emitHud();
   }
@@ -194,13 +196,13 @@ export default class BearBoss extends Enemy {
   /** На задні лапи: коло росте rearWarnMs. */
   startRear(now) {
     this.body.setVelocity(0, 0);
-    this.play(animKey('bear', 'rear'));
+    this.play(animKey(this.cfg.texture, 'rear'));
     this.crawlLeft = Math.max(this.actUntil - now, 0);
     this.setAct('rear', BB.rearWarnMs);
   }
 
   drawRing(k) {
-    this.fx.lineStyle(4, RING_COLOR, 0.6).strokeCircle(this.x, this.y, BB.aura.radiusPx * (0.2 + 0.8 * k));
+    this.fx.lineStyle(4, this.cfg.aura.color, 0.6).strokeCircle(this.x, this.y, this.cfg.aura.radiusPx * (0.2 + 0.8 * k));
   }
 
   /** Ричання: аура з власним HP; далі повзання, що лишилось. */
@@ -208,7 +210,7 @@ export default class BearBoss extends Enemy {
     sfx('roar');
     this.nextRearAt = now + BB.rearEveryMs;
     this.aura = this.scene.spawnEnemy(new BearAura(this.scene, this));
-    this.play(animKey('bear', 'walk'));
+    this.play(animKey(this.cfg.texture, 'walk'));
     this.setAct('crawl', this.crawlLeft ?? 0);
     this.emitHud();
   }

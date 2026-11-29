@@ -10,7 +10,7 @@ import { SHKODKO_LOOT_IDS } from './ShkodkoLoot.js';
 import { KOLYA_LOOT_IDS } from './KolyaLoot.js';
 import { KAZAN_LOOT_IDS } from './KazanLoot.js';
 import { ENEMIES } from './CodexEnemies.js';
-import { HELL_HAZARDS, hellBiome, plaksiyBoss } from './CodexHell.js';
+import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
 
 export const CATEGORIES = [
   { id: 'character', name: 'Персонаж' },
@@ -473,6 +473,7 @@ function bosses() {
         cycleFact,
       ],
     }),
+    entry(lavaBearBoss(cycleFact)), // фідбек-13 — systems/CodexHell.js
     entry({
       id: 'boss:kazan',
       category: 'boss',
@@ -482,7 +483,7 @@ function bosses() {
       hp: Z.hp,
       desc: 'Живий чавунний казан з кришкою-капелюхом і вусами з пари. Висить угорі, виливає лаву на стіни, плюється магмою й кидає кришку.',
       facts: [
-        `Приходить через ${Math.floor(Z.afterSec / 60)} хв після перемоги над «${BALANCE.kolya.name}»`,
+        `Приходить через ${BALANCE.lavaBear.kazanGapSec} с після перемоги над «${BALANCE.lavaBear.name}»`, // фідбек-13
         `Перед виливанням стіна жевріє ${sec(Z.pour.warnMs)} с — стрибай на іншу; лава ніколи не на обох стінах`,
         `На ${pct(Z.phases.boil)}% HP закипає: ${Z.boil.bubbles} бульбашки, а сам ${sec(Z.boil.idleMs)} с стоїть і вразливий`,
         `На ${pct(Z.phases.rage)}% HP — лють: виливає по черзі на обидві стіни, між ними ${sec(Z.rage.gapMs)} с обидві вільні`,

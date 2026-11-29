@@ -3,6 +3,16 @@ import { BALANCE } from '../config/balance.js';
 
 const BB = BALANCE.bearBoss;
 
+/**
+ * Фідбек-13: числа ведмедя типу type — 'bear' (білий) або 'lavaBear' (Вулканічний: бере все з білого, свої ім'я, HP, аура).
+ * texture — ключ спрайта.
+ */
+export function bearCfg(type = 'bear') {
+  if (type !== 'lavaBear') return { ...BB, aura: { color: 0xcfe8ff, ...BB.aura }, texture: 'bear', batsBiome: 'winter' };
+  const L = BALANCE.lavaBear;
+  return { ...BB, ...L, aura: { ...BB.aura, ...L.aura }, texture: 'lavaBear', batsBiome: 'lava' };
+}
+
 /** Скільки стрибків у серії: посилений (коло 1+) — на enhancedJumps більше. */
 export function bearJumps(enhanced = false) {
   return BB.jump.jumps + (enhanced ? BB.jump.enhancedJumps : 0);

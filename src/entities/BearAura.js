@@ -1,8 +1,6 @@
 import { BALANCE } from '../config/balance.js';
 import Enemy from './Enemy.js';
 
-const A = BALANCE.bearBoss.aura;
-const COLOR = 0xcfe8ff;
 
 /**
  * Аура ричання білого ведмедя (етап 10, §10.2): коло з власним HP (aura.hp × множник біому) довкола ведмедя.
@@ -13,6 +11,8 @@ export default class BearAura extends Enemy {
   constructor(scene, bear) {
     super(scene, bear.x, bear.y, 'traitStar', 'bearAura');
     this.bear = bear;
+    const A = bear.cfg?.aura ?? BALANCE.bearBoss.aura; // фідбек-13: у Вулканічного ведмедя своя аура
+    this.A = A;
     this.setBaseHp(A.hp);
     this.maxHp = this.hp;
     this.scrollsWithWorld = false;
@@ -24,7 +24,7 @@ export default class BearAura extends Enemy {
   }
 
   spawned() {
-    const r = A.radiusPx;
+    const r = this.A.radiusPx;
     this.body.setCircle(r, this.width / 2 - r, this.height / 2 - r);
     this.body.setVelocity(0, 0);
   }
@@ -45,9 +45,10 @@ export default class BearAura extends Enemy {
     this.setPosition(this.bear.x, this.bear.y);
     this.body.setVelocity(0, 0);
     const k = Math.max(this.hp, 0) / this.maxHp;
+    const { color = 0xcfe8ff, radiusPx } = this.A;
     this.ring.clear();
-    this.ring.fillStyle(COLOR, 0.08 + 0.12 * k).fillCircle(this.x, this.y, A.radiusPx);
-    this.ring.lineStyle(4, COLOR, 0.3 + 0.5 * k).strokeCircle(this.x, this.y, A.radiusPx);
+    this.ring.fillStyle(color, 0.08 + 0.12 * k).fillCircle(this.x, this.y, radiusPx);
+    this.ring.lineStyle(4, color, 0.3 + 0.5 * k).strokeCircle(this.x, this.y, radiusPx);
   }
 
   destroy(fromScene) {

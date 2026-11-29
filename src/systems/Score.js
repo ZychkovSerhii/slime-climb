@@ -11,6 +11,7 @@ export function killPoints(type) {
   if (type === 'shkodko') return BALANCE.shkodko.points;
   if (type === 'kolya') return BALANCE.kolya.points;
   if (type === 'bear') return BALANCE.bearBoss.points;
+  if (type === 'lavaBear') return BALANCE.lavaBear.points;
   if (type === 'kazan') return BALANCE.kazan.points;
   if (type === 'zombie') return BALANCE.zombie.points;
   if (type === 'plaksiy') return BALANCE.plaksiy.points;

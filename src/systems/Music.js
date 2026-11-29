@@ -150,6 +150,16 @@ export const TRACKS = {
       { wave: 'noise', vol: 0.035, pattern: 'x - - - x - - - x - - - x x x x' },
     ],
   },
+  // Вулканічний ведмідь (фідбек-13): кроки ведмедя на тон нижче і «тріск» лави
+  introLavaBear: {
+    bpm: 120,
+    loop: false,
+    voices: [
+      { wave: 'triangle', vol: 0.11, pattern: 'D2 . D2 . . . D2 . F2 . D2 . A2 . . .' },
+      { wave: 'square', vol: 0.05, pattern: '. . . . A4 . . . . . Bb4 . C5 D5 . .' },
+      { wave: 'noise', vol: 0.035, pattern: 'x - x - x - - - x - x - x x x x' },
+    ],
+  },
   // Пан Казан (етап 11): важке «бульк» на басу і кипіння вгору
   introKazan: {
     bpm: 120,
@@ -195,7 +205,7 @@ export const TRACKS = {
 };
 
 const BIOME_MUSIC = { cave: 'cave', winter: 'winter', bamboo: 'bamboo', lava: 'lava', grass: 'grass', hell: 'hell' };
-const BOSS_MUSIC = { spider: 'bossSpider', bear: 'bossBear', shkodko: 'bossShkodko', kolya: 'bossKolya', kazan: 'bossKazan', zombie: 'bossZombie', plaksiy: 'bossPlaksiy' };
+const BOSS_MUSIC = { spider: 'bossSpider', bear: 'bossBear', lavaBear: 'bossBear', shkodko: 'bossShkodko', kolya: 'bossKolya', kazan: 'bossKazan', zombie: 'bossZombie', plaksiy: 'bossPlaksiy' };
 const RAGE_MUSIC = { spider: 'rageSpider', shkodko: 'rageShkodko', kolya: 'rageKolya', kazan: 'rageKazan', zombie: 'rageZombie', plaksiy: 'ragePlaksiy' };
 
 /** Трек біому (невідомий біом — печера). */

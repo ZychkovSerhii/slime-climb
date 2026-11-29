@@ -9,6 +9,7 @@ const INFO = {
   shkodko: { name: BALANCE.shkodko.name, sprite: 'shkodko', frame: 0, scale: 3.6, music: 'introShkodko' },
   kolya: { name: BALANCE.kolya.name, sprite: 'kolya', frame: 0, scale: 2.6, music: 'introKolya' },
   bear: { name: BALANCE.bearBoss.name, sprite: 'bear', frame: 2, scale: 3.4, music: 'introBear' }, // етап 10, кадр rear
+  lavaBear: { name: BALANCE.lavaBear.name, sprite: 'lavaBear', frame: 2, scale: 3.4, music: 'introLavaBear' }, // фідбек-13
   kazan: { name: BALANCE.kazan.name, sprite: 'kazan', frame: 3, scale: 2.6, music: 'introKazan' }, // етап 11, кадр boil
   zombie: { name: BALANCE.zombie.name, sprite: 'zombie', frame: 0, scale: 2.4, music: 'introZombie' }, // біом 5
   plaksiy: { name: BALANCE.plaksiy.name, sprite: 'plaksiy', frame: 3, scale: 2.2, music: 'introPlaksiy' }, // біом 6, кадр scream1

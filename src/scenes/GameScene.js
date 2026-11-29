@@ -86,7 +86,7 @@ export default class GameScene extends Phaser.Scene {
     // ?bamboo=1 — бамбук без боса, ?kolya=1 — бамбук і Коля на 6-й с (етап 9);
     // ?lava=1 — лава без боса, ?kazan=1 — лава і Казан на 6-й с, ?loop=N — почати з кола N (етап 11); ?grass=1, ?zombie=1 — біом 5; ?hell=1, ?portal=1 — 6.
     const q = new URLSearchParams(window.location.search);
-    const start = ['plaksiy', 'hell', 'portal', 'zombie', 'grass', 'kazan', 'lava', 'bear', 'kolya', 'bamboo', 'shkodko', 'winter'].find((k) => q.get(k) === '1') ?? (q.get('boss') === '1' ? 'spider' : 'cave');
+    const start = ['plaksiy', 'hell', 'portal', 'zombie', 'grass', 'kazan', 'lavabear', 'lava', 'bear', 'kolya', 'bamboo', 'shkodko', 'winter'].find((k) => q.get(k) === '1') ?? (q.get('boss') === '1' ? 'spider' : 'cave');
     this.seg = firstSegment(start, Math.max(0, Math.min(9, parseInt(q.get('loop') ?? '0', 10) || 0)));
     this.loop = this.seg.loop; // номер кола з 0: вороги й боси міцніші (Enemy читає scene.loop)
     this.stage = 'before';
@@ -428,8 +428,8 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // Боси живуть у game/BossDirector; spawnBearBats лишився делегатом — його кличе BearBoss.
-  spawnBearBats() {
-    this.bosses.spawnBearBats();
+  spawnBearBats(biome) {
+    this.bosses.spawnBearBats(biome);
   }
 
   collectGift(gift) {

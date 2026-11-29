@@ -75,3 +75,27 @@ export function hellBiome(names) {
     ],
   };
 }
+
+/** Вулканічний ведмідь (фідбек-13) — міні-бос лави, копія білого ведмедя. */
+export function lavaBearBoss(cycleFact) {
+  const L = BALANCE.lavaBear;
+  const BB = BALANCE.bearBoss;
+  return {
+    id: 'boss:lavaBear',
+    category: 'boss',
+    name: `${L.name} (міні-бос)`,
+    sprite: 'lavaBear',
+    biome: 'lava',
+    hp: L.hp,
+    speed: BB.jump.speed,
+    desc: `Лавовий родич «${BB.name}» у кам'яній шкурі. Б'ється так само: повзає по стінах, присідає й стрибає туди, де ти стоїш.`,
+    facts: [
+      `Приходить через ${L.afterSec} с після перемоги над «${BALANCE.kolya.name}»; через ${L.kazanGapSec} с після нього — «${BALANCE.kazan.name}»`,
+      `Перед стрибком присідає на ${sec(BB.jump.warnMs)} с і показує стрілку — стрибай на іншу стіну`,
+      `Ричить: аура з ${L.aura.hp} HP захищає його ${sec(L.aura.ms)} с або поки її не розбили; дотик до аури сповільнює`,
+      `На ${Math.round(BB.batsAt * 100)}% HP прилітають ${BB.bats} «${BALANCE.lava.bat.name}»`,
+      `Нагорода: ${BALANCE.meta.stepsPerKill.lavaBear} Шагів, без трофея`,
+      cycleFact,
+    ],
+  };
+}

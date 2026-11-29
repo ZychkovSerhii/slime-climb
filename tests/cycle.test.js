@@ -12,8 +12,12 @@ describe('коло біомів', () => {
     expect(s1).toMatchObject({ biome: 'winter', boss: 'shkodko', atSec: 130 + BALANCE.shkodko.afterSec, loop: 0, startSec: 130 });
     const s2 = nextSegment(s1, 400);
     expect(s2).toMatchObject({ biome: 'bamboo', boss: 'kolya', atSec: 400 + BALANCE.kolya.afterSec, loop: 0, startSec: 400 });
-    const sL = nextSegment(s2, 700);
-    expect(sL).toMatchObject({ biome: 'lava', boss: 'kazan', atSec: 700 + BALANCE.kazan.afterSec, loop: 0, startSec: 700 });
+    const sB = nextSegment(s2, 700); // фідбек-13: у надрах спершу Вулканічний ведмідь, через 80 с після нього — Казан
+    expect(sB).toMatchObject({ biome: 'lava', boss: 'lavaBear', atSec: 775, loop: 0, startSec: 700 });
+    const sL = nextSegment(sB, 790);
+    expect(sL).toMatchObject({ biome: 'lava', boss: 'kazan', atSec: 870, loop: 0, startSec: 700 });
+    expect(runStage(790 + 1.9, sL, 790)).toBe('calm'); // шипи — через 2 с після ведмедя
+    expect(runStage(792, sL, 790)).toBe('after');
     const sG = nextSegment(sL, 900);
     expect(sG).toMatchObject({ biome: 'grass', boss: 'zombie', atSec: 900 + BALANCE.zombie.afterSec, loop: 0, startSec: 900 });
     const sP = nextSegment(sG, 1000); // Мрець загинув: трава далі без боса, портал за portal.afterSec

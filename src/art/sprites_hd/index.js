@@ -89,6 +89,7 @@ import staffBolt from './staffBolt.js';
 import fireball from './fireball.js';
 import axeWave from './axeWave.js';
 import webBall from './webBall.js';
+import lavaBear from './lavaBear.js'; // фідбек-13
 
 export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile, spider, smallSpider, webShot, slimeSpider, shotgun, axe, hat, frost, chakraVeins,
   wallIce, icicle, elf, bear, penguin, santa, gift, giftBomb, shkodko, sack, slimeShkodko, wagon, loco,
@@ -96,4 +97,4 @@ export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArm
   wallLava, basalt, puddle, lavaDrop, beam, spark, batLava, salamander, kazan, lid, bubble, ladle, slimeKazan, hotSpring,
   wallGrass, thornBush, hairySpider, archer, puffball, zombie, hen, flesh, heartRot, sun, moon,
   skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog,
-  staffFire, staffBolt, fireball, axeWave, webBall];
+  staffFire, staffBolt, fireball, axeWave, webBall, lavaBear];

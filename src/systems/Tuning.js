@@ -127,7 +127,7 @@ export function setTuning(t) {
 }
 
 // бос у таблиці HP → ключ налаштувань (уламки Колі — як Коля)
-const BOSS_KEY = { boss: 'spider', shkodko: 'shkodko', kolya: 'kolya', kolyaPart: 'kolya', bear: 'bear', kazan: 'kazan', zombie: 'zombie', plaksiy: 'plaksiy' };
+const BOSS_KEY = { boss: 'spider', shkodko: 'shkodko', kolya: 'kolya', kolyaPart: 'kolya', bear: 'bear', lavaBear: 'bear', kazan: 'kazan', zombie: 'zombie', plaksiy: 'plaksiy' }; // lavaBear — повзунок «HP ведмедя»
 
 /** Множник HP боса type (1, якщо тип не бос). */
 export function bossHpTuning(type) {

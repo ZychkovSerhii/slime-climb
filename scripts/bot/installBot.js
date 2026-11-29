@@ -233,7 +233,7 @@ export async function installBot(opts = {}) {
     const list = threats();
     let decision = plan(list);
     // як людина (етап 10): ведмідь присів і стрілка показує на нашу стіну — стрибаємо на іншу, якщо там безпечно
-    const bear = s.enemies.getChildren().find((o) => o.type === 'bear' && o.act === 'warn' && o.target);
+    const bear = s.enemies.getChildren().find((o) => (o.type === 'bear' || o.type === 'lavaBear') && o.act === 'warn' && o.target);
     if (bear && decision === 'stay' && Math.abs(bear.target.x - s.player.x) < 60 && safeIfJump(list, 1.2) > 0.8) decision = 'jump';
     // біом 5, як людина: тінь руки мерця на нашій стіні — стрибаємо на іншу (прогноз бачить старт стрибка в смузі й панікує)
     const hand = s.enemies.getChildren().find((o) => o.type === 'zombie' && o.strike && !o.strike.slammed && o.strike.zone.side === s.player.side);
