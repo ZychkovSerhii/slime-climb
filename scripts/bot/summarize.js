@@ -4,7 +4,7 @@
 // stalled — спрацював запасний ліміт реального часу, бо годинник гри стояв (картка не взялась, пауза) — теж не рахується.
 
 export const LOW_FPS = 20;
-export const BOSS_IDS = ['spider', 'bear', 'shkodko', 'kolya', 'kazan', 'zombie', 'plaksiy'];
+export const BOSS_IDS = ['spider', 'bear', 'shkodko', 'kolya', 'lavaBear', 'kazan', 'zombie', 'plaksiy'];
 
 const quantile = (xs, q) => {
   if (!xs.length) return null;

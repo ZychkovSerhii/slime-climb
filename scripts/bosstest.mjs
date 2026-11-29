@@ -52,7 +52,7 @@ async function bossPath({ boss, next, loot, bonus, skip }) {
   const loop0 = scene.loop;
 
   // вбиваємо боса базовим Enemy.takeHit: в обхід стель шкоди за фазу (Шкодько, Коля) і невразливості
-  const TYPES = ['boss', 'shkodko', 'kolya', 'bear', 'kazan', 'zombie', 'plaksiy'];
+  const TYPES = ['boss', 'shkodko', 'kolya', 'bear', 'lavaBear', 'kazan', 'zombie', 'plaksiy'];
   const target = scene.enemies.getChildren().find((e) => e.active && TYPES.includes(e.type));
   if (!target) return [...bad, 'боса немає серед ворогів'];
   let proto = Object.getPrototypeOf(target);
@@ -95,9 +95,10 @@ const SCENARIOS = {
   'павучиха → зима з ведмедем': { query: '?boss=1', args: { boss: 'spider', next: { boss: 'bear', biome: 'winter' }, loot: true } },
   'ведмідь (без трофеїв) → Шкодько': { query: '?bear=1', args: { boss: 'bear', next: { boss: 'shkodko', biome: 'winter' }, loot: false } },
   'Шкодько → бамбук з Колею': { query: '?shkodko=1', args: { boss: 'shkodko', next: { boss: 'kolya', biome: 'bamboo' }, loot: true } },
-  'Коля → лава з Казаном': { query: '?kolya=1', args: { boss: 'kolya', next: { boss: 'kazan', biome: 'lava' }, loot: true } },
+  'Коля → лава з Вулканічним ведмедем': { query: '?kolya=1', args: { boss: 'kolya', next: { boss: 'lavaBear', biome: 'lava' }, loot: true } },
+  'Вулканічний ведмідь (без трофеїв) → Казан': { query: '?lavabear=1', args: { boss: 'lavaBear', next: { boss: 'kazan', biome: 'lava' }, loot: false } },
   'Казан → трава з Мерцем': { query: '?kazan=1', args: { boss: 'kazan', next: { boss: 'zombie', biome: 'grass' }, loot: true } },
-  'Мрець (без трофеїв) → трава з порталом (біом 6)': { query: '?zombie=1', args: { boss: 'zombie', next: { boss: null, biome: 'grass' }, loot: false } },
+  'Мрець (трофей «Армія мерців») → трава з порталом (біом 6)': { query: '?zombie=1', args: { boss: 'zombie', next: { boss: null, biome: 'grass' }, loot: true } },
   'Плаксій (без трофеїв) → печера наступного кола': { query: '?plaksiy=1', args: { boss: 'plaksiy', next: { boss: 'spider', biome: 'cave', loop: 1 }, loot: false } },
   'павучиха, «Не брати» трофей → зима': { query: '?boss=1', args: { boss: 'spider', next: { boss: 'bear', biome: 'winter' }, loot: true, skip: true } },
   'павучиха, усі трофеї вже взяті → +Шаги': {

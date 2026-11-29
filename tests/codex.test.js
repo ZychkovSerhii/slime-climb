@@ -54,7 +54,7 @@ test('achievements are not in the codex (hidden by design)', () => {
 
 test('search is case-insensitive and by name', () => {
   const r = queryCodex(all, { query: 'ВЕДМ' });
-  expect(r.map((e) => e.id)).toEqual(['boss:bear']);
+  expect(r.map((e) => e.id)).toEqual(['boss:bear', 'boss:lavaBear']); // фідбек-13
   expect(queryCodex(all, { query: '  ' }).length).toBe(all.length);
   expect(queryCodex(all, { query: 'немає такого' })).toEqual([]);
 });
@@ -62,7 +62,7 @@ test('search is case-insensitive and by name', () => {
 test('category filter', () => {
   const r = queryCodex(all, { category: 'boss' });
   expect(r.every((e) => e.category === 'boss')).toBe(true);
-  expect(r.length).toBe(7); // + Плаксій (біом 6)
+  expect(r.length).toBe(8); // + Плаксій (біом 6), Вулканічний ведмідь (фідбек-13)
 });
 
 test('numeric sort: strongest first, entries without the value last', () => {

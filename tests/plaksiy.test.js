@@ -21,8 +21,8 @@ describe('Плаксій: фази', () => {
     expect(dashSpeed(false)).toBe(P.speed);
     expect(dashSpeed(true)).toBeGreaterThan(P.speed);
   });
-  test('ТЗ: HP 800, швидкість 600; куб — 4 HD-слизаки', () => {
-    expect(P.hp).toBe(800);
+  test('фідбек-13: HP 1800, швидкість 600; куб — 4 HD-слизаки', () => {
+    expect(P.hp).toBe(1800);
     expect(P.speed).toBe(600);
     expect(96 * P.scale).toBe(4 * 48);
   });

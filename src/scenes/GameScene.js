@@ -86,7 +86,7 @@ export default class GameScene extends Phaser.Scene {
     // ?bamboo=1 — бамбук без боса, ?kolya=1 — бамбук і Коля на 6-й с (етап 9);
     // ?lava=1 — лава без боса, ?kazan=1 — лава і Казан на 6-й с, ?loop=N — почати з кола N (етап 11); ?grass=1, ?zombie=1 — біом 5; ?hell=1, ?portal=1 — 6.
     const q = new URLSearchParams(window.location.search);
-    const start = ['plaksiy', 'hell', 'portal', 'zombie', 'grass', 'kazan', 'lava', 'bear', 'kolya', 'bamboo', 'shkodko', 'winter'].find((k) => q.get(k) === '1') ?? (q.get('boss') === '1' ? 'spider' : 'cave');
+    const start = ['plaksiy', 'hell', 'portal', 'zombie', 'grass', 'kazan', 'lavabear', 'lava', 'bear', 'kolya', 'bamboo', 'shkodko', 'winter'].find((k) => q.get(k) === '1') ?? (q.get('boss') === '1' ? 'spider' : 'cave');
     this.seg = firstSegment(start, Math.max(0, Math.min(9, parseInt(q.get('loop') ?? '0', 10) || 0)));
     this.loop = this.seg.loop; // номер кола з 0: вороги й боси міцніші (Enemy читає scene.loop)
     this.stage = 'before';
@@ -428,8 +428,8 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // Боси живуть у game/BossDirector; spawnBearBats лишився делегатом — його кличе BearBoss.
-  spawnBearBats() {
-    this.bosses.spawnBearBats();
+  spawnBearBats(biome) {
+    this.bosses.spawnBearBats(biome);
   }
 
   collectGift(gift) {
@@ -447,7 +447,7 @@ export default class GameScene extends Phaser.Scene {
     gift.onCollect?.(); // подарунковий дощ Шкодька рахує зібрані
     // подарунковий дощ Шкодька дає фіксований досвід; звичайний зимовий подарунок — випадковий бонус (фідбек-3)
     if (gift.xp !== undefined) {
-      this.gainXp(gift.xp);
+      this.gainXp(gift.xp, true); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
       return;
     }
     this.giftBonus(rollGift(rand, { livesFull: this.health.lives >= this.maxLives }));
@@ -505,9 +505,9 @@ export default class GameScene extends Phaser.Scene {
   enterBiome(biome) {
     const from = this.biome;
     this.biome = biome;
-    // після боса — тиша calmSec; перші появи біому рахуються від її кінця
+    // після боса — перший ворог через enemiesSec від смерті боса (фідбек-13), решта — з проміжками розкладу біому
     const afterBoss = this.elapsedSec >= 0.5;
-    const startSec = afterBoss ? this.elapsedSec + BALANCE.boss.calmSec : 0;
+    const startSec = afterBoss ? (this.killedAtSec ?? this.elapsedSec) + (this.seg.after?.enemiesSec ?? BALANCE.boss.enemiesSec) : 0;
     this.spawner.onBiome(biome, startSec, afterBoss ? BALANCE.boss.afterFromMul : 1); // фідбек-8: перші вороги на 30% раніше
     const instant = from === biome || this.elapsedSec < 0.5;
     this.biomes.enter(biome, instant);

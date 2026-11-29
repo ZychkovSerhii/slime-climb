@@ -1,8 +1,9 @@
 // Усі числа балансу гри. Змінюй тут — сцени й сутності читають тільки звідси.
 // Час — у секундах гри (sec) або мілісекундах (ms), відстані — у пікселях базової роздільності 720×1280.
 // Біом 5 (трава, Мрець-Велетень) і 6 (пекло, портал) — у balanceGrass.js і balanceHell.js (стеля 650 рядків, tests/size.test.js); бос 6 — теж там.
-import { GRASS, GRASS_ENEMIES, ZOMBIE } from './balanceGrass.js';
+import { GRASS, GRASS_ENEMIES, ZOMBIE, ZOMBIE_LOOT } from './balanceGrass.js';
 import { HELL, HELL_ENEMIES, PLAKSIY, PLAKSIY_ACHIEVEMENTS, PORTAL } from './balanceHell.js';
+import { LAVA_BEAR } from './balanceLavaBear.js'; // фідбек-13: міні-бос лави
 
 function deepFreeze(obj) {
   for (const v of Object.values(obj)) if (v && typeof v === 'object') deepFreeze(v);
@@ -86,7 +87,7 @@ export const BALANCE = deepFreeze({
     // Вилетів за край — раз (wraps) з'являється згори біля протилежної стіни і знову атакує.
     // Снігова куля (фідбек-6 п.15): котиться по стіні, де гравця немає, донизу на speed px/с (швидше за світ), росте
     // від startScale до maxScale за growMs. 20 HP — слово користувача (×множник біому, як усім). Решта — припущення.
-    snowball: { hp: 23, // фідбек-12: було 27 (фідбек-9: 33, фідбек-8: 40)
+    snowball: { hp: 21, // фідбек-13: було 23; фідбек-12: було 27 (фідбек-9: 33, фідбек-8: 40)
       xp: 6, points: 60, speed: 90, // фідбек-9: −60 (було 150)
       startScale: 0.8, maxScale: 2.2, growMs: 3500, spinPerSec: 5 },
     penguin: { hp: 3, hpMax: 4, xp: 3, points: 30, warnMs: 400, slideSpeed: 420, edgeY: 70, wraps: 1 },
@@ -139,7 +140,7 @@ export const BALANCE = deepFreeze({
     // після 6b ельф ще ×1,2 (8100 → 9700). Увага: ?winter=1 стартує з tSec 0, а справжня зима — з ~2:10, де інтервали вже ×~0,57
     spawnBaseMs: { elf: 9700, bat: 8750, penguin: 13750, snowball: 16000 },
     // «Зимова летюча миша» (етап 10, §10.3): HP 6 (було 2, рішення користувача: «6, далі за ботом»), ще +15% швидкості
-    bat: { name: 'Зимова летюча миша', hp: 6, speedMul: 1.15 },
+    bat: { name: 'Зимова летюча миша', hp: 5, speedMul: 1.15 }, // фідбек-13: було 6
     // подарунок: летить разом зі світом посеред коридору, у смузі стрибка.
     // Фідбек-3 [рішення]: дотик дає випадковий бонус за вагами weights, над гравцем — напис, що випало:
     // xp — xpShare частки досвіду поточного рівня (масштабується сам), steps — Шаги, shield — shieldMs невразливості,
@@ -182,7 +183,7 @@ export const BALANCE = deepFreeze({
     embers: { count: 22, speedMin: 18, speedMax: 45, alpha: 0.5 },
     transitionMs: 1500,
   },
-  grass: GRASS, hell: HELL, portal: PORTAL, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
+  grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, zombieLoot: ZOMBIE_LOOT, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
 
   boss: {
     name: 'Твоя мамаша',
@@ -193,11 +194,10 @@ export const BALANCE = deepFreeze({
     // Підготовка: за prepSec до боса шипи й вороги зникають і не з'являються; плашка — останні bannerSec
     prepSec: 4,
     bannerSec: 2,
-    calmSec: 3.4, // фідбек-11: −20% (було 4,2); після смерті боса стільки секунд нічого небезпечного (фідбек-8: −30%, було 6)
-    afterFromMul: 0.56, // фідбек-11: ×0,8 (було 0,7); фідбек-8: після боса перші вороги нового біому з'являються на 30% раніше (from × 0,7)
-    // далі інтервали спавну ворогів ×rampMul і за rampSec плавно повертаються до звичайних
-    afterRampMul: 2,
-    afterRampSec: 20,
+    // фідбек-13: після смерті боса шипи — через calmSec (було 3,4), вороги — через enemiesSec: перший рівно тоді, решта того ж біому
+    // за staggerSec одне за одним; у новому біомі — з проміжками from × afterFromMul. Далі інтервали ×afterRampMul → 1 за afterRampSec
+    calmSec: 3, enemiesSec: 5, staggerSec: 0.7, afterFromMul: 0.56, afterRampMul: 1.5, afterRampSec: 15, // ramp було 2 / 20 с
+    afterBy: { bear: { afterRampMul: 1 }, lavaBear: { calmSec: 2, enemiesSec: 4, afterRampMul: 1 } }, // міні-боси — без розрідження
     // Фаза 1: тінь-попередження, потім удар на павутині
     telegraphMs: 850, // правки після 4a: було 1000
     strikeChance: 0.6, // імовірність удару прямо над гравцем
@@ -256,7 +256,7 @@ export const BALANCE = deepFreeze({
       // фідбек-11: цукерки падають разом із подарунками (не в гравця): не ближче candyGapX по x до подарунків у польоті
       // і не раніше candyAfterGiftMs після останнього подарунка (≈190 px по висоті); перша — через candyFirstMs
       candyGapX: 150, candyNearMs: 700, candyAfterGiftMs: 400, candyFirstMs: 600 },
-    candy: { everyMs: 1600, count: 3, spreadDeg: 16, speed: 320, scale: 3 }, // scale — фідбек-6 п.17: льодяники втричі більші
+    candy: { everyMs: 1600, count: 3, spreadDeg: 16, speed: 320, scale: 3, minPx: 260, retryMs: 250 }, // minPx/retryMs — фідбек-13 [Claude]: ближче не кидає // scale — фідбек-6 п.17: льодяники втричі більші
     // Фідбек-6 п.18: потяг утричі довший (було 5 вагонів) і утричі більший, їде змійкою (systems/Snake.js): ряди
     // від rowTop до (висота гравця − rowBottomGap) — гравця не зачіпають; раз на diveEveryMs на кінці ряду пірнає вздовж
     // стіни до висоти гравця (попередження за warnPx шляху). Нове пірнання — коли хвіст попереднього піднявся на
@@ -465,7 +465,7 @@ export const BALANCE = deepFreeze({
     // сокира: радіус ×radiusStep і інтервал ×intervalStep за прокачку; на miniAxeAt — міні-сокира-помічниця,
     // слабша за шляпу (1 шкоди раз на restMs)
     axe: { damageAdd: 0.6, // фідбек-10: було 0,5 (фідбек-8), ще раніше спільні 0,35
-      radiusStep: 1.05, radiusMaxFrac: 0.5, tiers: [0, 3, 6, 9, 12], intervalStep: 0.92, miniAxeAt: 5, miniAxe: { damage: 1, restMs: 1600, speed: 800 },
+      radiusStep: 1.05, radiusMaxFrac: 0.5, tiers: [0, 3, 6, 9, 12], intervalStep: 0.92, miniAxeAt: 5, miniAxe: { damage: 4, perLevel: 0.35, restMs: 1600, speed: 800 } /* фідбек-13: було 1, +0,35 за прокачку після miniAxeAt */,
       // фідбек-10 (вибір користувача): з waveAt кожен waveEvery-й розмах пускає хвилю в найближчого ворога поза радіусом
       // (шкода ×waveMul розмаху, летить waveSpeed, пробиває всіх на лінії); з bloodAt кожні bloodKills вбивств сокирою — +1 життя,
       // не частіше bloodCdMs (з повними життями лічильник чекає)
@@ -474,8 +474,8 @@ export const BALANCE = deepFreeze({
     // фідбек-6 (нерф): своя damageAdd на кулю (куль 3–5, тож спільні +0,35 давали до +1,75 за прокачку),
     // швидкість +5% (було +8%), додаткові кулі з 6-ї прокачки (було з 3-ї)
     // етап 14: з ricochetAt дробинки раз відскакують від стіни, рикошет — ×ricochetMul шкоди (менше за пряме влучання)
-    shotgun: { speedStep: 1.05, extraAt: 6, extraDeg: 50, damageAdd: 0.2, // фідбек-8: було 0,15
-      ricochetAt: 10, ricochetMul: 0.5 },
+    shotgun: { speedStep: 1.05, extraAt: 5, extraDeg: 50, damageAdd: 0.3, // фідбек-13: +0,3 (було 0,2), кулі з 5-ї (було 6), рикошет з 8-ї (було 10)
+      ricochetAt: 8, ricochetMul: 0.5 },
     // етап 14 (припущення): блискавка +1 перескок на moreAt; з stunAt вражені застигають на stunMs (боси — ні);
     // з blastAt у кінці ланцюга вибух радіусом blastPx на ×blastMul шкоди
     // фідбек-10: «вражені застигають» з 5-ї прокачки прибрано (вороги не долітали — імба); замість — «Перевантаження»
@@ -484,7 +484,7 @@ export const BALANCE = deepFreeze({
     // вогонь: горіння сильніше на burnStep і довше на burnMsStep за прокачку; з spreadAt раз на тик вогонь
     // перекидається на найближчого ворога до spreadPx; з explodeAt ворог, що згорів, вибухає (explodePx, ×explodeMul тику)
     // правка 2026-11-18: перекинутий вогонь горить слабше — ×spreadMul від джерела (і далі по ланцюгу)
-    fire: { speedStep: 1.04, damageAdd: 0.2, burnStep: 0.08, burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2 },
+    fire: { speedStep: 1.04, damageAdd: 0.3, /* фідбек-13: було 0,2 */ burnStep: 0.08, burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2 },
     // бумеранг: далі на rangeStep за прокачку (до rangeMaxPx); з twinAt — два під ±twinDeg; з shieldAt, повернувшись,
     // крутиться над слизаком shieldMs радіусом shieldPx і б'є кожного не частіше shieldCdMs
     boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25
@@ -524,7 +524,7 @@ export const BALANCE = deepFreeze({
     armor: { regenMs: 35000 }, // фідбек-11: було 30 с
     // «Кожух з павучихи»: життя-броня; фідбек-6: було 22 с — «найімбовіший скіл»
     venom: { slowFactor: 0.83, slowMs: 3000, dps: 1.2, durationMs: 3000 }, // фідбек-8: −17% (було −10%), 1,2/с (було 1) // «Ядовита морда»
-    oksana: { intervalMs: 1200, speed: 1100, damage: 3 }, // фідбек-6: було 1 — у зимі вже нічого не важила; далі росте ще й з біомом (як HP ворогів)
+    oksana: { intervalMs: 1200, speed: 1100, damage: 4 }, // фідбек-13: було 3; // фідбек-6: було 1 — у зимі вже нічого не важила; далі росте ще й з біомом (як HP ворогів)
     // «Дитинча павучихи Оксанка»; росте з картками «Урон»
     web: { rootMs: 400, /* фідбек-11: було 500 */ bossRootMs: 200 /* фідбек-12: було 100 */, bossCdMs: 8000, tickMs: 500, damage: 0.5 }, // фідбек-12: звичайного ворога приклеює лише раз за життя, боса — не частіше bossCdMs (від початку приклеювання) // фідбек-8: було 900/150 мс без шкоди; поки приклеєний — damage раз на tickMs (перший — одразу) // «Дупа павучихи»: павутина приклеює ворога
     form: { jumpSpeedMul: 1.3 }, // «Ти став павуком»; фідбек-11: +30% (було +80%)
@@ -590,7 +590,7 @@ export const BALANCE = deepFreeze({
   // Ціль специфікації: ~120–180 Шагів за нормальний забіг (боса вбито, смерть на 3:00–3:30) — ще не перевірено плейтестом.
   meta: {
     // Шаги за вбивство. smallSpider — павучки рою павучихи: їх за бій десятки, тому 0 [рішення], інакше рій давав би більше за саму павучиху
-    stepsPerKill: { lion: 2, bat: 1, plant: 2, smallSpider: 0, boss: 60, elf: 1, penguin: 1, snowball: 2, bear: 30, santa: 40, shkodko: 100, wagon: 0,
+    stepsPerKill: { lion: 2, bat: 1, plant: 2, smallSpider: 0, boss: 60, elf: 1, penguin: 1, snowball: 2, bear: 30, lavaBear: 50 /* фідбек-13 [Claude] */, santa: 40, shkodko: 100, wagon: 0,
       ninja: 2, lantern: 1, slugBiter: 1, slugSpitter: 1, kolya: 120, kolyaPart: 0, bearAura: 0,
       salamander: 2, spark: 1, sparkling: 0, bubble: 0, kazan: 150,
       hairySpider: 2, archer: 2, rider: 3, puffball: 2, zombieMini: 0, zombie: 180, pigZombie: 2, fireSpirit: 2, plaksiy: 220 }, // Мрець: було 150

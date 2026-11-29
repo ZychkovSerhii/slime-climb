@@ -7,6 +7,7 @@ import { playMusic, sfx } from '../systems/Audio.js';
 import { SHKODKO_LOOT_IDS } from '../systems/ShkodkoLoot.js';
 import { KOLYA_LOOT_IDS, lootStepsBonus } from '../systems/KolyaLoot.js';
 import { KAZAN_LOOT_IDS } from '../systems/KazanLoot.js';
+import { ZOMBIE_LOOT_IDS } from '../systems/ZombieLoot.js';
 import { bossIntroInfo } from '../systems/BossIntro.js';
 import { biomeMusic, bossMusic, rageMusic } from '../systems/Music.js';
 import Bat from '../entities/Bat.js';
@@ -21,16 +22,17 @@ import { rand } from '../systems/Rng.js';
 
 
 // Боси (етап 9 — третій): тип у події 'enemy:killed' → ключ відрізка, ім'я, клас, трофеї
-export const BOSS_OF_KILL = { boss: 'spider', shkodko: 'shkodko', kolya: 'kolya', bear: 'bear', kazan: 'kazan', zombie: 'zombie', plaksiy: 'plaksiy' };
+export const BOSS_OF_KILL = { boss: 'spider', shkodko: 'shkodko', kolya: 'kolya', bear: 'bear', lavaBear: 'lavaBear', kazan: 'kazan', zombie: 'zombie', plaksiy: 'plaksiy' };
 const BOSSES = {
   spider: { name: BALANCE.boss.name, make: (s) => new SpiderBoss(s), loot: (relics) => rollLoot(relics, rand) },
   shkodko: { name: BALANCE.shkodko.name, make: (s) => new ShkodkoBoss(s), loot: (relics) => rollLoot(relics, rand, SHKODKO_LOOT_IDS, BALANCE.shkodkoLoot.offer) },
   kolya: { name: BALANCE.kolya.name, make: (s) => new KolyaBoss(s), loot: (relics) => rollLoot(relics, rand, KOLYA_LOOT_IDS, BALANCE.kolyaLoot.offer) },
   // етап 10: міні-бос без трофеїв (і без бонусу Шагів «трофеї вже твої»)
   bear: { name: BALANCE.bearBoss.name, make: (s) => new BearBoss(s), loot: null },
+  lavaBear: { name: BALANCE.lavaBear.name, make: (s) => new BearBoss(s, 'lavaBear'), loot: null }, // фідбек-13: міні-бос лави
   kazan: { name: BALANCE.kazan.name, make: (s) => new KazanBoss(s), loot: (relics) => rollLoot(relics, rand, KAZAN_LOOT_IDS, BALANCE.kazanLoot.offer) }, // етап 11
-  // біом 5: без трофеїв (не просились) — як ведмідь
-  zombie: { name: BALANCE.zombie.name, make: (s) => new ZombieBoss(s), loot: null },
+  // фідбек-13: унікальна картка «Армія мерців» (була без трофеїв)
+  zombie: { name: BALANCE.zombie.name, make: (s) => new ZombieBoss(s), loot: (relics) => rollLoot(relics, rand, ZOMBIE_LOOT_IDS, BALANCE.zombieLoot.offer) },
   // біом 6: без трофеїв (рішення користувача 2026-11-28) — лише Шаги й очки
   plaksiy: { name: BALANCE.plaksiy.name, make: (s) => new PlaksiyBoss(s), loot: null },
 };
@@ -117,7 +119,7 @@ export default class BossDirector {
     const scene = this.scene;
     this.bannerShown = true;
     sfx('bossAppear');
-    const kind = scene.seg.boss === 'bear' ? 'МІНІ-БОС' : 'БОС';
+    const kind = scene.seg.boss === 'bear' || scene.seg.boss === 'lavaBear' ? 'МІНІ-БОС' : 'БОС';
     scene.events.emit('hud:banner', { text: `${kind}: ${BOSSES[scene.seg.boss].name}`, ms: BALANCE.boss.bannerSec * 1000 });
   }
 
@@ -141,6 +143,7 @@ export default class BossDirector {
     this.bossSpawned = false;
     this.bannerShown = false;
     this.clearBossAttacks();
+    if (scene.seg.biome === scene.biome) scene.spawner.resumeAfterBoss(); // фідбек-13: ведмеді — вороги того ж біому одразу після паузи
     // унікальні картки боса: 2 з ще не взятих (кожна — раз за забіг). У Шкодька й Колі їх лише 2, тож на наступному колі
     // пропонується та, яку не взяли. Усе вже взято — +50% Шагів боса (§0). Ведмідь (етап 10) трофеїв не має.
     const boss = BOSSES[BOSS_OF_KILL[type]];
@@ -173,13 +176,13 @@ export default class BossDirector {
     scene.health = { ...scene.health, invulnerableUntil: Math.max(scene.health.invulnerableUntil, until) };
   }
 
-  /** Ведмідь на 20% HP: 2 зимові летючі миші з верхніх кутів (прислужники — зникають разом з ним). */
-  spawnBearBats() {
+  /** Ведмідь на 20% HP: 2 летючі миші біому biome (зимові; у Вулканічного — надрові) з верхніх кутів (прислужники — зникають разом з ним). */
+  spawnBearBats(biome = 'winter') {
     const scene = this.scene;
     const { width } = scene.scale;
     const m = BALANCE.wallWidth + 30;
     for (let i = 0; i < BALANCE.bearBoss.bats; i++) {
-      const bat = scene.spawnEnemy(new Bat(scene, { biome: 'winter', x: i % 2 ? width - m : m, y: -20 }));
+      const bat = scene.spawnEnemy(new Bat(scene, { biome, x: i % 2 ? width - m : m, y: -20 }));
       bat.bossMinion = true;
     }
     sfx('bossAppear');

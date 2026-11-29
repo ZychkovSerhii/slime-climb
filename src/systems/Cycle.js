@@ -3,6 +3,7 @@
 // Чисті функції без Phaser. Відрізок — один біом з одним босом наприкінці.
 import { BALANCE } from '../config/balance.js';
 import { bossHpTuning, tuning } from './Tuning.js';
+import { afterBossTimes } from './BossPlanner.js';
 
 const B = BALANCE.boss;
 
@@ -11,7 +12,7 @@ const B = BALANCE.boss;
  * 'shkodko' (?shkodko=1 — зима і Шкодько на shkodko.debugAtSec), 'spider' (?boss=1 — павучиха на boss.debugAtSec),
  * 'bamboo' (?bamboo=1 — бамбук без боса), 'kolya' (?kolya=1 — бамбук і Коля на kolya.debugAtSec),
  * 'bear' (?bear=1 — зима і ведмідь на bearBoss.debugAtSec, далі Шкодько),
- * 'lava' (?lava=1 — лава без боса), 'kazan' (?kazan=1 — лава і Казан на kazan.debugAtSec),
+ * 'lavabear' (?lavabear=1 — лава і Вулканічний ведмідь на lavaBear.debugAtSec, далі Казан), 'lava' (?lava=1 — лава без боса), 'kazan' (?kazan=1 — лава і Казан на kazan.debugAtSec),
  * 'grass' (?grass=1 — трава без боса), 'zombie' (?zombie=1 — трава і Мрець-Велетень на zombie.debugAtSec),
  * 'hell' (?hell=1 — пекло без боса й без кінця), 'plaksiy' (?plaksiy=1 — пекло і Плаксій на plaksiy.debugAtSec),
  * 'portal' (?portal=1 — трава, портал на portal.afterSec).
@@ -27,6 +28,7 @@ function firstSegmentAt(start) {
   if (start === 'bamboo') return { biome: 'bamboo', boss: null, atSec: Infinity, loop: 0, startSec: 0 };
   if (start === 'kolya') return { biome: 'bamboo', boss: 'kolya', atSec: BALANCE.kolya.debugAtSec, loop: 0, startSec: 0 };
   if (start === 'bear') return { biome: 'winter', boss: 'bear', atSec: BALANCE.bearBoss.debugAtSec, loop: 0, startSec: 0 };
+  if (start === 'lavabear') return { biome: 'lava', boss: 'lavaBear', atSec: BALANCE.lavaBear.debugAtSec, loop: 0, startSec: 0 }; // фідбек-13
   if (start === 'lava') return { biome: 'lava', boss: null, atSec: Infinity, loop: 0, startSec: 0 };
   if (start === 'kazan') return { biome: 'lava', boss: 'kazan', atSec: BALANCE.kazan.debugAtSec, loop: 0, startSec: 0 };
   if (start === 'grass') return { biome: 'grass', boss: null, atSec: Infinity, loop: 0, startSec: 0 };
@@ -45,6 +47,10 @@ function firstSegmentAt(start) {
  * (через shkodko.afterSec після павучихи, але не раніше shkodkoGapSec після ведмедя). startSec — початок зими.
  */
 export function nextSegment(seg, killSec) {
+  return { ...nextSegmentAt(seg, killSec), after: afterBossTimes(seg.boss) }; // фідбек-13: паузи після саме цього боса
+}
+
+function nextSegmentAt(seg, killSec) {
   if (seg.boss === 'spider') {
     return { biome: 'winter', boss: 'bear', atSec: killSec + BALANCE.bearBoss.afterSec, loop: seg.loop, startSec: killSec };
   }
@@ -56,7 +62,11 @@ export function nextSegment(seg, killSec) {
     return { biome: 'bamboo', boss: 'kolya', atSec: killSec + BALANCE.kolya.afterSec, loop: seg.loop, startSec: killSec };
   }
   if (seg.boss === 'kolya') {
-    return { biome: 'lava', boss: 'kazan', atSec: killSec + BALANCE.kazan.afterSec, loop: seg.loop, startSec: killSec };
+    // фідбек-13: у надрах спершу Вулканічний ведмідь (через lavaBear.afterSec), потім Пан Казан (через kazanGapSec після ведмедя)
+    return { biome: 'lava', boss: 'lavaBear', atSec: killSec + BALANCE.lavaBear.afterSec, loop: seg.loop, startSec: killSec };
+  }
+  if (seg.boss === 'lavaBear') {
+    return { biome: 'lava', boss: 'kazan', atSec: killSec + BALANCE.lavaBear.kazanGapSec, loop: seg.loop, startSec: seg.startSec };
   }
   if (seg.boss === 'kazan') {
     return { biome: 'grass', boss: 'zombie', atSec: killSec + BALANCE.zombie.afterSec, loop: seg.loop, startSec: killSec };
@@ -70,7 +80,7 @@ export function nextSegment(seg, killSec) {
 
 /** Гравець увійшов у портал на секунді tSec: пекло, через plaksiy.afterSec — бос Плаксій. */
 export function hellSegment(seg, tSec) {
-  return { biome: 'hell', boss: 'plaksiy', atSec: tSec + BALANCE.plaksiy.afterSec, loop: seg.loop, startSec: tSec };
+  return { biome: 'hell', boss: 'plaksiy', atSec: tSec + BALANCE.plaksiy.afterSec, loop: seg.loop, startSec: tSec, after: afterBossTimes() };
 }
 
 /**
@@ -79,7 +89,7 @@ export function hellSegment(seg, tSec) {
  * lastKillSec — секунда смерті попереднього боса або null.
  */
 export function runStage(tSec, seg, lastKillSec = null) {
-  if (lastKillSec !== null && tSec < lastKillSec + B.calmSec) return 'calm';
+  if (lastKillSec !== null && tSec < lastKillSec + (seg.after?.calmSec ?? B.calmSec)) return 'calm';
   if (seg.boss && tSec >= seg.atSec) return 'fight';
   if (seg.boss && tSec >= seg.atSec - B.prepSec) return 'prep';
   return lastKillSec === null ? 'before' : 'after';

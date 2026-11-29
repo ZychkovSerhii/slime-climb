@@ -19,6 +19,7 @@
     "shkodkotest": "node scripts/shkodkotest.mjs",
     "slotstest": "node scripts/slotstest.mjs",
     "formtest": "node scripts/formtest.mjs",
+    "armytest": "node scripts/armytest.mjs",
     "musictest": "node scripts/musictest.mjs",
     "zombietest": "node scripts/zombietest.mjs",
     "menutest": "node scripts/menutest.mjs",

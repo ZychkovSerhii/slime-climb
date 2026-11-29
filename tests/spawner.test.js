@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { BIOME_TYPES, createSpawnState, dueSpawns } from '../src/systems/Spawner.js';
+import { BIOME_TYPES, createSpawnState, dueSpawns, resumeSpawns } from '../src/systems/Spawner.js';
 
 function run(times, bossActive = false) {
   let state = createSpawnState();
@@ -77,5 +77,15 @@ describe('етап 11: лава', () => {
     expect(BIOME_TYPES.lava).toEqual(['salamander', 'spark', 'bat', 'snowball']); // snowball (лавова куля) — фідбек-11
     const st = createSpawnState('lava', 900);
     expect(st.nextAt).toEqual({ salamander: 910, spark: 903, bat: 908, snowball: 920 });
+  });
+});
+
+describe('фідбек-13: resumeSpawns', () => {
+  const st = { biome: 'winter', nextAt: { elf: 140, bat: 133, penguin: 150, snowball: 139 } };
+  test('той самий біом: перший рівно на atSec, решта через stagger за порядком', () => {
+    expect(resumeSpawns(st, 105, 0.7).nextAt).toEqual({ bat: 105, snowball: 105.7, elf: 106.4, penguin: 107.1 });
+  });
+  test('новий біом: проміжки розкладу зберігаються', () => {
+    expect(resumeSpawns(st, 105, 0.7, true).nextAt).toEqual({ bat: 105, snowball: 111, elf: 112, penguin: 122 });
   });
 });

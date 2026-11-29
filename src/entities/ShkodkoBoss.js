@@ -164,8 +164,13 @@ export default class ShkodkoBoss extends Enemy {
     }
     // град цукерок: фаза 3 після дощу і лють, лише коли він «у бою» (не невразливий)
     if (!this.invulnerable && this.state !== 'train' && now >= this.nextCandyAt) {
-      this.nextCandyAt = now + S.candy.everyMs / (this.rage ? 1.25 : 1);
-      this.throwCandies();
+      // фідбек-13: упритул не кидає (не ухилитися) — чекає, поки гравець буде далі minPx
+      const p = scene.player;
+      if (Math.hypot(p.x - this.x, p.y - this.y) < S.candy.minPx) this.nextCandyAt = now + S.candy.retryMs;
+      else {
+        this.nextCandyAt = now + S.candy.everyMs / (this.rage ? 1.25 : 1);
+        this.throwCandies();
+      }
     }
   }
 
