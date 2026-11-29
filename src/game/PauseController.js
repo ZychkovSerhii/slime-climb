@@ -2,6 +2,7 @@ import { BALANCE } from '../config/balance.js';
 import { resumeAudio, stopMusic, suspendAudio } from '../systems/Audio.js';
 import { recordResult } from '../systems/HighScore.js';
 import { showBanner } from '../ads/AdService.js';
+import { enqueueRun } from '../systems/RunStats.js';
 
 const MENU_LABEL = 'У меню';
 const MENU_CONFIRM = 'Точно вийти?';
@@ -95,7 +96,11 @@ export default class PauseController {
   quitToMenu() {
     const scene = this.scene;
     // уже мертвий (GAME OVER не відкрився) — усе одно виходимо: «У меню» не має бути глухим кутом (фідбек-6)
-    if (!scene.dead) recordResult(scene.storage, scene.score);
+    if (!scene.dead) {
+      recordResult(scene.storage, scene.score);
+      // статистика: кинутий забіг теж видно (відправить меню — MenuScene.flushRuns)
+      enqueueRun(scene.storage, scene.recorder?.finish('quit') ?? null);
+    }
     scene.dead = true;
     this.hideAd();
     stopMusic();

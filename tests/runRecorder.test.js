@@ -13,13 +13,21 @@ function fakeScene() {
     emit: (e, ...a) => (h.get(e) ?? []).forEach((f) => f(...a)),
     count: (e) => (h.get(e) ?? []).length,
   };
+  const ph = new Map();
+  const player = {
+    x: 0, y: 0,
+    on: (e, f) => ph.set(e, [...(ph.get(e) ?? []), f]),
+    off: (e, f) => ph.set(e, (ph.get(e) ?? []).filter((x) => x !== f)),
+    emit: (e, ...a) => (ph.get(e) ?? []).forEach((f) => f(...a)),
+    count: (e) => (ph.get(e) ?? []).length,
+  };
   return {
-    events, elapsedSec: 0, distancePx: 0, runSteps: 3, biome: 'cave', stage: 'before', loop: 0, bossActive: false, seg: {},
+    events, player, pause: { overlayOpen: false }, elapsedSec: 0, distancePx: 0, runSteps: 3, biome: 'cave', stage: 'before', loop: 0, bossActive: false, seg: {},
     progression: { level: 4, arsenal: { slots: ['start', 'shotgun'] } }, game: { loop: { actualFps: 50 } },
-    player: { x: 0, y: 0 }, hazards: grp({ x: 1, y: 0 }), enemies: grp(), enemyProjectiles: grp(), bombs: grp(),
+    hazards: grp({ x: 1, y: 0 }), enemies: grp(), enemyProjectiles: grp(), bombs: grp(),
   };
 }
-const ENV = { enabled: true, search: '', webdriver: false, nowMs: 1234, variant: 'Норма', build: 'dev' };
+const ENV = { enabled: true, search: '', webdriver: false, nowMs: 1234, variant: 'Норма', build: 'dev', dev: { model: 'X1' }, nextRunNo: () => 5 };
 
 describe('RunRecorder', () => {
   test('пише удари, картки, боса й fps; finish → рядок бота', () => {
@@ -51,13 +59,30 @@ describe('RunRecorder', () => {
     expect(s.events.count('player:hurt')).toBe(0);
     expect(rec.finish()).toBeNull();
   });
+  test('стрибки, заряди й паузи (лише оверлей, повтор кадру паузи не рахується); quit', () => {
+    const s = fakeScene();
+    const rec = new RunRecorder(s, ENV);
+    s.player.emit('jumped');
+    s.player.emit('jumped');
+    s.player.emit('chargeFired');
+    s.paused = true; s.pause.overlayOpen = true;
+    s.events.emit('postupdate');
+    s.events.emit('postupdate');
+    s.paused = false; s.pause.overlayOpen = false;
+    s.events.emit('postupdate');
+    s.paused = true; // вікно рівня — не пауза
+    s.events.emit('postupdate');
+    expect(rec.finish('quit')).toMatchObject({ outcome: 'quit', killer: null, jumps: 2, charged: 1, pauses: 1, runNo: 5, dev: { model: 'X1' } });
+  });
   test('SHUTDOWN відписує; помилка в обробнику не кидає', () => {
     const s = fakeScene();
     new RunRecorder(s, ENV);
+    const player = s.player;
     s.player = null; // hitSource впаде
     expect(() => s.events.emit('player:hurt', 1)).not.toThrow();
     s.events.emit('shutdown');
     expect(s.events.count('player:hurt')).toBe(0);
     expect(s.events.count('postupdate')).toBe(0);
+    expect(player.count('jumped')).toBe(0);
   });
 });

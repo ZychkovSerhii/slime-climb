@@ -6,6 +6,10 @@ import { playerId, postJson } from './Leaderboard.js';
 const ID_KEY = 'slime-climb.stats.id';
 const OFF_KEY = 'slime-climb.stats.off';
 const PENDING_KEY = 'slime-climb.stats.pending';
+const RUN_NO_KEY = 'slime-climb.stats.runNo';
+// версія сервера з останньої відповіді: кинуті забіги (outcome 'quit') шлемо лише серверу v2+ — старий Worker
+// примусово писав outcome 'dead', і кинутий забіг став би «смертю» в статистиці
+const SERVER_V_KEY = 'slime-climb.stats.serverV';
 export const MAX_PENDING = 20;
 
 const read = (storage, key) => {
@@ -38,9 +42,20 @@ export function pendingRuns(storage) {
   }
 }
 
-/** У чергу; переповнення викидає найстаріші. Вимкнено — нічого. */
+/** Котрий це забіг на пристрої (1, 2, …): лічильник у сховищі; сховище зламалось — null. */
+export function nextRunNo(storage) {
+  const n = Number.parseInt(read(storage, RUN_NO_KEY) ?? '0', 10);
+  const next = (Number.isFinite(n) && n >= 0 ? n : 0) + 1;
+  write(storage, RUN_NO_KEY, String(next));
+  return read(storage, RUN_NO_KEY) === String(next) ? next : null;
+}
+
+export const serverTakesQuits = (storage) => Number(read(storage, SERVER_V_KEY) ?? 0) >= 2;
+
+/** У чергу; переповнення викидає найстаріші. Вимкнено — нічого. Кинутий забіг — лише якщо сервер уже v2. */
 export function enqueueRun(storage, row) {
   if (!row || !statsEnabled(storage)) return;
+  if (row.outcome === 'quit' && !serverTakesQuits(storage)) return;
   write(storage, PENDING_KEY, JSON.stringify([...pendingRuns(storage), row].slice(-MAX_PENDING)));
 }
 
@@ -60,6 +75,7 @@ export async function flushRuns(storage, { url = '', fetchFn, timeoutMs } = {}) 
   if (!runs.length) return { status: 'empty' };
   const r = await postJson(`${url}/runs`, { id: playerId(storage, undefined, ID_KEY), runs }, { fetchFn, timeoutMs });
   if (r?.status === 200) {
+    if (Number.isInteger(r.body?.v)) write(storage, SERVER_V_KEY, String(r.body.v));
     dropSent(storage, runs);
     return { status: 'sent' };
   }
