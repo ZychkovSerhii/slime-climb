@@ -551,7 +551,7 @@ export const BALANCE = deepFreeze({
   bossIntro: { skipMs: 1000, autoCloseMs: 2500, graceMs: 500 },
   // Етап 10 (§10.4): у момент смерті боса всі його атаки зникають, і ще killGraceMs гравця нічого не б'є —
   // щоб удар, «запущений» до смерті, не знімав життя, коли про нього вже забув
-  bossKillGraceMs: 800,
+  bossKillGraceMs: 800, bossDeathMs: 700, // фідбек-14 Б2: анімація смерті боса (game/BossDeathFx.js), трофей — після неї; < bossKillGraceMs
 
   // Унікальні картки Колі (етап 9, специфікація §9.4). Вибір 1 з 2, як у Шкодька.
   kolyaLoot: {

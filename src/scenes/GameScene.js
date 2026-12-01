@@ -144,16 +144,16 @@ export default class GameScene extends Phaser.Scene {
     this.combat.bindHits();
     this.recorder = new RunRecorder(this); // статистика забігів (вимкнена під ботом і з параметрами URL)
 
-    const onKilled = ({ type, x, y }) => {
+    const onKilled = ({ type, x, y, obj }) => {
       if (this.dead) return;
       if (type === 'spark') this.spawner.splitSpark(x, y);
       sfx('kill');
       this.killScore += killPoints(type);
       this.onMetaKill(type);
-      if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type);
       // Санта дає рівень: рівно стільки досвіду, скільки бракує до наступного
       const xp = type === 'santa' ? xpToLevelUp(this.progression.xp, xpToNext(this.progression.level)) : killXp(type, { biome: this.biomeIdx });
-      this.gainXp(xp, Boolean(BOSS_OF_KILL[type]));
+      if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type, obj, xp); // фідбек-14 Б2: досвід і трофей — після анімації смерті
+      else this.gainXp(xp);
     };
     const onPicked = (id) => this.onCardPicked(id);
     const onRage = () => this.bosses.onRage();

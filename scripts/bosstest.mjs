@@ -70,6 +70,10 @@ async function bossPath({ boss, next, loot, bonus, skip }) {
   if (scene.enemies.getChildren().some((e) => e.bossMinion || e.kolyaMinion || e.kazanMinion)) bad.push('прислужники боса лишились серед ворогів');
   if (scene.enemyProjectiles.getChildren().length) bad.push('ворожі кулі лишились');
   if (scene.bombs.getChildren().length) bad.push('бомби лишились');
+  // фідбек-14 Б2: спершу анімація смерті боса, трофей і досвід — після неї (BALANCE.bossDeathMs)
+  if (scene.lootCards || scene.levelUpOpen) bad.push('вікно трофею/рівня відкрилось у кадрі смерті — без анімації');
+  if (!scene.children.list.some((o) => o.type === 'Image' && o.tintMode === 1 && o.depth > target.depth)) bad.push('немає білого «привида» боса (анімація смерті)');
+  await until(() => scene.levelUpOpen, 3000); // досвід за боса майже завжди дає рівень; без рівня — просто чекаємо 3 с
   if (loot && !bonus) {
     if (!scene.lootCards?.length) bad.push('трофеїв не запропоновано');
     else if (!String(scene.lootTitle).startsWith('Трофей: ')) bad.push(`заголовок трофеїв: ${scene.lootTitle}`);
