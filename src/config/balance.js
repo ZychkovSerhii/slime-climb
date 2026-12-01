@@ -4,6 +4,7 @@
 import { GRASS, GRASS_ENEMIES, ZOMBIE, ZOMBIE_LOOT } from './balanceGrass.js';
 import { HELL, HELL_ENEMIES, PLAKSIY, PLAKSIY_ACHIEVEMENTS, PORTAL } from './balanceHell.js';
 import { LAVA_BEAR } from './balanceLavaBear.js'; // фідбек-13: міні-бос лави
+import { KAZAN, KAZAN_LOOT, LAVA } from './balanceLava.js'; // біом 4 і Пан Казан
 
 function deepFreeze(obj) {
   for (const v of Object.values(obj)) if (v && typeof v === 'object') deepFreeze(v);
@@ -36,7 +37,9 @@ export const BALANCE = deepFreeze({
   // Числа — [Claude] (людина не грала): крок 80 = 2 шипи, сповзання 80/1,2 с = 67 px/с < прокрутки 120.
   charge: { liftPx: 80, slideMs: 1200, cooldownMs: 4000 },
   maxLives: 3, // специфікація: 2; бот-плейтест показав, що з 2 до боса доживає хіба ідеальний гравець
-  invulnerableMs: 5000, levelUpGraceMs: 1000, // фідбек-14 Б1: невразливість після вікна карток (systems/Health.levelUpGrace)
+  invulnerableMs: 5000,
+  // Фідбек-14 Б1: після вікна карток стільки мс без шкоди — снаряд, що летів до паузи, не б'є одразу (Health.levelUpGrace)
+  levelUpGraceMs: 1000,
   healPerLevel: 1, // скільки життів повертає кожен новий рівень (не більше maxLives)
   // Етап 10 (§10.5, рішення користувача): після healLateFrom рівня лікує лише кожен другий (парний) рівень — є сердечка
   healLateFrom: 7,
@@ -168,21 +171,7 @@ export const BALANCE = deepFreeze({
     fog: { layers: [{ alpha: 0.12, parallax: 0.12, driftX: 7 }, { alpha: 0.08, parallax: 0.22, driftX: -4 }] },
     transitionMs: 1500,
   },
-  // ---- Біом 4 «Лавові надра» (етап 11, §11.2). Спавн ×0,9 від бамбука; подарунків і Санти немає.
-  lava: {
-    from: { spark: 3, bat: 8, salamander: 10, snowball: 20 },
-    spawnBaseMs: { spark: Math.round(Math.round(9700 * 0.9) * 0.9), bat: Math.round(Math.round(8750 * 0.9) * 0.9),
-      salamander: Math.round(Math.round(13750 * 0.9) * 0.9), snowball: Math.round(16000 * 0.81) }, // фідбек-11: як зимова ×0,81 — [Claude]
-    // фідбек-11: лавова куля — снігова куля з лавовим скіном (спрайт lavaBall), HP 45 (× біом); не разом із краплею й саламандрою
-    ball: { name: 'Лавова куля', sprite: 'lavaBall', hp: 45 },
-    // фідбек-9: «надрова» миша (спрайт batLava), швидкість +75 (було 359 × 1,15 ≈ 413 → 488), HP 20 (було 2)
-    bat: { name: 'Надрова летюча миша', sprite: 'batLava', hp: 20, speed: 488 },
-    // лавова крапля (перешкода): набухає swellMs на верхньому краю стіни, потім стікає вниз зі швидкістю speed; займає стіну
-    drop: { everyMs: 7000, jitter: 0.3, swellMs: 800, speed: 330, firstMs: 6000 },
-    // іскри на фоні (як сніг): лише фон, вимикаються в меню
-    embers: { count: 22, speedMin: 18, speedMax: 45, alpha: 0.5 },
-    transitionMs: 1500,
-  },
+  lava: LAVA, kazan: KAZAN, kazanLoot: KAZAN_LOOT, // біом 4 і Пан Казан — config/balanceLava.js
   grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, zombieLoot: ZOMBIE_LOOT, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
 
   boss: {
@@ -329,29 +318,6 @@ export const BALANCE = deepFreeze({
     eat: { ms: 1500, healTo: 0.15 }, // останній з'їдає рештки: HP до healTo × maxHp
     rage: { speedMul: 1.5, lungeEveryMs: 2000, spitEveryMs: 1200, fan: 3, spreadDeg: 15 },
     debugAtSec: 6, // ?kolya=1
-  },
-  // ---- Бос 4 «Пан Казан» (етап 11, §11.3). Частки HP — від maxHp (з множником кола). Числа фаз — припущення, крутимо за плейтестом.
-  kazan: {
-    name: 'Пан Казан',
-    scale: 1.6,
-    afterSec: 180, // через стільки секунд після початку лави (= смерті Колі)
-    hp: 800, // фідбек-11: було 1000; фідбек-9: було 300 (фідбек-8: 230)
-    xp: 120,
-    points: 2500,
-    y: 430, // висить у верхній половині: вище — дробовик і кулі здебільшого мазали (бот: 12% влучань на y=290)
-    swayPx: 70,
-    swayMs: 3200,
-    phases: { boil: 0.7, rage: 0.35 },
-    pour: { warnMs: 800, pourMs: 1500, puddleMs: 2000 }, // калюжа — лише з кола enhancedFromLoop (+1 атака)
-    p1: { pourEveryMs: 4500, spitEveryMs: 1800, fan: 1 },
-    boil: { bubbles: 4, idleMs: 6000 },
-    p2: { pourEveryMs: 4000, spitEveryMs: 1500, fan: 3, lidEveryMs: 5000 }, // між виливаннями ~1,7 с на магму й кришку
-    lid: { warnMs: 700, flightMs: 1600, returnDyPx: 240 }, // туди й назад за flightMs; назад — на returnDyPx вище
-    rage: { shakeMs: 1000, pourMs: 1500, gapMs: 900, spitEveryMs: 1500, fan: 5 },
-    magma: { speed: 300, spreadDeg: 14 },
-    // магма й кришка — лише між виливаннями: жодна стіна не жевріє й не в лаві dodgeWindowMs (бот: інакше удар без виходу)
-    dodgeWindowMs: 1600,
-    debugAtSec: 6, // ?kazan=1
   },
   zombie: ZOMBIE, plaksiy: PLAKSIY, // боси 5 і 6 — config/balanceGrass.js, config/balanceHell.js
 
@@ -551,7 +517,10 @@ export const BALANCE = deepFreeze({
   bossIntro: { skipMs: 1000, autoCloseMs: 2500, graceMs: 500 },
   // Етап 10 (§10.4): у момент смерті боса всі його атаки зникають, і ще killGraceMs гравця нічого не б'є —
   // щоб удар, «запущений» до смерті, не знімав життя, коли про нього вже забув
-  bossKillGraceMs: 800, bossDeathMs: 700, // фідбек-14 Б2: анімація смерті боса (game/BossDeathFx.js), трофей — після неї; < bossKillGraceMs
+  bossKillGraceMs: 800,
+  // Фідбек-14 Б2: тривалість анімації смерті боса (game/BossDeathFx.js); трофей і досвід — після неї.
+  // Має бути менше за bossKillGraceMs, щоб під час анімації гравця ніщо не било.
+  bossDeathMs: 700,
 
   // Унікальні картки Колі (етап 9, специфікація §9.4). Вибір 1 з 2, як у Шкодька.
   kolyaLoot: {
@@ -560,14 +529,6 @@ export const BALANCE = deepFreeze({
     larva: { everyMs: 1000, // фідбек-8: було 1200
       damage: 1, speed: 700 },
     // «Я КОЛЯ» — фідбек-8: замість поділу при ударі тепер кнопка клонів (forms.clones)
-  },
-  // Унікальні картки Казана (етап 11, §11.4). Вибір 1 з 2. Числа — припущення.
-  kazanLoot: {
-    offer: 2,
-    // «Черпачок»: кружляє довкола, раз на everyMs хлюпає в найближчого ворога на damage + бонус «Урону»
-    ladle: { everyMs: 1500, damage: 2, speed: 600, orbitPx: 46, orbitMs: 1800 },
-    // «Я КАЗАН»: раз за рівень замість втрати життя — invulnMs невразливості і кільце лави radiusPx на damage
-    iam: { invulnMs: 2000, radiusPx: 120, damage: 10 },
   },
   // Фідбек-8: кнопки трансформацій (одна перезарядка cdMs на кожну). «Полукровка» (skills.halfblood) — трансформації
   // не скасовують одна одну, тож кнопок може бути кілька (зліва внизу, стовпчиком).
