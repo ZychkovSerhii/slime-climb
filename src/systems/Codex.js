@@ -1,6 +1,7 @@
 // Довідник (етап 7, специфікація §7). Чисті функції без Phaser і без DOM.
 // Усі числа беруться з BALANCE і текстів карток (CardText.js), тож довідник не застаріває, коли міняється баланс.
-// Новий ворог / зброя / скін: додай запис у відповідний список нижче. Тест перевіряє, що нічого з BALANCE не забуто. Досягнення в довідник не входять: вони приховані за задумом.
+// Новий ворог / зброя / скін: додай запис у відповідний список нижче. Тест перевіряє, що нічого з BALANCE не забуто.
+// Досягнення в довідник не входять: вони приховані за задумом.
 import { BALANCE } from '../config/balance.js';
 import { cardText, LOOT_TEXT, UPGRADE_BASE, WEAPON_DESC, weaponPerks } from './CardText.js';
 import { CARD_IDS, weaponCard } from './Progression.js';
@@ -11,7 +12,7 @@ import { KAZAN_LOOT_IDS } from './KazanLoot.js';
 import { ZOMBIE_LOOT_IDS } from './ZombieLoot.js'; // фідбек-13
 import { ENEMIES } from './CodexEnemies.js';
 import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
-import { hotSpringEntry } from './CodexItems.js'; // фідбек-14 Б3
+import { WALL_ITEMS } from './CodexItems.js';
 
 export const CATEGORIES = [
   { id: 'character', name: 'Персонаж' },
@@ -68,20 +69,7 @@ function character() {
         `Заряджений стрибок (утримай палець до зеленого кільця): сідає на ${BALANCE.charge.liftPx} px вище й сповзає на місце; раз на ${sec(BALANCE.charge.cooldownMs)} с — шкала під слизаком`,
       ],
     }),
-    entry({
-      id: 'heart',
-      category: 'character',
-      name: 'Сердечко',
-      sprite: 'heart',
-      desc: 'З\'являється на одній зі стін і їде разом з нею. Торкнися — +1 життя.',
-      facts: [
-        `З ${BALANCE.heart.firstSec}-ї секунди гри, далі раз на ${BALANCE.heart.minSec}–${BALANCE.heart.maxSec} с`,
-        'Коли життя повні — не з\'являється',
-        'У бою з босом — щонайбільше одне',
-        'Поруч на стіні шипів не буває',
-      ],
-    }),
-    entry(hotSpringEntry()),
+    ...WALL_ITEMS.map((item) => entry(item())), // сердечко, гаряче джерело — CodexItems.js
   ];
 }
 

@@ -1,10 +1,28 @@
-// Предмети на стінах для довідника (винесено з Codex.js — стеля 650 рядків, tests/size.test.js). Числа — з BALANCE.
+// Предмети на стінах для довідника: сердечко і гаряче джерело. Числа — з BALANCE.
 import { BALANCE } from '../config/balance.js';
 
 const pct = (x) => Math.round(x * 100);
 
-/** Гаряче джерело (фідбек-9, systems/HotSpring.js) — запис для категорії «Персонаж» поруч із сердечком. */
-export function hotSpringEntry() {
+/** Сердечко (етап 10, §10.5): +1 життя на стіні. */
+function heartEntry() {
+  const H = BALANCE.heart;
+  return {
+    id: 'heart',
+    category: 'character',
+    name: 'Сердечко',
+    sprite: 'heart',
+    desc: 'З\'являється на одній зі стін і їде разом з нею. Торкнися — +1 життя.',
+    facts: [
+      `З ${H.firstSec}-ї секунди гри, далі раз на ${H.minSec}–${H.maxSec} с`,
+      'Коли життя повні — не з\'являється',
+      'У бою з босом — щонайбільше одне',
+      'Поруч на стіні шипів не буває',
+    ],
+  };
+}
+
+/** Гаряче джерело (фідбек-9, systems/HotSpring.js; у довіднику — фідбек-14 Б3). */
+function hotSpringEntry() {
   const H = BALANCE.hotSpring;
   return {
     id: 'hotSpring',
@@ -20,3 +38,6 @@ export function hotSpringEntry() {
     ],
   };
 }
+
+/** Записи категорії «Персонаж» після слизака, у порядку показу. */
+export const WALL_ITEMS = [heartEntry, hotSpringEntry];
