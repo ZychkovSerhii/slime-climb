@@ -1,7 +1,6 @@
 // Довідник (етап 7, специфікація §7). Чисті функції без Phaser і без DOM.
 // Усі числа беруться з BALANCE і текстів карток (CardText.js), тож довідник не застаріває, коли міняється баланс.
-// Новий ворог / зброя / скін: додай запис у відповідний список нижче. Тест перевіряє, що нічого з BALANCE не забуто.
-// Досягнення в довідник не входять: вони приховані за задумом.
+// Новий ворог / зброя / скін: додай запис у відповідний список нижче. Тест перевіряє, що нічого з BALANCE не забуто. Досягнення в довідник не входять: вони приховані за задумом.
 import { BALANCE } from '../config/balance.js';
 import { cardText, LOOT_TEXT, UPGRADE_BASE, WEAPON_DESC, weaponPerks } from './CardText.js';
 import { CARD_IDS, weaponCard } from './Progression.js';
@@ -12,6 +11,7 @@ import { KAZAN_LOOT_IDS } from './KazanLoot.js';
 import { ZOMBIE_LOOT_IDS } from './ZombieLoot.js'; // фідбек-13
 import { ENEMIES } from './CodexEnemies.js';
 import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
+import { hotSpringEntry } from './CodexItems.js'; // фідбек-14 Б3
 
 export const CATEGORIES = [
   { id: 'character', name: 'Персонаж' },
@@ -81,6 +81,7 @@ function character() {
         'Поруч на стіні шипів не буває',
       ],
     }),
+    entry(hotSpringEntry()),
   ];
 }
 

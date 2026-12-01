@@ -43,6 +43,8 @@ test('numbers come from BALANCE, so the codex follows balance changes', () => {
   expect(bear.hp).toBe(BALANCE.bearBoss.hp);
   expect(all.find((e) => e.id === 'enemy:winterBat').hp).toBe(BALANCE.winter.bat.hp);
   expect(ids.has('heart')).toBe(true);
+  const spring = all.find((e) => e.id === 'hotSpring'); // фідбек-14 Б3: джерело є в довіднику, числа з BALANCE
+  expect(spring?.facts.join(' ')).toContain(`${Math.round(BALANCE.hotSpring.chance * 100)}%`);
   expect(all.find((e) => e.id === 'boss:shkodko').hp).toBe(BALANCE.shkodko.hp);
   expect(all.find((e) => e.id === 'skin:murzik').desc).toContain(String(BALANCE.meta.skins.find((s) => s.id === 'murzik').price));
 });
