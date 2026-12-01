@@ -7,6 +7,7 @@ import { App } from '@capacitor/app';
 import { codex, codexOpen } from './codex/index.js';
 import { leaderboard, leaderboardOpen } from './leaderboard/index.js';
 import { patchNotes, patchNotesOpen } from './patchnotes/index.js';
+import { bugReport, bugReportOpen } from './bugreport/index.js';
 import { backAction } from './systems/Navigation.js';
 import { setAppBackground } from './systems/Audio.js';
 import { loadDeviceInfo } from './systems/DeviceInfo.js';
@@ -86,8 +87,9 @@ if (Capacitor.isNativePlatform()) {
   App.addListener('backButton', () => {
     const active = game.scene.getScenes(true).map((s) => s.sys.settings.key);
     const gameScene = game.scene.getScene('Game');
-    const action = backAction(active, Boolean(gameScene?.paused), codexOpen(), leaderboardOpen(), patchNotesOpen());
-    if (action === 'closePatchNotes') patchNotes().close();
+    const action = backAction(active, Boolean(gameScene?.paused), codexOpen(), leaderboardOpen(), patchNotesOpen(), bugReportOpen());
+    if (action === 'closeBugReport') bugReport().close();
+    else if (action === 'closePatchNotes') patchNotes().close();
     else if (action === 'closeCodex') codex().close();
     else if (action === 'closeLeaderboard') leaderboard().close();
     else if (action === 'pause') gameScene.pauseWithOverlay();
