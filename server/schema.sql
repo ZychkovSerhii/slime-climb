@@ -21,3 +21,14 @@ CREATE TABLE IF NOT EXISTS runs (
 );
 CREATE INDEX IF NOT EXISTS runs_build ON runs (build, variant);
 CREATE INDEX IF NOT EXISTS runs_created ON runs (created_at);
+
+-- Звіти «Баг?» з меню паузи (фідбек-14, етап 0б): текст гравця, стан забігу, журнал останніх 30 с, скриншот.
+-- device — той самий ID, що в runs (без ніка й IP); data — JSON {state, log, dev, shotDropped}; shot — JPEG data URL або NULL.
+-- Перегляд: node scripts/reports.mjs. Стерти перед релізом: DELETE FROM reports;
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  device TEXT NOT NULL, build TEXT NOT NULL, t REAL, biome TEXT, loop INTEGER, text TEXT NOT NULL,
+  data TEXT NOT NULL, shot TEXT, created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS reports_device ON reports (device, created_at);
+CREATE INDEX IF NOT EXISTS reports_created ON reports (created_at);

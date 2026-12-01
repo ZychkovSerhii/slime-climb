@@ -8,6 +8,7 @@ import { isDefault, loadTuning, presetName } from '../systems/Tuning.js';
 import { leaderboard, leaderboardOpen } from '../leaderboard/index.js';
 import { flush } from '../systems/Leaderboard.js';
 import { flushRuns, setStatsEnabled, statsEnabled } from '../systems/RunStats.js';
+import { flushReports } from '../systems/BugReport.js';
 import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { patchNotes, patchNotesOpen } from '../patchnotes/index.js';
 import { markPatchNotesSeen, shouldShowPatchNotes } from '../systems/PatchNotes.js';
@@ -47,6 +48,7 @@ export default class MenuScene extends Phaser.Scene {
     // результат, що не пішов офлайн, — спробувати ще раз (без очікування)
     flush(storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS });
     flushRuns(storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS });
+    flushReports(storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS }); // звіти «Баг?», що чекали мережі
 
     // звук v2: лишився лише перемикач музики (2026-11-28: «Ефекти», сніг, туман, іскри й графіку прибрано — усе за замовчуванням)
     playMusic('menu');

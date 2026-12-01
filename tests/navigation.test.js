@@ -25,3 +25,8 @@ test('«Назад» закриває шар «Лідери» (етап 12), д�
   expect(backAction(['Menu'], false, true, true)).toBe('closeCodex');
   expect(backAction(['Menu'], false, false, false)).toBe('exit');
 });
+
+test('«Назад» при відкритій формі «Баг?» закриває її, а не паузу чи меню (фідбек-14 етап 0б)', () => {
+  expect(backAction(['Game', 'Hud'], true, false, false, false, true)).toBe('closeBugReport');
+  expect(backAction(['Game', 'Hud'], true, false, false, false, false)).toBe('none');
+});

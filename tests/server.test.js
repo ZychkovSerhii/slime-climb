@@ -222,3 +222,55 @@ describe('POST /runs', () => {
     expect((await runs(99, [run(1)])).status).toBe(200);
   });
 });
+
+describe('POST /reports (фідбек-14 етап 0б)', () => {
+  const SHOT = `data:image/jpeg;base64,${'A'.repeat(200)}`;
+  const report = (id = 1, over = {}) => ({
+    id: ID(id), build: 'abc1234', text: 'Бос зник', shot: SHOT, dev: { model: 'X', name: 'Телефон Сергія' },
+    state: { t: 61.2, biome: 'lava', loop: 0, lives: 2, boss: { type: 'kazan', hp: 300 } },
+    log: [{ t: 60, k: 'hit', src: 'bat' }],
+    ...over,
+  });
+  const rows = () => env.DB.prepare('SELECT * FROM reports ORDER BY id').all().then((r) => r.results);
+
+  test('зберігає звіт зі скриншотом; зайве не проходить', async () => {
+    const r = await call('POST', '/reports', report());
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ ok: true, shot: true });
+    const [row] = await rows();
+    expect(row).toMatchObject({ device: ID(1), build: 'abc1234', t: 61.2, biome: 'lava', loop: 0, text: 'Бос зник', shot: SHOT, created_at: now });
+    const data = JSON.parse(row.data);
+    expect(data.state.boss).toEqual({ type: 'kazan', hp: 300 });
+    expect(data.log).toEqual([{ t: 60, k: 'hit', src: 'bat' }]);
+    expect(data.dev).not.toHaveProperty('name');
+  });
+  test('поганий скриншот — звіт без нього', async () => {
+    const r = await call('POST', '/reports', report(1, { shot: 'data:image/svg+xml;base64,PHN2Zz4=' }));
+    expect(r.body).toEqual({ ok: true, shot: false });
+    const [row] = await rows();
+    expect(row.shot).toBeNull();
+    expect(JSON.parse(row.data).shotDropped).toBe(true);
+  });
+  test('поганий ID, JSON чи збірка → 400/422', async () => {
+    expect((await call('POST', '/reports', report(1, { id: 'nope' }))).status).toBe(400);
+    expect((await call('POST', '/reports', '{oops')).status).toBe(400);
+    expect((await call('POST', '/reports', report(1, { build: 'X Y' }))).status).toBe(422);
+    expect(await rows()).toEqual([]);
+  });
+  test('завеликий запит → 413, нічого не пише', async () => {
+    const r = await call('POST', '/reports', report(1, { text: 'я'.repeat(250_000) }));
+    expect(r.status).toBe(413);
+    expect(await rows()).toEqual([]);
+  });
+  test('ліміт 5 на пристрій за годину; через годину — знову можна', async () => {
+    for (let i = 0; i < 5; i++) expect((await call('POST', '/reports', report(1))).status).toBe(200);
+    expect((await call('POST', '/reports', report(1))).status).toBe(429);
+    expect((await call('POST', '/reports', report(2))).status).toBe(200);
+    now += 3_600_001;
+    expect((await call('POST', '/reports', report(1))).status).toBe(200);
+  });
+  test('спільна стеля 60 за годину на всі пристрої', async () => {
+    for (let i = 0; i < 60; i++) expect((await call('POST', '/reports', report(100 + i))).status).toBe(200);
+    expect((await call('POST', '/reports', report(999))).status).toBe(429);
+  });
+});

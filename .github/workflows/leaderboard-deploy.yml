@@ -10,6 +10,7 @@ on:
       - 'server/**'
       - 'src/systems/LeaderboardRules.js'
       - 'src/systems/Profanity.js'
+      - 'src/systems/BugReportRules.js'
       - 'src/systems/Score.js'
       - 'src/systems/Tuning.js'
       - 'src/config/balance.js'

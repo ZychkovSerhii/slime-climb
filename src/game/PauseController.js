@@ -3,13 +3,16 @@ import { resumeAudio, stopMusic, suspendAudio } from '../systems/Audio.js';
 import { recordResult } from '../systems/HighScore.js';
 import { showBanner } from '../ads/AdService.js';
 import { enqueueRun } from '../systems/RunStats.js';
+import { bugReport } from '../bugreport/index.js';
+import BugJournal from './BugJournal.js';
 
 const MENU_LABEL = 'У меню';
 const MENU_CONFIRM = 'Точно вийти?';
 const MENU_DY = 150; // кнопка «У меню» нижче «Продовжити»
+const BUG_DY = 270; // «Баг?» (фідбек-14, етап 0б) — ще нижче й дрібніше: щоб не тиснули замість «Продовжити»
 
 /**
- * Пауза забігу: оверлей «Продовжити» / «У меню», згортання вкладки, вихід у меню.
+ * Пауза забігу: оверлей «Продовжити» / «У меню» / «Баг?», згортання вкладки, вихід у меню.
  * Сам прапорець лишається в scene.paused — його читають сутності й HUD.
  * Від сцени бере: paused, dead, score, storage, levelUpOpen, introOpen, inputBlockedUntil.
  */
@@ -39,6 +42,24 @@ export default class PauseController {
       }
       this.quitToMenu();
     });
+    // «Баг?»: журнал останніх 30 с пишеться завжди (лише в пам'яті), звіт іде, лише коли гравець надішле форму
+    this.journal = new BugJournal(scene);
+    this.bugBtn = scene.add
+      .text(width / 2, height / 2 + BUG_DY, 'Баг?', {
+        fontFamily: 'sans-serif',
+        fontSize: '32px',
+        color: '#ffb0a0',
+        backgroundColor: '#000000aa',
+        padding: { x: 24, y: 12 },
+      })
+      .setOrigin(0.5)
+      .setDepth(1000)
+      .setVisible(false)
+      .setInteractive({ useHandCursor: true });
+    this.bugBtn.on('pointerdown', (pointer, x, y, event) => {
+      event?.stopPropagation?.();
+      this.openBugReport();
+    });
     this.overlay = scene.add
       .text(width / 2, height / 2, 'Продовжити', {
         fontFamily: 'sans-serif',
@@ -55,6 +76,7 @@ export default class PauseController {
       event?.stopPropagation?.();
       this.overlay.setVisible(false);
       this.menuBtn.setVisible(false);
+      this.bugBtn.setVisible(false);
       this.hideAd();
       resumeAudio();
       scene.inputBlockedUntil = scene.game.loop.time + BALANCE.tapGuardMs;
@@ -83,8 +105,20 @@ export default class PauseController {
     suspendAudio();
     this.overlay.setVisible(true);
     this.menuBtn.setVisible(true).setText(MENU_LABEL).setColor('#cfe8cf');
+    this.bugBtn.setVisible(true);
     this.hideAd();
     this.banner = showBanner(this.scene);
+  }
+
+  /** «Баг?»: знімок стану й скриншот без кнопок паузи, далі — форма поверх гри. Гра лишається на паузі. */
+  async openBugReport() {
+    if (this.bugBusy) return;
+    this.bugBusy = true;
+    const snapshot = this.journal.snapshot();
+    const shot = await this.journal.screenshot([this.overlay, this.menuBtn, this.bugBtn]);
+    this.bugBusy = false;
+    if (!this.scene.scene.isActive()) return; // поки знімали, гравець пішов у меню
+    bugReport().open({ snapshot, shot });
   }
 
   hideAd() {
@@ -129,6 +163,7 @@ export default class PauseController {
     const { width, height } = this.scene.scale;
     this.overlay.setPosition(width / 2, height / 2);
     this.menuBtn.setPosition(width / 2, height / 2 + MENU_DY);
+    this.bugBtn.setPosition(width / 2, height / 2 + BUG_DY);
     if (this.banner) {
       this.hideAd();
       this.banner = showBanner(this.scene);

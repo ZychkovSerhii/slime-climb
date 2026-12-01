@@ -3,7 +3,7 @@
 // Жодна функція не кидає: мережа і сховище можуть зламатися, гра від цього не гальмує й не падає.
 import { playerId, postJson } from './Leaderboard.js';
 
-const ID_KEY = 'slime-climb.stats.id';
+export const STATS_ID_KEY = 'slime-climb.stats.id';
 const OFF_KEY = 'slime-climb.stats.off';
 const PENDING_KEY = 'slime-climb.stats.pending';
 const RUN_NO_KEY = 'slime-climb.stats.runNo';
@@ -73,7 +73,7 @@ export async function flushRuns(storage, { url = '', fetchFn, timeoutMs } = {}) 
   }
   const runs = pendingRuns(storage);
   if (!runs.length) return { status: 'empty' };
-  const r = await postJson(`${url}/runs`, { id: playerId(storage, undefined, ID_KEY), runs }, { fetchFn, timeoutMs });
+  const r = await postJson(`${url}/runs`, { id: playerId(storage, undefined, STATS_ID_KEY), runs }, { fetchFn, timeoutMs });
   if (r?.status === 200) {
     if (Number.isInteger(r.body?.v)) write(storage, SERVER_V_KEY, String(r.body.v));
     dropSent(storage, runs);
