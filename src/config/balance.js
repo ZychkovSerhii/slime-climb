@@ -36,7 +36,7 @@ export const BALANCE = deepFreeze({
   // Числа — [Claude] (людина не грала): крок 80 = 2 шипи, сповзання 80/1,2 с = 67 px/с < прокрутки 120.
   charge: { liftPx: 80, slideMs: 1200, cooldownMs: 4000 },
   maxLives: 3, // специфікація: 2; бот-плейтест показав, що з 2 до боса доживає хіба ідеальний гравець
-  invulnerableMs: 5000,
+  invulnerableMs: 5000, levelUpGraceMs: 1000, // фідбек-14 Б1: невразливість після вікна карток (systems/Health.levelUpGrace)
   healPerLevel: 1, // скільки життів повертає кожен новий рівень (не більше maxLives)
   // Етап 10 (§10.5, рішення користувача): після healLateFrom рівня лікує лише кожен другий (парний) рівень — є сердечка
   healLateFrom: 7,

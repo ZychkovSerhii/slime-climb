@@ -54,3 +54,19 @@ export function healForLevels(fromLevel, toLevel, mode = tuning().heal, bossKill
   for (let l = fromLevel + 1; l <= toLevel; l++) if (heals(l)) n += BALANCE.healPerLevel;
   return n;
 }
+
+/**
+ * Фідбек-14 Б1: напис над слизаком при новому рівні — чи рівень вилікував (після healLateFrom лікують лише парні).
+ * null — нічого не казати (рівня немає або життя й так повні).
+ */
+export function levelHealText({ levelsGained, livesBefore, livesAfter, maxLives }) {
+  if (levelsGained <= 0 || livesBefore >= maxLives) return null;
+  const healed = livesAfter - livesBefore;
+  if (healed > 0) return { text: `+${healed} життя`, color: '#ff7a8a' };
+  return { text: 'Рівень без лікування', color: '#c8c8c8' };
+}
+
+/** Фідбек-14 Б1: після вікна карток levelUpGraceMs без шкоди — снаряд, що летів до паузи, не вбиває одразу. */
+export function levelUpGrace(h, nowMs) {
+  return { ...h, invulnerableUntil: Math.max(h.invulnerableUntil, nowMs + BALANCE.levelUpGraceMs) };
+}
