@@ -65,7 +65,7 @@
 - Сервер локально: у `server/` `npx.cmd wrangler@4 d1 execute slime-climb --local --file schema.sql`, потім `npx.cmd wrangler@4 dev --local --port 8787` і тимчасово `LEADERBOARD_URL = 'http://localhost:8787'`.
 - Перевірки: `npm test`, `npm run build`; страховки в браузері — `deathtest` (~5 хв), `loottest`, `spawntest`, `bosstest`, `combattest`, `shkodkotest`, `slotstest`, `formtest`, `musictest`, `menutest`, `zombietest`, `helltest`, `plaksiytest` (`npm run <назва>`). Бот-плейтест: `node scripts/playtest.mjs --seconds 220 --runs 2` (+ `--seed N`, `--winter`, `--bear`, `--bamboo`, `--kolya`, `--lava`, `--kazan`, `--grass`, `--zombie`, `--hell`, `--plaksiy`, `--no-enemies`). Ботів паралельно не ганяти (fps падає). Чого страховки НЕ ловлять: Android, баланс, відчуття, зсуви картинки.
 - Playwright-браузера локально немає: `CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"`. `window.game` є лише на dev-сервері Vite (не `preview`).
-- Стелі довжини файлів — `tests/size.test.js` (650; GameScene 600, піднімати не можна). Великий модуль — розбивати, а не піднімати стелю.
+- Стелі довжини файлів — `tests/size.test.js` (650; GameScene 600) — **сигнал, а не закон** (уточнення користувача 2026-12-01). Мета — чистий модульний код, який легко правити. Логіка, що має свою тему, — в окремий модуль, навіть якщо до стелі далеко. Не підганяти код під стелю (зливати коментарі, тиснути кілька речей в один рядок). Якщо файл справді цілісний, стелю можна підняти, але треба сказати, чому.
 - Нерозв'язані числа з ТЗ закриваємо самі розумними значеннями з позначкою [Claude] і показуємо користувачу.
 
 ## Правила гри
