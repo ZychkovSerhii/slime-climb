@@ -8,7 +8,7 @@ import { loadSettings } from '../systems/Settings.js';
 import { addXp, applyCard, cardUpgrade, createProgression, killXp, rollLevelUp, weaponCard, xpToNext } from '../systems/Progression.js';
 import { weaponJumpMul } from '../systems/Weapons.js';
 import { clampDelta } from '../systems/Time.js';
-import { applyDamage, createHealth, heal, healForLevels, levelHealText, levelUpGrace, tempHeartLeft } from '../systems/Health.js';
+import { applyDamage, createHealth, heal, levelUpGrace, tempHeartLeft } from '../systems/Health.js';
 import { LOOT_SKIP, breakArmor, cardLoot, createInvis, isInvisible, jumpMul, maxLivesFor, stepArmor } from '../systems/Skills.js';
 import { cardSlot } from '../systems/Arsenal.js';
 import { inPauseButton } from '../systems/Layout.js';
@@ -28,6 +28,7 @@ import SkillButtons from '../game/SkillButtons.js';
 import FormSkills from '../game/FormSkills.js';
 import RunRecorder from '../game/RunRecorder.js';
 import { endRun } from '../game/endRun.js';
+import { healForNewLevels } from '../game/LevelHealing.js';
 import { hasForm } from '../systems/Forms.js';
 import { loadTuning, setTuning, tuning } from '../systems/Tuning.js';
 import { canBoil, useBoil } from '../systems/KazanLoot.js';
@@ -215,11 +216,7 @@ export default class GameScene extends Phaser.Scene {
     const r = addXp(this.progression, Math.max(1, Math.round(amount * tuning().xp))); // множник режиму налаштувань
     this.progression = r.progression;
     this.levelUpQueue += r.levelsGained;
-    const healed = healForLevels(before, this.progression.level, undefined, bossKill); // з 8-го — кожен другий (етап 10), за боса — завжди (фідбек-12)
-    const livesBefore = this.health.lives;
-    if (healed > 0) this.health = heal(this.health, healed, this.maxLives);
-    const note = levelHealText({ levelsGained: r.levelsGained, livesBefore, livesAfter: this.health.lives, maxLives: this.maxLives });
-    if (note) this.floatText(note.text, note.color); // фідбек-14 Б1: видно, чи рівень вилікував
+    healForNewLevels(this, { fromLevel: before, levelsGained: r.levelsGained, bossKill }); // game/LevelHealing.js
     if ((this.levelUpQueue > 0 || this.lootCards) && !this.levelUpOpen && !this.introOpen) this.openLevelUp();
   }
 
