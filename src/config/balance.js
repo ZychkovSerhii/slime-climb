@@ -36,7 +36,7 @@ export const BALANCE = deepFreeze({
   // Числа — [Claude] (людина не грала): крок 80 = 2 шипи, сповзання 80/1,2 с = 67 px/с < прокрутки 120.
   charge: { liftPx: 80, slideMs: 1200, cooldownMs: 4000 },
   maxLives: 3, // специфікація: 2; бот-плейтест показав, що з 2 до боса доживає хіба ідеальний гравець
-  invulnerableMs: 5000,
+  invulnerableMs: 5000, levelUpGraceMs: 1000, // фідбек-14 Б1: невразливість після вікна карток (systems/Health.levelUpGrace)
   healPerLevel: 1, // скільки життів повертає кожен новий рівень (не більше maxLives)
   // Етап 10 (§10.5, рішення користувача): після healLateFrom рівня лікує лише кожен другий (парний) рівень — є сердечка
   healLateFrom: 7,
@@ -551,7 +551,7 @@ export const BALANCE = deepFreeze({
   bossIntro: { skipMs: 1000, autoCloseMs: 2500, graceMs: 500 },
   // Етап 10 (§10.4): у момент смерті боса всі його атаки зникають, і ще killGraceMs гравця нічого не б'є —
   // щоб удар, «запущений» до смерті, не знімав життя, коли про нього вже забув
-  bossKillGraceMs: 800,
+  bossKillGraceMs: 800, bossDeathMs: 700, // фідбек-14 Б2: анімація смерті боса (game/BossDeathFx.js), трофей — після неї; < bossKillGraceMs
 
   // Унікальні картки Колі (етап 9, специфікація §9.4). Вибір 1 з 2, як у Шкодька.
   kolyaLoot: {

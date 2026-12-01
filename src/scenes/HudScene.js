@@ -180,7 +180,8 @@ export default class HudScene extends Phaser.Scene {
     this.bossBar.clear();
     this.bossLabel.setVisible(!!b);
     if (!b) return;
-    this.bossLabel.setText(bossLabel(b.name, this.scene.get('Game')?.loop ?? 0)); // фідбек-10: рівень з 2-го кола
+    const label = bossLabel(b.name, this.scene.get('Game')?.loop ?? 0); // фідбек-10: рівень з 2-го кола
+    this.bossLabel.setText(b.defeated ? `${label} — ПЕРЕМОЖЕНО` : label).setColor(b.defeated ? '#ffd84a' : '#ffffff'); // фідбек-14 Б2
     const w = this.scale.width - 2 * PAD - 2 * BALANCE.wallWidth;
     const x = PAD + BALANCE.wallWidth;
     const k = Math.max(b.hp, 0) / b.maxHp;

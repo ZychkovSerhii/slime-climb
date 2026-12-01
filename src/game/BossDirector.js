@@ -19,6 +19,7 @@ import KazanBoss from '../entities/KazanBoss.js';
 import ZombieBoss from '../entities/ZombieBoss.js';
 import PlaksiyBoss from '../entities/PlaksiyBoss.js';
 import { rand } from '../systems/Rng.js';
+import { playBossDeath } from './BossDeathFx.js';
 
 
 // Боси (етап 9 — третій): тип у події 'enemy:killed' → ключ відрізка, ім'я, клас, трофеї
@@ -135,8 +136,10 @@ export default class BossDirector {
    * Після боса: calmSec нічого небезпечного, далі вороги повертаються поступово. Наступний відрізок кола:
    * після павучихи — зима і Шкодько, після Шкодька — печера наступного кола (вороги й боси міцніші).
    */
-  onBossKilled(type) {
+  onBossKilled(type, obj = null, xp = 0) {
     const scene = this.scene;
+    const boss = BOSSES[BOSS_OF_KILL[type]];
+    scene.events.emit('hud:boss', { hp: 0, maxHp: obj?.maxHp ?? 1, name: boss.name, defeated: true }); // фідбек-14 Б2
     scene.killedAtSec = scene.elapsedSec;
     scene.seg = nextSegment(scene.seg, scene.elapsedSec);
     scene.loop = scene.seg.loop;
@@ -144,9 +147,24 @@ export default class BossDirector {
     this.bannerShown = false;
     this.clearBossAttacks();
     if (scene.seg.biome === scene.biome) scene.spawner.resumeAfterBoss(); // фідбек-13: ведмеді — вороги того ж біому одразу після паузи
-    // унікальні картки боса: 2 з ще не взятих (кожна — раз за забіг). У Шкодька й Колі їх лише 2, тож на наступному колі
-    // пропонується та, яку не взяли. Усе вже взято — +50% Шагів боса (§0). Ведмідь (етап 10) трофеїв не має.
-    const boss = BOSSES[BOSS_OF_KILL[type]];
+    playMusic('victory', { next: biomeMusic(scene.seg.biome) }); // після фанфари — музика біому наступного відрізка
+    // фідбек-14 Б2: спершу анімація смерті (гравець бачить, що бос загинув), трофей і досвід — після неї.
+    // Таймер сцени стоїть на паузі разом із грою; bossKillGraceMs > bossDeathMs — у цей час гравця ніщо не б'є.
+    playBossDeath(scene, obj);
+    scene.time.delayedCall(BALANCE.bossDeathMs, () => {
+      if (scene.dead) return;
+      scene.events.emit('hud:boss', null);
+      this.offerLoot(type, boss);
+      scene.gainXp(xp, true);
+    });
+  }
+
+  /**
+   * Унікальні картки боса: 2 з ще не взятих (кожна — раз за забіг). У Шкодька й Колі їх лише 2, тож на наступному колі
+   * пропонується та, яку не взяли. Усе вже взято — +50% Шагів боса (§0). Ведмідь (етап 10) трофеїв не має.
+   */
+  offerLoot(type, boss) {
+    const scene = this.scene;
     if (boss.loot) {
       const loot = boss.loot(scene.progression.relics);
       scene.lootCards = loot.length ? loot : null;
@@ -159,8 +177,6 @@ export default class BossDirector {
         scene.floatText(`+${bonus} Шагів: трофеї вже твої`, '#f2c440');
       }
     }
-    scene.events.emit('hud:boss', null);
-    playMusic('victory', { next: biomeMusic(scene.seg.biome) }); // після фанфари — музика біому наступного відрізка
   }
 
   /**

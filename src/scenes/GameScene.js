@@ -8,7 +8,7 @@ import { loadSettings } from '../systems/Settings.js';
 import { addXp, applyCard, cardUpgrade, createProgression, killXp, rollLevelUp, weaponCard, xpToNext } from '../systems/Progression.js';
 import { weaponJumpMul } from '../systems/Weapons.js';
 import { clampDelta } from '../systems/Time.js';
-import { applyDamage, createHealth, heal, healForLevels, tempHeartLeft } from '../systems/Health.js';
+import { applyDamage, createHealth, heal, healForLevels, levelHealText, levelUpGrace, tempHeartLeft } from '../systems/Health.js';
 import { LOOT_SKIP, breakArmor, cardLoot, createInvis, isInvisible, jumpMul, maxLivesFor, stepArmor } from '../systems/Skills.js';
 import { cardSlot } from '../systems/Arsenal.js';
 import { inPauseButton } from '../systems/Layout.js';
@@ -144,16 +144,16 @@ export default class GameScene extends Phaser.Scene {
     this.combat.bindHits();
     this.recorder = new RunRecorder(this); // статистика забігів (вимкнена під ботом і з параметрами URL)
 
-    const onKilled = ({ type, x, y }) => {
+    const onKilled = ({ type, x, y, obj }) => {
       if (this.dead) return;
       if (type === 'spark') this.spawner.splitSpark(x, y);
       sfx('kill');
       this.killScore += killPoints(type);
       this.onMetaKill(type);
-      if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type);
       // Санта дає рівень: рівно стільки досвіду, скільки бракує до наступного
       const xp = type === 'santa' ? xpToLevelUp(this.progression.xp, xpToNext(this.progression.level)) : killXp(type, { biome: this.biomeIdx });
-      this.gainXp(xp, Boolean(BOSS_OF_KILL[type]));
+      if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type, obj, xp); // фідбек-14 Б2: досвід і трофей — після анімації смерті
+      else this.gainXp(xp);
     };
     const onPicked = (id) => this.onCardPicked(id);
     const onRage = () => this.bosses.onRage();
@@ -216,7 +216,10 @@ export default class GameScene extends Phaser.Scene {
     this.progression = r.progression;
     this.levelUpQueue += r.levelsGained;
     const healed = healForLevels(before, this.progression.level, undefined, bossKill); // з 8-го — кожен другий (етап 10), за боса — завжди (фідбек-12)
+    const livesBefore = this.health.lives;
     if (healed > 0) this.health = heal(this.health, healed, this.maxLives);
+    const note = levelHealText({ levelsGained: r.levelsGained, livesBefore, livesAfter: this.health.lives, maxLives: this.maxLives });
+    if (note) this.floatText(note.text, note.color); // фідбек-14 Б1: видно, чи рівень вилікував
     if ((this.levelUpQueue > 0 || this.lootCards) && !this.levelUpOpen && !this.introOpen) this.openLevelUp();
   }
 
@@ -276,6 +279,7 @@ export default class GameScene extends Phaser.Scene {
       return;
     }
     this.levelUpOpen = false;
+    this.health = levelUpGrace(this.health, this.nowMs); // фідбек-14 Б1: снаряд, що летів до вікна, не б'є одразу
     this.inputBlockedUntil = this.game.loop.time + BALANCE.tapGuardMs;
     // якщо застосунок згортали під час вибору — лишаємось на паузі з «Продовжити»
     if (!this.pause.overlayOpen) this.setPaused(false);

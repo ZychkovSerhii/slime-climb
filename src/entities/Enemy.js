@@ -229,7 +229,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.hp <= 0) {
       // етап 14: згорів з прокачаним вогнем — вибух (шкоду рахує Combat)
       if (this.burn && this.burnFx?.explode) this.scene.events.emit('burn:explode', { x: this.x, y: this.y, dps: this.burn.dps });
-      this.scene.events.emit('enemy:killed', { type: this.type, x: this.x, y: this.y });
+      this.scene.events.emit('enemy:killed', { type: this.type, x: this.x, y: this.y, obj: this }); // obj — вигляд для смерті боса
       this.destroy();
     }
   }

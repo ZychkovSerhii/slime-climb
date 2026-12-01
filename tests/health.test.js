@@ -50,3 +50,22 @@ test('heal does not mutate input', () => {
   heal(h, 1);
   expect(h.lives).toBe(1);
 });
+
+// фідбек-14 Б1: гравець не бачив, чи рівень вилікував; після вікна карток — коротка невразливість
+import { levelHealText, levelUpGrace } from '../src/systems/Health.js';
+
+test('level-up text says whether the level healed', () => {
+  expect(levelHealText({ levelsGained: 1, livesBefore: 1, livesAfter: 2, maxLives: 3 })).toEqual({ text: '+1 життя', color: '#ff7a8a' });
+  expect(levelHealText({ levelsGained: 2, livesBefore: 1, livesAfter: 3, maxLives: 3 }).text).toBe('+2 життя');
+  expect(levelHealText({ levelsGained: 1, livesBefore: 1, livesAfter: 1, maxLives: 3 }).text).toBe('Рівень без лікування');
+  expect(levelHealText({ levelsGained: 1, livesBefore: 3, livesAfter: 3, maxLives: 3 })).toBeNull(); // життя повні — нема що казати
+  expect(levelHealText({ levelsGained: 0, livesBefore: 1, livesAfter: 1, maxLives: 3 })).toBeNull();
+});
+
+test('closing the card window gives a short grace, never shortens a longer one', () => {
+  const h = { lives: 1, invulnerableUntil: 0 };
+  expect(levelUpGrace(h, 10000).invulnerableUntil).toBe(10000 + BALANCE.levelUpGraceMs);
+  expect(BALANCE.levelUpGraceMs).toBe(1000);
+  expect(levelUpGrace({ ...h, invulnerableUntil: 20000 }, 10000).invulnerableUntil).toBe(20000);
+  expect(applyDamage(levelUpGrace(h, 10000), 10500).tookDamage).toBe(false); // снаряд, що долетів за 0,5 с, не б'є
+});
