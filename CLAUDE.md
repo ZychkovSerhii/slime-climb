@@ -33,7 +33,7 @@
 
 ## Де що
 - Специфікація v2 і рішення: `docs/superpowers/specs/2026-11-07-slime-climb-v2-design.md` (**[рішення]**); пізніші дизайни — `docs/superpowers/specs/2026-11-*`. Рішення Claude у специфікаціях позначені **[Claude]**.
-- Баланс: `src/config/balance.js` (на стелі 650 рядків), біом 5 — `balanceGrass.js`, пекло — `balanceHell.js` (читати через `BALANCE`).
+- Баланс: `src/config/balance.js`; лава й Казан — `balanceLava.js`, Вулканічний ведмідь — `balanceLavaBear.js`, біом 5 — `balanceGrass.js`, пекло — `balanceHell.js` (читати через `BALANCE`). Новий біом чи бос — свій файл.
 - Логіка — `src/systems/*`: чисті функції без Phaser, тести в `tests/`. `Cycle.js` (біоми, HP, посилення), `Arsenal.js` (слоти), `Weapons.js`, `Forms.js`, `Skills.js`, `Rng.js`, `Tuning.js`, `PatchNotes.js`, `RunRecord.js`, `DeviceInfo.js`, планувальники босів `*Planner.js`.
 - Сцена гри: `scenes/GameScene.js` (стеля 600) — диригент; модулі в `src/game/`: `PauseController`, `BiomeDirector`, `LootEffects`, `SpawnDirector`, `BossDirector` (таблиця `BOSSES`), `Combat`, `SkillButtons`, `FormSkills`, `HellDirector`. Поля, які читають сутності (`scene.paused`, `scene.biome`, групи, `nowMs`…), лишаються на сцені; сцена тримає тонкі делегати, бо їх кличуть `main.js`, HUD і бот. Архітектура — `docs/architecture-2026-11-13.md`.
 - Арт: `src/art` (див. `src/art/README.md`); HD — `src/art/sprites_hd/` + `HD_SPRITES`, фони `backgrounds_hd/`; генератори `docs/art-upscale/mobs/*.py` (перезапишуть ручні правки в .js). HD завжди, `?hd=0` — для порівняння. Номер кадру — `frameOf(key, name)`.
