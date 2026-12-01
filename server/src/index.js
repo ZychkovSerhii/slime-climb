@@ -2,6 +2,7 @@
 // Правила (нік, мат, правдоподібність) — ті самі, що в грі: src/systems/LeaderboardRules.js.
 import { isPlausible, validateNick } from '../../src/systems/LeaderboardRules.js';
 import { heightPoints } from '../../src/systems/Score.js';
+import { BODY_MAX, cleanDevice, sanitizeReport } from '../../src/systems/BugReportRules.js';
 
 const TOP_LIMIT = 50;
 const MIN_GAP_MS = 20_000;
@@ -116,18 +117,8 @@ const num = (x) => (Number.isFinite(x) ? x : null);
 // версія протоколу /runs у відповіді: з v2 клієнт шле й кинуті забіги (outcome 'quit')
 const RUNS_V = 2;
 const OUTCOMES = new Set(['dead', 'quit']);
-const DEV_STR = { platform: 12, maker: 32, model: 32, os: 12, osVer: 16, webView: 24, screen: 12, lang: 12 };
-const DEV_NUM = ['dpr', 'memGb', 'cores'];
-
-/** Пристрій (src/systems/DeviceInfo.js): лише відомі поля — ім'я пристрою чи щось інше сюди не пройде. */
-function sanitizeDev(d) {
-  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
-  const out = {};
-  for (const [k, max] of Object.entries(DEV_STR)) out[k] = str(d[k], max);
-  for (const k of DEV_NUM) out[k] = num(d[k]) != null && d[k] >= 0 && d[k] < 1000 ? d[k] : null;
-  out.virtual = typeof d.virtual === 'boolean' ? d.virtual : null;
-  return out;
-}
+// пристрій (src/systems/DeviceInfo.js): лише відомі поля — спільна чистка зі звітами «Баг?»
+const sanitizeDev = cleanDevice;
 const count = (x) => (Number.isInteger(x) && x >= 0 ? Math.min(x, 1_000_000) : null);
 
 /** Лише відомі поля з обрізаними списками: невідоме й зайве не потрапляє в базу; skill/picks — завжди люди, outcome — dead|quit. */
@@ -196,6 +187,48 @@ async function postRuns(request, env, now) {
   return json(request, 200, { saved, dropped, v: RUNS_V });
 }
 
+// Звіти «Баг?» (фідбек-14, етап 0б): src/systems/BugReportRules.js — та сама чистка, що в грі.
+const REPORTS_PER_DEVICE_HOUR = 5;
+// спільна стеля: ID вигадує клієнт, тож без неї скрипт заллє D1 скриншотами (60 × 200 КБ = 12 МБ на годину максимум)
+const REPORTS_PER_HOUR = 60;
+
+async function postReport(request, env, now) {
+  const declared = Number(request.headers.get('Content-Length') ?? 0);
+  if (declared > BODY_MAX) return json(request, 413, { error: 'too_large' });
+  let raw;
+  try {
+    raw = await request.text();
+  } catch {
+    return json(request, 400, { error: 'bad_request' });
+  }
+  if (raw.length > BODY_MAX) return json(request, 413, { error: 'too_large' });
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json(request, 400, { error: 'bad_request' });
+  }
+  if (!body || typeof body !== 'object' || !ID_RE.test(body.id ?? '')) return json(request, 400, { error: 'bad_request' });
+  const r = sanitizeReport(body);
+  if (!r) return json(request, 422, { error: 'invalid' });
+  const mine = await env.DB
+    .prepare('SELECT COUNT(*) AS n FROM reports WHERE device = ? AND created_at > ?')
+    .bind(body.id, now - HOUR_MS)
+    .first();
+  if (Number(mine?.n ?? 0) >= REPORTS_PER_DEVICE_HOUR) return json(request, 429, { error: 'too_often' });
+  const all = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE created_at > ?').bind(now - HOUR_MS).first();
+  if (Number(all?.n ?? 0) >= REPORTS_PER_HOUR) return json(request, 429, { error: 'too_often' });
+  const data = JSON.stringify({ state: r.state, log: r.log, dev: r.dev, shotDropped: r.shotDropped });
+  await env.DB
+    .prepare(
+      `INSERT INTO reports (device, build, t, biome, loop, text, data, shot, created_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
+    )
+    .bind(body.id, r.build, r.state.t, r.state.biome, r.state.loop, r.text, data, r.shot, now)
+    .run();
+  return json(request, 200, { ok: true, shot: Boolean(r.shot) });
+}
+
 /** Обробник з явним часом — для тестів. */
 export async function handle(request, env, now) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request) });
@@ -204,6 +237,7 @@ export async function handle(request, env, now) {
     if (request.method === 'POST' && url.pathname === '/score') return await postScore(request, env, now);
     if (request.method === 'POST' && url.pathname === '/nick') return await postNick(request, env, now);
     if (request.method === 'POST' && url.pathname === '/runs') return await postRuns(request, env, now);
+    if (request.method === 'POST' && url.pathname === '/reports') return await postReport(request, env, now);
     if (request.method === 'GET' && url.pathname === '/top') return await getTop(request, env, url);
   } catch {
     return json(request, 500, { error: 'server' });
