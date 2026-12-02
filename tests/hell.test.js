@@ -33,6 +33,12 @@ describe('свинорил', () => {
     expect([...seen].sort()).toEqual([1, 2, 3, 4]);
   });
 
+  test('фідбек-14 етап 4: посилена група (коло 1+) — до traits.pigZombie.groupMax', () => {
+    expect(pigGroupSize(() => 0.999, true)).toBe(BALANCE.traits.pigZombie.groupMax);
+    expect(pigGroupSize(() => 0, true)).toBe(1);
+    expect(pigGroupSize(() => 0.999, false)).toBe(BALANCE.enemies.pigZombie.groupMax);
+  });
+
   test('меч — лише на тій самій стіні, поруч і не в стрибку', () => {
     const base = { pigSide: 'left', playerSide: 'left', pigY: 900, playerY: 900 + E.pigZombie.reachPx, airborne: false };
     expect(pigShouldSwing(base)).toBe(true);

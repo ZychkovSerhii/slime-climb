@@ -341,6 +341,85 @@ const SCENARIOS = {
       return bad;
     },
   },
+  // фідбек-14 етап 4: властивості кола для трави й пекла
+  'grass (коло 1): лучник — дві стріли, волохань — 2 повернення': {
+    query: '?grass=1&loop=1',
+    run: async () => {
+      const { scene, sp, until } = window.__t;
+      const bad = [];
+      sp.spawnEnemies = () => {}; // лише наші вороги: чужі снаряди блокують постріл (FireRule)
+      const wipe = () => {
+        for (const e of scene.enemies.getChildren().slice()) e.destroy();
+        for (const p of scene.enemyProjectiles.getChildren().slice()) p.destroy();
+      };
+      wipe();
+      sp.spawnGrass('archer');
+      const archer = scene.enemies.getChildren().find((e) => e.active && e.archer);
+      if (!archer) bad.push('лучник не з\'явився');
+      else {
+        if (archer.trait?.arrows !== 2) bad.push(`trait лучника: ${JSON.stringify(archer.trait)}`);
+        const seen = new Set();
+        const arrows = () => {
+          for (const p of scene.enemyProjectiles.getChildren()) if (p.owner === archer) seen.add(p);
+          return seen.size >= 2;
+        };
+        if (!(await until(arrows, 9000))) bad.push(`лучник випустив ${seen.size} стріл замість 2`);
+      }
+      wipe();
+      sp.spawnGrass('hairySpider');
+      const sp1 = scene.enemies.getChildren().find((e) => e.active && e.type === 'hairySpider');
+      if (!sp1) bad.push('волохань не з\'явився');
+      else if (sp1.returnsLeft !== 2 || sp1.windupMs !== 300) bad.push(`волохань: returns ${sp1.returnsLeft}, windup ${sp1.windupMs}`);
+      return bad;
+    },
+  },
+  'hell (коло 1): лють усієї групи, віяло духа': {
+    query: '?hell=1&loop=1',
+    run: async () => {
+      const { scene, sp, until } = window.__t;
+      const bad = [];
+      sp.spawnEnemies = () => {};
+      const wipe = () => {
+        for (const e of scene.enemies.getChildren().slice()) e.destroy();
+        for (const p of scene.enemyProjectiles.getChildren().slice()) p.destroy();
+      };
+      const pigs = () => scene.enemies.getChildren().filter((e) => e.active && e.pig);
+      for (let i = 0; i < 30 && pigs().length < 2; i++) {
+        wipe();
+        sp.spawnHell('pigZombie');
+      }
+      const group = pigs();
+      if (group.length < 2) bad.push('група з 2+ свинорилів не вийшла за 30 спроб');
+      else {
+        group[0].takeHit(1, null, scene.nowMs);
+        const calm = group.filter((p) => p.active && !p.raging).length;
+        if (calm) bad.push(`поранили одного — спокійних лишилось ${calm} з ${group.length}`);
+      }
+      wipe();
+      sp.spawnHell('fireSpirit');
+      const spirit = scene.enemies.getChildren().find((e) => e.active && e.spirit);
+      if (!spirit) bad.push('дух не з\'явився');
+      else {
+        const born = new Map();
+        const fan = () => {
+          for (const p of scene.enemyProjectiles.getChildren()) {
+            if (p.owner !== spirit || born.has(p) || !p.body) continue;
+            born.set(p, { at: scene.nowMs, deg: Math.round((Math.atan2(p.body.velocity.y, p.body.velocity.x) * 180) / Math.PI) });
+          }
+          return born.size >= 3;
+        };
+        if (!(await until(fan, 12000))) bad.push(`дух випустив ${born.size} куль замість віяла з 3`);
+        else {
+          const first3 = [...born.values()].slice(0, 3);
+          const times = first3.map((b) => b.at);
+          if (Math.max(...times) - Math.min(...times) > 50) bad.push(`кулі не разом: ${times.join(', ')}`);
+          const angles = first3.map((b) => b.deg);
+          if (new Set(angles).size < 3) bad.push(`кулі в один бік: ${angles.join(', ')}`);
+        }
+      }
+      return bad;
+    },
+  },
 };
 
 /** Готує сторінку: слизак безсмертний, рівні не ростуть (вікно карток ставить гру на паузу), імена створених ворогів. */

@@ -21,7 +21,9 @@ export default class HairySpider extends Enemy {
     this.hairy = true;
     this.scrollsWithWorld = false;
     this.setScale(CFG.scale);
-    this.returnsLeft = CFG.returns;
+    // посилений (коло 1+, фідбек-14 етап 4): більше повернень і коротше блимання (у вершника свій trait — стріли)
+    this.returnsLeft = this.trait?.returns ?? CFG.returns;
+    this.windupMs = this.trait?.windupMs ?? CFG.windupMs;
     this.play(animKey('hairySpider', 'crawl'));
     this.placeTop(side);
   }
@@ -49,10 +51,10 @@ export default class HairySpider extends Enemy {
       this.body.setVelocity(0, CFG.speed * mul);
       if (spiderShouldLunge(this.y, scene.scale.height)) {
         this.act = 'windup';
-        this.windupUntil = now + CFG.windupMs;
+        this.windupUntil = now + this.windupMs;
         this.body.setVelocity(0, 0);
         this.anims.pause();
-        this.blink = scene.tweens.add({ targets: this, alpha: 0.4, duration: CFG.windupMs / 4, yoyo: true, repeat: 1 });
+        this.blink = scene.tweens.add({ targets: this, alpha: 0.4, duration: this.windupMs / 4, yoyo: true, repeat: 1 });
       }
     } else if (this.act === 'windup') {
       this.body.setVelocity(0, 0);

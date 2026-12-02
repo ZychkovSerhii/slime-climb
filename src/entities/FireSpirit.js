@@ -78,7 +78,9 @@ export default class FireSpirit extends Enemy {
       return;
     }
     if (this.mode === 'stand') {
-      while (this.shots < CFG.volley && since >= (this.shots * CFG.volleyGapMs) / slow) {
+      // посилений (коло 1+, фідбек-14 етап 4): один постріл віялом замість черги з volley куль
+      const volley = this.trait ? 1 : CFG.volley;
+      while (this.shots < volley && since >= (this.shots * CFG.volleyGapMs) / slow) {
         this.shots += 1;
         // фідбек-14 етап 3: чужий снаряд уже летить у гравця — ця куля залпу пропадає (свої кулі не заважають)
         if (spiritMayFire(this.y, scene.player.y) && mayShoot(scene, this)) this.shoot();
@@ -98,14 +100,21 @@ export default class FireSpirit extends Enemy {
 
   shoot() {
     const scene = this.scene;
-    const ball = new Projectile(scene, this.x, this.y + this.displayHeight * 0.15, 'hellBall');
-    ball.burns = true;
-    ball.type = 'spiritBall';
-    ball.owner = this;
-    ball.setScale(CFG.ballScale);
-    scene.enemyProjectiles.add(ball);
-    ball.launch(scene.player.x, scene.player.y, CFG.ballSpeed);
-    ball.setRotation(Phaser.Math.Angle.Between(this.x, this.y, scene.player.x, scene.player.y));
+    const y = this.y + this.displayHeight * 0.15;
+    const fan = this.trait?.fan ?? 1;
+    const spread = ((this.trait?.spreadDeg ?? 0) * Math.PI) / 180;
+    const aim = Phaser.Math.Angle.Between(this.x, y, scene.player.x, scene.player.y);
+    for (let i = 0; i < fan; i++) {
+      const a = aim + (i - (fan - 1) / 2) * spread;
+      const ball = new Projectile(scene, this.x, y, 'hellBall');
+      ball.burns = true;
+      ball.type = 'spiritBall';
+      ball.owner = this;
+      ball.setScale(CFG.ballScale);
+      scene.enemyProjectiles.add(ball);
+      ball.launch(this.x + Math.cos(a) * 100, y + Math.sin(a) * 100, CFG.ballSpeed);
+      ball.setRotation(a);
+    }
     sfx('fireball');
   }
 }

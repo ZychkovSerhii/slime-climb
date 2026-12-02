@@ -7,8 +7,10 @@ const L = BALANCE.hell.lava;
 const P = BALANCE.portal;
 
 /** Скільки свинорилів у групі: groupMin…groupMax рівномірно (ТЗ: 1–4). */
-export function pigGroupSize(rng) {
-  const { groupMin, groupMax } = E.pigZombie;
+export function pigGroupSize(rng, enhanced = false) {
+  const { groupMin } = E.pigZombie;
+  // посилена група (коло 1+, фідбек-14 етап 4) — до traits.pigZombie.groupMax
+  const groupMax = enhanced ? BALANCE.traits.pigZombie.groupMax : E.pigZombie.groupMax;
   return groupMin + Math.floor(rng() * (groupMax - groupMin + 1));
 }
 
