@@ -7,8 +7,11 @@ import { animKey, frameOf } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
 import ZombieMini from './ZombieMini.js';
 import { randFloat } from '../systems/Rng.js';
+import { loopAttackDue } from '../systems/WallZone.js';
 
 const Z = BALANCE.zombie;
+const RAISE = BALANCE.bossLoop.raise; // фідбек-14 4б: мінізомбі з могил з 2-го кола
+const DIRT = 0x6b4a2a;
 const ENTER_SPEED = 320;
 const SHADOW = 0x000000;
 const WARN = 0xffe27a; // рамка попередження — як стрілка ведмедя
@@ -44,6 +47,8 @@ export default class ZombieBoss extends Enemy {
     this.lastDodgeAt = -Infinity;
     this.timers = [];
     this.fx = scene.add.graphics().setDepth(5);
+    this.strikeNo = 0;
+    this.raise = null; // { at } — земля тріскає біля стін, у момент at вилазять мерці
     this.hen = null;
     this.play(animKey('zombie', 'walk'));
   }
@@ -205,7 +210,16 @@ export default class ZombieBoss extends Enemy {
   attack(now) {
     const scene = this.scene;
     const p = scene.player;
-    if (!this.strike && now >= this.nextStrikeAt) {
+    if (this.raise && now >= this.raise.at) this.raiseDead();
+    if (!this.strike && !this.raise && now >= this.nextStrikeAt) {
+      this.strikeNo += 1;
+      // фідбек-14 4б: з 2-го кола перший удар бою і далі кожен RAISE.every-й — замість удару мерці з могил
+      if (this.enhanced && loopAttackDue(this.strikeNo, RAISE.every)) {
+        this.raise = { at: now + RAISE.warnMs };
+        this.nextStrikeAt = now + strikeEveryMs(this.events);
+        sfx('crack');
+        return;
+      }
       this.planStrike(now, p.side);
       if (this.enhanced) this.followUp = now + Z.strike.warnMs + Z.strike.hitMs + 1000;
     }
@@ -228,6 +242,18 @@ export default class ZombieBoss extends Enemy {
     }
   }
 
+  /** Мерці з могил: по одному знизу біля кожної стіни; ідуть на гравця, як малі мерці 65%. */
+  raiseDead() {
+    const scene = this.scene;
+    const { width, height } = scene.scale;
+    this.raise = null;
+    for (let i = 0; i < RAISE.count; i++) {
+      const x = i % 2 === 0 ? BALANCE.wallWidth + 30 : width - BALANCE.wallWidth - 30;
+      scene.spawnEnemy(new ZombieMini(scene, x, height + 30));
+    }
+    sfx('groan');
+  }
+
   /** Тінь на стіні гравця (side — стіна в момент замаху; перестрибнув — удар мимо). */
   planStrike(now, side) {
     const scene = this.scene;
@@ -241,6 +267,7 @@ export default class ZombieBoss extends Enemy {
   draw(now) {
     const g = this.fx;
     g.clear();
+    if (this.raise) this.drawGraves(g, now);
     const s = this.strike;
     if (!s) return;
     const z = s.zone;
@@ -259,6 +286,17 @@ export default class ZombieBoss extends Enemy {
     g.fillStyle(HAND, 0.9).fillRect(x, z.y + 40, w, z.h - 80);
     g.fillStyle(HAND_DARK, 0.9);
     for (let i = 0; i < 4; i++) g.fillRect(x, z.y + 60 + i * ((z.h - 120) / 3) - 10, w, 20);
+  }
+
+  /** Попередження: внизу біля обох стін тріскає земля й сиплються грудки. */
+  drawGraves(g, now) {
+    const { width, height } = this.scene.scale;
+    const k = 1 - Math.max(this.raise.at - now, 0) / RAISE.warnMs;
+    const pulse = 0.5 + 0.5 * Math.abs(Math.sin(now / 60));
+    for (const x of [BALANCE.wallWidth + 30, width - BALANCE.wallWidth - 30]) {
+      g.fillStyle(DIRT, 0.5 + 0.4 * pulse).fillEllipse(x, height - 30, 60 + 30 * k, 26 + 10 * k);
+      for (let i = 0; i < 3; i++) g.fillStyle(DIRT, pulse).fillRect(x - 14 + i * 12, height - 50 - ((now / 3 + i * 29) % (40 + 60 * k)), 6, 6);
+    }
   }
 
   destroy(fromScene) {

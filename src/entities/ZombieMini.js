@@ -12,8 +12,9 @@ const SCALE = 0.45; // спрайт мерця 96×128 → ~43×58, «розмі
  * Убитий — з шансом flesh.chance лишає гнилу плоть на найближчій стіні (SpawnDirector.dropFlesh).
  */
 export default class ZombieMini extends Enemy {
-  constructor(scene, x) {
-    super(scene, x, -40, 'zombie', 'zombieMini');
+  /** y — звідки йде: згори (-40) або, з могили (фідбек-14 4б), знизу за екраном. */
+  constructor(scene, x, y = -40) {
+    super(scene, x, y, 'zombie', 'zombieMini');
     this.setScale(SCALE);
     this.scrollsWithWorld = false;
     this.bossMinion = true;
@@ -32,7 +33,9 @@ export default class ZombieMini extends Enemy {
         this.scene.physics.velocityFromRotation(a, CFG.speed * this.speedMul(this.scene.nowMs), this.body.velocity);
       }
     }
-    if (this.y > 0 && this.isOffscreen()) this.destroy();
+    // знищуємо, лише коли вже був на екрані й вийшов (з могили він стартує нижче екрана)
+    if (!this.isOffscreen()) this.seen = true;
+    else if (this.seen) this.destroy();
   }
 
   takeHit(damage, fx, nowMs) {
