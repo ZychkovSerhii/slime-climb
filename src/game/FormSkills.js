@@ -59,6 +59,7 @@ export default class FormSkills {
     if (scene.paused || scene.dead || !this.abilities().includes(id)) return;
     if (!abilityReady(this.cd, id, scene.nowMs)) return;
     this.cd = useAbility(this.cd, id, scene.nowMs);
+    scene.events.emit('skill:used', id); // статистика забігу: форма справді спрацювала (натиск — 'skill:form')
     if (id === 'swarm') this.startSwarm();
     if (id === 'train') this.startRide();
     if (id === 'clones') this.startClones();

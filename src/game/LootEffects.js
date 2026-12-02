@@ -2,7 +2,6 @@ import { BALANCE } from '../config/balance.js';
 import { animKey } from '../art/sprites/index.js';
 import { sfx } from '../systems/Audio.js';
 import { familiarDamage } from '../systems/Cycle.js';
-import { saveMeta } from '../systems/Meta.js';
 import { createArmor } from '../systems/Skills.js';
 import { bombTargets, formSkin, friendlyBombDamage, rollSack, sackSkillCard, stepTicker } from '../systems/ShkodkoLoot.js';
 import { hasForm } from '../systems/Forms.js';
@@ -113,13 +112,11 @@ export default class LootEffects {
       } else kind = 'xp';
     }
     if (kind === 'xp') {
-      s.gainXp(K.xp);
+      s.gainXp(K.xp, false, 'loot');
       s.floatText(`+${K.xp} досвіду`, '#b4e06a');
     }
     if (kind === 'steps') {
-      s.meta = { ...s.meta, steps: s.meta.steps + K.steps };
-      s.runSteps += K.steps;
-      saveMeta(s.storage, s.meta);
+      s.gainSteps(K.steps, 'loot');
       s.floatText(`+${K.steps} Шаги`, '#f2c440');
     }
   }

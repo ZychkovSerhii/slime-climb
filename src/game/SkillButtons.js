@@ -47,7 +47,10 @@ export default class SkillButtons {
     if (scene.paused || scene.dead) return;
     const before = scene.invis;
     scene.invis = activateInvis(scene.invis, this.invisStats(), scene.nowMs);
-    if (scene.invis !== before) sfx('weaponReady');
+    if (scene.invis !== before) {
+      sfx('weaponReady');
+      scene.events.emit('skill:used', 'invis'); // статистика забігу: невидимість справді ввімкнулась
+    }
     scene.emitHud();
   }
 
