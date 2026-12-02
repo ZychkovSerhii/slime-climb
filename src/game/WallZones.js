@@ -7,6 +7,7 @@ const LOOK = {
   slime: { color: 0xf080c0, warn: 0xf0a8d8 }, // слиз Колі
   steam: { color: 0xf4f4f4, warn: 0xffd080 }, // гейзер Казана
   tears: { color: 0x7fc8ff, warn: 0xb8e0ff }, // сльози Плаксія
+  ice: { color: 0xcfefff, warn: 0xcfefff }, // лише попередження бурульок білого ведмедя (ms 0)
 };
 
 /**
