@@ -1,9 +1,13 @@
 import * as Phaser from 'phaser';
 
-/** Подарунок (зима): їде разом зі світом посеред коридору; дотик слизака — досвід (група pickups). */
+/**
+ * Подарунок: їде разом зі світом посеред коридору; дотик слизака — бонус (група pickups). cfg — giftConfig біому
+ * (спрайт і ваги бонусу; фідбек-14 етап 3); без cfg — зимовий (подарунковий дощ Шкодька).
+ */
 export default class Gift extends Phaser.Physics.Arcade.Image {
-  constructor(scene, x, y) {
-    super(scene, x, y, 'gift');
+  constructor(scene, x, y, cfg = null) {
+    super(scene, x, y, cfg?.sprite ?? 'gift');
+    this.weights = cfg?.weights ?? null;
     scene.add.existing(this);
     this.scrollsWithWorld = true;
     // ледь гойдається, щоб око чіплялось

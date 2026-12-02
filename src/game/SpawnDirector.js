@@ -2,7 +2,7 @@ import { BALANCE } from '../config/balance.js';
 import { scrollSpeed } from '../systems/Difficulty.js';
 import { createSpawnState, dueSpawns, resumeSpawns } from '../systems/Spawner.js';
 import { afterBossSpawnMul, enemiesHeld, hazardsSuppressed } from '../systems/BossPlanner.js';
-import { createGiftState, createSantaState, giftDue, giftX, penguinHp, santaDue } from '../systems/Biome.js';
+import { createGiftState, createSantaState, giftConfig, giftDue, giftX, penguinHp, santaDue } from '../systems/Biome.js';
 import { ninjaInterval, otherSide, spikesBlock } from '../systems/WallWalkers.js';
 import { ninjaDodgeWindow, ninjaY } from '../systems/Bamboo.js';
 import { createSpikeState, planSpikes, prefillStartWorld, reserveFree, skipSpikes } from '../systems/SpikePlanner.js';
@@ -61,6 +61,7 @@ export default class SpawnDirector {
     this.salamanderWaiting = false; // саламандра чекає, поки звільниться стіна (фідбек-6)
     this.santaState = null;
     this.giftState = null;
+    this.giftCfg = null; // подарунок поточного біому (giftConfig) або null
     this.heartState = createHeartState(); // сердечка (етап 10)
     this.springState = createSpringState(); // гаряче джерело (фідбек-9)
     this.heartSeq = 0;
@@ -70,10 +71,10 @@ export default class SpawnDirector {
   onBiome(biome, startSec, fromMul = 1) {
     this.spawnState = createSpawnState(biome, startSec, fromMul);
     if (startSec > 0) this.spawnState = resumeSpawns(this.spawnState, startSec, 0, true); // фідбек-13: перший ворог рівно на startSec
-    if (biome === 'winter') {
-      this.santaState = createSantaState(startSec);
-      this.giftState = createGiftState(startSec * 1000);
-    }
+    if (biome === 'winter') this.santaState = createSantaState(startSec);
+    // фідбек-14 етап 3: подарунок є в зимі й (свій) у бамбуку, лаві, траві, пеклі
+    this.giftCfg = giftConfig(biome);
+    this.giftState = this.giftCfg ? createGiftState(startSec * 1000, this.giftCfg) : null;
     this.salamanderWaiting = false;
     this.dropAt = biome === 'lava' ? this.scene.nowMs + BALANCE.lava.drop.firstMs + BALANCE.boss.calmSec * 1000 : Infinity;
   }
@@ -144,6 +145,7 @@ export default class SpawnDirector {
     this.stepWalkers();
     if (scene.biome === 'winter') this.spawnWinterExtras();
     if (scene.biome === 'lava') this.spawnLavaDrop();
+    this.spawnGift();
     this.spawnHeart();
     this.spawnSpring();
   }
@@ -401,11 +403,10 @@ export default class SpawnDirector {
     this.walkerQueue = this.walkerQueue.filter((q) => this.stepNinja(q, spikes));
   }
 
-  /** Зима: Санта (шанс щохвилини) і подарунки на траєкторії стрибка. */
+  /** Зима: Санта (шанс щохвилини). */
   spawnWinterExtras() {
     const scene = this.scene;
-    const suppressed = hazardsSuppressed(scene.stage);
-    const s = santaDue(this.santaState, scene.elapsedSec, rand, suppressed);
+    const s = santaDue(this.santaState, scene.elapsedSec, rand, hazardsSuppressed(scene.stage));
     this.santaState = s.state;
     if (s.spawn) {
       scene.spawnEnemy(new Santa(scene));
@@ -413,12 +414,18 @@ export default class SpawnDirector {
       sfx('hohoho'); // фідбек-8: Санта з'явився — «йо-хо-хо»
       scene.events.emit('hud:banner', { text: 'Санта!', ms: 1200 });
     }
-    const g = giftDue(this.giftState, scene.nowMs, rand, suppressed);
+  }
+
+  /** Подарунок біому (зима й фідбек-14 етап 3) на траєкторії стрибка; не біля боса. */
+  spawnGift() {
+    const cfg = this.giftCfg;
+    if (!cfg || !this.giftState) return;
+    const scene = this.scene;
+    const g = giftDue(this.giftState, scene.nowMs, rand, hazardsSuppressed(scene.stage), cfg);
     this.giftState = g.state;
-    if (g.spawn) {
-      const w = BALANCE.wallWidth;
-      const gift = new Gift(scene, giftX(rand, w, scene.scale.width - w), -scene.textures.getFrame('gift').height / 2);
-      scene.pickups.add(gift);
-    }
+    if (!g.spawn) return;
+    const w = BALANCE.wallWidth;
+    const gift = new Gift(scene, giftX(rand, w, scene.scale.width - w), -scene.textures.getFrame(cfg.sprite).height / 2, cfg);
+    scene.pickups.add(gift);
   }
 }

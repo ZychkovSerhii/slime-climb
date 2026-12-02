@@ -59,8 +59,8 @@ export function plaksiyBoss(cycleFact) {
   };
 }
 
-/** Запис біому; names(ids) — імена ворогів з довідника. */
-export function hellBiome(names) {
+/** Запис біому; names(ids) — імена ворогів з довідника, giftFact — рядок про подарунок біому. */
+export function hellBiome(names, giftFact) {
   return {
     id: 'biome:hell',
     category: 'biome',
@@ -71,6 +71,7 @@ export function hellBiome(names) {
     facts: [
       `Вороги: ${names(['pigZombie', 'fireSpirit'])}`,
       'Пастки: лава, що пульсує (підпалює); у бою з босом — сталактити',
+      giftFact,
       `Бос: «${PL.name}». Після нього — знову печера, але важча (наступне коло)`,
     ],
   };

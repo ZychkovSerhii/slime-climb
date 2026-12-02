@@ -109,6 +109,7 @@ const SCENARIOS = {
       const gifts0 = scene.pickups.getChildren().length;
       try {
         sp.spawnWinterExtras();
+        sp.spawnGift();
       } finally {
         overrideRand(null);
       }
@@ -126,6 +127,106 @@ const SCENARIOS = {
         await new Promise((r) => setTimeout(r, 1200));
         if (ball.active && !(ball.y > y0 && ball.scaleX > s0)) bad.push(`куля не котиться / не росте: y ${y0}→${ball.y}, розмір ${s0}→${ball.scaleX}`);
       }
+      return bad;
+    },
+  },
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftBamboo, ваги без Шагів
+  'bamboo: подарунок біому': {
+    query: '?bamboo=1',
+    run: async () => {
+      const { scene, sp } = window.__t;
+      const bad = [];
+      if (sp.giftCfg?.sprite !== 'giftBamboo') bad.push(`подарунок біому ${sp.giftCfg?.sprite}, чекали giftBamboo`);
+      sp.giftState = { nextAt: 0 };
+      const stage = scene.stage;
+      scene.stage = 'before'; // біля боса подарунків немає — тут потрібна сама гілка появи
+      sp.spawnGift();
+      scene.stage = stage;
+      const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftBamboo');
+      if (!gift) bad.push("подарунок не з'явився");
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      return bad;
+    },
+  },
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftLava, ваги без Шагів
+  'lava: подарунок біому': {
+    query: '?lava=1',
+    run: async () => {
+      const { scene, sp } = window.__t;
+      const bad = [];
+      if (sp.giftCfg?.sprite !== 'giftLava') bad.push(`подарунок біому ${sp.giftCfg?.sprite}, чекали giftLava`);
+      sp.giftState = { nextAt: 0 };
+      const stage = scene.stage;
+      scene.stage = 'before'; // біля боса подарунків немає — тут потрібна сама гілка появи
+      sp.spawnGift();
+      scene.stage = stage;
+      const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftLava');
+      if (!gift) bad.push("подарунок не з'явився");
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      return bad;
+    },
+  },
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftGrass, ваги без Шагів
+  'grass: подарунок біому': {
+    query: '?grass=1',
+    run: async () => {
+      const { scene, sp } = window.__t;
+      const bad = [];
+      if (sp.giftCfg?.sprite !== 'giftGrass') bad.push(`подарунок біому ${sp.giftCfg?.sprite}, чекали giftGrass`);
+      sp.giftState = { nextAt: 0 };
+      const stage = scene.stage;
+      scene.stage = 'before'; // біля боса подарунків немає — тут потрібна сама гілка появи
+      sp.spawnGift();
+      scene.stage = stage;
+      const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftGrass');
+      if (!gift) bad.push("подарунок не з'явився");
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      return bad;
+    },
+  },
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftHell, ваги без Шагів
+  'hell: подарунок біому': {
+    query: '?hell=1',
+    run: async () => {
+      const { scene, sp } = window.__t;
+      const bad = [];
+      if (sp.giftCfg?.sprite !== 'giftHell') bad.push(`подарунок біому ${sp.giftCfg?.sprite}, чекали giftHell`);
+      sp.giftState = { nextAt: 0 };
+      const stage = scene.stage;
+      scene.stage = 'before'; // біля боса подарунків немає — тут потрібна сама гілка появи
+      sp.spawnGift();
+      scene.stage = stage;
+      const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftHell');
+      if (!gift) bad.push("подарунок не з'явився");
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      return bad;
+    },
+  },
+  // фідбек-14 етап 3: лучник не стріляє, поки чужа стріла вже летить у гравця; потім стріляє
+  'grass: один снаряд у гравця': {
+    query: '?grass=1',
+    run: async () => {
+      const { scene } = window.__t;
+      const bad = [];
+      const { default: Archer } = await import('/src/entities/Archer.js');
+      const { default: Arrow } = await import('/src/entities/Arrow.js');
+      scene.health = { ...scene.health, invulnerableUntil: scene.nowMs + 60000 };
+      const side = scene.player.side === 'left' ? 'right' : 'left';
+      const archer = scene.spawnEnemy(new Archer(scene, side, Math.max(scene.player.y - 300, 60)));
+      const mine = () => scene.enemyProjectiles.getChildren().filter((p) => p.active && p.owner === archer).length;
+      const foreign = new Arrow(scene, scene.player.x, scene.player.y - 150);
+      scene.enemyProjectiles.add(foreign);
+      foreign.launch(scene.player.x, scene.player.y, 400);
+      const now = scene.nowMs;
+      archer.windupAt = now;
+      archer.nextFireAt = now;
+      archer.fire(now, 1);
+      if (mine() !== 0) bad.push('лучник вистрілив, хоча чужа стріла вже летить у гравця');
+      if (archer.windupAt === null) bad.push('підказка пострілу зникла під час очікування');
+      foreign.destroy();
+      archer.nextFireAt = now;
+      archer.fire(now, 1);
+      if (mine() !== 1) bad.push(`без чужої стріли лучник не вистрілив (${mine()})`);
       return bad;
     },
   },
