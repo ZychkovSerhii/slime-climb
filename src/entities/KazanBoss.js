@@ -185,7 +185,7 @@ export default class KazanBoss extends Enemy {
     const scene = this.scene;
     const p = scene.player;
     if (scene.dead || p.isJumping) return;
-    if (wallsBusy(this.pours, now)[p.side]) scene.hurtPlayer();
+    if (wallsBusy(this.pours, now)[p.side]) scene.hurtPlayer(1, 'kazanPour');
   }
 
   spit(now) {

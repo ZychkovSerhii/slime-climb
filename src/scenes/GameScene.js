@@ -33,6 +33,7 @@ import { hasForm } from '../systems/Forms.js';
 import { loadTuning, setTuning, tuning } from '../systems/Tuning.js';
 import { canBoil, useBoil } from '../systems/KazanLoot.js';
 import { parseSeed, rand, seedRun } from '../systems/Rng.js';
+import { hitName, hitSource } from '../game/hitSource.js';
 
 const POISON_TINT = 0xb0d040; // слизак і так зелений — під отрутою він темніший, болотний
 const ROAR_TINT = 0x9fb4c8; // приголомшений ричанням — сірувато-блакитний
@@ -127,19 +128,19 @@ export default class GameScene extends Phaser.Scene {
     for (const id of debugCards ? debugCards.split(',') : []) this.applyPicked(id);
 
     this.hell = new HellDirector(this); // біом 6: портал, вихід з пекла, підпал
-    this.physics.add.overlap(this.player, this.hazards, (p, h) => this.hurtPlayer() && h.burns && this.hell.burn()); // лава пекла підпалює
+    this.physics.add.overlap(this.player, this.hazards, (p, h) => this.hurtPlayer(1, h) && h.burns && this.hell.burn()); // лава пекла підпалює
     this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
       if (this.paused || !enemy.active) return;
       enemy.onTouch?.(); // аура ведмедя сповільнює (етап 10)
       if (enemy.harmless) return; // Санта не б'є
       // отрута — лише коли удар справді пройшов (не під час невразливості)
-      if (this.hurtPlayer() && enemy.poisons) this.poisonPlayer();
+      if (this.hurtPlayer(1, enemy) && enemy.poisons) this.poisonPlayer();
     });
     this.physics.add.overlap(this.player, this.pickups, (player, gift) => this.collectGift(gift));
     this.physics.add.overlap(this.player, this.enemyProjectiles, (player, bullet) => {
       if (this.paused || !bullet.active) return;
       bullet.destroy();
-      if (this.hurtPlayer() && bullet.burns) this.hell.burn(); // вогняна куля пекла підпалює (вигляд)
+      if (this.hurtPlayer(1, bullet) && bullet.burns) this.hell.burn(); // вогняна куля пекла підпалює (вигляд)
     });
 
     this.combat.bindHits();
@@ -325,16 +326,17 @@ export default class GameScene extends Phaser.Scene {
     return heightPoints(this.distancePx) + this.killScore;
   }
 
-  /** Удар по гравцю (amount — скільки життів, вибух Пшикача — 3). Повертає true, якщо життя справді знято. */
-  hurtPlayer(amount = 1) {
+  /** Удар по гравцю: amount — скільки життів (Пшикач — 3), src — хто вдарив (hitName). true — життя справді знято. */
+  hurtPlayer(amount = 1, src = null) {
     // фізика може зробити ще кілька кроків у кадрі, де гру поставили на паузу (вікно рівня)
     if (this.dead || this.paused) return false;
+    this.lastHurtSrc = hitName(src) ?? hitSource(this); // статистика й бот: джерело останнього удару
     if (isInvisible(this.invis, this.nowMs)) return false;
     // «Кожух з павучихи»: першим знімається чорне життя-броня (з тією ж невразливістю)
     if (this.armor?.on && this.nowMs >= this.health.invulnerableUntil) {
       this.armor = breakArmor(this.armor, this.nowMs);
       this.health = { ...this.health, invulnerableUntil: this.nowMs + BALANCE.invulnerableMs };
-      this.events.emit('player:hurt', 1); // як у бота: броня — теж удар
+      this.events.emit('player:hurt', 1, this.lastHurtSrc); // як у бота: броня — теж удар
       sfx('hurt');
       this.blink();
       return true;
@@ -348,7 +350,7 @@ export default class GameScene extends Phaser.Scene {
     const r = applyDamage(this.health, this.nowMs, amount);
     this.health = r.health;
     if (!r.tookDamage) return false;
-    this.events.emit('player:hurt', amount); // статистика забігу: і удар, що вбив
+    this.events.emit('player:hurt', amount, this.lastHurtSrc); // статистика забігу: і удар, що вбив
     if (r.died) {
       endRun(this);
       return true;

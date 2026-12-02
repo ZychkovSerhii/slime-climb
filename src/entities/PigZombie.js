@@ -91,7 +91,7 @@ export default class PigZombie extends Enemy {
     else this.clearTint();
     if (near) {
       sfx('axe');
-      this.scene.hurtPlayer();
+      this.scene.hurtPlayer(1, this);
     }
   }
 }

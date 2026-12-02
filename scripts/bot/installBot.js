@@ -29,7 +29,7 @@ export async function installBot(opts = {}) {
     if (this.health.invulnerableUntil === before) return took; // невразливість — удару не було
     if (wouldDie) { report.deaths.push(+this.elapsedSec.toFixed(1)); report.stepsAtDeath ??= this.runSteps; }
     const p = this.player;
-    const src = hitSource(this);
+    const src = this.lastHurtSrc ?? hitSource(this); // справжнє джерело з hurtPlayer (фідбек-14 етап 1)
     report.hits.push({ t: +this.elapsedSec.toFixed(1), src });
     if (mortal && this.dead && !report.result) {
       report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses };

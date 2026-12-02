@@ -40,7 +40,7 @@ export default class Bubble extends Enemy {
     sfx('boom');
     const ring = scene.add.circle(this.x, this.y, CFG.popPx, POP_COLOR, 0.45).setDepth(this.depth + 1);
     scene.tweens.add({ targets: ring, alpha: 0, scale: 1.15, duration: 260, onComplete: () => ring.destroy() });
-    if (blast && !scene.dead && blastHits(this, scene.player, CFG.popPx)) scene.hurtPlayer();
+    if (blast && !scene.dead && blastHits(this, scene.player, CFG.popPx)) scene.hurtPlayer(1, this);
     this.destroy();
   }
 }

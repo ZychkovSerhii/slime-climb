@@ -39,7 +39,7 @@ export default class RunRecorder {
       } catch { /* статистика не важливіша за гру */ }
     };
     const on = {
-      'player:hurt': safe(() => { this.rec = recordHit(this.rec, scene.elapsedSec, hitSource(scene)); }),
+      'player:hurt': safe((n, src) => { this.rec = recordHit(this.rec, scene.elapsedSec, src ?? hitSource(scene)); }),
       'levelup:picked': safe((id) => { this.rec = recordPick(this.rec, id); }),
       'enemy:killed': safe((e) => { this.rec = recordBoss(this.rec, e?.type, 'killed', scene.elapsedSec); }),
       postupdate: safe(() => this.step()),

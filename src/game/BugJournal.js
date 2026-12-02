@@ -27,7 +27,7 @@ export default class BugJournal {
     this.add = add;
     const on = {
       // удар записуємо з джерелом; скільки життів реально знято — побачить step() як 'lives'
-      'player:hurt': safe((n) => add('hit', { src: hitSource(scene), n: n ?? 1 })),
+      'player:hurt': safe((n, src) => add('hit', { src: src ?? hitSource(scene), n: n ?? 1 })),
       'enemy:killed': safe((e) => add('kill', { type: e?.type ?? '?' })),
       'levelup:picked': safe((id) => add('card', { id })),
       'weapon:switch': safe(() => add('swap')),

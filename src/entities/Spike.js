@@ -11,6 +11,7 @@ export default class Spike extends Phaser.Physics.Arcade.Image {
     const x = side === 'left' ? BALANCE.wallWidth + half : scene.scale.width - BALANCE.wallWidth - half;
     super(scene, x, y, texture);
     this.side = side;
+    this.type = 'spike'; // статистика ударів (hitSource.hitName)
     scene.add.existing(this);
     this.setDisplaySize(BALANCE.spikeHeight, BALANCE.spikeHeight);
     if (side === 'right') this.setFlipX(true);

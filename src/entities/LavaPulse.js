@@ -19,6 +19,7 @@ export default class LavaPulse extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, y, 'lavaPulse');
     this.side = side;
     this.burns = true;
+    this.type = 'hellLava';
     scene.add.existing(this);
     this.setDisplaySize(L.visualPx, H);
     if (side === 'right') this.setFlipX(true);

@@ -61,7 +61,7 @@ export default class Puffball extends Enemy {
     const ring = scene.add.circle(this.x, this.y, CFG.radiusPx, BLAST, 0.5).setDepth(this.depth + 1);
     scene.tweens.add({ targets: ring, alpha: 0, scale: 1.2, duration: 320, onComplete: () => ring.destroy() });
     const dmg = puffBlastDamage(Phaser.Math.Distance.Between(this.x, this.y, p.x, p.y));
-    if (!scene.dead && dmg > 0) scene.hurtPlayer(dmg);
+    if (!scene.dead && dmg > 0) scene.hurtPlayer(dmg, this);
     this.destroy();
   }
 
