@@ -13,6 +13,7 @@
     "loottest": "node scripts/loottest.mjs",
     "spawntest": "node scripts/spawntest.mjs",
     "bosstest": "node scripts/bosstest.mjs",
+    "looptest": "node scripts/looptest.mjs",
     "combattest": "node scripts/combattest.mjs",
     "android:sync": "npm run build && npx cap sync android",
     "apk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-apk.ps1",

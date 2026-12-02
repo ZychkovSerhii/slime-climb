@@ -2,6 +2,7 @@
 // Усі числа беруться з BALANCE і текстів карток (CardText.js), тож довідник не застаріває, коли міняється баланс.
 // Новий ворог / зброя / скін: додай запис у відповідний список нижче. Тест перевіряє, що нічого з BALANCE не забуто.
 // Досягнення в довідник не входять: вони приховані за задумом.
+import { withLoopAttack } from './CodexBossLoop.js';
 import { BALANCE } from '../config/balance.js';
 import { cardText, LOOT_TEXT, UPGRADE_BASE, WEAPON_DESC, weaponPerks } from './CardText.js';
 import { CARD_IDS, weaponCard } from './Progression.js';
@@ -481,7 +482,7 @@ function bosses() {
     }),
     zombieBoss(cycleFact), // біом 5
     entry(plaksiyBoss(cycleFact)), // біом 6 — systems/CodexHell.js
-  ];
+  ].map(withLoopAttack); // фідбек-14 4б: нова атака з 2-го кола — systems/CodexBossLoop.js
 }
 
 function zombieBoss(cycleFact) {
