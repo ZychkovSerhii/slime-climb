@@ -22,14 +22,13 @@ export function danceCfg(phase) {
 }
 
 /**
- * Наступна точка танцю. stopNo рахується з 1; кожна aimEvery-та — на гравця (x у межах коридору, y — його висота).
- * bounds: { minX, maxX, minY, maxY }.
+ * Наступна точка танцю. stopNo рахується з 1; кожна aimEvery-та — на гравця (x у межах коридору, y — його висота
+ * мінус abovePx). abovePx 0 — ривок з укусом (фаза 1, з попередженням); фідбек-15: інакше — зависає над гравцем,
+ * бо без попередження він просто таранив слизака. bounds: { minX, maxX, minY, maxY }.
  */
-export function danceTarget(stopNo, aimEvery, player, bounds, rng) {
+export function danceTarget(stopNo, aimEvery, player, bounds, rng, abovePx = 0) {
   const clampX = (x) => Math.min(Math.max(x, bounds.minX), bounds.maxX);
-  const clampY = (y) => Math.min(Math.max(y, bounds.minY), bounds.maxY);
-  // націлена точка — прямо на гравця (нижче зони): так Шкодько «інколи б'є»; від нього рятує стрибок на іншу стіну
-  if (aimEvery > 0 && stopNo % aimEvery === 0) return { x: clampX(player.x), y: Math.max(player.y, bounds.minY), aimed: true };
+  if (aimEvery > 0 && stopNo % aimEvery === 0) return { x: clampX(player.x), y: Math.max(player.y - abovePx, bounds.minY), aimed: true };
   return {
     x: bounds.minX + rng() * (bounds.maxX - bounds.minX),
     y: bounds.minY + rng() * (bounds.maxY - bounds.minY),
@@ -152,6 +151,15 @@ export function peekDamage(hp, maxHp, damage) {
 /** HP після потяга: min(поточне, rageHpCap), але не менше 1. */
 export function afterTrainHp(hp, maxHp) {
   return Math.max(1, Math.min(hp, Math.round(S.rageHpCap * maxHp)));
+}
+
+/**
+ * Чи можна кинути віяло цукерок зараз: не впритул (minPx, фідбек-13) і згори — щонайменше minAbovePx над гравцем
+ * (фідбек-15): лише крутий кидок можна обійти стрибком на іншу стіну.
+ */
+export function candyClear(boss, player) {
+  const C = S.candy;
+  return player.y - boss.y >= C.minAbovePx && Math.hypot(player.x - boss.x, player.y - boss.y) >= C.minPx;
 }
 
 /** Кути віяла цукерок навколо напрямку aim (радіани). */

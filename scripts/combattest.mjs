@@ -172,7 +172,7 @@ for (const weapon of WEAPONS) {
     if (r.hitsFx < 2) bad.push(`влучань основною зброєю з ефектом павутини ${r.hitsFx}`);
     if (r.familiarHits < 1) bad.push('шляпи / міні-сокира не влучили');
     if (r.hats !== 2) bad.push(`шляп ${r.hats}, чекали 2`);
-    const wantBlades = SHURIKENS.counts[SHURIKENS.maxPicks - 1];
+    const wantBlades = SHURIKENS.counts.at(-1);
     if (r.blades !== wantBlades) bad.push(`сюрикенів ${r.blades}, чекали ${wantBlades}`);
     if (r.ringHits < 2) bad.push(`удари кільця сюрикенів ${r.ringHits}`);
     if (r.frames <= 0) bad.push('кадри стали');

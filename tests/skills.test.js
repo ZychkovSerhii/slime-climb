@@ -10,7 +10,7 @@ describe('invisibility', () => {
   test('stats grow with picks: +2 s duration, −5 s cooldown', () => {
     expect(invisStats(0)).toBeNull();
     expect(invisStats(1)).toEqual({ durationMs: 8000, cooldownMs: 60000 });
-    expect(invisStats(3)).toEqual({ durationMs: 12000, cooldownMs: 50000 });
+    expect(invisStats(3)).toEqual({ durationMs: 14000, cooldownMs: 58000 }); // фідбек-15
     expect(invisStats(50).cooldownMs).toBe(BALANCE.skills.invisibility.cdMinMs);
   });
   test('activation, duration and cooldown', () => {
@@ -30,26 +30,28 @@ describe('invisibility', () => {
   });
 });
 
-test('straw hat (фідбек-8): +2 damage per next pick; 4th pick adds a second hat', () => {
+test('straw hat (фідбек-15): damage table 1.5 → 39 over 15 picks; 4th pick adds a second hat', () => {
   expect(hatStats(0)).toEqual({ count: 0, damage: 0 });
-  expect(hatStats(1)).toEqual({ count: 1, damage: 1 });
+  expect(hatStats(1)).toEqual({ count: 1, damage: 1.5 });
   expect(hatStats(2)).toEqual({ count: 1, damage: 3 });
   expect(hatStats(3)).toEqual({ count: 1, damage: 5 });
   expect(hatStats(4)).toEqual({ count: 2, damage: 7 });
-  expect(hatStats(5)).toEqual({ count: 2, damage: 9 });
+  expect(hatStats(6)).toEqual({ count: 2, damage: 12 });
+  expect(hatStats(15)).toEqual({ count: 2, damage: 39 });
+  expect(hatStats(20)).toEqual({ count: 2, damage: 39 });
 });
 
 test('extra life: +1 max heart each, up to 5; then the card disappears', () => {
   expect(maxLivesFor(0)).toBe(BALANCE.maxLives);
-  expect(maxLivesFor(10)).toBe(5);
+  expect(maxLivesFor(10)).toBe(6);
   let p = createProgression();
   while (availableCards(p).includes('extraLife')) p = applyCard(p, 'extraLife');
-  expect(maxLivesFor(p.picks.extraLife)).toBe(5);
+  expect(maxLivesFor(p.picks.extraLife)).toBe(6);
 });
 
-test('hat card disappears after 5 picks', () => {
+test('hat card disappears after maxPicks', () => {
   let p = createProgression();
-  for (let i = 0; i < 5; i++) p = applyCard(p, 'hat');
+  for (let i = 0; i < BALANCE.skills.hat.maxPicks; i++) p = applyCard(p, 'hat');
   expect(availableCards(p)).not.toContain('hat');
 });
 
@@ -92,9 +94,11 @@ describe('spider loot', () => {
   });
   test('hit effects: venom gives the stronger slow and a dot; web roots', () => {
     const card = { factor: 0.6, durationMs: 2000 };
-    expect(hitEffects(card, ['venom']).slow).toMatchObject(card); // картка сильніша — лишається вона
-    expect(hitEffects(null, ['venom']).slow.factor).toBe(0.83); // фідбек-8
-    expect(hitEffects(null, ['venom']).dot).toEqual({ dps: 1.2, durationMs: 3000 });
+    expect(hitEffects(card, ['venom']).slow.factor).toBeCloseTo(card.factor * 0.8); // фідбек-15: множаться
+    expect(hitEffects(null, ['venom']).slow.factor).toBe(0.8); // фідбек-15
+    expect(hitEffects(null, ['venom']).dot).toEqual({ dps: 1.5, durationMs: 3000 });
+    expect(hitEffects(null, ['venom']).poison).toEqual({ durationMs: 3000 });
+    expect(hitEffects(null, []).poison).toBeNull();
     expect(hitEffects(null, []).root).toBeNull();
     expect(hitEffects(null, ['web']).root).toEqual({ ms: 400, bossMs: 200, bossCdMs: 8000, tickMs: 500, damage: 0.5 });
   });
@@ -115,11 +119,13 @@ describe('spider loot', () => {
   });
 });
 
-test('ice + venom: stronger slow, dps add up, boss slowed only by bossFactor', () => {
+test('ice + venom: slows multiply, dps add up (фідбек-15)', () => {
   const ice = { factor: 0.6, durationMs: 3000, dps: 0.5, bossFactor: 0.95, ice: true };
   const fx = hitEffects(ice, ['venom']);
-  expect(fx.slow).toMatchObject({ factor: 0.6, bossFactor: 0.95, ice: true });
-  expect(fx.dot.dps).toBeCloseTo(1.7); // 0,5 + отрута 1,2 (фідбек-8)
+  expect(fx.slow.ice).toBe(true);
+  expect(fx.slow.factor).toBeCloseTo(0.48);
+  expect(fx.slow.bossFactor).toBeCloseTo(0.76);
+  expect(fx.dot.dps).toBeCloseTo(2.0); // 0,5 + отрута 1,5
   expect(fx.dot.durationMs).toBe(3000);
   expect(hitEffects(ice, []).dot).toEqual({ dps: 0.5, durationMs: 3000 });
 });

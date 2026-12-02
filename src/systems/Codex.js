@@ -142,14 +142,14 @@ function skills() {
     let damage = null;
     if (id === 'hat') {
       const H = BALANCE.skills.hat;
-      damage = H.damageSteps[0];
+      damage = H.damage[0];
       facts.push(`До ${H.maxPicks} взять, з ${H.secondAt}-го — друга шляпа`);
-      facts.push(`Шкода росте: ${H.damageSteps.map((_, i) => H.damageSteps.slice(0, i + 1).reduce((a, b) => a + b, 0)).join(' → ')}`);
+      facts.push(`Шкода росте: ${H.damage.join(' → ')}`);
     }
     if (id === 'shuriken') {
       const R = BALANCE.skills.shuriken;
-      damage = R.damageSteps[0];
-      facts.push(`До ${R.maxPicks} взять: сюрикенів ${R.counts.join(' → ')}, шкода ${R.damageSteps.map((_, i) => R.damageSteps.slice(0, i + 1).reduce((a, b) => a + b, 0)).join(' → ')}`);
+      damage = R.damage[0];
+      facts.push(`До ${R.maxPicks} взять: сюрикенів ${R.counts.join(' → ')}, шкода ${R.damage.join(' → ')}`);
       facts.push(`Шкода росте з біомом, як HP ворогів; «Урон» її не посилює`);
       facts.push(`Одного ворога ріже не частіше, ніж раз на ${sec(R.hitCdMs)} с${R.bossMul < 1 ? '; боса — слабше' : ', боса — так само'}`);
     }

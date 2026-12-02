@@ -15,6 +15,7 @@ const TRAIT_TINT = BALANCE.traits.tint;
 const TRAIT_TYPES = new Set(Object.keys(BALANCE.traits).filter((k) => k !== 'tint' && k !== 'outline'));
 
 const SLOW_TINT = 0x6fa8ff;
+const POISON_TINT = 0x7dff6a; // фідбек-15: «Ядовита морда» — отруєний ворог зелений
 const ICE_TINT = 0xa8ecff; // «Крижана атака»: ворог блідо-блакитний, «у кризі»
 const ICE_ANIM_SPEED = 0.25; // і рухи майже завмирають
 const ROOT_TINT = 0xe8e8e8; // приклеєний павутиною — білястий
@@ -57,6 +58,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.burnFx = null;
     this.flame = null;
     this.iceUntil = 0;
+    this.poisonUntil = 0;
     this.frost = null;
     // зима: перехід за край (wrapEdges), harmless — дотик не шкодить (Санта)
     this.wrapsLeft = BALANCE.enemies[type]?.wraps ?? 0;
@@ -139,12 +141,15 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.syncFlame();
     // під сповільненням ворог тонується синім, приклеєний павутиною — білим
     // лише від влучань: множник кола/складності (loopSpeed) синім не фарбує
-    const slowed = slowLook({ now, rootUntil: this.rootUntil, iceUntil: this.iceUntil, slowUntil: this.slowUntil, slowFactor: this.slowFactor });
-    if (slowed !== this.tintedSlow) {
-      this.tintedSlow = slowed;
-      if (this.anims) this.anims.timeScale = slowed === 'ice' ? ICE_ANIM_SPEED : 1;
-      this.setFrost(slowed === 'ice');
+    const slowed = slowLook({ now, rootUntil: this.rootUntil, iceUntil: this.iceUntil, slowUntil: this.slowUntil, slowFactor: this.slowFactor, poisonUntil: this.poisonUntil });
+    const iced = slowed !== 'root' && now < this.iceUntil; // кірка льоду лишається й під зеленим отрути
+    const look = `${slowed}|${iced}`;
+    if (look !== this.tintedSlow) {
+      this.tintedSlow = look;
+      if (this.anims) this.anims.timeScale = iced ? ICE_ANIM_SPEED : 1;
+      this.setFrost(iced);
       if (slowed === 'root') this.setTint(ROOT_TINT);
+      else if (slowed === 'poison') this.setTint(POISON_TINT);
       else if (slowed === 'ice') this.setTint(ICE_TINT);
       else if (slowed) this.setTint(SLOW_TINT);
       else if (this.baseTint !== null) this.setTint(this.baseTint);
@@ -237,6 +242,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       if (fx.slow.ice && !this.isBoss) this.iceUntil = this.slowUntil;
     }
     if (fx?.dot) this.dot = applyDot(this.dot, fx.dot, nowMs);
+    if (fx?.poison) this.poisonUntil = nowMs + fx.poison.durationMs;
     if (fx?.burn) {
       this.burn = applyDot(this.burn, fx.burn, nowMs);
       this.burnFx = fx.burn;

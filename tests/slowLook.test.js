@@ -17,4 +17,9 @@ describe('slowLook — відтінок сповільнення', () => {
     expect(slowLook({ ...base, slowUntil: 2000, slowFactor: 0.6, iceUntil: 2000 })).toBe('ice');
     expect(slowLook({ ...base, iceUntil: 2000, rootUntil: 2000 })).toBe('root');
   });
+  it('отрута — зелений, навіть під кригою; павутина головніша', () => {
+    expect(slowLook({ ...base, poisonUntil: 2000, iceUntil: 2000 })).toBe('poison');
+    expect(slowLook({ ...base, poisonUntil: 2000, rootUntil: 2000 })).toBe('root');
+    expect(slowLook({ ...base, poisonUntil: 900 })).toBe(false);
+  });
 });
