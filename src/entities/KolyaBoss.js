@@ -5,8 +5,10 @@ import { animKey } from '../art/sprites/index.js';
 import KolyaBody from './KolyaBody.js';
 import KolyaPart from './KolyaPart.js';
 import Slug from './Slug.js';
+import WallZones from '../game/WallZones.js';
 
 const K = BALANCE.kolya;
+const SL = BALANCE.bossLoop.slime; // фідбек-14 4б: слиз з 2-го кола
 const RAGE_TINT = 0xff8fa8;
 
 /**
@@ -33,6 +35,7 @@ export default class KolyaBoss extends KolyaBody {
     this.partsDirty = false;
     this.lungeClock = createLungeClock();
     this.partScale = K.split.scale;
+    this.zones = new WallZones(scene, () => scene.slimePlayer());
     this.setAct('enter');
   }
 
@@ -67,6 +70,7 @@ export default class KolyaBoss extends KolyaBody {
     super.preUpdate(time, delta);
     if (!this.active) return;
     const now = this.scene.nowMs;
+    this.zones.update(now);
     if (this.act === 'still' && this.holdMs) {
       this.stillUntil = now + this.holdMs; // відлік — коли вже стоїть у зоні
       this.holdMs = 0;
@@ -85,6 +89,17 @@ export default class KolyaBoss extends KolyaBody {
       else if (what === 'dead') this.dieFromParts();
       else this.emitHud();
     }
+  }
+
+  /**
+   * Фідбек-14 4б (коло ≥ 1): ривок (Колі чи уламка) лишає слиз на стіні, до якої дотягнувся, — SL.ms; слизак на ньому
+   * стрибає повільніше (Status.slime). Слиз лише на одній стіні: друга чиста.
+   */
+  slimeWall(target) {
+    const side = target.x < this.scene.scale.width / 2 ? 'left' : 'right';
+    this.zones.list = this.zones.list.filter((z) => z.side === side); // не обидві стіни разом
+    this.zones.add({ kind: 'slime', side, yFrom: target.y - SL.heightPx / 2, yTo: target.y + SL.heightPx / 2, warnMs: 0, ms: SL.ms });
+    sfx('squelch');
   }
 
   /** Стати на ms і потім викликати next. */
@@ -220,6 +235,8 @@ export default class KolyaBoss extends KolyaBody {
       }
     }
     this.parts = [];
+    this.zones?.destroy();
+    this.zones = null;
     super.destroy(fromScene);
   }
 }
