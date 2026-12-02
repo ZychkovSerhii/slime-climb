@@ -2,7 +2,7 @@
 // а також Гаряче джерело й м'ясо біому 5 (їх веде SpawnDirector). Винесено з GameScene (фідбек-14 етап 1).
 // Від сцени бере: paused, dead, health, maxLives, nowMs, progression, spawner, gainXp, gainSteps, floatText, showShield.
 import { BALANCE } from '../config/balance.js';
-import { giftXp, rollGift } from '../systems/Biome.js';
+import { giftSteps, giftXp, rollGift } from '../systems/Biome.js';
 import { heal } from '../systems/Health.js';
 import { xpToNext } from '../systems/Progression.js';
 import { rand } from '../systems/Rng.js';
@@ -29,12 +29,21 @@ export function pickUpGift(scene, gift) {
   giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives }));
 }
 
+/** «Шаг / Шаги / Шагів» за числом (подарунок дає 4–10). */
+function stepsWord(n) {
+  const d = n % 10;
+  if (n % 100 >= 11 && n % 100 <= 14) return 'Шагів';
+  if (d === 1) return 'Шаг';
+  return d >= 2 && d <= 4 ? 'Шаги' : 'Шагів';
+}
+
 /** Бонус зимового подарунка з написом над слизаком. */
 function giftBonus(scene, kind) {
   const G = BALANCE.winter.gift;
   if (kind === 'steps') {
-    scene.gainSteps(G.steps, 'gift');
-    scene.floatText(`+${G.steps} Шаги`, '#f2c440');
+    const steps = giftSteps(rand);
+    scene.gainSteps(steps, 'gift');
+    scene.floatText(`+${steps} ${stepsWord(steps)}`, '#f2c440');
   } else if (kind === 'shield') {
     scene.health = { ...scene.health, invulnerableUntil: Math.max(scene.health.invulnerableUntil, scene.nowMs + G.shieldMs) };
     scene.showShield(G.shieldMs);

@@ -90,6 +90,12 @@ export function rollGift(rng, { livesFull = false } = {}) {
   return 'xp';
 }
 
+/** Шаги з подарунка: випадково від stepsMin до stepsMax включно (фідбек-14: було рівно 4). */
+export function giftSteps(rng) {
+  const { stepsMin, stepsMax } = W.gift;
+  return stepsMin + Math.floor(rng() * (stepsMax - stepsMin + 1));
+}
+
 /** Досвід з подарунка: частка xpShare від потрібного на поточному рівні, щонайменше 1. */
 export function giftXp(need) {
   return Math.max(1, Math.round(need * W.gift.xpShare));

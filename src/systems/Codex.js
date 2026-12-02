@@ -534,7 +534,7 @@ function biomes() {
       facts: [
         `Вороги: ${names(['elf', 'penguin', 'snowball'])}, ${W.bat.name}; міні-бос «${BB.name}»`,
         'Пастки: бурульки, льодяники',
-        `Подарунок: випадково досвід (${pct(W.gift.xpShare)}% рівня), ${W.gift.steps} Шаги, щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`,
+        `Подарунок: випадково досвід (${pct(W.gift.xpShare)}% рівня), ${W.gift.stepsMin}–${W.gift.stepsMax} Шагів, щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`,
         'Сніг вимикається в меню',
         `Після Шкодька — ${BIOMES.bamboo}`,
       ],
