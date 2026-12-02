@@ -6,6 +6,7 @@ import { isPlausible, validateNick } from './LeaderboardRules.js';
 const ID_KEY = 'slime-climb.lb.id';
 const NICK_KEY = 'slime-climb.lb.nick';
 const PENDING_KEY = 'slime-climb.lb.pending';
+const ASKED_KEY = 'slime-climb.lb.nickAsked';
 const DEFAULT_TIMEOUT_MS = 5000;
 
 const read = (storage, key) => {
@@ -48,6 +49,24 @@ export function loadNick(storage) {
 export function autoNick(id) {
   const n = parseInt(String(id).slice(0, 6), 16);
   return `Гравець-${String(Number.isFinite(n) ? n % 10000 : 0).padStart(4, '0')}`;
+}
+
+/**
+ * Фідбек-14 етап 1в: запропонувати нік при першому вході? Так, якщо свого ніку немає і ще не питали.
+ * Зі зламаним сховищем — ні (інакше вікно вискакувало б щоразу).
+ */
+export function shouldAskNick(storage) {
+  if (loadNick(storage)) return false;
+  try {
+    return storage?.getItem(ASKED_KEY) !== '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Вікно ніку показано (зберіг чи пропустив) — більше не питати. */
+export function markNickAsked(storage) {
+  write(storage, ASKED_KEY, '1');
 }
 
 /** Нік для таблиці: свій або автонік; auto — свого ще немає (✎ підказує, що його можна змінити). */

@@ -6,12 +6,13 @@ import { button, textStyle } from './ui.js';
 import { codex, codexOpen } from '../codex/index.js';
 import { isDefault, loadTuning, presetName } from '../systems/Tuning.js';
 import { leaderboard, leaderboardOpen } from '../leaderboard/index.js';
-import { flush } from '../systems/Leaderboard.js';
+import { flush, shouldAskNick } from '../systems/Leaderboard.js';
 import { flushRuns, setStatsEnabled, statsEnabled } from '../systems/RunStats.js';
 import { flushReports } from '../systems/BugReport.js';
 import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { patchNotes, patchNotesOpen } from '../patchnotes/index.js';
 import { markPatchNotesSeen, shouldShowPatchNotes } from '../systems/PatchNotes.js';
+import { firstNick, firstNickOpen } from '../firstnick/index.js';
 
 /** Стартовий екран: назва, рекорд, Шаги, «Тапни, щоб почати», магазин, досягнення, довідник, музика й ефекти, сніг, туман. */
 export default class MenuScene extends Phaser.Scene {
@@ -77,15 +78,28 @@ export default class MenuScene extends Phaser.Scene {
     // фідбек-8: «Що нового» — саме при першому запуску після оновлення, далі — кнопкою вгорі
     const notesBtn = button(this, width - 110, 50, 'Що нового', () => patchNotes().open(), undefined, 28);
     // під автотестами (navigator.webdriver) вікно не вискакує, щоб не ловило тапи страховок; ?notes=1 — показати примусово
-    const forceNotes = new URLSearchParams(window.location.search).get('notes') === '1';
-    if (forceNotes || (!navigator.webdriver && shouldShowPatchNotes(storage))) patchNotes().open(() => markPatchNotesSeen(storage));
+    const params = new URLSearchParams(window.location.search);
+    const forceNotes = params.get('notes') === '1';
+    // фідбек-14 етап 1в: при першому вході — «Як тебе звати?» (раз; після «Що нового», щоб не два вікна разом); ?nick=1 — примусово
+    const forceNick = params.get('nick') === '1' && !this.registry.get('nickShown');
+    if (forceNick) this.registry.set('nickShown', true);
+    const askNick = () => {
+      if (firstNickOpen()) return; // меню перебудувалось (поворот екрана), а вікно вже відкрите
+      if (forceNick || (LEADERBOARD_URL && !navigator.webdriver && shouldAskNick(storage))) firstNick().open();
+    };
+    if (forceNotes || (!navigator.webdriver && shouldShowPatchNotes(storage))) {
+      patchNotes().open(() => {
+        markPatchNotesSeen(storage);
+        askNick();
+      });
+    } else askNick();
 
     const buttons = [shopBtn, achBtn, codexBtn, lbBtn, musicBtn, statsBtn, tuningBtn, notesBtn];
 
     // тап будь-де, крім кнопок, — старт гри
     let started = false;
     this.input.on('pointerdown', (pointer, over) => {
-      if (started || codexOpen() || leaderboardOpen() || patchNotesOpen() || over.some((o) => buttons.includes(o))) return;
+      if (started || codexOpen() || leaderboardOpen() || patchNotesOpen() || firstNickOpen() || over.some((o) => buttons.includes(o))) return;
       started = true;
       this.scene.start('Game');
     });
