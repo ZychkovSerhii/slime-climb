@@ -408,10 +408,10 @@ export const BALANCE = deepFreeze({
     // Правка 2026-11-18 (користувач): основна ціль ×1, як у дробовика; перескоки слабші (falloff 0,7 — по натовпу з 3
     // сумарно ~2,19 удару, як було з ×0,9 і 0,8).
     // фідбек-10: rangePx — перша ціль не далі від слизака (було «будь-хто на екрані», бив ще невидимих угорі)
-    lightning: { name: 'Жезл блискавки', short: 'Блискавка', steps: 2, damageMul: 1, intervalMul: 1.2, targets: 3, chainPx: 240, falloff: 0.7, rangePx: 820 },
+    lightning: { name: 'Жезл блискавки', short: 'Блискавка', steps: 2, damageMul: 1, intervalMul: 1.1, /* фідбек-14: було 1,2 */ targets: 3, chainPx: 240, falloff: 0.7, rangePx: 820 },
     // Вогонь — проти товстих і босів: слабкий прямий удар, ворог горить burnMs (шкода раз на 1 с = удар × burnMul).
     // Правка 2026-11-18: прямий удар ×1 (було ×0,6); burnMul 1,5 (було 2,5) — горіння за секунду те саме (0,6 × 2,5).
-    fire: { name: 'Вогняний жезл', short: 'Вогонь', steps: 2, damageMul: 1, intervalMul: 1.1, burnMul: 1.5, burnMs: 3000 },
+    fire: { name: 'Вогняний жезл', short: 'Вогонь', steps: 2, damageMul: 1, intervalMul: 1, /* фідбек-14: було 1,1 */ burnMul: 1.5, burnMs: 3000 },
     // Бумеранг — пробиває все на лінії: летить rangePx і назад до слизака, кожного ворога б'є раз туди й раз назад.
     // Правка 2026-11-18: перший ворог за прохід (туди / назад) ×1 (було всі ×0,8), решта на лінії — ×pierceMul.
     // фідбек-8: відкривається за 1 прокачку (було 2), дальність +5% (було 380)
@@ -455,9 +455,9 @@ export const BALANCE = deepFreeze({
     // крутиться над слизаком shieldMs радіусом shieldPx і б'є кожного не частіше shieldCdMs
     boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25
       rangeStep: 1.04, rangeMaxPx: 700 /* фідбек-11: було 560 */, twinAt: 4, twinDeg: 14, shieldAt: 8, shieldMs: 1500, shieldPx: 64, shieldCdMs: 400 },
-    // ворота чакри: +10% швидкості атаки і +burstStep постріл у черзі (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
+    // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +burstStep постріл у черзі (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
     // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
-    chakra: { speedStep: 1.1, burstStep: 1, burstMax: 15, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
+    chakra: { speedStep: 1.04, burstStep: 1, burstMax: 15, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
   },
 
   // Етап 14: два слоти зброї. newWeaponChance — частка вікон, де 3-тя картка нова зброя, а не прокачка зброї в слоті;

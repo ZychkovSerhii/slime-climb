@@ -120,7 +120,7 @@ describe('weapon upgrades (feedback-2)', () => {
     expect(W.shotgunAngles(0, 4)).toHaveLength(3);
     expect(W.shotgunAngles(0, 5)).toHaveLength(5);
   });
-  test('chakra: +10% speed, burst 5 +1 per level up to 15', () => {
+  test('chakra: +4% speed (фідбек-14), burst 5 +1 per level up to 15', () => {
     expect(W.chakraBurst(0)).toBe(5);
     expect(W.chakraBurst(3)).toBe(8);
     expect(W.chakraBurst(10)).toBe(15);
@@ -134,7 +134,7 @@ describe('weapon upgrades (feedback-2)', () => {
       if (st.burstLeft === 0) break;
     }
     expect(shots).toBe(8);
-    expect(st.cooldownMs).toBeCloseTo(2000 / 1.1 ** 3);
+    expect(st.cooldownMs).toBeCloseTo(2000 / 1.04 ** 3);
   });
 });
 
