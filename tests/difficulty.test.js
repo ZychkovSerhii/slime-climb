@@ -28,11 +28,11 @@ test('бамбук: інтервали ×0,9 від зими (на ~10% біль
   expect(spawnIntervalMs('ninja', 0, 'bamboo')).toBe(B.ninja);
 });
 
-test('етап 11: лава ×0,9 від бамбука (саламандра ← ніндзя, іскра ← ліхтарик, кажан ← кажан)', () => {
+test('етап 11: лава ×0,9 від бамбука, фідбек-14: ще ×0,85 (саламандра ← ніндзя, іскра ← ліхтарик, кажан ← кажан)', () => {
   const B = BALANCE.bamboo.spawnBaseMs;
   const L = BALANCE.lava.spawnBaseMs;
-  expect(L.salamander).toBe(Math.round(B.ninja * 0.9));
-  expect(L.spark).toBe(Math.round(B.lantern * 0.9));
-  expect(L.bat).toBe(Math.round(B.bat * 0.9));
+  expect(L.salamander).toBe(Math.round(Math.round(B.ninja * 0.9) * 0.85));
+  expect(L.spark).toBe(Math.round(Math.round(B.lantern * 0.9) * 0.85));
+  expect(L.bat).toBe(Math.round(Math.round(B.bat * 0.9) * 0.85));
   expect(spawnIntervalMs('salamander', 0, 'lava')).toBe(L.salamander);
 });

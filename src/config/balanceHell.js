@@ -20,7 +20,7 @@ export const HELL_ENEMIES = {
 // Наприкінці — бос Плаксій (PLAKSIY.afterSec після входу), далі печера наступного кола.
 export const HELL = {
   from: { pigZombie: 3, fireSpirit: 9 },
-  spawnBaseMs: { pigZombie: 9000, fireSpirit: 12500 },
+  spawnBaseMs: { pigZombie: 7650, fireSpirit: 10625 }, // фідбек-14 етап 4: «пекло легке» — ×0,85 (було 9000 / 12500) [Claude]
   // лава на стіні замість шипа (ТЗ: «трохи вища за шип»): малюнок виступає на visualPx, хітбокс — як у шипа (spikeHeight),
   // щоб правила проміжків між шипами лишились чесними. Пульс: масштаб від pulseMin до pulseMax за pulseMs.
   lava: { visualPx: 50, pulseMs: 900, pulseMin: 0.85, pulseMax: 1.08 },
