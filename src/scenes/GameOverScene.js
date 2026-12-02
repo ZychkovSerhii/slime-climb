@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { browserStorage, recordResult } from '../systems/HighScore.js';
 import { formatTime } from '../systems/Format.js';
-import { enqueueResult, fetchTop, flush, statusLine } from '../systems/Leaderboard.js';
+import { currentNick, enqueueResult, fetchTop, flush, statusLine } from '../systems/Leaderboard.js';
 import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { leaderboard, leaderboardOpen } from '../leaderboard/index.js';
 import { showBanner } from '../ads/AdService.js';
@@ -55,8 +55,8 @@ export default class GameOverScene extends Phaser.Scene {
       const lb = data.lb;
       const text = LEADERBOARD_URL ? statusLine({ eligible, result: lb.eligible ? lb.result : undefined }) : '';
       lbLine.setText(text).setColor(lb.result?.status === 'sent' ? '#9cff57' : '#cccccc');
-      // без ніка рядок відкриває «Лідери» з полем ніка
-      if (lb.result?.status === 'nonick') lbLine.setInteractive({ useHandCursor: true }).setBackgroundColor('#00000066');
+      // з автоніком рядок відкриває «Лідери» з полем ніка
+      if (lb.result?.auto) lbLine.setInteractive({ useHandCursor: true }).setBackgroundColor('#00000066');
       else lbLine.disableInteractive().setBackgroundColor('transparent');
     };
     showStatus();
@@ -86,8 +86,8 @@ export default class GameOverScene extends Phaser.Scene {
       let leaving = false;
       this.input.on('pointerdown', (pointer, over) => {
         if (leaving || leaderboardOpen()) return;
-        if (over.includes(lbLine) && data.lb.result?.status === 'nonick') {
-          // після збереження ніка — одразу ще раз надіслати результат
+        if (over.includes(lbLine) && data.lb.result?.auto) {
+          // після збереження ніка — оновити рядок (результат уже в таблиці, нік сервер змінить через /nick)
           leaderboard().open({
             focusNick: true,
             closed: () => send(async () => {
@@ -95,7 +95,7 @@ export default class GameOverScene extends Phaser.Scene {
               if (r.status !== 'empty') return r;
               // шар «Лідери» міг уже надіслати результат сам — тоді місце беремо з таблиці
               const t = await fetchTop(storage, net);
-              return t.status === 'ok' && t.me ? { status: 'sent', rank: t.me.rank } : { status: 'offline' };
+              return t.status === 'ok' && t.me ? { status: 'sent', rank: t.me.rank, auto: currentNick(storage).auto } : { status: 'offline' };
             }),
           });
           return;

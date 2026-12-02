@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from 'vitest';
 import {
-  enqueueResult, fetchTop, flush, loadNick, pendingResult, playerId, saveNick, sendNick, statusLine,
+  autoNick, currentNick, enqueueResult, fetchTop, flush, loadNick, pendingResult, playerId, saveNick, sendNick, statusLine,
 } from '../src/systems/Leaderboard.js';
-import { maxHeightPoints } from '../src/systems/LeaderboardRules.js';
+import { maxHeightPoints, validateNick } from '../src/systems/LeaderboardRules.js';
 
 const memStorage = () => {
   const m = new Map();
@@ -72,11 +72,15 @@ describe('flush', () => {
     expect(await flush(ready(), { url: '', fetchFn: f })).toEqual({ status: 'disabled' });
     expect(f).not.toHaveBeenCalled();
   });
-  test('без ніка — nonick, черга лишається', async () => {
+  test('без ніка — шле з автоніком (фідбек-14 етап 1б), auto: true, свого ніку не створює', async () => {
     const s = memStorage();
+    const id = playerId(s, () => 0.7); // 'bbbb…'
     enqueueResult(s, { height: 100, timeSec: 60 });
-    expect((await flush(s, opts(reply(200, {})))).status).toBe('nonick');
-    expect(pendingResult(s)).not.toBeNull();
+    const f = vi.fn(reply(200, { rank: 4, best: 100 }));
+    expect(await flush(s, opts(f))).toEqual({ status: 'sent', rank: 4, best: 100, auto: true });
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ id, nick: autoNick(id), height: 100, timeSec: 60 });
+    expect(pendingResult(s)).toBeNull();
+    expect(loadNick(s)).toBeNull();
   });
   test('порожня черга — empty', async () => {
     const s = memStorage();
@@ -86,7 +90,7 @@ describe('flush', () => {
   test('200 → sent, черга порожня, тіло правильне', async () => {
     const s = ready();
     const f = vi.fn(reply(200, { rank: 3, best: 150 }));
-    expect(await flush(s, opts(f))).toEqual({ status: 'sent', rank: 3, best: 150 });
+    expect(await flush(s, opts(f))).toEqual({ status: 'sent', rank: 3, best: 150, auto: false });
     expect(pendingResult(s)).toBeNull();
     const [url, init] = f.mock.calls[0];
     expect(url).toBe(`${URL}/score`);
@@ -143,10 +147,33 @@ describe('statusLine', () => {
     [{ eligible: true }, 'Надсилається…'],
     [{ eligible: true, result: { status: 'disabled' } }, ''],
     [{ eligible: true, result: { status: 'empty' } }, ''],
-    [{ eligible: true, result: { status: 'nonick' } }, 'Введи нік — тапни тут'],
+    [{ eligible: true, result: { status: 'sent', rank: 7, auto: true } }, 'Твоє місце: 7 · ✎ свій нік'],
     [{ eligible: true, result: { status: 'sent', rank: 7 } }, 'Твоє місце: 7'],
     [{ eligible: true, result: { status: 'rejected' } }, 'Результат не прийнято'],
     [{ eligible: true, result: { status: 'offline' } }, 'Офлайн — надішлемо пізніше'],
     [{ eligible: true, result: { status: 'later' } }, 'Надішлемо трохи згодом'],
   ])('%j', (st, line) => expect(statusLine(st)).toBe(line));
+});
+
+describe('автонік (фідбек-14 етап 1б)', () => {
+  test('усі 10 000 автоніків проходять validateNick (і фільтр мату)', () => {
+    const bad = [];
+    for (let i = 0; i < 10000; i++) {
+      const nick = autoNick(`${i.toString(16).padStart(6, '0')}0000000000`);
+      if (!validateNick(nick).ok) bad.push(nick);
+    }
+    expect(bad).toEqual([]);
+  });
+  test('з ID — завжди 4 цифри; зламаний ID не кидає', () => {
+    expect(autoNick('ffffff0000000000')).toBe('Гравець-7215'); // 16777215 % 10000
+    expect(autoNick('000001aaaaaaaaaa')).toBe('Гравець-0001');
+    expect(autoNick('zz')).toBe('Гравець-0000');
+  });
+  test('currentNick: свій нік важливіший за автонік', () => {
+    const s = memStorage();
+    const id = playerId(s);
+    expect(currentNick(s)).toEqual({ nick: autoNick(id), auto: true });
+    saveNick(s, 'Сашко');
+    expect(currentNick(s)).toEqual({ nick: 'Сашко', auto: false });
+  });
 });

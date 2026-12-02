@@ -40,6 +40,22 @@ export function loadNick(storage) {
   return v.ok ? v.nick : null;
 }
 
+/**
+ * Нік за замовчуванням (фідбек-14 етап 1б): «Гравець-» + 4 цифри з ID. Не зберігається як нік гравця,
+ * тож видно, що свого ніку він ще не обрав. [Claude] Не «Гравець 1, 2…»: номер вимагав би лічильника на сервері
+ * і показував би, скільки людей грає. Цифри, а не hex: «E6A», «EBA» фільтр мату читає як лайку.
+ */
+export function autoNick(id) {
+  const n = parseInt(String(id).slice(0, 6), 16);
+  return `Гравець-${String(Number.isFinite(n) ? n % 10000 : 0).padStart(4, '0')}`;
+}
+
+/** Нік для таблиці: свій або автонік; auto — свого ще немає (✎ підказує, що його можна змінити). */
+export function currentNick(storage) {
+  const own = loadNick(storage);
+  return own ? { nick: own, auto: false } : { nick: autoNick(playerId(storage)), auto: true };
+}
+
 export function saveNick(storage, nick) {
   const v = validateNick(nick);
   return v.ok && write(storage, NICK_KEY, v.nick);
@@ -97,14 +113,14 @@ export const postJson = (url, body, opts) => request(url, jsonPost(body), opts);
 /** Надсилає результат із черги. Див. statusLine щодо статусів. */
 export async function flush(storage, { url = '', fetchFn, timeoutMs } = {}) {
   if (!url) return { status: 'disabled' };
-  const nick = loadNick(storage);
-  if (!nick) return { status: 'nonick' };
   const pending = pendingResult(storage);
   if (!pending) return { status: 'empty' };
+  // фідбек-14 етап 1б: без свого ніку — автонік (раніше результат без ніку не йшов зовсім)
+  const { nick, auto } = currentNick(storage);
   const r = await request(`${url}/score`, jsonPost({ id: playerId(storage), nick, ...pending }), { fetchFn, timeoutMs });
   if (r?.status === 200 && Number.isInteger(r.body?.rank)) {
     write(storage, PENDING_KEY, null);
-    return { status: 'sent', rank: r.body.rank, best: r.body.best };
+    return { status: 'sent', rank: r.body.rank, best: r.body.best, auto };
   }
   if (r?.status === 400 || r?.status === 422) {
     write(storage, PENDING_KEY, null);
@@ -139,8 +155,7 @@ export function statusLine({ eligible, result }) {
   if (!eligible) return 'Не Норма — у таблицю не йде';
   if (!result) return 'Надсилається…';
   switch (result.status) {
-    case 'nonick': return 'Введи нік — тапни тут';
-    case 'sent': return `Твоє місце: ${result.rank}`;
+    case 'sent': return result.auto ? `Твоє місце: ${result.rank} · ✎ свій нік` : `Твоє місце: ${result.rank}`;
     case 'rejected': return 'Результат не прийнято';
     case 'offline': return 'Офлайн — надішлемо пізніше';
     case 'later': return 'Надішлемо трохи згодом';
