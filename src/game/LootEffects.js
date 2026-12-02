@@ -6,13 +6,14 @@ import { createArmor } from '../systems/Skills.js';
 import { bombTargets, formSkin, friendlyBombDamage, rollSack, sackSkillCard, stepTicker } from '../systems/ShkodkoLoot.js';
 import { hasForm } from '../systems/Forms.js';
 import { cardText } from '../systems/CardText.js';
-import { lootShotDamage } from '../systems/KolyaLoot.js';
+import { larvaDamage } from '../systems/KolyaLoot.js';
 import { ladleDamage, ringVictims } from '../systems/KazanLoot.js';
 import { pickNearest } from '../systems/Targeting.js';
 import Familiar from '../entities/Familiar.js';
 import GiftBomb from '../entities/GiftBomb.js';
 import Projectile from '../entities/Projectile.js';
 import { rand } from '../systems/Rng.js';
+import { stepsWord } from '../systems/Meta.js';
 
 const OKSANA_TINT = 0xffa8d8; // Оксанка — рожевувата, щоб не плутати з ворожими павучками
 const LARVA_SHOT_TINT = 0xb4ff8a; // плювок «Личинки-помічника» — зелений, як постріли слизака, а не рожевий ворожий
@@ -117,7 +118,7 @@ export default class LootEffects {
     }
     if (kind === 'steps') {
       s.gainSteps(K.steps, 'loot');
-      s.floatText(`+${K.steps} Шаги`, '#f2c440');
+      s.floatText(`+${K.steps} ${stepsWord(K.steps)}`, '#f2c440');
     }
   }
 
@@ -145,7 +146,7 @@ export default class LootEffects {
       const L = BALANCE.kolyaLoot.larva;
       const r = stepTicker(this.lootTicks.larva, now, L.everyMs);
       this.lootTicks.larva = r.state;
-      if (r.count && this.lootShot(this.larva, lootShotDamage(L.damage, s.weapon.damage), L.speed)) this.larva.play(animKey('larva', 'spit'));
+      if (r.count && this.lootShot(this.larva, larvaDamage(), L.speed)) this.larva.play(animKey('larva', 'spit'));
     }
   }
 
@@ -161,7 +162,7 @@ export default class LootEffects {
     this.ladle.setPosition(s.player.x + Math.cos(a) * L.orbitPx, s.player.y + Math.sin(a) * L.orbitPx * 0.6);
     const r = stepTicker(this.ladleTick, now, L.everyMs);
     this.ladleTick = r.state;
-    if (r.count) this.lootShot(this.ladle, ladleDamage(s.weapon.damage), L.speed, 'magma');
+    if (r.count) this.lootShot(this.ladle, ladleDamage(), L.speed, 'magma');
   }
 
   /** «Я КАЗАН»: замість втрати життя — щит invulnMs і кільце лави, що б'є ворогів у radiusPx. */

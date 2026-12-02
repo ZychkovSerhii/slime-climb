@@ -63,8 +63,9 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     return this.scene.nowMs ?? 0;
   }
 
+  /** Заряд готовий (фідбек-14: з BALANCE.charge.enabled = false — ніколи, тож ні підйому, ні кільця, ні шкали). */
   get chargeReady() {
-    return this.now() >= this.chargeReadyAt;
+    return BALANCE.charge.enabled && this.now() >= this.chargeReadyAt;
   }
 
   /** Шкала кулдауну під слизаком: видно, лише поки заряд відновлюється. */

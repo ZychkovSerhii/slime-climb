@@ -66,7 +66,9 @@ function character() {
         `Після удару невразливий ${sec(BALANCE.invulnerableMs)} с`,
         `До ${BALANCE.healLateFrom} рівня кожен новий рівень повертає ${BALANCE.healPerLevel} життя, далі — кожен другий`,
         `Стрибок: ${sec(BALANCE.jumpDurationMs)} с, з утриманням ×${num(BALANCE.holdDurationMul)} довше`,
-        `Заряджений стрибок (утримай палець до зеленого кільця): сідає на ${BALANCE.charge.liftPx} px вище й сповзає на місце; раз на ${sec(BALANCE.charge.cooldownMs)} с — шкала під слизаком`,
+        ...(BALANCE.charge.enabled
+          ? [`Заряджений стрибок (утримай палець до зеленого кільця): сідає на ${BALANCE.charge.liftPx} px вище й сповзає на місце; раз на ${sec(BALANCE.charge.cooldownMs)} с — шкала під слизаком`]
+          : []),
       ],
     }),
     ...WALL_ITEMS.map((item) => entry(item())), // сердечко, гаряче джерело — CodexItems.js
@@ -404,8 +406,9 @@ function bosses() {
       desc: 'Павучиха. Падає на павутині туди, де тінь, і плюється грудками павутини. Потім випускає рій павучків.',
       facts: [
         `Приходить на ${Math.floor(B.atSec / 60)}:${String(B.atSec % 60).padStart(2, '0')} гри`,
+        `З 2-го рівня її звуть «${B.nameLater}»`,
         `На ${pct(B.swarmAt)}% HP — рій: поки він живий, павучиха невразлива`,
-        `На ${pct(B.rageMin)}–${pct(B.rageMax)}% HP — лють: атаки в ${num(B.rageSpeedMul)} раза швидші`,
+        `На ${B.rageMin === B.rageMax ? pct(B.rageMin) : `${pct(B.rageMin)}–${pct(B.rageMax)}`}% HP — лють: атаки в ${num(B.rageSpeedMul)} раза швидші`,
         `Нагорода: ${BALANCE.meta.stepsPerKill.boss} Шагів і трофей`,
         cycleFact,
       ],
@@ -534,7 +537,7 @@ function biomes() {
       facts: [
         `Вороги: ${names(['elf', 'penguin', 'snowball'])}, ${W.bat.name}; міні-бос «${BB.name}»`,
         'Пастки: бурульки, льодяники',
-        `Подарунок: випадково досвід (${pct(W.gift.xpShare)}% рівня), ${W.gift.steps} Шаги, щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`,
+        `Подарунок: випадково досвід (${pct(W.gift.xpShare)}% рівня), ${W.gift.stepsMin}–${W.gift.stepsMax} Шагів, щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`,
         'Сніг вимикається в меню',
         `Після Шкодька — ${BIOMES.bamboo}`,
       ],

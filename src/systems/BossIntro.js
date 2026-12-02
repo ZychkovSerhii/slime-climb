@@ -17,9 +17,15 @@ const INFO = {
 
 export const INTRO_BOSSES = Object.keys(INFO);
 
+/** Ім'я боса на колі loop (з 0). Фідбек-14: павучиха на 1-му колі — «Велетенський павучара», з 2-го — «Твоя мамаша». */
+export function bossName(boss, loop = 0) {
+  if (boss === 'spider' && loop >= 1) return BALANCE.boss.nameLater;
+  return INFO[boss].name;
+}
+
 /** Дані для сцени представлення: { name, subtitle, sprite, frame, scale, music }. loop — номер кола з 0. */
 export function bossIntroInfo(boss, loop = 0) {
-  return { ...INFO[boss], subtitle: `Рівень ${loop + 1}` }; // фідбек-10: було «Коло N»
+  return { ...INFO[boss], name: bossName(boss, loop), subtitle: `Рівень ${loop + 1}` }; // фідбек-10: було «Коло N»
 }
 
 /** Фідбек-10: підпис над смугою HP боса; з 2-го кола — «· РІВЕНЬ N» (loop — номер кола з 0). */

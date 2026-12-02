@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { bossIntroInfo, INTRO_BOSSES, introCanSkip, introDone } from '../src/systems/BossIntro.js';
+import { bossIntroInfo, bossName, INTRO_BOSSES, introCanSkip, introDone } from '../src/systems/BossIntro.js';
 import { SPRITES } from '../src/art/sprites/index.js';
 import { TRACKS, trackSteps } from '../src/systems/Music.js';
 
 describe('представлення босів', () => {
   test('усі боси й ведмідь (етап 10), ім\'я з BALANCE, спрайт і мелодія існують', () => {
     expect(INTRO_BOSSES).toEqual(['spider', 'shkodko', 'kolya', 'bear', 'lavaBear', 'kazan', 'zombie', 'plaksiy']);
-    const names = { spider: BALANCE.boss.name, shkodko: BALANCE.shkodko.name, kolya: BALANCE.kolya.name, bear: BALANCE.bearBoss.name, lavaBear: BALANCE.lavaBear.name, kazan: BALANCE.kazan.name, zombie: BALANCE.zombie.name, plaksiy: BALANCE.plaksiy.name };
+    const names = { spider: BALANCE.boss.nameLater, shkodko: BALANCE.shkodko.name, kolya: BALANCE.kolya.name, bear: BALANCE.bearBoss.name, lavaBear: BALANCE.lavaBear.name, kazan: BALANCE.kazan.name, zombie: BALANCE.zombie.name, plaksiy: BALANCE.plaksiy.name };
     const keys = new Set(SPRITES.map((s) => s.key));
     for (const b of INTRO_BOSSES) {
       const i = bossIntroInfo(b, 1);
@@ -16,6 +16,14 @@ describe('представлення босів', () => {
       expect(keys.has(i.sprite), i.sprite).toBe(true);
       expect(TRACKS[i.music], i.music).toBeDefined();
     }
+  });
+
+  test("фідбек-14: павучиха на 1-му колі «Велетенський павучара», з 2-го — «Твоя мамаша»", () => {
+    expect(bossName('spider', 0)).toBe('Велетенський павучара');
+    expect(bossIntroInfo('spider', 0).name).toBe('Велетенський павучара');
+    expect(bossName('spider', 1)).toBe('Твоя мамаша');
+    expect(bossName('spider', 2)).toBe('Твоя мамаша');
+    expect(bossName('kazan', 0)).toBe(bossName('kazan', 2));
   });
 
   test('мелодія своя для кожного, одноразова, ~2 с', () => {

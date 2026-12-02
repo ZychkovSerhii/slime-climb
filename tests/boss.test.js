@@ -90,11 +90,11 @@ describe('phases', () => {
     expect(shouldStartSwarm(10, 40, true)).toBe(false);
   });
 
-  test('rage threshold is random in 35–40%', () => {
-    expect(pickRageAt(() => 0)).toBeCloseTo(0.35, 9);
-    expect(pickRageAt(() => 0.999999)).toBeCloseTo(0.4, 5);
-    expect(isRage(16, 40, 0.4)).toBe(true);
-    expect(isRage(17, 40, 0.4)).toBe(false);
+  test('rage threshold: 42% (фідбек-14; було випадково 35–40%)', () => {
+    expect(pickRageAt(() => 0)).toBeCloseTo(0.42, 9);
+    expect(pickRageAt(() => 0.999999)).toBeCloseTo(0.42, 9);
+    expect(isRage(16, 40, 0.42)).toBe(true);
+    expect(isRage(17, 40, 0.42)).toBe(false);
   });
 
   test('rage: attacks are 30–40% faster', () => {

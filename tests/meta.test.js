@@ -14,6 +14,7 @@ import {
   saveMeta,
   skinSprite,
   stepsForKill,
+  stepsWord,
   unclaimedCount,
 } from '../src/systems/Meta.js';
 
@@ -83,8 +84,9 @@ describe('сховище', () => {
 
 describe('Шаги за вбивства', () => {
   test('павучиха 60, дрібні 1–2, павучки рою — 0', () => {
-    expect(stepsForKill('boss')).toBe(60);
-    for (const t of ['lion', 'bat', 'plant']) expect(stepsForKill(t)).toBeGreaterThanOrEqual(1);
+    expect(stepsForKill('boss')).toBe(20); // фідбек-14: було 60
+    for (const t of ['lion', 'plant']) expect(stepsForKill(t)).toBeGreaterThanOrEqual(1);
+    expect(stepsForKill('bat')).toBe(0); // фідбек-14: кажанів найбільше
     expect(stepsForKill('smallSpider')).toBe(0);
     expect(stepsForKill('невідомий')).toBe(0);
   });
@@ -110,13 +112,13 @@ describe('досягнення', () => {
     }
   });
 
-  test('перше вбивство павучихи відкриває «Вбивство Мамаши» рівно один раз', () => {
+  test('перше вбивство павучихи відкриває «Вбивство Павучари» рівно один раз', () => {
     const r1 = recordKill(emptyMeta(), 'boss');
     expect(r1.unlocked.map((a) => a.id)).toEqual(['boss1']);
     const r2 = recordKill(r1.meta, 'boss');
     expect(r2.unlocked).toEqual([]);
     const shown = achievementList(r2.meta).find((a) => a.id === 'boss1');
-    expect(shown).toMatchObject({ hidden: false, title: 'Вбивство Мамаши', claimed: false });
+    expect(shown).toMatchObject({ hidden: false, title: 'Вбивство Павучари', claimed: false });
   });
 
   test('5 павучих і 50 левів — на п\'ятій і п\'ятдесятій', () => {
@@ -182,7 +184,7 @@ describe('спрайти скінів', async () => {
 
 test('Коля: 120 Шагів, досягнення 200 і 500; уламки Шагів не дають', async () => {
   const { emptyMeta, recordKill, stepsForKill } = await import('../src/systems/Meta.js');
-  expect(stepsForKill('kolya')).toBe(120);
+  expect(stepsForKill('kolya')).toBe(30); // фідбек-14: було 120
   expect(stepsForKill('kolyaPart')).toBe(0);
   let m = emptyMeta();
   const r = recordKill(m, 'kolya');
@@ -194,7 +196,7 @@ test('Коля: 120 Шагів, досягнення 200 і 500; уламки Ш
 
 test('етап 11: Казан — 150 Шагів, досягнення 250 і 600; 50 саламандр і 50 іскор', async () => {
   const { emptyMeta, recordKill, stepsForKill } = await import('../src/systems/Meta.js');
-  expect(stepsForKill('kazan')).toBe(150);
+  expect(stepsForKill('kazan')).toBe(35); // фідбек-14: було 150
   let m = emptyMeta();
   const r = recordKill(m, 'kazan');
   expect(r.unlocked.map((a) => [a.id, a.reward])).toEqual([['kazan1', 250]]);
@@ -220,4 +222,9 @@ describe('постріл за скіном (фідбек-7)', () => {
     expect(shotSprite(emptyMeta())).toBe('projectile');
     expect(shotSprite({ ...emptyMeta(), owned: ['slime', 'murzik'], skin: 'murzik' })).toBe('shotMurzik');
   });
+});
+
+test('фідбек-14: «Шаг / Шаги / Шагів» за числом', () => {
+  expect([1, 2, 4, 5, 10, 11, 12, 14, 21, 22, 25, 101, 111].map(stepsWord)).toEqual(
+    ['Шаг', 'Шаги', 'Шаги', 'Шагів', 'Шагів', 'Шагів', 'Шагів', 'Шагів', 'Шаг', 'Шаги', 'Шагів', 'Шаг', 'Шагів']);
 });

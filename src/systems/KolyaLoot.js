@@ -3,9 +3,9 @@ import { BALANCE } from '../config/balance.js';
 
 export const KOLYA_LOOT_IDS = ['larva', 'iamkolya'];
 
-/** Шкода плювка личинки: база + те, що дали картки «Урон». (Фідбек-8: поділ «Я КОЛЯ» замінено кнопкою клонів.) */
-export function lootShotDamage(base, weaponDamage) {
-  return base + (weaponDamage - BALANCE.projectileDamage);
+/** Шкода плювка личинки: стала (фідбек-14: без росту від «Урону», рішення користувача). */
+export function larvaDamage() {
+  return BALANCE.kolyaLoot.larva.damage;
 }
 
 /**

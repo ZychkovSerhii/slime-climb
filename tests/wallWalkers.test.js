@@ -3,7 +3,7 @@ import { BALANCE } from '../src/config/balance.js';
 import { otherSide, spikesBlock, walkerSide } from '../src/systems/WallWalkers.js';
 import { createSpikeState, planSpikes, reserveFree } from '../src/systems/SpikePlanner.js';
 import { killXp, xpToNext } from '../src/systems/Progression.js';
-import { giftXp, rollGift } from '../src/systems/Biome.js';
+import { giftSteps, giftXp, rollGift } from '../src/systems/Biome.js';
 
 function lcg(seed) {
   let x = seed >>> 0;
@@ -64,6 +64,14 @@ describe('feedback-3: gift bonus', () => {
     for (const k of Object.keys(n)) expect(n[k]).toBeGreaterThan(0);
     expect(n.life).toBeLessThan(n.shield);
     for (let i = 0; i < 2000; i++) expect(rollGift(rng, { livesFull: true })).not.toBe('life');
+  });
+  test('фідбек-14: Шаги з подарунка — випадково 4–10, кожне значення можливе', () => {
+    expect(giftSteps(() => 0)).toBe(4);
+    expect(giftSteps(() => 0.999999)).toBe(10);
+    const rng = lcg(7);
+    const seen = new Set();
+    for (let i = 0; i < 2000; i++) seen.add(giftSteps(rng));
+    expect([...seen].sort((x, y) => x - y)).toEqual([4, 5, 6, 7, 8, 9, 10]);
   });
   test('xp share scales with the level', () => {
     expect(giftXp(xpToNext(1))).toBeGreaterThanOrEqual(1);

@@ -1,6 +1,5 @@
 // Чиста логіка унікальних карток Казана (етап 11, §11.4). Без Phaser. Картки — 'loot:<id>' у progression.relics.
 import { BALANCE } from '../config/balance.js';
-import { lootShotDamage } from './KolyaLoot.js';
 
 const L = BALANCE.kazanLoot;
 
@@ -15,9 +14,9 @@ export function useBoil(state, level) {
   return { usedAtLevel: level };
 }
 
-/** Шкода краплі «Черпачка»: damage + те, що дали картки «Урон». */
-export function ladleDamage(weaponDamage) {
-  return lootShotDamage(L.ladle.damage, weaponDamage);
+/** Шкода краплі «Черпачка»: стала (фідбек-14: без росту від «Урону», рішення користувача). */
+export function ladleDamage() {
+  return L.ladle.damage;
 }
 
 /** Кого б'є кільце лави «Я КАЗАН»: цілі в радіусі radiusPx від гравця. */
