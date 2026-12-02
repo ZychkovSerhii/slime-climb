@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { KOLYA_LOOT_IDS, lootShotDamage, lootStepsBonus } from '../src/systems/KolyaLoot.js';
+import { KOLYA_LOOT_IDS, larvaDamage, lootStepsBonus } from '../src/systems/KolyaLoot.js';
 import { activeForm, formSkin } from '../src/systems/ShkodkoLoot.js';
 import { rollLoot } from '../src/systems/Skills.js';
 
@@ -17,9 +17,9 @@ describe('трофеї Колі', () => {
     expect(formSkin(['iam', 'iamkolya'])).toBe('slimeKolya');
   });
 
-  test('шкода личинки росте з «Уроном»', () => {
-    expect(lootShotDamage(1, BALANCE.projectileDamage)).toBe(1);
-    expect(lootShotDamage(1, BALANCE.projectileDamage + 2)).toBe(3);
+  test("фідбек-14: личинка б'є на 7 раз на 1,5 с, без росту від «Урону»", () => {
+    expect(larvaDamage()).toBe(7);
+    expect(BALANCE.kolyaLoot.larva.everyMs).toBe(1500);
   });
 });
 

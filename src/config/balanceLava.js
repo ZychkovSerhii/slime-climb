@@ -45,7 +45,7 @@ export const KAZAN = {
 export const KAZAN_LOOT = {
   offer: 2,
   // «Черпачок»: кружляє довкола, раз на everyMs хлюпає в найближчого ворога на damage + бонус «Урону»
-  ladle: { everyMs: 1500, damage: 2, speed: 600, orbitPx: 46, orbitMs: 1800 },
+  ladle: { everyMs: 2000, damage: 11, /* фідбек-14: було 1,5 с і 2 + «Урон»; росту від «Урону» немає */ speed: 600, orbitPx: 46, orbitMs: 1800 },
   // «Я КАЗАН»: раз за рівень замість втрати життя — invulnMs невразливості і кільце лави radiusPx на damage
   iam: { invulnMs: 2000, radiusPx: 120, damage: 10 },
 };

@@ -120,7 +120,7 @@ export const LOOT_TEXT = {
   // етап 9 — трофеї Колі
   larva: () => {
     const L = BALANCE.kolyaLoot.larva;
-    return { title: 'Личинка-помічник', desc: `сидить на тобі й плює в ворога\nраз на ${num(L.everyMs / 1000)} с (росте з «Уроном»)` };
+    return { title: 'Личинка-помічник', desc: `сидить на тобі й плює в ворога\nраз на ${num(L.everyMs / 1000)} с на ${L.damage}` };
   },
   iamkolya: () => {
     const C = BALANCE.forms.clones;
@@ -129,7 +129,7 @@ export const LOOT_TEXT = {
   // етап 11 — трофеї Казана
   ladle: () => {
     const L = BALANCE.kazanLoot.ladle;
-    return { title: 'Черпачок', desc: `кружляє довкола й хлюпає лавою\nраз на ${num(L.everyMs / 1000)} с на ${L.damage} (росте з «Уроном»)` };
+    return { title: 'Черпачок', desc: `кружляє довкола й хлюпає лавою\nраз на ${num(L.everyMs / 1000)} с на ${L.damage}` };
   },
   necro: () => {
     const A = BALANCE.zombieLoot.army;

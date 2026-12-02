@@ -24,9 +24,9 @@ describe('трофеї Казана (§11.4)', () => {
     expect(canBoil(s, 3)).toBe(false);
     expect(canBoil(s, 4)).toBe(true);
   });
-  test('черпачок б\'є на 2 + бонус «Урону»', () => {
-    expect(ladleDamage(BALANCE.projectileDamage)).toBe(2);
-    expect(ladleDamage(BALANCE.projectileDamage + 3)).toBe(5);
+  test("фідбек-14: черпачок б'є на 11 раз на 2 с, без росту від «Урону»", () => {
+    expect(ladleDamage()).toBe(11);
+    expect(BALANCE.kazanLoot.ladle.everyMs).toBe(2000);
   });
   test('кільце лави б\'є лише ворогів у радіусі 120 px', () => {
     const p = { x: 100, y: 100 };
