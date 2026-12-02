@@ -13,6 +13,7 @@ import { ZOMBIE_LOOT_IDS } from './ZombieLoot.js'; // фідбек-13
 import { ENEMIES } from './CodexEnemies.js';
 import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
 import { WALL_ITEMS } from './CodexItems.js';
+import { TRAIT_TEXT } from './CodexTraits.js';
 
 export const CATEGORIES = [
   { id: 'character', name: 'Персонаж' },
@@ -202,23 +203,8 @@ function loot() {
   ];
 }
 
-// Властивості посилених ворогів з 2-го кола (етап 10, §10.1)
-const T = BALANCE.traits;
 const BB = BALANCE.bearBoss;
 const Z = BALANCE.kazan;
-const TRAIT_TEXT = {
-  lion: () => 'після промаху — другий ривок',
-  bat: () => `зависає на ${sec(T.bat.hoverMs)} с і пікірує`,
-  plant: () => `віяло з ${T.plant.fan} куль`,
-  elf: () => `${T.elf.candies} льодяники поспіль`,
-  penguin: () => 'летять парою',
-  ninja: () => `${T.ninja.shurikens} сюрикени поспіль`,
-  lantern: () => `вибух ×${num(T.lantern.radiusMul)} ширший`,
-  slugBiter: () => `×${num(T.slugBiter.speedMul)} швидший`,
-  slugSpitter: () => `плює раз на ${sec(T.slugSpitter.spitMs)} с`,
-  salamander: () => `дихає ${T.salamander.breaths} рази поспіль`,
-  spark: () => `розпадається на ${T.spark.splits} дрібні`,
-};
 
 function enemies() {
   const list = Object.entries(ENEMIES).map(([id, info]) => {

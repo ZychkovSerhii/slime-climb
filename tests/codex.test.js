@@ -1,3 +1,4 @@
+import { TRAIT_TEXT } from '../src/systems/CodexTraits.js';
 import { KAZAN_LOOT_IDS } from '../src/systems/KazanLoot.js';
 import { expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
@@ -94,4 +95,9 @@ test('name sort and every sort option works without throwing; input is not mutat
   expect(queryCodex(all).map((e) => e.id)).toEqual(all.map((e) => e.id)); // за замовчуванням — порядок категорій
   const names = queryCodex(all, { sort: 'name' }).map((e) => e.name);
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'uk')));
+});
+
+test('фідбек-14 етап 4: кожен ворог з BALANCE.traits має текст властивості в довіднику', () => {
+  const types = Object.keys(BALANCE.traits).filter((k) => k !== 'tint' && k !== 'outline');
+  for (const t of types) expect(TRAIT_TEXT[t], t).toBeTypeOf('function');
 });

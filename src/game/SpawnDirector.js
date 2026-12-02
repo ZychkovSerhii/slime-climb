@@ -223,7 +223,7 @@ export default class SpawnDirector {
   }
 
   /**
-   * Біом 6: свинорили — групою 1–4 згори на стіні, де гравця немає (з проміжком gapPx); вогняний дух — згори в точці
+   * Біом 6: свинорили — групою 1–4 (посилені 1–5) згори на стіні, де гравця немає (з проміжком gapPx); вогняний дух — згори в точці
    * проходу, не більше maxAlive на екрані.
    */
   spawnHell(type) {
@@ -231,8 +231,14 @@ export default class SpawnDirector {
     if (type === 'pigZombie') {
       const side = otherSide(scene.player.side);
       const h = scene.textures.getFrame('pigZombie').height;
-      const n = pigGroupSize(rand);
-      for (let i = 0; i < n; i++) scene.spawnEnemy(new PigZombie(scene, side, -h / 2 - i * BALANCE.enemies.pigZombie.gapPx));
+      const n = pigGroupSize(rand, scene.loop >= BALANCE.scaling.enhancedFromLoop);
+      const pack = []; // спільна лють посиленої групи (PigZombie.enrage)
+      for (let i = 0; i < n; i++) {
+        const pig = new PigZombie(scene, side, -h / 2 - i * BALANCE.enemies.pigZombie.gapPx);
+        pig.pack = pack;
+        pack.push(pig);
+        scene.spawnEnemy(pig);
+      }
       return;
     }
     const alive = scene.enemies.getChildren().filter((e) => e.active && e.spirit).length;

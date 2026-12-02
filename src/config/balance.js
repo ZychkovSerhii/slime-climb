@@ -348,6 +348,12 @@ export const BALANCE = deepFreeze({
     slugSpitter: { spitMs: 1600 },
     salamander: { breaths: 2, gapMs: 500 }, // етап 11: струмінь двічі
     spark: { splits: 3 },
+    // фідбек-14 етап 4 [Claude]: трава й пекло теж посилюються з 2-го кола
+    archer: { arrows: 2, gapMs: 400 }, // друга стріла — з нового місця в нове місце гравця
+    rider: { arrows: 2, gapMs: 400 }, // лучник верхи — так само
+    hairySpider: { returns: 2, windupMs: 300 }, // повертається двічі (було раз), блимає коротше (було 400)
+    pigZombie: { groupMax: 5, sharedRage: true }, // група до 5 (було 4); лють одного — лють усієї групи
+    fireSpirit: { fan: 3, spreadDeg: 12 }, // замість черги — віяло з 3 куль разом
   },
 
   // Ходоки по стінах (фідбек-3): ведмідь і пінгвіни. Інваріант «безпечна стіна»: поки ходок на стіні A,

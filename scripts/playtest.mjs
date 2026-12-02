@@ -35,6 +35,7 @@ const ZOMBIE = process.argv.includes('--zombie');
 const HELL = process.argv.includes('--hell');
 const PLAKSIY = process.argv.includes('--plaksiy');
 const PORTAL = process.argv.includes('--portal');
+const LOOP = process.argv.includes('--loop'); // 2-ге коло (?loop=1): посилені вороги з контуром
 const MORTAL = process.argv.includes('--mortal'); // справжня смерть: забіг закінчується
 const sv = (name, def) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : def; };
 const SKILL = sv('--skill', 'pro'); // pro | mid | noob (scripts/bot/policy.js)
@@ -55,7 +56,7 @@ for (let r = 0; r < RUNS; r++) {
   const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const q = [SEED !== null && `seed=${SEED}`, WEAPON && `weapon=${WEAPON}`, CARDS && `cards=${CARDS}`, WINTER && 'winter=1', SHKODKO && 'shkodko=1', BAMBOO && 'bamboo=1', KOLYA && 'kolya=1', BEAR && 'bear=1', LAVA && 'lava=1', KAZAN && 'kazan=1', GRASS && 'grass=1', ZOMBIE && 'zombie=1', HELL && 'hell=1', PORTAL && 'portal=1', PLAKSIY && 'plaksiy=1'].filter(Boolean).join('&');
+  const q = [SEED !== null && `seed=${SEED}`, WEAPON && `weapon=${WEAPON}`, CARDS && `cards=${CARDS}`, WINTER && 'winter=1', SHKODKO && 'shkodko=1', BAMBOO && 'bamboo=1', KOLYA && 'kolya=1', BEAR && 'bear=1', LAVA && 'lava=1', KAZAN && 'kazan=1', GRASS && 'grass=1', ZOMBIE && 'zombie=1', HELL && 'hell=1', PORTAL && 'portal=1', PLAKSIY && 'plaksiy=1', LOOP && 'loop=1'].filter(Boolean).join('&');
   await page.goto(q ? `${url}?${q}` : url);
   await page.waitForTimeout(800);
   await page.mouse.click(180, 320); // меню → гра

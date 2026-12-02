@@ -3,7 +3,7 @@ import { BALANCE } from '../config/balance.js';
 import { archerMayFire, riderSpiderDead } from '../systems/Grass.js';
 import { sfx } from '../systems/Audio.js';
 import HairySpider from './HairySpider.js';
-import Archer, { shootArrow } from './Archer.js';
+import Archer, { shootVolley } from './Archer.js';
 
 const A = BALANCE.enemies.archer;
 
@@ -33,7 +33,7 @@ export default class Rider extends HairySpider {
         return;
       }
       this.nextShotAt = now + A.fireMs / Math.max(this.speedMul(now), 0.25);
-      shootArrow(scene, this.x, this.y, this);
+      shootVolley(scene, this);
     }
   }
 

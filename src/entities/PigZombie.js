@@ -41,6 +41,10 @@ export default class PigZombie extends Enemy {
   takeHit(damage, fx, nowMs) {
     super.takeHit(damage, fx, nowMs);
     if (this.active && this.hp > 0 && !this.raging) this.enrage();
+    // посилені (коло 1+, фідбек-14 етап 4): поранив чи вбив одного — лютує вся група
+    if (this.trait?.sharedRage) {
+      for (const pig of this.pack ?? []) if (pig !== this && pig.active && !pig.raging) pig.enrage();
+    }
   }
 
   enrage() {

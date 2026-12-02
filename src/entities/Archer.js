@@ -19,6 +19,20 @@ export function shootArrow(scene, x, y, owner = null) {
 }
 
 /**
+ * Постріл стрільця: стріла, а посилений (коло 1+, фідбек-14 етап 4) — ще trait.arrows − 1 стріл з кроком gapMs,
+ * кожна з нового місця стрільця в нове місце гравця (стоїть — влучить, рухається — ні). Спільна для лучника й вершника.
+ */
+export function shootVolley(scene, owner) {
+  shootArrow(scene, owner.x, owner.y, owner);
+  const t = owner.trait;
+  for (let i = 1; i < (t?.arrows ?? 1); i++) {
+    scene.time.delayedCall(t.gapMs * i, () => {
+      if (owner.active) shootArrow(scene, owner.x, owner.y, owner);
+    });
+  }
+}
+
+/**
  * Лучник у каптурі (біом 5): чіпляється за стіну side (де гравця немає) і ходить по ній угору-вниз у верхній частині
  * екрана (scrollsWithWorld = false). Стріла раз на fireMs, перед нею windupMs блимає жовтим; стріляє, лише коли вище
  * за гравця на minAbovePx (як квітка). За lifeMs іде вгору за екран. y — з якої висоти почати (вершник, що втратив павука).
@@ -83,7 +97,7 @@ export default class Archer extends Enemy {
     }
     this.cancelWindup();
     this.nextFireAt = now + CFG.fireMs / mul;
-    shootArrow(scene, this.x, this.y, this);
+    shootVolley(scene, this);
   }
 
   cancelWindup() {
