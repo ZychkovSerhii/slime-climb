@@ -74,7 +74,7 @@ export default class Salamander extends Enemy {
       return;
     }
     if (this.state === 'breath') {
-      if (!scene.dead && columnDanger(scene.player, this.side, this.beamTop)) scene.hurtPlayer();
+      if (!scene.dead && columnDanger(scene.player, this.side, this.beamTop)) scene.hurtPlayer(1, this);
       if (now >= this.nextAt) {
         this.breathsLeft -= 1;
         this.beam?.setVisible(false);

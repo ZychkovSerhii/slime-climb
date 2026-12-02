@@ -3,7 +3,7 @@ import { BALANCE } from '../config/balance.js';
 import { scrollSpeed } from '../systems/Difficulty.js';
 import { biomeIndex, firstSegment } from '../systems/Cycle.js';
 import { createStatus, isPoisoned, isRoared, playerSpeedMul, poison, roar } from '../systems/Status.js';
-import { giftXp, rollGift, xpToLevelUp } from '../systems/Biome.js';
+import { xpToLevelUp } from '../systems/Biome.js';
 import { loadSettings } from '../systems/Settings.js';
 import { addXp, applyCard, cardUpgrade, createProgression, killXp, rollLevelUp, weaponCard, xpToNext } from '../systems/Progression.js';
 import { weaponJumpMul } from '../systems/Weapons.js';
@@ -33,6 +33,8 @@ import { hasForm } from '../systems/Forms.js';
 import { loadTuning, setTuning, tuning } from '../systems/Tuning.js';
 import { canBoil, useBoil } from '../systems/KazanLoot.js';
 import { parseSeed, rand, seedRun } from '../systems/Rng.js';
+import { hitName, hitSource } from '../game/hitSource.js';
+import { pickUpGift } from '../game/Gifts.js';
 
 const POISON_TINT = 0xb0d040; // слизак і так зелений — під отрутою він темніший, болотний
 const ROAR_TINT = 0x9fb4c8; // приголомшений ричанням — сірувато-блакитний
@@ -127,19 +129,19 @@ export default class GameScene extends Phaser.Scene {
     for (const id of debugCards ? debugCards.split(',') : []) this.applyPicked(id);
 
     this.hell = new HellDirector(this); // біом 6: портал, вихід з пекла, підпал
-    this.physics.add.overlap(this.player, this.hazards, (p, h) => this.hurtPlayer() && h.burns && this.hell.burn()); // лава пекла підпалює
+    this.physics.add.overlap(this.player, this.hazards, (p, h) => this.hurtPlayer(1, h) && h.burns && this.hell.burn()); // лава пекла підпалює
     this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
       if (this.paused || !enemy.active) return;
       enemy.onTouch?.(); // аура ведмедя сповільнює (етап 10)
       if (enemy.harmless) return; // Санта не б'є
       // отрута — лише коли удар справді пройшов (не під час невразливості)
-      if (this.hurtPlayer() && enemy.poisons) this.poisonPlayer();
+      if (this.hurtPlayer(1, enemy) && enemy.poisons) this.poisonPlayer();
     });
     this.physics.add.overlap(this.player, this.pickups, (player, gift) => this.collectGift(gift));
     this.physics.add.overlap(this.player, this.enemyProjectiles, (player, bullet) => {
       if (this.paused || !bullet.active) return;
       bullet.destroy();
-      if (this.hurtPlayer() && bullet.burns) this.hell.burn(); // вогняна куля пекла підпалює (вигляд)
+      if (this.hurtPlayer(1, bullet) && bullet.burns) this.hell.burn(); // вогняна куля пекла підпалює (вигляд)
     });
 
     this.combat.bindHits();
@@ -150,11 +152,11 @@ export default class GameScene extends Phaser.Scene {
       if (type === 'spark') this.spawner.splitSpark(x, y);
       sfx('kill');
       this.killScore += killPoints(type);
-      this.onMetaKill(type);
+      this.onMetaKill(type, BOSS_OF_KILL[type] ? 'boss' : 'kill');
       // Санта дає рівень: рівно стільки досвіду, скільки бракує до наступного
       const xp = type === 'santa' ? xpToLevelUp(this.progression.xp, xpToNext(this.progression.level)) : killXp(type, { biome: this.biomeIdx });
       if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type, obj, xp); // фідбек-14 Б2: досвід і трофей — після анімації смерті
-      else this.gainXp(xp);
+      else this.gainXp(xp, false, type === 'santa' ? 'santa' : 'kill');
     };
     const onPicked = (id) => this.onCardPicked(id);
     const onRage = () => this.bosses.onRage();
@@ -210,10 +212,12 @@ export default class GameScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, onResize));
   }
 
-  /** Досвід (вбивства, подарунки): нові рівні лікують і відкривають вікно карток. */
-  gainXp(amount, bossKill = false) {
+  /** Досвід (вбивства, подарунки): нові рівні лікують і відкривають вікно карток. from — звідки, для статистики. */
+  gainXp(amount, bossKill = false, from = 'kill') {
     const before = this.progression.level;
-    const r = addXp(this.progression, Math.max(1, Math.round(amount * tuning().xp))); // множник режиму налаштувань
+    const gained = Math.max(1, Math.round(amount * tuning().xp)); // множник режиму налаштувань
+    const r = addXp(this.progression, gained);
+    this.events.emit('run:xp', gained, from);
     this.progression = r.progression;
     this.levelUpQueue += r.levelsGained;
     healForNewLevels(this, { fromLevel: before, levelsGained: r.levelsGained, bossKill }); // game/LevelHealing.js
@@ -325,16 +329,17 @@ export default class GameScene extends Phaser.Scene {
     return heightPoints(this.distancePx) + this.killScore;
   }
 
-  /** Удар по гравцю (amount — скільки життів, вибух Пшикача — 3). Повертає true, якщо життя справді знято. */
-  hurtPlayer(amount = 1) {
+  /** Удар по гравцю: amount — скільки життів (Пшикач — 3), src — хто вдарив (hitName). true — життя справді знято. */
+  hurtPlayer(amount = 1, src = null) {
     // фізика може зробити ще кілька кроків у кадрі, де гру поставили на паузу (вікно рівня)
     if (this.dead || this.paused) return false;
+    this.lastHurtSrc = hitName(src) ?? hitSource(this); // статистика й бот: джерело останнього удару
     if (isInvisible(this.invis, this.nowMs)) return false;
     // «Кожух з павучихи»: першим знімається чорне життя-броня (з тією ж невразливістю)
     if (this.armor?.on && this.nowMs >= this.health.invulnerableUntil) {
       this.armor = breakArmor(this.armor, this.nowMs);
       this.health = { ...this.health, invulnerableUntil: this.nowMs + BALANCE.invulnerableMs };
-      this.events.emit('player:hurt', 1); // як у бота: броня — теж удар
+      this.events.emit('player:hurt', 1, this.lastHurtSrc); // як у бота: броня — теж удар
       sfx('hurt');
       this.blink();
       return true;
@@ -348,7 +353,7 @@ export default class GameScene extends Phaser.Scene {
     const r = applyDamage(this.health, this.nowMs, amount);
     this.health = r.health;
     if (!r.tookDamage) return false;
-    this.events.emit('player:hurt', amount); // статистика забігу: і удар, що вбив
+    this.events.emit('player:hurt', amount, this.lastHurtSrc); // статистика забігу: і удар, що вбив
     if (r.died) {
       endRun(this);
       return true;
@@ -433,47 +438,9 @@ export default class GameScene extends Phaser.Scene {
     this.bosses.spawnBearBats(biome);
   }
 
+  /** Дотик до подарунка, сердечка, джерела чи м'яса (game/Gifts.js); бот і zombietest кличуть через сцену. */
   collectGift(gift) {
-    if (this.paused || this.dead || !gift.active) return;
-    if (gift.kind === 'spring') return this.spawner.useSpring(gift); // фідбек-9: не зникає від дотику
-    if (gift.kind === 'flesh') return this.spawner.useFlesh(gift); // біом 5: з повними життями лежить
-    gift.destroy();
-    if (gift.kind === 'heart') {
-      sfx('levelUp');
-      this.health = heal(this.health, 1, this.maxLives);
-      this.floatText('+1 життя', '#ff7a8a');
-      return;
-    }
-    sfx('gift');
-    gift.onCollect?.(); // подарунковий дощ Шкодька рахує зібрані
-    // подарунковий дощ Шкодька дає фіксований досвід; звичайний зимовий подарунок — випадковий бонус (фідбек-3)
-    if (gift.xp !== undefined) {
-      this.gainXp(gift.xp, true); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
-      return;
-    }
-    this.giftBonus(rollGift(rand, { livesFull: this.health.lives >= this.maxLives }));
-  }
-
-  /** Бонус подарунка з написом над слизаком. */
-  giftBonus(kind) {
-    const G = BALANCE.winter.gift;
-    if (kind === 'steps') {
-      this.meta = { ...this.meta, steps: this.meta.steps + G.steps };
-      this.runSteps += G.steps;
-      saveMeta(this.storage, this.meta);
-      this.floatText(`+${G.steps} Шаги`, '#f2c440');
-    } else if (kind === 'shield') {
-      this.health = { ...this.health, invulnerableUntil: Math.max(this.health.invulnerableUntil, this.nowMs + G.shieldMs) };
-      this.showShield(G.shieldMs);
-      this.floatText('Щит!', '#9fe0ff');
-    } else if (kind === 'life') {
-      this.health = heal(this.health, 1, this.maxLives);
-      this.floatText('+1 життя', '#ff7a8a');
-    } else {
-      const xp = giftXp(xpToNext(this.progression.level));
-      this.floatText(`+${xp} досвіду`, '#b4e06a');
-      this.gainXp(xp); // після напису: новий рівень ставить гру на паузу
-    }
+    pickUpGift(this, gift);
   }
 
   /** Бульбашка щита навколо слизака на ms (сам захист — невразливість у health). */
@@ -514,12 +481,21 @@ export default class GameScene extends Phaser.Scene {
     this.biomes.enter(biome, instant);
   }
 
-  /** Вбивство для мета-прогресу: Шаги, лічильник, досягнення (тост у HUD). */
-  onMetaKill(type) {
+  /** Шаги за забіг: у гаманець (meta) і в лічильник забігу; from (gift, boss, loot…) — для статистики. */
+  gainSteps(n, from) {
+    this.meta = { ...this.meta, steps: this.meta.steps + n };
+    this.runSteps += n;
+    saveMeta(this.storage, this.meta);
+    this.events.emit('run:steps', n, from);
+  }
+
+  /** Вбивство для мета-прогресу: Шаги, лічильник, досягнення (тост у HUD). from — kill | boss (статистика). */
+  onMetaKill(type, from = 'kill') {
     const r = recordKill(this.meta, type);
     this.meta = r.meta;
     this.runSteps += r.steps;
     saveMeta(this.storage, this.meta);
+    this.events.emit('run:steps', r.steps, from);
     for (const a of r.unlocked) this.events.emit('hud:toast', a.title);
   }
 

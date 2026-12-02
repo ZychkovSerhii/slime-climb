@@ -3,7 +3,8 @@
 // (navigator.webdriver). Жоден обробник не кидає: збій запису не має ламати гру.
 import * as Phaser from 'phaser';
 import {
-  finishRecord, newRecord, recordBoss, recordCharge, recordFps, recordHit, recordJump, recordPause, recordPick,
+  finishRecord, loopKey, newRecord, recordBiomeTime, recordBoss, recordCharge, recordFps, recordGain, recordHit, recordJump,
+  recordLives, recordPause, recordPick, recordSkill,
 } from '../systems/RunRecord.js';
 import { nextRunNo, statsEnabled } from '../systems/RunStats.js';
 import { deviceInfo } from '../systems/DeviceInfo.js';
@@ -33,15 +34,20 @@ export default class RunRecorder {
     });
     this.fpsAt = -Infinity;
     this.wasPaused = false;
+    this.lastT = scene.elapsedSec ?? 0; // для часу в біомі
+    this.lastLives = scene.health?.lives ?? null;
     const safe = (f) => (...a) => {
       try {
         f(...a);
       } catch { /* статистика не важливіша за гру */ }
     };
     const on = {
-      'player:hurt': safe(() => { this.rec = recordHit(this.rec, scene.elapsedSec, hitSource(scene)); }),
+      'player:hurt': safe((n, src) => { this.rec = recordHit(this.rec, scene.elapsedSec, src ?? hitSource(scene), this.biomeKey()); }),
       'levelup:picked': safe((id) => { this.rec = recordPick(this.rec, id); }),
-      'enemy:killed': safe((e) => { this.rec = recordBoss(this.rec, e?.type, 'killed', scene.elapsedSec); }),
+      'enemy:killed': safe((e) => { this.rec = recordBoss(this.rec, e?.type, 'killed', scene.elapsedSec, scene.loop ?? 0); }),
+      'run:steps': safe((n, from) => { this.rec = recordGain(this.rec, 'stepsFrom', from, n); }),
+      'run:xp': safe((n, from) => { this.rec = recordGain(this.rec, 'xpFrom', from, n); }),
+      'skill:used': safe((id) => { this.rec = recordSkill(this.rec, id === 'invis' ? null : id); }),
       postupdate: safe(() => this.step()),
     };
     const onPlayer = {
@@ -57,14 +63,25 @@ export default class RunRecorder {
     });
   }
 
+  /** Біом поточного кола: 'cave' на 1-му, 'cave@2' на 2-му (RunRecord.loopKey). */
+  biomeKey() {
+    return this.scene.biome ? loopKey(this.scene.biome, this.scene.loop ?? 0) : null;
+  }
+
   step() {
     const s = this.scene;
+    const lives = s.health?.lives ?? null;
+    if (lives !== this.lastLives && lives !== null) this.rec = recordLives(this.rec, lives);
+    this.lastLives = lives;
+    const dt = (s.elapsedSec ?? 0) - this.lastT;
+    this.lastT = s.elapsedSec ?? 0;
     // пауза — лише оверлей «Продовжити» (кнопка паузи, згорнута гра), а не вікно рівня/трофеїв: їх видно в cards
     const paused = Boolean(s.pause?.overlayOpen) && !s.dead;
     if (paused && !this.wasPaused) this.rec = recordPause(this.rec);
     this.wasPaused = paused;
     if (s.paused || s.dead) return;
-    if (s.bossActive && s.seg?.boss) this.rec = recordBoss(this.rec, s.seg.boss, 'reached', s.elapsedSec);
+    this.rec = recordBiomeTime(this.rec, this.biomeKey(), dt);
+    if (s.bossActive && s.seg?.boss) this.rec = recordBoss(this.rec, s.seg.boss, 'reached', s.elapsedSec, s.loop ?? 0);
     if (s.elapsedSec - this.fpsAt >= 1) {
       this.fpsAt = s.elapsedSec;
       this.rec = recordFps(this.rec, s.game.loop.actualFps);

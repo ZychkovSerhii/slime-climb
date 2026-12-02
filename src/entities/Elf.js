@@ -82,6 +82,7 @@ export default class Elf extends Enemy {
   throwCandy() {
     const scene = this.scene;
     const candy = new Candy(scene, this.x, this.y).setScale(CFG.candyScale); // етап 10: ×2, хітбокс теж
+    candy.type = 'elfCandy'; // у Шкодька — 'candy'
     scene.enemyProjectiles.add(candy);
     candy.launch(scene.player.x, scene.player.y, CFG.candySpeed);
     sfx('throw');

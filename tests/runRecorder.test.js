@@ -47,7 +47,7 @@ describe('RunRecorder', () => {
     const row = rec.finish();
     expect(row).toMatchObject({
       rid: '1234', variant: 'Норма', skill: 'human', t: 100, distancePx: 5000, killer: 'spike', hits: { spike: 1 },
-      cards: ['damage'], bosses: { spider: { reachedT: 60, killedT: 90 } }, maxLevel: 4, slots: ['start', 'shotgun'], fps: 40, steps: 3,
+      cards: { damage: 1 }, bosses: { spider: { reachedT: 60, killedT: 90 } }, maxLevel: 4, slots: ['start', 'shotgun'], fps: 40, steps: 3,
     });
   });
   test.each([
@@ -84,5 +84,30 @@ describe('RunRecorder', () => {
     expect(s.events.count('player:hurt')).toBe(0);
     expect(s.events.count('postupdate')).toBe(0);
     expect(player.count('jumped')).toBe(0);
+  });
+  test('v3: справжнє джерело удару, біом і коло, Шаги/досвід, форми, 1 життя', () => {
+    const s = fakeScene();
+    s.health = { lives: 3 };
+    const rec = new RunRecorder(s, ENV);
+    s.elapsedSec = 10; s.events.emit('postupdate'); // 10 с у печері 1-го кола
+    s.events.emit('player:hurt', 1, 'arrow'); // джерело з hurtPlayer, а не найближчий шип
+    s.loop = 1; s.biome = 'grass';
+    s.elapsedSec = 14; s.events.emit('postupdate');
+    s.health = { lives: 1 }; s.events.emit('postupdate');
+    s.events.emit('skill:used', 'swarm');
+    s.events.emit('skill:used', 'invis');
+    s.events.emit('run:steps', 5, 'kill');
+    s.events.emit('run:xp', 40, 'boss');
+    s.paused = true; s.elapsedSec = 100; s.events.emit('postupdate'); // вікно рівня: час не йде в біом
+    s.paused = false; s.elapsedSec = 101; s.events.emit('postupdate');
+    s.bossActive = true; s.seg = { boss: 'zombie' }; s.events.emit('postupdate');
+    s.events.emit('enemy:killed', { type: 'zombie' });
+    s.health = { lives: 0 }; s.dead = true; s.events.emit('postupdate');
+    const row = rec.finish();
+    expect(row).toMatchObject({
+      killer: 'arrow', hits: { arrow: 1 }, biomes: { cave: { t: 10, hits: { arrow: 1 } }, 'grass@2': { t: 5 } },
+      stepsFrom: { kill: 5 }, xpFrom: { boss: 40 }, forms: { swarm: 1 }, invis: 1,
+      oneHp: { n: 1, healed: 0, died: 1, form: 1, invis: 1 }, bosses: { 'zombie@2': { reachedT: 101, killedT: 101 } },
+    });
   });
 });

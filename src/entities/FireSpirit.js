@@ -98,6 +98,7 @@ export default class FireSpirit extends Enemy {
     const scene = this.scene;
     const ball = new Projectile(scene, this.x, this.y + this.displayHeight * 0.15, 'hellBall');
     ball.burns = true;
+    ball.type = 'spiritBall';
     ball.setScale(CFG.ballScale);
     scene.enemyProjectiles.add(ball);
     ball.launch(scene.player.x, scene.player.y, CFG.ballSpeed);

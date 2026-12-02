@@ -220,7 +220,7 @@ export default class ZombieBoss extends Enemy {
       sfx('slam');
       scene.cameras.main.shake(140, 0.004);
     }
-    if (s.slammed && now < s.hitAt + Z.strike.hitMs && !scene.dead && strikeHits(s.zone, p.x, p.y)) scene.hurtPlayer();
+    if (s.slammed && now < s.hitAt + Z.strike.hitMs && !scene.dead && strikeHits(s.zone, p.x, p.y)) scene.hurtPlayer(1, 'zombieStrike');
     if (now >= s.hitAt + Z.strike.hitMs) {
       this.strike = null;
       this.setFrame(frameOf('zombie', 'walk1'));

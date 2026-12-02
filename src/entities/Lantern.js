@@ -54,7 +54,7 @@ export default class Lantern extends Enemy {
     sfx('boom');
     const ring = scene.add.rectangle(this.x, this.y, this.radius * 2, this.radius * 2, BLAST_COLOR, 0.45).setDepth(this.depth + 1);
     scene.tweens.add({ targets: ring, alpha: 0, scale: 1.15, duration: 280, onComplete: () => ring.destroy() });
-    if (!scene.dead && squareBlastHits(this, scene.player, this.radius)) scene.hurtPlayer();
+    if (!scene.dead && squareBlastHits(this, scene.player, this.radius)) scene.hurtPlayer(1, this);
     this.destroy();
   }
 }

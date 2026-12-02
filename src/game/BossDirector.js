@@ -2,7 +2,7 @@ import { BALANCE } from '../config/balance.js';
 import { bannerVisible } from '../systems/BossPlanner.js';
 import { nextSegment, runStage } from '../systems/Cycle.js';
 import { rollLoot } from '../systems/Skills.js';
-import { saveMeta, stepsForKill } from '../systems/Meta.js';
+import { stepsForKill } from '../systems/Meta.js';
 import { playMusic, sfx } from '../systems/Audio.js';
 import { SHKODKO_LOOT_IDS } from '../systems/ShkodkoLoot.js';
 import { KOLYA_LOOT_IDS, lootStepsBonus } from '../systems/KolyaLoot.js';
@@ -155,7 +155,7 @@ export default class BossDirector {
       if (scene.dead) return;
       scene.events.emit('hud:boss', null);
       this.offerLoot(type, boss);
-      scene.gainXp(xp, true);
+      scene.gainXp(xp, true, 'boss');
     });
   }
 
@@ -171,9 +171,7 @@ export default class BossDirector {
       scene.lootTitle = `Трофей: ${boss.name}`;
       const bonus = lootStepsBonus(stepsForKill(type), loot);
       if (bonus) {
-        scene.meta = { ...scene.meta, steps: scene.meta.steps + bonus };
-        scene.runSteps += bonus;
-        saveMeta(scene.storage, scene.meta);
+        scene.gainSteps(bonus, 'boss');
         scene.floatText(`+${bonus} Шагів: трофеї вже твої`, '#f2c440');
       }
     }

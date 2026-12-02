@@ -1,13 +1,21 @@
 // Запис одного забігу гравця у форматі бота балансу (scripts/bot/summarize.js), щоб порівнювати бота з людьми 1:1.
 // Чисті функції без Phaser: кожна повертає новий запис. Особистого нічого: ні ніка, ні ID; dev — лише модель/ОС/екран
 // (systems/DeviceInfo.js), runNo — котрий це забіг на пристрої (крива навчання).
+// v3 (фідбек-14 етап 1): картки — лічильники, боси кожного кола, час і удари по біомах, звідки Шаги й досвід,
+// форми й невидимість, моменти «1 життя».
 const BOSS_OF = { boss: 'spider' }; // тип ворога → id боса, як у боті
 const r1 = (x) => Math.round(x * 10) / 10;
+const inc = (obj, k, n = 1) => ({ ...obj, [k]: (obj[k] ?? 0) + n });
+export const RECORD_V = 3;
+
+/** Ключ кола: 1-ше коло — голий id (як у боті й старих записах), далі id@2, id@3… loop — номер кола з 0. */
+export const loopKey = (id, loop = 0) => (loop > 0 ? `${id}@${loop + 1}` : id);
 
 export function newRecord({ startedAtMs, variant, build, dev = null, runNo = null }) {
   return {
-    startedAtMs, variant, build, dev, runNo, hits: {}, lastSrc: null, cards: [], bosses: {}, fpsSum: 0, fpsN: 0,
-    jumps: 0, charged: 0, pauses: 0,
+    startedAtMs, variant, build, dev, runNo, hits: {}, lastSrc: null, cards: {}, bosses: {}, fpsSum: 0, fpsN: 0,
+    jumps: 0, charged: 0, pauses: 0, biomes: {}, stepsFrom: {}, xpFrom: {}, forms: {}, invis: 0,
+    oneHp: { n: 0, healed: 0, died: 0, form: 0, invis: 0 }, at1: false,
   };
 }
 
@@ -24,17 +32,47 @@ export function recordPause(rec) {
   return { ...rec, pauses: rec.pauses + 1 };
 }
 
-export function recordHit(rec, t, src) {
-  return { ...rec, hits: { ...rec.hits, [src]: (rec.hits[src] ?? 0) + 1 }, lastSrc: src, lastHitT: r1(t) };
+/** Удар: загальний лічильник джерел і, якщо відомий біом (ключ loopKey), — лічильник цього біому. */
+export function recordHit(rec, t, src, biomeKey = null) {
+  const out = { ...rec, hits: inc(rec.hits, src), lastSrc: src, lastHitT: r1(t) };
+  if (!biomeKey) return out;
+  const b = rec.biomes[biomeKey] ?? { t: 0, hits: {} };
+  return { ...out, biomes: { ...rec.biomes, [biomeKey]: { ...b, hits: inc(b.hits, src) } } };
+}
+
+/** Час гри в біомі (без пауз): накопичується щокадру, в запис іде з точністю 0,1 с. */
+export function recordBiomeTime(rec, biomeKey, dt) {
+  if (!biomeKey || !(dt > 0)) return rec;
+  const b = rec.biomes[biomeKey] ?? { t: 0, hits: {} };
+  return { ...rec, biomes: { ...rec.biomes, [biomeKey]: { ...b, t: b.t + dt } } };
 }
 
 export function recordPick(rec, id) {
-  return { ...rec, cards: [...rec.cards, id] };
+  return { ...rec, cards: inc(rec.cards, id) };
 }
 
-/** what: 'reached' | 'killed'; перше значення лишається. «Вбив» без «дійшов» не пишемо — як у боті. */
-export function recordBoss(rec, type, what, t) {
-  const id = BOSS_OF[type] ?? type;
+/** Звідки Шаги (field 'stepsFrom') чи досвід ('xpFrom'): kill, boss, gift, rain, loot, santa. */
+export function recordGain(rec, field, from, n) {
+  if (!Number.isFinite(n) || n <= 0) return rec;
+  return { ...rec, [field]: inc(rec[field], from || '?', n) };
+}
+
+/** Трансформація (id форми) або невидимість (id null); на 1 житті — ще й у oneHp. */
+export function recordSkill(rec, formId = null) {
+  const out = formId ? { ...rec, forms: inc(rec.forms, formId) } : { ...rec, invis: rec.invis + 1 };
+  return rec.at1 ? { ...out, oneHp: inc(rec.oneHp, formId ? 'form' : 'invis') } : out;
+}
+
+/** Життя змінились: падіння до 1 відкриває «момент 1 життя», лікування вище 1 його закриває (healed). */
+export function recordLives(rec, lives) {
+  if (lives === 1 && !rec.at1) return { ...rec, at1: true, oneHp: inc(rec.oneHp, 'n') };
+  if (lives > 1 && rec.at1) return { ...rec, at1: false, oneHp: inc(rec.oneHp, 'healed') };
+  return rec;
+}
+
+/** what: 'reached' | 'killed'; перше значення лишається. «Вбив» без «дійшов» не пишемо — як у боті. loop — з 0. */
+export function recordBoss(rec, type, what, t, loop = 0) {
+  const id = loopKey(BOSS_OF[type] ?? type, loop);
   const cur = rec.bosses[id];
   if (what === 'reached') {
     if (cur?.reachedT != null) return rec;
@@ -49,13 +87,17 @@ export function recordFps(rec, fps) {
   return { ...rec, fpsSum: rec.fpsSum + fps, fpsN: rec.fpsN + 1 };
 }
 
+const roundBiomes = (biomes) => Object.fromEntries(Object.entries(biomes).map(([k, b]) => [k, { t: r1(b.t), hits: b.hits }]));
+
 /** outcome: 'dead' (смерть) | 'quit' (вийшов у меню з паузи — у кинутого забігу вбивці немає). */
 export function finishRecord(rec, { t, steps, distancePx, biome, stage, loop, maxLevel, slots }, outcome = 'dead') {
+  const oneHp = rec.at1 && outcome === 'dead' ? inc(rec.oneHp, 'died') : rec.oneHp;
   return {
-    rid: String(rec.startedAtMs), build: rec.build, variant: rec.variant, skill: 'human', picks: 'human', outcome,
+    v: RECORD_V, rid: String(rec.startedAtMs), build: rec.build, variant: rec.variant, skill: 'human', picks: 'human', outcome,
     t: r1(t), steps, distancePx: Math.round(distancePx), biome, stage, loop,
     killer: outcome === 'dead' ? rec.lastSrc ?? '?' : null, maxLevel, cards: rec.cards, bosses: rec.bosses, hits: rec.hits, slots,
     fps: rec.fpsN ? Math.round(rec.fpsSum / rec.fpsN) : null,
     jumps: rec.jumps ?? 0, charged: rec.charged ?? 0, pauses: rec.pauses ?? 0, runNo: rec.runNo ?? null, dev: rec.dev ?? null,
+    biomes: roundBiomes(rec.biomes), stepsFrom: rec.stepsFrom, xpFrom: rec.xpFrom, forms: rec.forms, invis: rec.invis, oneHp,
   };
 }

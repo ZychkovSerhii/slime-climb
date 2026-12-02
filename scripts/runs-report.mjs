@@ -1,10 +1,11 @@
 // Звіт «люди проти бота» зі статистики забігів (D1, таблиця runs) тією самою таблицею, що й бот балансу.
 // Вхід — JSONL: по запису на рядок (або {"data": "<запис>"} — як повертає SELECT data FROM runs).
-// Використання: node scripts/runs-report.mjs runs.jsonl [--build abc1234] [--bot results.jsonl]
+// Використання: node scripts/runs-report.mjs runs.jsonl [--build abc1234] [--bot results.jsonl] [--rid 1764…]
 // Як витягти дані — docs/player-stats.md.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { renderMarkdown, summarize } from './bot/summarize.js';
+import { biomeSection, bossSection, economySection, runDetail } from './runs-v3.mjs';
 
 export function parseJsonl(text) {
   const rows = [];
@@ -79,20 +80,27 @@ export function runsReport(rows, { build = '', bot = [] } = {}) {
     builds.length > 1 ? '⚠ Кілька збірок разом — баланс міг змінитися між ними; порівнюй з --build.' : '',
     bot.length ? `Бот: ${bot.length} рядків.` : '',
   ].filter(Boolean);
-  const extra = [quitSection(quits), habitSection(humans), deviceSection(humans)].filter(Boolean);
+  const extra = [
+    biomeSection(humans), bossSection(humans), economySection(humans), quitSection(quits), habitSection(humans), deviceSection(humans),
+  ].filter(Boolean);
   return `${head.join('\n')}\n\n${renderMarkdown(summarize([...deaths, ...bot]))}${extra.length ? `\n${extra.join('\n')}` : ''}`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : '');
-  const file = args.find((a, i) => !a.startsWith('--') && !['--build', '--bot'].includes(args[i - 1]));
+  const file = args.find((a, i) => !a.startsWith('--') && !['--build', '--bot', '--rid'].includes(args[i - 1]));
   if (!file) {
-    console.error('node scripts/runs-report.mjs runs.jsonl [--build abc1234] [--bot results.jsonl]');
+    console.error('node scripts/runs-report.mjs runs.jsonl [--build abc1234] [--bot results.jsonl] [--rid 1764…]');
     process.exit(1);
   }
+  const rows = parseJsonl(readFileSync(file, 'utf8'));
+  if (opt('--rid')) {
+    process.stdout.write(runDetail(rows.find((r) => r.rid === opt('--rid'))));
+    process.exit(0);
+  }
   const botFile = opt('--bot');
-  process.stdout.write(runsReport(parseJsonl(readFileSync(file, 'utf8')), {
+  process.stdout.write(runsReport(rows, {
     build: opt('--build'), bot: botFile ? parseJsonl(readFileSync(botFile, 'utf8')) : [],
   }));
 }

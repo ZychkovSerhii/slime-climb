@@ -25,7 +25,9 @@
    `SELECT data FROM runs WHERE build = 'abc1234';` (або без `WHERE` — усе; кількість по збірках: `SELECT build, variant, COUNT(*) FROM runs GROUP BY 1, 2;`; пристрої — `SELECT json_extract(data,'$.dev.model') m, COUNT(*), AVG(fps) FROM runs GROUP BY 1;`; кинуті — `WHERE json_extract(data,'$.outcome') = 'quit'`).
 2. Зберегти результат у файл JSONL — по рядку на запис (`{"data":"…"}` теж годиться).
 3. Записи `build = 'dev'` — це твої/Claude dev-сесії (`npm run dev` шле в бойову базу): фільтруй `--build`.
-4. `node scripts/runs-report.mjs runs.jsonl --build abc1234 [--bot results.jsonl]` — markdown: люди (рядок `human`) і, якщо дано, бот тією самою таблицею.
+4. `node scripts/runs-report.mjs runs.jsonl --build abc1234 [--bot results.jsonl]` — markdown: люди (рядок `human`) і, якщо дано, бот тією самою таблицею. Для записів v3 (фідбек-14 етап 1) ще коло × біом (час, удари за хв, хто б'є), боси по колах (тривалість бою), Шаги й досвід за джерелом, моменти «1 життя». `--rid <rid>` — один забіг.
+
+**Запис v3** (`v: 3`, з гілки `feat/feedback-14-data`): удар — справжнє джерело з `hurtPlayer` (до v3 `spike` завищений, `Image` — це стріли й снаряди); `cards` — лічильники `{id: n}` (до v3 — масив, обрізаний на 60); боси й біоми 1-го кола — голий id, далі `id@2`, `id@3`; `stepsFrom`/`xpFrom` — kill, boss, gift, rain, loot, santa; `oneHp` — скільки разів лишалось 1 життя, з них вилікувався / загинув, форм і невидимостей на 1 житті.
 
 ## Обмеження (читати перед висновками)
 

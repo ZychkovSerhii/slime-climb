@@ -159,6 +159,7 @@ export default class PlaksiyBoss extends Enemy {
     stone.setFrame(frameOf('stalactite', rand() < 0.65 ? 'spike' : 'rock'));
     stone.setScale(STONE_W / 24);
     stone.plaksiyStone = true;
+    stone.type = 'stalactite';
     scene.enemyProjectiles.add(stone);
     stone.body.setSize(18, 52).setOffset(3, 8);
     stone.body.setVelocity(0, P.scream.fallSpeed);
@@ -220,6 +221,7 @@ export default class PlaksiyBoss extends Enemy {
     const y = this.y + this.displayHeight * 0.1;
     const ball = new Projectile(scene, this.x, y, 'hellBall');
     ball.burns = true;
+    ball.type = 'plaksiyBall';
     ball.setScale(P.shot.scale);
     scene.enemyProjectiles.add(ball);
     ball.launch(p.x, p.y, P.shot.speed, P.shot.hitboxMul);

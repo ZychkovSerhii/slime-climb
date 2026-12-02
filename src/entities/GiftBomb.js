@@ -69,7 +69,7 @@ export default class GiftBomb extends Phaser.GameObjects.Sprite {
     if (this.friendly) {
       const alive = scene.enemies.getChildren().filter((e) => e.active && e.hp > 0 && !e.invulnerable);
       for (const e of blastVictims(this, alive, this.radius)) e.takeHit(this.damage, null, scene.nowMs);
-    } else if (!scene.dead && blastHits(this, scene.player)) scene.hurtPlayer();
+    } else if (!scene.dead && blastHits(this, scene.player)) scene.hurtPlayer(1, 'bomb');
     this.destroy();
   }
 }

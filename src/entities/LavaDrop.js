@@ -16,6 +16,7 @@ export default class LavaDrop extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, tex.height / 2, 'lavaDrop', 0);
     this.side = side;
     this.lavaDrop = true;
+    this.type = 'lavaDrop';
     this.scrollsWithWorld = false;
     scene.add.existing(this);
     if (side === 'right') this.setFlipX(true);

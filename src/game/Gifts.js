@@ -1,0 +1,50 @@
+// Дотик слизака до підбирачки (група pickups): зимовий подарунок, сердечко, подарунковий дощ Шкодька,
+// а також Гаряче джерело й м'ясо біому 5 (їх веде SpawnDirector). Винесено з GameScene (фідбек-14 етап 1).
+// Від сцени бере: paused, dead, health, maxLives, nowMs, progression, spawner, gainXp, gainSteps, floatText, showShield.
+import { BALANCE } from '../config/balance.js';
+import { giftXp, rollGift } from '../systems/Biome.js';
+import { heal } from '../systems/Health.js';
+import { xpToNext } from '../systems/Progression.js';
+import { rand } from '../systems/Rng.js';
+import { sfx } from '../systems/Audio.js';
+
+export function pickUpGift(scene, gift) {
+  if (scene.paused || scene.dead || !gift.active) return;
+  if (gift.kind === 'spring') return scene.spawner.useSpring(gift); // фідбек-9: не зникає від дотику
+  if (gift.kind === 'flesh') return scene.spawner.useFlesh(gift); // біом 5: з повними життями лежить
+  gift.destroy();
+  if (gift.kind === 'heart') {
+    sfx('levelUp');
+    scene.health = heal(scene.health, 1, scene.maxLives);
+    scene.floatText('+1 життя', '#ff7a8a');
+    return;
+  }
+  sfx('gift');
+  gift.onCollect?.(); // подарунковий дощ Шкодька рахує зібрані
+  // подарунковий дощ Шкодька дає фіксований досвід; звичайний зимовий подарунок — випадковий бонус (фідбек-3)
+  if (gift.xp !== undefined) {
+    scene.gainXp(gift.xp, true, 'rain'); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
+    return;
+  }
+  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives }));
+}
+
+/** Бонус зимового подарунка з написом над слизаком. */
+function giftBonus(scene, kind) {
+  const G = BALANCE.winter.gift;
+  if (kind === 'steps') {
+    scene.gainSteps(G.steps, 'gift');
+    scene.floatText(`+${G.steps} Шаги`, '#f2c440');
+  } else if (kind === 'shield') {
+    scene.health = { ...scene.health, invulnerableUntil: Math.max(scene.health.invulnerableUntil, scene.nowMs + G.shieldMs) };
+    scene.showShield(G.shieldMs);
+    scene.floatText('Щит!', '#9fe0ff');
+  } else if (kind === 'life') {
+    scene.health = heal(scene.health, 1, scene.maxLives);
+    scene.floatText('+1 життя', '#ff7a8a');
+  } else {
+    const xp = giftXp(xpToNext(scene.progression.level));
+    scene.floatText(`+${xp} досвіду`, '#b4e06a');
+    scene.gainXp(xp, false, 'gift'); // після напису: новий рівень ставить гру на паузу
+  }
+}

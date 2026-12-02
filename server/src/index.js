@@ -104,7 +104,8 @@ async function getTop(request, env, url) {
 // Статистика забігів (src/systems/RunStats.js): пачка 1–20 записів, невалідні відкидаються поштучно.
 const MAX_RUNS = 20;
 const MAX_RUN_T = 7200;
-const MAX_DATA = 4000; // запас: найгірший реальний забіг ~1800 символів, а довгі забіги — найцінніші
+// запас: забіг v2 ~1800 символів; v3 (фідбек-14 етап 1: біоми кожного кола, картки-лічильники) довгий — до ~5000
+const MAX_DATA = 8000;
 // спільна стеля на всі пристрої: ID вигадує клієнт, тож без неї скрипт заллє D1 (спільну з таблицею лідерів)
 const RUNS_PER_HOUR = 300;
 const HOUR_MS = 3_600_000;
@@ -121,17 +122,29 @@ const OUTCOMES = new Set(['dead', 'quit']);
 const sanitizeDev = cleanDevice;
 const count = (x) => (Number.isInteger(x) && x >= 0 ? Math.min(x, 1_000_000) : null);
 
+const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+/** Словник «назва → лічильник» (удари, картки, Шаги за джерелом): до max ключів, ключ ≤ 24, ціле 0…cap. */
+function counts(x, max, cap = 9999) {
+  const out = {};
+  for (const [k, v] of Object.entries(obj(x)).slice(0, max)) if (Number.isInteger(v) && v >= 0) out[k.slice(0, 24)] = Math.min(v, cap);
+  return out;
+}
+const ONE_HP = ['n', 'healed', 'died', 'form', 'invis'];
+
 /** Лише відомі поля з обрізаними списками: невідоме й зайве не потрапляє в базу; skill/picks — завжди люди, outcome — dead|quit. */
 function sanitizeRun(r) {
-  const cards = Array.isArray(r.cards) ? r.cards.slice(0, 60).map((c) => str(c)).filter(Boolean) : [];
-  const hits = {};
-  for (const [k, v] of Object.entries(r.hits && typeof r.hits === 'object' ? r.hits : {}).slice(0, 30)) {
-    if (Number.isInteger(v) && v >= 0) hits[k.slice(0, 24)] = Math.min(v, 9999);
-  }
+  // v3 шле лічильники {id: n}, старі клієнти — масив (стеля 60)
+  const cards = Array.isArray(r.cards) ? r.cards.slice(0, 60).map((c) => str(c)).filter(Boolean) : counts(r.cards, 120);
+  const hits = counts(r.hits, 30);
   const bosses = {};
-  for (const [k, v] of Object.entries(r.bosses && typeof r.bosses === 'object' ? r.bosses : {}).slice(0, 12)) {
+  for (const [k, v] of Object.entries(obj(r.bosses)).slice(0, 40)) {
     if (v && typeof v === 'object') bosses[k.slice(0, 24)] = { reachedT: num(v.reachedT), killedT: num(v.killedT) };
   }
+  const biomes = {};
+  for (const [k, v] of Object.entries(obj(r.biomes)).slice(0, 40)) {
+    if (v && typeof v === 'object') biomes[k.slice(0, 24)] = { t: num(v.t), hits: counts(v.hits, 20) };
+  }
+  const oneHp = r.oneHp && typeof r.oneHp === 'object' ? Object.fromEntries(ONE_HP.map((k) => [k, count(r.oneHp[k]) ?? 0])) : null;
   const slots = Array.isArray(r.slots) ? r.slots.slice(0, 2).map((x) => str(x)) : [];
   const outcome = OUTCOMES.has(r.outcome) ? r.outcome : 'dead';
   return {
@@ -139,6 +152,8 @@ function sanitizeRun(r) {
     t: r.t, steps: intOrNull(r.steps), distancePx: r.distancePx, biome: str(r.biome), stage: str(r.stage), loop: intOrNull(r.loop),
     killer: outcome === 'dead' ? str(r.killer) : null, maxLevel: intOrNull(r.maxLevel), cards, bosses, hits, slots, fps: intOrNull(r.fps),
     jumps: count(r.jumps), charged: count(r.charged), pauses: count(r.pauses), runNo: count(r.runNo), dev: sanitizeDev(r.dev),
+    v: intOrNull(r.v), biomes, stepsFrom: counts(r.stepsFrom, 10, 1_000_000), xpFrom: counts(r.xpFrom, 10, 10_000_000),
+    forms: counts(r.forms, 10), invis: count(r.invis), oneHp,
   };
 }
 
