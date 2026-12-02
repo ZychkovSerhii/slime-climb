@@ -506,7 +506,7 @@ export const BALANCE = deepFreeze({
     offer: 2,
     // «Мішок Шкодька»: раз на everyMs випадає одне з weights (сума не обов'язково 100).
     // skill — +1 до випадкової вже взятої картки-навички (не зброї); якщо такої нема, випадає досвід.
-    sack: { everyMs: 7000, weights: { bombs: 40, xp: 30, steps: 25, skill: 5 }, bombs: 2, xp: 4, steps: 3 },
+    sack: { everyMs: 7000, weights: { bombs: 40, xp: 30, steps: 25, skill: 5 }, bombs: 2, xp: 4, steps: 1 /* фідбек-14: було 3 */ },
     // «Я ШКОДЬКО»: скін-трансформація, скасовує «Ти став павуком» і його стрибок (діє остання взята трансформація).
     // фідбек-8: потоку досвіду більше немає, бомби «Я ШКОДЬКО» — по bombDamage (+ бонус «Урону»); кнопка паровоза — forms.train
     iam: { bombEveryMs: 4000, bombs: 1, bombDamage: 7 },
@@ -553,11 +553,16 @@ export const BALANCE = deepFreeze({
   // Мета-прогрес (етап 5). Шаги — валюта між забігами, зберігаються в localStorage.
   // Ціль специфікації: ~120–180 Шагів за нормальний забіг (боса вбито, смерть на 3:00–3:30) — ще не перевірено плейтестом.
   meta: {
-    // Шаги за вбивство. smallSpider — павучки рою павучихи: їх за бій десятки, тому 0 [рішення], інакше рій давав би більше за саму павучиху
-    stepsPerKill: { lion: 2, bat: 1, plant: 2, smallSpider: 0, boss: 60, elf: 1, penguin: 1, snowball: 2, bear: 30, lavaBear: 50 /* фідбек-13 [Claude] */, santa: 40, shkodko: 100, wagon: 0,
-      ninja: 2, lantern: 1, slugBiter: 1, slugSpitter: 1, kolya: 120, kolyaPart: 0, bearAura: 0,
-      salamander: 2, spark: 1, sparkling: 0, bubble: 0, kazan: 150,
-      hairySpider: 2, archer: 2, rider: 3, puffball: 2, zombieMini: 0, zombie: 180, pigZombie: 2, fireSpirit: 2, plaksiy: 220 }, // Мрець: було 150
+    // Шаги за вбивство. smallSpider — павучки рою павучихи: їх за бій десятки, тому 0 [рішення], інакше рій давав би більше за саму павучиху.
+    // Фідбек-14 (ціль користувача: найдорожчий скін 1000 — за 8–10 звичайних забігів ≈ 100–125 Шагів за забіг; було ~230 за
+    // 5 хв і 6040 за 51 хв). [Claude] без даних v3: звичайні вороги 2 → 1, кажани 1 → 0 (їх найбільше, 1 HP), боси ÷3–4.
+    // Оцінка: 5 хв (смерть у зимі) ≈ 100–120, 15 хв ≈ 350, 51 хв ≈ 1800. Боси за коло: 220 (було 910).
+    stepsPerKill: { lion: 1, bat: 0, plant: 1, smallSpider: 0, boss: 20, elf: 1, penguin: 1, snowball: 1, bear: 10, lavaBear: 10, santa: 15, shkodko: 25, wagon: 0,
+      ninja: 1, lantern: 1, slugBiter: 1, slugSpitter: 1, kolya: 30, kolyaPart: 0, bearAura: 0,
+      salamander: 1, spark: 1, sparkling: 0, bubble: 0, kazan: 35,
+      hairySpider: 1, archer: 1, rider: 2, puffball: 1, zombieMini: 0, zombie: 40, pigZombie: 1, fireSpirit: 1, plaksiy: 50 },
+    // Було (до фідбеку-14): lion 2, bat 1, plant 2, boss 60, snowball 2, bear 30, lavaBear 50, santa 40, shkodko 100, ninja 2, kolya 120,
+    // salamander 2, kazan 150, hairySpider 2, archer 2, rider 3, puffball 2, zombie 180, pigZombie 2, fireSpirit 2, plaksiy 220.
     // Скіни лише візуальні. sprite — ключ спрайта в src/art/sprites (однаковий розмір полотна → хітбокс той самий)
     skins: [
       { id: 'slime', name: 'Слизак', price: 0, sprite: 'slime', shot: 'projectile' },

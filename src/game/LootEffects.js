@@ -13,6 +13,7 @@ import Familiar from '../entities/Familiar.js';
 import GiftBomb from '../entities/GiftBomb.js';
 import Projectile from '../entities/Projectile.js';
 import { rand } from '../systems/Rng.js';
+import { stepsWord } from '../systems/Meta.js';
 
 const OKSANA_TINT = 0xffa8d8; // Оксанка — рожевувата, щоб не плутати з ворожими павучками
 const LARVA_SHOT_TINT = 0xb4ff8a; // плювок «Личинки-помічника» — зелений, як постріли слизака, а не рожевий ворожий
@@ -117,7 +118,7 @@ export default class LootEffects {
     }
     if (kind === 'steps') {
       s.gainSteps(K.steps, 'loot');
-      s.floatText(`+${K.steps} Шаги`, '#f2c440');
+      s.floatText(`+${K.steps} ${stepsWord(K.steps)}`, '#f2c440');
     }
   }
 

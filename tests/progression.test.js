@@ -297,7 +297,7 @@ test('етап 11: Казан — досвід 120, очки й Шаги з BALA
   const { BALANCE } = await import('../src/config/balance.js');
   expect(killXp('kazan')).toBe(120);
   expect(killPoints('kazan')).toBe(BALANCE.kazan.points);
-  expect(BALANCE.meta.stepsPerKill.kazan).toBe(150);
+  expect(BALANCE.meta.stepsPerKill.kazan).toBe(35); // фідбек-14: було 150
 });
 
 describe('два слоти (етап 14)', () => {

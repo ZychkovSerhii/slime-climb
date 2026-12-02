@@ -65,7 +65,7 @@ describe('етап 10: ведмідь-міні-бос', () => {
     expect(rearDue(3000, 4000, false)).toBe(false);
   });
   test('нагорода: 30 Шагів, досвід як у міні-боса; сповільнення коротше за інтервал ричання', () => {
-    expect(stepsForKill('bear')).toBe(30);
+    expect(stepsForKill('bear')).toBe(10); // фідбек-14: було 30
     expect(killXp('bear')).toBe(BB.xp);
     expect(BB.roar.durationMs).toBeLessThan(BB.rearEveryMs);
     expect(BB.aura.ms).toBeLessThan(BB.rearEveryMs);

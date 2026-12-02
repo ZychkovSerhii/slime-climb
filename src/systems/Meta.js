@@ -53,6 +53,14 @@ export function saveMeta(storage, meta) {
 }
 
 /** Скільки Шагів дає вбивство ворога типу type. */
+/** «Шаг / Шаги / Шагів» за числом n (фідбек-14: подарунок 4–10, мішок 1). */
+export function stepsWord(n) {
+  const d = n % 10;
+  if (n % 100 >= 11 && n % 100 <= 14) return 'Шагів';
+  if (d === 1) return 'Шаг';
+  return d >= 2 && d <= 4 ? 'Шаги' : 'Шагів';
+}
+
 export function stepsForKill(type) {
   return M.stepsPerKill[type] ?? 0;
 }
