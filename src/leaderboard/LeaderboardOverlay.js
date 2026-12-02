@@ -1,7 +1,7 @@
 // Шар «Лідери» (етап 12): HTML поверх гри, як довідник (src/codex) — бо потрібне поле вводу ніка,
 // а в Phaser на Android нормального текстового вводу немає. Логіка — src/systems/Leaderboard.js.
 import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
-import { fetchTop, flush, loadNick, playerId, sendNick } from '../systems/Leaderboard.js';
+import { currentNick, fetchTop, flush, playerId, sendNick } from '../systems/Leaderboard.js';
 import { NICK_MAX, validateNick } from '../systems/LeaderboardRules.js';
 import { browserStorage } from '../systems/HighScore.js';
 
@@ -97,8 +97,11 @@ export function createLeaderboard(parent = document.body, { url = LEADERBOARD_UR
     if (r.status !== 'ok') return note("Немає зв'язку", true);
     if (!r.top.length) return note('Поки порожньо. Зіграй на «Нормі» — і будеш першим!');
     const me = r.me;
-    const rows = r.top.map((t, i) => row(i + 1, t.nick, t.height, me && me.rank === i + 1));
-    if (me && me.rank > r.top.length) rows.push(el('div', 'lb-note', '…'), row(me.rank, loadNick(storage) ?? 'Ти', me.height, true));
+    // свій рядок з автоніком — з ✎: нік можна змінити полем вище (фідбек-14 етап 1б)
+    const mine = currentNick(storage);
+    const myNick = (nick) => (mine.auto ? `${nick} ✎` : nick);
+    const rows = r.top.map((t, i) => (me && me.rank === i + 1 ? row(i + 1, myNick(t.nick), t.height, true) : row(i + 1, t.nick, t.height, false)));
+    if (me && me.rank > r.top.length) rows.push(el('div', 'lb-note', '…'), row(me.rank, myNick(mine.nick), me.height, true));
     list.replaceChildren(...rows);
   }
 
@@ -129,9 +132,11 @@ export function createLeaderboard(parent = document.body, { url = LEADERBOARD_UR
     open({ focusNick = false, closed } = {}) {
       onClose = closed ?? null;
       playerId(storage);
-      input.value = loadNick(storage) ?? '';
+      const mine = currentNick(storage);
+      input.value = mine.auto ? '' : mine.nick;
+      input.placeholder = mine.auto ? mine.nick : 'Твій нік';
       err.className = 'lb-err hint';
-      err.textContent = loadNick(storage) ? '' : 'Введи нік, щоб потрапити в таблицю';
+      err.textContent = mine.auto ? `Ти в таблиці як «${mine.nick}». Впиши свій нік ✎` : '';
       root.hidden = false;
       list.scrollTop = 0;
       refresh();
