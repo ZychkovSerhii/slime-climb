@@ -4,13 +4,15 @@ import { sfx } from '../systems/Audio.js';
 import { frameOf } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
 import Arrow from './Arrow.js';
+import { mayShoot } from '../game/FireRule.js';
 
 const CFG = BALANCE.enemies.archer;
 const WINDUP_TINT = 0xfff07a;
 
-/** Стріла з (x, y) у гравця; спільна для лучника й вершника. */
-export function shootArrow(scene, x, y) {
+/** Стріла з (x, y) у гравця; спільна для лучника й вершника. owner — стрілець (правило FireRule). */
+export function shootArrow(scene, x, y, owner = null) {
   const a = new Arrow(scene, x, y);
+  a.owner = owner;
   scene.enemyProjectiles.add(a);
   a.launch(scene.player.x, scene.player.y, CFG.arrowSpeed);
   sfx('throw');
@@ -75,9 +77,13 @@ export default class Archer extends Enemy {
       return;
     }
     if (now < this.nextFireAt) return;
+    if (!mayShoot(scene, this)) {
+      this.nextFireAt = now + BALANCE.enemyFire.holdMs; // чужий снаряд уже летить у гравця — тягне тятиву далі
+      return;
+    }
     this.cancelWindup();
     this.nextFireAt = now + CFG.fireMs / mul;
-    shootArrow(scene, this.x, this.y);
+    shootArrow(scene, this.x, this.y, this);
   }
 
   cancelWindup() {

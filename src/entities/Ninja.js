@@ -1,3 +1,4 @@
+import { mayShoot } from '../game/FireRule.js';
 import { BALANCE } from '../config/balance.js';
 import { ninjaVulnerable } from '../systems/Bamboo.js';
 import { sfx } from '../systems/Audio.js';
@@ -6,6 +7,7 @@ import Enemy from './Enemy.js';
 import Shuriken from './Shuriken.js';
 
 const CFG = BALANCE.enemies.ninja;
+const NINJA_HOLD_MAX_MS = 1000; // фідбек-14 етап 3: скільки найдовше чекати кидок через чужий снаряд
 
 /**
  * Ніндзя (бамбук, §9.1). З'являється в клубі диму на стіні side (де гравця немає) на висоті y екрана і тримається там
@@ -52,7 +54,8 @@ export default class Ninja extends Enemy {
       // у диму проявляється; з другої половини диму його вже можна збити
       this.setAlpha(Math.min(since / CFG.smokeMs, 1));
       if (this.invulnerable && ninjaVulnerable(since)) this.invulnerable = false;
-      if (since >= CFG.smokeMs) this.throwShuriken(now);
+      // фідбек-14 етап 3: чужий снаряд уже летить у гравця — чекає, але не довше NINJA_HOLD_MAX_MS (стіна зарезервована)
+      if (since >= CFG.smokeMs && (since >= CFG.smokeMs + NINJA_HOLD_MAX_MS || mayShoot(scene, this))) this.throwShuriken(now);
       return;
     }
     if (now >= this.teleportAt) this.teleport(now);
@@ -108,6 +111,7 @@ export default class Ninja extends Enemy {
   shuriken() {
     const scene = this.scene;
     const s = new Shuriken(scene, this.x, this.y).setScale(CFG.shurikenScale);
+    s.owner = this;
     scene.enemyProjectiles.add(s);
     s.launch(scene.player.x, scene.player.y, CFG.shurikenSpeed);
     sfx('throw');

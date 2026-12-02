@@ -1,3 +1,4 @@
+import { mayShoot } from '../game/FireRule.js';
 import { BALANCE } from '../config/balance.js';
 import Enemy from './Enemy.js';
 import PlantBullet from './PlantBullet.js';
@@ -50,6 +51,10 @@ export default class Plant extends Enemy {
       return;
     }
     if (now < this.nextFireAt) return;
+    if (!mayShoot(scene, this)) {
+      this.nextFireAt = now + BALANCE.enemyFire.holdMs; // фідбек-14 етап 3: чужий снаряд уже летить у гравця
+      return;
+    }
     this.cancelWindup();
     this.nextFireAt = now + CFG.fireMs / mul;
     this.play(animKey('plant', 'shoot'));
@@ -61,6 +66,7 @@ export default class Plant extends Enemy {
     for (let i = 0; i < fan; i++) {
       const a = aim + (i - (fan - 1) / 2) * spread;
       const bullet = new PlantBullet(scene, this.x, this.y);
+      bullet.owner = this;
       scene.enemyProjectiles.add(bullet);
       bullet.launch(this.x + Math.cos(a) * 100, this.y + Math.sin(a) * 100, CFG.bulletSpeed);
     }

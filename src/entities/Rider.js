@@ -1,3 +1,4 @@
+import { mayShoot } from '../game/FireRule.js';
 import { BALANCE } from '../config/balance.js';
 import { archerMayFire, riderSpiderDead } from '../systems/Grass.js';
 import { sfx } from '../systems/Audio.js';
@@ -27,8 +28,12 @@ export default class Rider extends HairySpider {
     const now = scene.nowMs;
     this.archerImg.setPosition(this.x, this.y - 10).setFlipX(this.x > scene.scale.width / 2).setAlpha(this.alpha);
     if (now >= this.nextShotAt && this.isOnScreen() && archerMayFire(this.y, scene.player.y)) {
+      if (!mayShoot(scene, this)) {
+        this.nextShotAt = now + BALANCE.enemyFire.holdMs; // фідбек-14 етап 3: чужий снаряд уже летить у гравця
+        return;
+      }
       this.nextShotAt = now + A.fireMs / Math.max(this.speedMul(now), 0.25);
-      shootArrow(scene, this.x, this.y);
+      shootArrow(scene, this.x, this.y, this);
     }
   }
 
