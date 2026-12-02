@@ -66,7 +66,9 @@ function character() {
         `Після удару невразливий ${sec(BALANCE.invulnerableMs)} с`,
         `До ${BALANCE.healLateFrom} рівня кожен новий рівень повертає ${BALANCE.healPerLevel} життя, далі — кожен другий`,
         `Стрибок: ${sec(BALANCE.jumpDurationMs)} с, з утриманням ×${num(BALANCE.holdDurationMul)} довше`,
-        `Заряджений стрибок (утримай палець до зеленого кільця): сідає на ${BALANCE.charge.liftPx} px вище й сповзає на місце; раз на ${sec(BALANCE.charge.cooldownMs)} с — шкала під слизаком`,
+        ...(BALANCE.charge.enabled
+          ? [`Заряджений стрибок (утримай палець до зеленого кільця): сідає на ${BALANCE.charge.liftPx} px вище й сповзає на місце; раз на ${sec(BALANCE.charge.cooldownMs)} с — шкала під слизаком`]
+          : []),
       ],
     }),
     ...WALL_ITEMS.map((item) => entry(item())), // сердечко, гаряче джерело — CodexItems.js
