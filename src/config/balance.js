@@ -175,7 +175,8 @@ export const BALANCE = deepFreeze({
   grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, zombieLoot: ZOMBIE_LOOT, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
 
   boss: {
-    name: 'Твоя мамаша',
+    name: 'Велетенський павучара', // фідбек-14: на 1-му колі (було «Твоя мамаша» завжди)
+    nameLater: 'Твоя мамаша', // з 2-го кола (systems/BossIntro.js → bossName)
     atSec: 120,
     hp: 60, // v2: було 30 → 40; правки після 4a: 55 — бій був легшим за шлях до боса; фідбек-10: 60
     xp: 60,
@@ -570,8 +571,8 @@ export const BALANCE = deepFreeze({
     // Нагорода в Шагах [рішення: у специфікації сум немає] забирається в меню досягнень.
     // Шкодько додається на етапі 6b — разом із ним самим.
     achievements: [
-      { id: 'boss1', stat: 'boss', count: 1, reward: 100, title: 'Вбивство Мамаши', caption: 'Я не очікував від тебе такого...' },
-      { id: 'boss5', stat: 'boss', count: 5, reward: 300, title: '5 разів вбити Мамашу', caption: 'Ти її справді так не любиш?' },
+      { id: 'boss1', stat: 'boss', count: 1, reward: 100, title: 'Вбивство Павучари', /* фідбек-14: було «Вбивство Мамаши»; id лишається */ caption: 'Я не очікував від тебе такого...' },
+      { id: 'boss5', stat: 'boss', count: 5, reward: 300, title: '5 разів вбити Павучару', /* фідбек-14: було «…Мамашу» */ caption: 'Ти її справді так не любиш?' },
       { id: 'lion50', stat: 'lion', count: 50, reward: 50, title: '50 левів', caption: 'Савана сумує.' },
       { id: 'bat50', stat: 'bat', count: 50, reward: 50, title: '50 кажанів', caption: 'Ночі стали тихішими.' },
       { id: 'plant50', stat: 'plant', count: 50, reward: 50, title: '50 квіток', caption: 'Садівник з тебе так собі.' },

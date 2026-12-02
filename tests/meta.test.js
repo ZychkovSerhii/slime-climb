@@ -110,13 +110,13 @@ describe('досягнення', () => {
     }
   });
 
-  test('перше вбивство павучихи відкриває «Вбивство Мамаши» рівно один раз', () => {
+  test('перше вбивство павучихи відкриває «Вбивство Павучари» рівно один раз', () => {
     const r1 = recordKill(emptyMeta(), 'boss');
     expect(r1.unlocked.map((a) => a.id)).toEqual(['boss1']);
     const r2 = recordKill(r1.meta, 'boss');
     expect(r2.unlocked).toEqual([]);
     const shown = achievementList(r2.meta).find((a) => a.id === 'boss1');
-    expect(shown).toMatchObject({ hidden: false, title: 'Вбивство Мамаши', claimed: false });
+    expect(shown).toMatchObject({ hidden: false, title: 'Вбивство Павучари', claimed: false });
   });
 
   test('5 павучих і 50 левів — на п\'ятій і п\'ятдесятій', () => {

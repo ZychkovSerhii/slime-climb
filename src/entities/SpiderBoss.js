@@ -6,6 +6,7 @@ import Enemy from './Enemy.js';
 import Swarm from './Swarm.js';
 import { animKey } from '../art/sprites/index.js';
 import { rand } from '../systems/Rng.js';
+import { bossName } from '../systems/BossIntro.js';
 
 const B = BALANCE.boss;
 const WEB_COLOR = 0xdddddd;
@@ -13,7 +14,7 @@ const RAGE_TINT = 0xff8080; // «частково червоніє»: відті
 const ARRIVE_PX = 6;
 
 /**
- * Бос-павучиха «Твоя мамаша».
+ * Бос-павучиха: на 1-му колі «Велетенський павучара», з 2-го — «Твоя мамаша» (фідбек-14).
  * Фаза 1: enter (спуск до hangY) → telegraph (тінь у точці удару, павучиха зсувається туди)
  *   → strike (падає на павутині до низу спрайта гравця) → retreat → rest → telegraph…
  * Фаза 2 (swarmAt HP, раз за бій): toCenter → swarm — по центру вгорі розмахує лапами і випускає рій,
@@ -57,7 +58,7 @@ export default class SpiderBoss extends Enemy {
   }
 
   emitHud() {
-    this.scene.events.emit('hud:boss', { hp: this.hp, maxHp: this.maxHp, name: B.name, invulnerable: this.invulnerable });
+    this.scene.events.emit('hud:boss', { hp: this.hp, maxHp: this.maxHp, name: bossName('spider', this.scene.loop), invulnerable: this.invulnerable });
   }
 
   takeHit(damage, fx, nowMs) {
