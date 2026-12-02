@@ -7,8 +7,10 @@ import Swarm from './Swarm.js';
 import { animKey } from '../art/sprites/index.js';
 import { rand } from '../systems/Rng.js';
 import { bossName } from '../systems/BossIntro.js';
+import { loopAttackDue } from '../systems/WallZone.js';
 
 const B = BALANCE.boss;
+const NET = BALANCE.bossLoop.web; // фідбек-14 4б: сітка з 2-го кола
 const WEB_COLOR = 0xdddddd;
 const RAGE_TINT = 0xff8080; // «частково червоніє»: відтінок, а не суцільний червоний
 const ARRIVE_PX = 6;
@@ -154,6 +156,9 @@ export default class SpiderBoss extends Enemy {
       case 'rest':
         if (now >= this.stateUntil) this.nextAttack();
         break;
+      case 'net':
+        if (now >= this.stateUntil) this.throwNet();
+        break;
       case 'swarm':
         if (now >= this.stateUntil) {
           this.stopFlail();
@@ -170,6 +175,21 @@ export default class SpiderBoss extends Enemy {
 
     this.web.clear();
     this.web.lineStyle(3, WEB_COLOR, 0.8).lineBetween(this.x, 0, this.x, this.y);
+    if (this.state === 'net') this.drawNetMark(now);
+  }
+
+  /** Біла тінь сітки на стіні: павутина в точці, куди полетить сітка, густішає до кидка. */
+  drawNetMark(now) {
+    const { x, y } = this.netAt;
+    const k = 1 - Math.max(this.stateUntil - now, 0) / NET.warnMs;
+    const a = 0.35 + 0.5 * k * (0.6 + 0.4 * Math.abs(Math.sin(now / 60)));
+    const r = 22 + 14 * k;
+    this.web.lineStyle(2, WEB_COLOR, a);
+    for (let i = 0; i < 6; i++) {
+      const t = (i * Math.PI) / 3;
+      this.web.lineBetween(x, y, x + Math.cos(t) * r, y + Math.sin(t) * r);
+    }
+    this.web.strokeCircle(x, y, r * 0.45).strokeCircle(x, y, r * 0.85);
   }
 
   /**
@@ -203,7 +223,8 @@ export default class SpiderBoss extends Enemy {
   /** Наступна атака: кожна spit.every-та — плювок павутиною, решта — удар. */
   nextAttack() {
     this.attackNo += 1;
-    if (isSpitAttack(this.attackNo, this.rage, this.enhanced)) this.spit();
+    if (this.enhanced && loopAttackDue(this.attackNo, NET.every)) this.aimNet();
+    else if (isSpitAttack(this.attackNo, this.rage, this.enhanced)) this.spit();
     else this.startTelegraph();
   }
 
@@ -221,6 +242,31 @@ export default class SpiderBoss extends Enemy {
       ball.launch(this.x + Math.cos(a) * 100, y + Math.sin(a) * 100, B.spit.speed);
     }
     this.setState('rest', B.spit.recoverMs / (this.rage ? B.rageSpeedMul : 1));
+  }
+
+  /**
+   * Фідбек-14 4б (коло ≥ 1): сітка. NET.warnMs на стіні гравця видно білу тінь, потім сітка летить у цю точку.
+   * Влучила — слизак прилипає на stuckMs (GameScene.stickPlayer), шкоди немає. Рятує стрибок на іншу стіну.
+   */
+  aimNet() {
+    const p = this.scene.player;
+    this.netAt = { x: p.wallX(p.side), y: p.baseY ?? p.y };
+    sfx('crack');
+    this.setState('net', NET.warnMs);
+  }
+
+  throwNet() {
+    const scene = this.scene;
+    const y = this.y + this.height / 3;
+    const net = new Projectile(scene, this.x, y, 'webBall');
+    net.type = 'webNet';
+    net.sticks = true;
+    net.setScale(1.8).setTint(0xffffff);
+    net.spinToVelocity = true;
+    scene.enemyProjectiles.add(net);
+    net.launch(this.netAt.x, this.netAt.y, NET.speed, 1.3);
+    sfx('bossPain');
+    this.setState('rest', this.timings().restMs);
   }
 
   startTelegraph() {
