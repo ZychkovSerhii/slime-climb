@@ -6,8 +6,11 @@ import { animKey, frameOf } from '../art/sprites/index.js';
 import { rand } from '../systems/Rng.js';
 import Enemy from './Enemy.js';
 import Projectile from './Projectile.js';
+import WallZones from '../game/WallZones.js';
+import { floodZones, loopAttackDue } from '../systems/WallZone.js';
 
 const P = BALANCE.plaksiy;
+const FLOOD = BALANCE.bossLoop.flood; // фідбек-14 4б: повінь сліз з 2-го кола
 const ENTER_SPEED = 320;
 const RAGE_TINT = 0xffc0b8;
 const CRACK = 0xffb060;
@@ -48,6 +51,8 @@ export default class PlaksiyBoss extends Enemy {
     this.nextSobAt = 0;
     this.nextWailAt = 0;
     this.fx = scene.add.graphics().setDepth(-0.5); // над стінами (-1), під слизаком і каменями (0): смуга не перефарбовує слизака
+    this.zones = new WallZones(scene, () => scene.hurtPlayer(1, 'plaksiyTears'));
+    this.shotNo = 0;
     this.play(animKey('plaksiy', 'cry'));
   }
 
@@ -94,6 +99,7 @@ export default class PlaksiyBoss extends Enemy {
     const scene = this.scene;
     const now = scene.nowMs;
     this.screamUntil = now + P.scream.ms;
+    this.zones.clear(); // повінь і каміння разом не лишили б безпечної стіни
     this.invulnerable = true;
     this.mode = 'dwell';
     this.followAt = 0;
@@ -207,12 +213,35 @@ export default class PlaksiyBoss extends Enemy {
   }
 
   fire(now) {
+    this.shotNo += 1;
+    // фідбек-14 4б: з 2-го кола перший постріл бою і далі кожен FLOOD.every-й — повінь замість кулі
+    if (this.enhanced && loopAttackDue(this.shotNo, FLOOD.every)) {
+      this.flood(now);
+      return;
+    }
     this.shootBall();
     this.nextShotAt = now + shotEveryMs(this.raged);
     this.mode = 'dwell';
     this.modeUntil = now + 350;
     this.play(animKey('plaksiy', 'cry'));
     if (this.enhanced) this.followAt = now + P.enhanced.followMs;
+  }
+
+  /**
+   * Повінь: сльози течуть по обох стінах (FLOOD.warnMs блідо, FLOOD.ms б'ють), на одній стіні (випадково) біля
+   * висоти слизака — сухе вікно FLOOD.gapPx. Поки повінь, куль немає: інакше куля влучила б у сухе вікно.
+   */
+  flood(now) {
+    const scene = this.scene;
+    const p = scene.player;
+    const dry = rand() < 0.5 ? 'left' : 'right';
+    const zs = floodZones({ dry, y: p.baseY ?? p.y, gapPx: FLOOD.gapPx, top: CRACK_Y, bottom: scene.scale.height, bornAt: now, warnMs: FLOOD.warnMs, ms: FLOOD.ms });
+    for (const z of zs) this.zones.add({ ...z, kind: 'tears', widthPx: FLOOD.widthPx });
+    this.nextShotAt = now + FLOOD.warnMs + FLOOD.ms + shotEveryMs(this.raged);
+    this.mode = 'dwell';
+    this.modeUntil = now + FLOOD.warnMs + FLOOD.ms; // стоїть і плаче, поки тече
+    this.play(animKey('plaksiy', 'cry'));
+    sfx('wail');
   }
 
   shootBall() {
@@ -257,6 +286,7 @@ export default class PlaksiyBoss extends Enemy {
         this.shootBall();
       }
     }
+    this.zones.update(now);
     this.draw(now);
   }
 
@@ -288,6 +318,8 @@ export default class PlaksiyBoss extends Enemy {
   destroy(fromScene) {
     this.fx?.destroy();
     this.fx = null;
+    this.zones?.destroy();
+    this.zones = null;
     super.destroy(fromScene);
   }
 }
