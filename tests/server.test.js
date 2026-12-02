@@ -193,7 +193,7 @@ describe('POST /runs', () => {
     expect(d).toMatchObject({ skill: 'human', picks: 'human', outcome: 'dead', rid: '1', build: 'abc1234' });
     expect(d.cards.length).toBeLessThanOrEqual(60);
     expect(Object.keys(d.hits).length).toBeLessThanOrEqual(30);
-    expect(row.data.length).toBeLessThanOrEqual(4000);
+    expect(row.data.length).toBeLessThanOrEqual(8000);
   });
   test('довгий забіг на межі списків (60 карток, 30 джерел, 12 босів, повний dev) зберігається, а не відкидається', async () => {
     const dev = Object.fromEntries(['platform', 'maker', 'model', 'os', 'osVer', 'webView', 'screen', 'lang'].map((k) => [k, 'x'.repeat(40)]));
@@ -207,6 +207,43 @@ describe('POST /runs', () => {
     const row = await env.DB.prepare('SELECT data FROM runs').first();
     expect(row.data.length).toBeGreaterThan(2000);
     expect(JSON.parse(row.data).dev.model).toHaveLength(32);
+  });
+  test('v3 (фідбек-14 етап 1): довгий забіг на 3 кола — біоми, картки-лічильники, боси кіл — влазить у MAX_DATA', async () => {
+    const BIOMES = ['cave', 'winter', 'bamboo', 'lava', 'grass', 'hell'];
+    const BOSSES = ['spider', 'bear', 'shkodko', 'kolya', 'lavaBear', 'kazan', 'zombie', 'plaksiy'];
+    const at = (id, l) => (l ? `${id}@${l + 1}` : id);
+    const biomes = {};
+    const bosses = {};
+    for (let l = 0; l < 3; l++) {
+      for (const b of BIOMES) biomes[at(b, l)] = { t: 123.4, hits: Object.fromEntries(['spike', 'arrow', 'bomb', 'plantBullet', 'lavaDrop', 'hellBall'].map((k) => [k, 12])) };
+      for (const b of BOSSES) bosses[at(b, l)] = { reachedT: 1234.5, killedT: 1300.5 };
+    }
+    const long = run(1, {
+      v: 3, biomes, bosses, cards: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`upgrade:weapon-card-${i}`, 3])),
+      hits: Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`enemy-source-${i}`, 999])),
+      stepsFrom: { kill: 4000, boss: 1500, gift: 40, loot: 30 }, xpFrom: { kill: 90000, boss: 20000, gift: 300, rain: 500, loot: 100, santa: 70 },
+      forms: { swarm: 12, train: 10, clones: 9, raise: 3 }, invis: 40, oneHp: { n: 9, healed: 7, died: 1, form: 3, invis: 2, junk: 5 },
+    });
+    expect((await runs(1, [long])).body).toEqual({ saved: 1, dropped: 0, v: 2 });
+    const row = await env.DB.prepare('SELECT data FROM runs').first();
+    const d = JSON.parse(row.data);
+    expect(Object.keys(d.biomes)).toHaveLength(18);
+    expect(d.bosses['kazan@3']).toEqual({ reachedT: 1234.5, killedT: 1300.5 });
+    expect(d.cards['upgrade:weapon-card-59']).toBe(3);
+    expect(d.oneHp).toEqual({ n: 9, healed: 7, died: 1, form: 3, invis: 2 });
+    expect(d).toMatchObject({ v: 3, invis: 40, stepsFrom: { kill: 4000 } });
+    expect(row.data.length).toBeLessThan(8000);
+  });
+  test('v3: сміття в нових полях вичищається', async () => {
+    const bad = run(1, {
+      cards: { damage: -1, speed: 2.5, ok: 2 }, biomes: { cave: 'x', winter: { t: 'NaN', hits: { a: 'b', c: 1 } } },
+      stepsFrom: [1, 2], forms: { swarm: 'lots' }, invis: -3, oneHp: 'yes',
+    });
+    expect((await runs(1, [bad])).body.saved).toBe(1);
+    const d = JSON.parse((await env.DB.prepare('SELECT data FROM runs').first()).data);
+    expect(d.cards).toEqual({ ok: 2 });
+    expect(d.biomes).toEqual({ winter: { t: null, hits: { c: 1 } } });
+    expect(d).toMatchObject({ stepsFrom: {}, forms: {}, invis: null, oneHp: null });
   });
   test('спільна стеля: різні вигадані id не заллють базу (429 після ліміту на годину)', async () => {
     let saved = 0;
