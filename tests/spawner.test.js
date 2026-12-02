@@ -14,11 +14,11 @@ function run(times, bossActive = false) {
 
 describe('dueSpawns', () => {
   test('initial nextAt equals each type\'s "from"', () => {
-    expect(createSpawnState().nextAt).toEqual({ lion: 6, bat: 30, plant: 45 });
+    expect(createSpawnState().nextAt).toEqual({ lion: 4, bat: 30, plant: 45 }); // фідбек-15: лев на 4-й с
   });
 
   test('nothing before the first enemy time', () => {
-    expect(dueSpawns(createSpawnState(), 5, false).spawn).toEqual([]);
+    expect(dueSpawns(createSpawnState(), 3, false).spawn).toEqual([]);
   });
 
   test('lion at t=10', () => {
@@ -43,7 +43,7 @@ describe('dueSpawns', () => {
   test('does not mutate the input state', () => {
     const s = createSpawnState();
     dueSpawns(s, 10, false);
-    expect(s.nextAt.lion).toBe(6);
+    expect(s.nextAt.lion).toBe(4);
   });
 
   test('boss active → no spawns, and no burst after the boss', () => {

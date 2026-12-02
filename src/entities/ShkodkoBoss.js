@@ -1,6 +1,6 @@
 import { BALANCE } from '../config/balance.js';
 import {
-  afterTrainHp, bombTargets, candyAngles, createRush, danceBounds, danceCfg, danceTarget, peekDamage, pickCandyX, pickGiftX, phaseFor,
+  afterTrainHp, bombTargets, candyAngles, candyClear, createRush, danceBounds, danceCfg, danceTarget, peekDamage, pickCandyX, pickGiftX, phaseFor,
   rushDueCount, rushHeal, rushOver,
 } from '../systems/ShkodkoPlanner.js';
 import { sfx } from '../systems/Audio.js';
@@ -168,9 +168,8 @@ export default class ShkodkoBoss extends Enemy {
     }
     // град цукерок: фаза 3 після дощу і лють, лише коли він «у бою» (не невразливий)
     if (!this.invulnerable && this.state !== 'train' && now >= this.nextCandyAt) {
-      // фідбек-13: упритул не кидає (не ухилитися) — чекає, поки гравець буде далі minPx
-      const p = scene.player;
-      if (Math.hypot(p.x - this.x, p.y - this.y) < S.candy.minPx) this.nextCandyAt = now + S.candy.retryMs;
+      // фідбек-13/15: упритул і з висоти гравця не кидає (не ухилитися) — чекає, поки буде далі й вище
+      if (!candyClear(this, scene.player)) this.nextCandyAt = now + S.candy.retryMs;
       else {
         this.nextCandyAt = now + S.candy.everyMs / (this.rage ? 1.25 : 1);
         this.throwCandies();
@@ -196,9 +195,10 @@ export default class ShkodkoBoss extends Enemy {
     const scene = this.scene;
     this.stopNo += 1;
     const b = danceBounds(scene.scale.width, this.halfW, scene.player.baseY);
-    this.target = danceTarget(this.stopNo, this.danceCfg.aimEvery, scene.player, b, rand);
-    // фідбек-6 п.18: у фазі 1 на гравця — з попередженням і втричі швидше, з укусом
-    if (this.target.aimed && this.danceCfg.aimSpeedMul && !this.rage) this.startWindup();
+    // фідбек-6 п.18: у фазі 1 на гравця — з попередженням і втричі швидше, з укусом; фідбек-15: інакше — лише над ним
+    const lunges = Boolean(this.danceCfg.aimSpeedMul) && !this.rage;
+    this.target = danceTarget(this.stopNo, this.danceCfg.aimEvery, scene.player, b, rand, lunges ? 0 : S.dance.hoverAbovePx);
+    if (this.target.aimed && lunges) this.startWindup();
     else this.setState('dance');
   }
 

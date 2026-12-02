@@ -45,11 +45,11 @@ export function invisCharge(inv, stats, nowMs) {
   return 1 - (inv.readyAt - nowMs) / stats.cooldownMs;
 }
 
-/** Шляпи після n взять: { count, damage }. Шкода — сума кроків damageSteps за перші n взять; друга шляпа — з secondAt-го. */
+/** Шляпи після n взять: { count, damage }. Шкода — damage[n-1] (фідбек-15: таблиця); друга шляпа — з secondAt-го. */
 export function hatStats(n) {
   if (!n) return { count: 0, damage: 0 };
-  const steps = S.hat.damageSteps;
-  const damage = steps.slice(0, Math.min(n, steps.length)).reduce((a, b) => a + b, 0);
+  const table = S.hat.damage;
+  const damage = table[Math.min(n, table.length) - 1];
   return { count: n >= (S.hat.secondAt ?? S.hat.maxPicks) ? 2 : 1, damage };
 }
 
@@ -62,8 +62,8 @@ export function shurikenStats(n) {
   if (!n) return { count: 0, damage: 0, radius: R.radiusPx };
   const k = Math.min(n, R.maxPicks);
   return {
-    count: R.counts[k - 1],
-    damage: R.damageSteps.slice(0, k).reduce((a, b) => a + b, 0),
+    count: R.counts[Math.min(k, R.counts.length) - 1],
+    damage: R.damage[Math.min(k, R.damage.length) - 1],
     radius: R.radiusPx + R.radiusStep * (k - 1),
   };
 }
@@ -138,7 +138,7 @@ export function breakArmor(a, nowMs) {
 
 /**
  * Ефекти одного влучання основною зброєю: картка «Сповільнення» (slow), «Ядовита морда» (venom → slow + dot),
- * «Дупа павучихи» (web → root). Сповільнення не складаються: береться сильніше.
+ * «Дупа павучихи» (web → root). Крига й отрута: сповільнення множаться, шкода/с додається (фідбек-15).
  * Бос сповільнюється лише до slow.bossFactor (крига — −5%).
  */
 export function hitEffects(slowCard, relics) {
@@ -148,13 +148,18 @@ export function hitEffects(slowCard, relics) {
   const ice = Boolean(slowCard?.ice);
   if (relics.includes('venom')) {
     const v = L.venom;
-    if (!slow || slow.factor > v.slowFactor) slow = { factor: v.slowFactor, durationMs: v.slowMs, bossFactor: v.slowFactor };
+    // фідбек-15: сповільнення отрути множиться з кригою (−35% × −20%), а не береться сильніше
+    slow = slow
+      ? { factor: slow.factor * v.slowFactor, durationMs: Math.max(slow.durationMs, v.slowMs), bossFactor: (slow.bossFactor ?? slow.factor) * v.slowFactor }
+      : { factor: v.slowFactor, durationMs: v.slowMs, bossFactor: v.slowFactor };
     // [рішення] заморозка й отрута складаються в одну шкоду за секунду
     dot = { dps: (dot?.dps ?? 0) + v.dps, durationMs: Math.max(dot?.durationMs ?? 0, v.durationMs) };
   }
   if (slow) slow.ice = ice;
+  // фідбек-15: отруєний ворог зеленіє, поки діє отрута
+  const poison = relics.includes('venom') ? { durationMs: L.venom.durationMs } : null;
   const root = relics.includes('web') ? { ms: L.web.rootMs, bossMs: L.web.bossRootMs, bossCdMs: L.web.bossCdMs, tickMs: L.web.tickMs, damage: L.web.damage } : null;
-  return { slow, dot, root };
+  return { slow, dot, root, poison };
 }
 
 /**

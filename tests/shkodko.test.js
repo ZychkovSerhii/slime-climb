@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import {
-  afterTrainHp, blastHits, bombFuseMs, bombTargets, candyAngles, createRush, danceBounds, danceTarget, peekDamage,
+  afterTrainHp, blastHits, bombFuseMs, bombTargets, candyAngles, candyClear, createRush, danceBounds, danceTarget, peekDamage,
   phaseFor, pickCandyX, pickGiftX, rushDueCount, rushHeal, rushOver,
 } from '../src/systems/ShkodkoPlanner.js';
 
@@ -33,6 +33,18 @@ describe('танець', () => {
     const r = danceTarget(3, 4, { x: 10, y: 700 }, b, seq(0.5));
     expect(r.aimed).toBe(false);
     expect(r.x).toBeCloseTo((b.minX + b.maxX) / 2);
+  });
+  test('фідбек-15: без ривка зависає над гравцем, а не таранить його', () => {
+    expect(danceTarget(4, 4, { x: 10, y: 700 }, b, Math.random, 220)).toEqual({ x: b.minX, y: 480, aimed: true });
+    expect(danceTarget(4, 4, { x: 10, y: 300 }, b, Math.random, 220).y).toBe(b.minY);
+  });
+  test('фідбек-15: цукерки лише згори й не впритул', () => {
+    const C = S.candy;
+    const p = { x: 100, y: 700 };
+    expect(candyClear({ x: 440, y: 700 }, p)).toBe(false); // з висоти гравця, хоч і з іншої стіни
+    expect(candyClear({ x: 440, y: 700 - C.minAbovePx }, p)).toBe(true);
+    expect(candyClear({ x: 100, y: 700 - C.minAbovePx }, p)).toBe(C.minAbovePx >= C.minPx);
+    expect(candyClear({ x: 440, y: 800 }, p)).toBe(false); // знизу
   });
 });
 

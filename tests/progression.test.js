@@ -287,7 +287,7 @@ describe('етап 10: досвід і лікування після 7 рівн�
     expect(healForLevels(20, 21, 'none', true)).toBe(0);
   });
   test('перший лев — на 6-й секунді', () => {
-    expect(B10.enemies.lion.from).toBe(6);
+    expect(B10.enemies.lion.from).toBe(4); // фідбек-15
   });
 });
 
