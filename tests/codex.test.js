@@ -101,3 +101,13 @@ test('фідбек-14 етап 4: кожен ворог з BALANCE.traits має
   const types = Object.keys(BALANCE.traits).filter((k) => k !== 'tint' && k !== 'outline');
   for (const t of types) expect(TRAIT_TEXT[t], t).toBeTypeOf('function');
 });
+
+test('фідбек-14 4б: кожен бос має рядок про нову атаку 2-го кола', async () => {
+  const { BOSS_LOOP_TEXT } = await import('../src/systems/CodexBossLoop.js');
+  const bosses = buildCodex().filter((e) => e.category === 'boss');
+  expect(bosses.length).toBeGreaterThan(0);
+  for (const b of bosses) {
+    expect(BOSS_LOOP_TEXT[b.id], b.id).toBeTypeOf('function');
+    expect(b.facts.at(-1)).toMatch(/^З 2-го кола — /);
+  }
+});

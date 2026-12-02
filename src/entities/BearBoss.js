@@ -3,12 +3,18 @@ import { BALANCE } from '../config/balance.js';
 import { attackNow, bearBatsDue, bearCfg, bearJumps, bearZone, crawlMs, rearDue, reenterSide } from '../systems/BearPlanner.js';
 import { otherSide } from '../systems/WallWalkers.js';
 import { sfx } from '../systems/Audio.js';
-import { animKey } from '../art/sprites/index.js';
+import { animKey, frameOf } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
 import BearAura from './BearAura.js';
 import { rand, randFloat } from '../systems/Rng.js';
+import Projectile from './Projectile.js';
+import WallZones from '../game/WallZones.js';
 
 const BB = BALANCE.bearBoss;
+const AV = BALANCE.bossLoop.avalanche; // фідбек-14 4б: білий з 2-го кола
+const HOT = BALANCE.bossLoop.hotTrail; // фідбек-14 4б: Вулканічний з 2-го кола
+const ICE_TOP = 150; // попередження під HUD (як у Плаксія)
+const ICICLE_W = 36;
 const J = BB.jump;
 const ARROW_COLOR = 0xffe27a;
 const BODY_PX = 52; // хітбокс у пікселях полотна (×scale): без прозорих полів спрайта
@@ -38,6 +44,8 @@ export default class BearBoss extends Enemy {
     this.dir = new Phaser.Math.Vector2(0, 1);
     this.nextRearAt = scene.nowMs + BB.rearFirstMs;
     this.placeOnWall(otherSide(scene.player.side), -this.halfLen);
+    this.zones = new WallZones(scene, (z) => z.kind === 'hot' && scene.hurtPlayer(1, 'lavaBearTrail'));
+    this.icicles = []; // { at, x } — бурульки, що от-от упадуть
     this.setAct('enter');
   }
 
@@ -101,7 +109,10 @@ export default class BearBoss extends Enemy {
     switch (this.act) {
       case 'enter':
         this.body.setVelocity(0, BB.climbSpeed * 2 * mul);
-        if (this.y >= z.minY) this.startCrawl();
+        if (this.y >= z.minY) {
+          this.startCrawl();
+          this.loopAttack(); // фідбек-14 4б: на колі ≥ 1 перша атака бою — нова
+        }
         break;
       case 'crawl': {
         if (this.y <= z.minY) this.crawlDir = 1;
@@ -109,6 +120,9 @@ export default class BearBoss extends Enemy {
         this.body.setVelocity(0, this.crawlDir * BB.climbSpeed * mul);
         this.setFlipX(this.crawlDir > 0); // голова туди, куди повзе
         if (rearDue(now, this.nextRearAt, Boolean(this.aura?.active))) this.startRear(now);
+        // фідбек-14 4б: поки слід чи бурульки ще діють, нову серію не починаємо — інакше втеча на іншу стіну
+        // (від стрибка) може вести прямо в слід
+        else if (this.zones.list.length || this.icicles.length) break;
         else if (now >= this.actUntil || attackNow(Phaser.Math.Distance.Between(this.x, this.y, this.scene.player.x, this.scene.player.y), now - this.crawlStartAt)) this.startSeries();
         break;
       }
@@ -135,6 +149,47 @@ export default class BearBoss extends Enemy {
         break;
     }
     this.syncVulnerable();
+    this.zones.update(now);
+    this.dropIcicles(now);
+  }
+
+  /**
+   * Фідбек-14 4б (коло ≥ 1), після кожної серії стрибків і на початку бою: білий б'є лапою по стіні — над стіною
+   * гравця тріскає (AV.warnMs) і падають AV.count бурульок; Вулканічний лишає на своїй стіні гарячий слід від себе
+   * донизу (HOT.warnMs тліє, HOT.ms пече). Обидва — лише одна стіна, друга безпечна.
+   */
+  loopAttack() {
+    if (!this.enhanced) return;
+    const p = this.scene.player;
+    const bottom = (p.baseY ?? p.y) + 60;
+    if (this.cfg.texture === 'lavaBear') {
+      this.zones.add({ kind: 'hot', side: this.side, yFrom: Math.max(this.y - 40, ICE_TOP), yTo: bottom, warnMs: HOT.warnMs, ms: HOT.ms });
+      sfx('fireball');
+      return;
+    }
+    const side = p.side;
+    this.zones.add({ kind: 'ice', side, yFrom: ICE_TOP, yTo: bottom, warnMs: AV.warnMs, ms: 0, widthPx: 56 });
+    const x = side === 'left' ? BALANCE.wallWidth + ICICLE_W / 2 : this.scene.scale.width - BALANCE.wallWidth - ICICLE_W / 2;
+    const now = this.scene.nowMs;
+    for (let i = 0; i < AV.count; i++) this.icicles.push({ at: now + AV.warnMs + i * AV.gapMs, x: x + randFloat(-1, 1) * AV.spreadPx * (i > 0 ? 1 : 0) });
+    sfx('crack');
+    this.scene.cameras.main.shake(150, 0.004);
+  }
+
+  dropIcicles(now) {
+    if (!this.icicles.length) return;
+    const scene = this.scene;
+    const due = this.icicles.filter((c) => now >= c.at);
+    this.icicles = this.icicles.filter((c) => now < c.at);
+    for (const c of due) {
+      const ice = new Projectile(scene, c.x, -40, 'stalactite');
+      ice.setFrame(frameOf('stalactite', 'spike')).setScale(ICICLE_W / 24).setTint(0xcfefff);
+      ice.type = 'icicle';
+      scene.enemyProjectiles.add(ice);
+      ice.body.setSize(18, 52).setOffset(3, 8);
+      ice.body.setVelocity(0, AV.fallSpeed);
+      sfx('rockHit');
+    }
   }
 
   startCrawl() {
@@ -190,7 +245,10 @@ export default class BearBoss extends Enemy {
     this.setVisible(true);
     this.body.enable = true;
     if (more) this.warn();
-    else this.startCrawl();
+    else {
+      this.startCrawl();
+      this.loopAttack();
+    }
   }
 
   /** На задні лапи: коло росте rearWarnMs. */
@@ -227,6 +285,8 @@ export default class BearBoss extends Enemy {
     if (aura?.active) aura.destroy(fromScene);
     this.fx?.destroy();
     this.fx = null;
+    this.zones?.destroy();
+    this.zones = null;
     super.destroy(fromScene);
   }
 }

@@ -9,10 +9,13 @@ import Enemy from './Enemy.js';
 import GiftBomb from './GiftBomb.js';
 import Gift from './Gift.js';
 import Candy from './Candy.js';
+import NestingCandy from './NestingCandy.js';
+import { loopAttackDue } from '../systems/WallZone.js';
 import Train from './Train.js';
 import { rand } from '../systems/Rng.js';
 
 const S = BALANCE.shkodko;
+const NEST = BALANCE.bossLoop.nesting; // фідбек-14 4б: матрьошка з 2-го кола
 const RAGE_TINT = 0xff9a9a;
 const ARRIVE_PX = 6;
 const PEEK_DY = -40; // Шкодько визирає над кабіною паровоза (не нижче 45% висоти паровоза)
@@ -45,6 +48,7 @@ export default class ShkodkoBoss extends Enemy {
     this.rushDone = false;
     this.trainDone = false;
     this.stopNo = 0;
+    this.candyNo = 0;
     this.nextVolleyAt = Infinity;
     this.nextCandyAt = Infinity;
     this.rushGifts = [];
@@ -256,6 +260,16 @@ export default class ShkodkoBoss extends Enemy {
   throwCandies() {
     const scene = this.scene;
     const p = scene.player;
+    this.candyNo += 1;
+    // фідбек-14 4б: з 2-го кола перший кидок і далі кожен NEST.every-й — матрьошка замість віяла
+    if (this.enhanced && loopAttackDue(this.candyNo, NEST.every)) {
+      const n = new NestingCandy(scene, this.x, this.y, S.candy.scale);
+      n.type = 'nestingCandy';
+      scene.enemyProjectiles.add(n);
+      n.launch(p.x, p.y, NEST.speed);
+      sfx('throw');
+      return;
+    }
     const aim = Math.atan2(p.y - this.y, p.x - this.x);
     for (const a of candyAngles(aim)) {
       const c = new Candy(scene, this.x, this.y).setScale(S.candy.scale); // хітбокс теж

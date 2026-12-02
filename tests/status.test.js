@@ -24,3 +24,23 @@ test('poison does not mutate the input', () => {
   poison(s, 0);
   expect(isPoisoned(s, 0)).toBe(false);
 });
+
+const L = BALANCE.bossLoop;
+
+test('сітка павучихи: stuckMs не стрибає, потім знову може', async () => {
+  const { stick, isStuck } = await import('../src/systems/Status.js');
+  const s = stick(createStatus(), 1000);
+  expect(isStuck(s, 1000)).toBe(true);
+  expect(isStuck(s, 1000 + L.web.stuckMs - 1)).toBe(true);
+  expect(isStuck(s, 1000 + L.web.stuckMs)).toBe(false);
+  expect(playerSpeedMul(s, 1000)).toBe(1); // сітка не сповільнює, лише тримає
+});
+
+test('слиз Колі: стрибок повільніший slowMs, разом з отрутою множиться', async () => {
+  const { slime, isSlimed } = await import('../src/systems/Status.js');
+  const s = slime(createStatus(), 0);
+  expect(isSlimed(s, L.slime.slowMs - 1)).toBe(true);
+  expect(playerSpeedMul(s, 0)).toBeCloseTo(L.slime.speedMul, 9);
+  expect(playerSpeedMul(poison(s, 0), 0)).toBeCloseTo(L.slime.speedMul * P.speedMul, 9);
+  expect(playerSpeedMul(s, L.slime.slowMs)).toBe(1);
+});

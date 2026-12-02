@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import { scrollSpeed } from '../systems/Difficulty.js';
 import { biomeIndex, firstSegment } from '../systems/Cycle.js';
-import { createStatus, isPoisoned, isRoared, playerSpeedMul, poison, roar } from '../systems/Status.js';
+import { createStatus, isPoisoned, isRoared, isSlimed, isStuck, playerSpeedMul, poison, roar, slime, stick } from '../systems/Status.js';
 import { xpToLevelUp } from '../systems/Biome.js';
 import { loadSettings } from '../systems/Settings.js';
 import { addXp, applyCard, cardUpgrade, createProgression, killXp, rollLevelUp, weaponCard, xpToNext } from '../systems/Progression.js';
@@ -38,6 +38,8 @@ import { pickUpGift } from '../game/Gifts.js';
 
 const POISON_TINT = 0xb0d040; // слизак і так зелений — під отрутою він темніший, болотний
 const ROAR_TINT = 0x9fb4c8; // приголомшений ричанням — сірувато-блакитний
+const STUCK_TINT = 0xf0f0f0; // фідбек-14 4б: прилип до сітки павучихи — білястий
+const SLIME_TINT = 0xf0b8d8; // у слизу Колі — рожевуватий
 const FADE_MS = 600; // шипи й вороги плавно зникають перед босом; глибини фону: фон −3, сніг −2 (Snow.js), стіни −1, решта 0
 
 export default class GameScene extends Phaser.Scene {
@@ -141,6 +143,7 @@ export default class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.enemyProjectiles, (player, bullet) => {
       if (this.paused || !bullet.active) return;
       bullet.destroy();
+      if (bullet.sticks) return this.stickPlayer(); // сітка павучихи (фідбек-14 4б): не б'є, лише тримає
       if (this.hurtPlayer(1, bullet) && bullet.burns) this.hell.burn(); // вогняна куля пекла підпалює (вигляд)
     });
 
@@ -370,11 +373,24 @@ export default class GameScene extends Phaser.Scene {
     sfx('poison');
   }
 
+  /** Сітка павучихи (фідбек-14 4б): слизак прилипає й не стрибає stuckMs; невидимого сітка не бачить. */
+  stickPlayer() {
+    if (this.dead || isInvisible(this.invis, this.nowMs)) return;
+    this.status = stick(this.status, this.nowMs);
+    sfx('poison');
+  }
+
+  /** Слиз Колі на стіні (фідбек-14 4б): стрибок повільніший ще slowMs. */
+  slimePlayer() {
+    if (!this.dead) this.status = slime(this.status, this.nowMs);
+  }
+
   /** Швидкість і колір слизака за станами (щокадру). */
   applyStatus() {
     const now = this.nowMs;
     const form = hasForm(this.progression, 'form'); // без «Полукровки» інша трансформація скасовує стрибок павука
     this.player.speedMul = playerSpeedMul(this.status, now) * jumpMul(weaponJumpMul(this.progression.arsenal.main), form);
+    this.player.stuckUntil = this.status.stuckUntil;
     this.armor = stepArmor(this.armor, now);
     // невидимість: напівпрозорий; після неї — звичайна прозорість (блимання невразливості керує нею саме)
     const invisible = isInvisible(this.invis, now);
@@ -382,7 +398,7 @@ export default class GameScene extends Phaser.Scene {
     else if (this.wasInvisible) this.player.setAlpha(1);
     this.wasInvisible = invisible;
     // ричання ведмедя важливіше за отруту: від нього стрибок утричі повільніший
-    const tint = isRoared(this.status, now) ? ROAR_TINT : isPoisoned(this.status, now) ? POISON_TINT : null;
+    const tint = isStuck(this.status, now) ? STUCK_TINT : isRoared(this.status, now) ? ROAR_TINT : isSlimed(this.status, now) ? SLIME_TINT : isPoisoned(this.status, now) ? POISON_TINT : null;
     if (tint !== this.player.statusTint) {
       this.player.statusTint = tint;
       if (tint !== null) this.player.setTint(tint);

@@ -9,8 +9,12 @@ import Enemy from './Enemy.js';
 import Bubble from './Bubble.js';
 import KazanLid from './KazanLid.js';
 import MagmaDrop from './MagmaDrop.js';
+import WallZones from '../game/WallZones.js';
+import { loopAttackDue } from '../systems/WallZone.js';
 
 const K = BALANCE.kazan;
+const GEY = BALANCE.bossLoop.geyser; // фідбек-14 4б: гейзер з 2-го кола
+const GEY_TOP = 150; // верх стовпа — під HUD
 const ENTER_SPEED = 180;
 const LAVA = 0xf06a1e;
 const LAVA_HOT = 0xffd25a;
@@ -44,6 +48,9 @@ export default class KazanBoss extends Enemy {
     this.actUntil = 0;
     this.lidWarn = null;
     this.fx = scene.add.graphics().setDepth(5);
+    this.zones = new WallZones(scene, () => scene.hurtPlayer(1, 'kazanGeyser'));
+    this.pourNo = 0;
+    this.geyserUntil = 0;
     this.play(animKey('kazan', 'sway'));
   }
 
@@ -139,7 +146,33 @@ export default class KazanBoss extends Enemy {
     if (this.act !== 'shake') this.x = scene.scale.width / 2 + K.swayPx * Math.sin((2 * Math.PI * now) / K.swayMs);
     if (this.act === 'fight') this.attack(now);
     this.hurtOnLava(now);
+    this.zones.update(now);
     this.draw(now);
+  }
+
+  /**
+   * Фідбек-14 4б (коло ≥ 1, не в люті): гейзер замість кожного GEY.every-го виливання (перше в бою — теж гейзер).
+   * Внизу стіни гравця GEY.warnMs кипить, потім стовп пари мчить угору й стоїть GEY.holdMs. Поки гейзер живий,
+   * виливань, магми й кришки немає — друга стіна гарантовано вільна.
+   */
+  /** Наступний слот — гейзер (true): тоді нове виливання не плануємо, а чекаємо, поки стіни звільняться. */
+  geyserSlot() {
+    return this.enhanced && this.modeName !== 'rage' && loopAttackDue(this.pourNo + 1, GEY.every);
+  }
+
+  geyserMs() {
+    const h = this.scene.scale.height - GEY_TOP;
+    return GEY.warnMs + (h / GEY.riseSpeed) * 1000 + GEY.holdMs;
+  }
+
+  startGeyser(now) {
+    const scene = this.scene;
+    const h = scene.scale.height;
+    this.pourNo += 1;
+    const total = this.geyserMs();
+    this.geyserUntil = now + total;
+    this.zones.add({ kind: 'steam', side: scene.player.side, yFrom: GEY_TOP, yTo: h, warnMs: GEY.warnMs, ms: total - GEY.warnMs, rise: GEY.riseSpeed, widthPx: GEY.widthPx });
+    sfx('squelch');
   }
 
   startFight(now) {
@@ -151,12 +184,18 @@ export default class KazanBoss extends Enemy {
   attack(now) {
     const scene = this.scene;
     // виливання: наступне плануємо за warnMs до найранішого можливого старту — тоді стіна гравця свіжа
+    if (now < this.geyserUntil) return; // фідбек-14 4б: гейзер — єдина атака, поки живий
+    if (!this.next && this.geyserSlot()) {
+      if (!this.lidWarn && pourFree(this.pours, now, this.geyserMs())) this.startGeyser(now);
+      return; // чекаємо, поки виливання й калюжа скінчаться
+    }
     if (!this.next) {
       const every = this.modeName === 'rage' ? 0 : this.mode.pourEveryMs;
       const earliest = this.last ? Math.max(this.last.pourFrom + every, pourBusyTo(this.last) + K.rage.gapMs) : now;
       if (now >= earliest - K.pour.warnMs) {
         this.next = planPour({ phase: this.modeName, last: this.last, nowMs: now, playerSide: scene.player.side, enhanced: this.enhanced });
         this.pours.push(this.next);
+        this.pourNo += 1;
       }
     } else if (now >= this.next.pourFrom) {
       this.last = this.next;
@@ -262,6 +301,8 @@ export default class KazanBoss extends Enemy {
   destroy(fromScene) {
     this.fx?.destroy();
     this.fx = null;
+    this.zones?.destroy();
+    this.zones = null;
     super.destroy(fromScene);
   }
 }

@@ -94,7 +94,10 @@ export default class KolyaBody extends Enemy {
         }
         break;
       case 'lunge':
-        if (this.moveTo(this.lungeTarget.x, this.lungeTarget.y, K.lunge.speed * mul)) this.setAct('back');
+        if (this.moveTo(this.lungeTarget.x, this.lungeTarget.y, K.lunge.speed * mul)) {
+          if (this.enhanced) this.lungeOwner?.slimeWall?.(this.lungeTarget); // фідбек-14 4б: слиз там, куди дотягнувся
+          this.setAct('back');
+        }
         break;
       case 'back': {
         const t = snakePos(this.moveT, b, this.offset);

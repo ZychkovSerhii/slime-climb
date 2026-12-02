@@ -28,6 +28,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.baseY = this.y;
     this.lift = 0; // на скільки px слизак зараз над baseY (сповзає після зарядженого стрибка)
     this.chargeReadyAt = 0; // nowMs, коли заряд знову готовий
+    this.stuckUntil = 0; // фідбек-14 4б: до цього nowMs слизак прилип до сітки павучихи й не стрибає (ставить сцена)
     this.meter = scene.add.graphics().setDepth(20);
     this.x = this.wallX(this.side);
     this.skin = 'slime'; // текстура/анімації: 'slime' або трансформація ('slimeSpider')
@@ -38,6 +39,11 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   setSkin(key) {
     this.skin = key;
     this.play(animKey(key, this.isJumping ? 'jump' : 'idle'));
+  }
+
+  /** Прилип до сітки (фідбек-14 4б): тап зі стіни не стрибає. */
+  get isStuck() {
+    return this.now() < this.stuckUntil;
   }
 
   get isJumping() {
@@ -87,6 +93,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   /** Дотик: на стіні — стрибок з утриманням; у польоті — розворот (один раз за стрибок). */
   press() {
     if (!this.jumpState) {
+      if (this.isStuck) return;
       this.startJump(true);
       return;
     }
@@ -104,7 +111,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
   /** Звичайний (короткий) стрибок — для бота-плейтестера й коду, що не знає про утримання. */
   jump() {
-    if (!this.jumpState) this.startJump(false);
+    if (!this.jumpState && !this.isStuck) this.startJump(false);
   }
 
   startJump(holding) {

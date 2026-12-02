@@ -3,6 +3,7 @@
 // Біом 5 (трава, Мрець-Велетень) і 6 (пекло, портал) — у balanceGrass.js і balanceHell.js (стеля 650 рядків, tests/size.test.js); бос 6 — теж там.
 import { GRASS, GRASS_ENEMIES, ZOMBIE, ZOMBIE_LOOT } from './balanceGrass.js';
 import { HELL, HELL_ENEMIES, PLAKSIY, PLAKSIY_ACHIEVEMENTS, PORTAL } from './balanceHell.js';
+import { BOSS_LOOP } from './balanceBossLoop.js'; // фідбек-14 етап 4б: нові атаки босів з 2-го кола
 import { LAVA_BEAR } from './balanceLavaBear.js'; // фідбек-13: міні-бос лави
 import { KAZAN, KAZAN_LOOT, LAVA } from './balanceLava.js'; // біом 4 і Пан Казан
 
@@ -321,6 +322,7 @@ export const BALANCE = deepFreeze({
     rage: { speedMul: 1.5, lungeEveryMs: 2000, spitEveryMs: 1200, fan: 3, spreadDeg: 15 },
     debugAtSec: 6, // ?kolya=1
   },
+  bossLoop: BOSS_LOOP, // фідбек-14 етап 4б — config/balanceBossLoop.js
   zombie: ZOMBIE, plaksiy: PLAKSIY, // боси 5 і 6 — config/balanceGrass.js, config/balanceHell.js
 
   // Коло біомів (етап 6b, етап 9): печера (павучиха) → зима (Шкодько) → бамбук (Коля) → печера… Коло n (з 0): швидкість ×speedMul^n.
