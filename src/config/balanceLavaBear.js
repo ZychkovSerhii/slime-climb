@@ -4,7 +4,7 @@ export const LAVA_BEAR = {
   name: 'Вулканічний ведмідь',
   afterSec: 75, // після початку надр (смерті Колі)
   kazanGapSec: 80, // Пан Казан — через стільки після смерті Вулканічного ведмедя
-  hp: 500, // × scaling.bossHpMul^коло
+  hp: 550, // фідбек-14: було 500; × scaling.bossHpMul^коло
   xp: 60, // [Claude]: білий — 40
   points: 2500, // [Claude]: білий — 1500
   aura: { hp: 90, ms: 8000, color: 0xff8a3a }, // білий — 48 HP і 6 с

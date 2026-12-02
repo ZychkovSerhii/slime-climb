@@ -405,7 +405,7 @@ function bosses() {
       facts: [
         `Приходить на ${Math.floor(B.atSec / 60)}:${String(B.atSec % 60).padStart(2, '0')} гри`,
         `На ${pct(B.swarmAt)}% HP — рій: поки він живий, павучиха невразлива`,
-        `На ${pct(B.rageMin)}–${pct(B.rageMax)}% HP — лють: атаки в ${num(B.rageSpeedMul)} раза швидші`,
+        `На ${B.rageMin === B.rageMax ? pct(B.rageMin) : `${pct(B.rageMin)}–${pct(B.rageMax)}`}% HP — лють: атаки в ${num(B.rageSpeedMul)} раза швидші`,
         `Нагорода: ${BALANCE.meta.stepsPerKill.boss} Шагів і трофей`,
         cycleFact,
       ],
