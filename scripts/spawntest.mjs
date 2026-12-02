@@ -33,7 +33,7 @@ const SCENARIOS = {
       for (const p of scene.pickups.getChildren().slice()) p.destroy();
       noSpikes();
       scene.killedAtSec = 1;
-      sp.springState = { startedAt: 0, nextAt: 0, chance: 1 };
+      sp.springState = { startedAt: 0, nextAt: 0, chance: 1, quietSec: 0 };
       const spring = () => scene.pickups.getChildren().find((p) => p.active && p.kind === 'spring');
       if (!(await until(spring, 8000))) bad.push('гаряче джерело не з\'явилось');
       else {
