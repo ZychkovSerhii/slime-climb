@@ -41,6 +41,12 @@ const W = BALANCE.winter;
 const sec = (ms) => String(Math.round(ms / 10) / 100).replace('.', ',');
 const num = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 const pct = (x) => Math.round(x * 100);
+
+/** Фідбек-14 етап 3: рядок довідника про подарунок біому (BALANCE.biomeGift) — досвід, щит або рідко життя, без Шагів. */
+export function biomeGiftFact(biome) {
+  const kind = BALANCE.biomeGift.kinds[biome];
+  return `${kind.name}: випадково досвід (${pct(W.gift.xpShare)}% рівня), щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`;
+}
 // тексти карток у грі місцями з крапкою (1.2 с) — у довіднику кома, як в українській
 const oneLine = (s) => s.replace(/\n/g, ' ').replace(/(\d)\.(\d)/g, '$1,$2');
 
@@ -553,6 +559,7 @@ function biomes() {
         `Вороги: ${names(['ninja', 'lantern', 'bat'])}, ${BALANCE.bamboo.lion.name}`,
         'Пастки: бамбукові кілки, сюрикени',
         'Туман лише на фоні, вимикається в меню',
+        biomeGiftFact('bamboo'),
         `Після Колі — ${BIOMES.lava}`,
       ],
     }),
@@ -567,6 +574,7 @@ function biomes() {
         `Вороги: ${names(['salamander', 'spark', 'bat'])}, ${BALANCE.lava.ball.name}`,
         'Пастки: базальтові кілки, лавові краплі',
         'Іскри лише на фоні, вимикаються в меню',
+        biomeGiftFact('lava'),
         `Після Казана — ${BIOMES.grass}`,
       ],
     }),
@@ -580,11 +588,12 @@ function biomes() {
       facts: [
         `Вороги: ${names(['hairySpider', 'archer', 'rider', 'puffball'])}`,
         'Пастки: колючі кущі',
+        biomeGiftFact('grass'),
         `Сонце йде над пагорбами ${Math.round(BALANCE.grass.night.dayMs / 1000)} с, далі ніч до кінця біому (вороги видно)`,
         `Після Мерця — портал у ${BIOMES.hell.toLocaleLowerCase('uk')}`,
       ],
     }),
-    entry(hellBiome(names)),
+    entry(hellBiome(names, biomeGiftFact('hell'))),
   ];
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import {
-  createGiftState, createSantaState, giftDue, giftX, penguinHp, roarReaches, santaDue, wrapAxis, xpToLevelUp,
+  createGiftState, createSantaState, giftConfig, giftDue, giftX, rollGift, penguinHp, roarReaches, santaDue, wrapAxis, xpToLevelUp,
 } from '../src/systems/Biome.js';
 import { createSpawnState, dueSpawns } from '../src/systems/Spawner.js';
 import { spawnIntervalMs } from '../src/systems/Difficulty.js';
@@ -63,6 +63,35 @@ describe('Санта', () => {
   test('Санта дає рівень: досвід рівно до наступного рівня', () => {
     expect(xpToLevelUp(3, 14)).toBe(11);
     expect(xpToLevelUp(20, 14)).toBe(0);
+  });
+});
+
+describe('подарунки біомів (фідбек-14 етап 3)', () => {
+  const B = BALANCE.biomeGift;
+  test('зима — свій подарунок, печера — без подарунка', () => {
+    expect(giftConfig('winter')).toMatchObject({ sprite: 'gift', everyMs: BALANCE.winter.gift.everyMs, weights: BALANCE.winter.gift.weights });
+    expect(giftConfig('cave')).toBeNull();
+  });
+  test.each(['bamboo', 'lava', 'grass', 'hell'])('%s — свій спрайт, рідше за зиму, без Шагів', (biome) => {
+    const cfg = giftConfig(biome);
+    expect(cfg.sprite).toBe(B.kinds[biome].sprite);
+    expect(cfg.everyMs).toBeGreaterThan(BALANCE.winter.gift.everyMs);
+    const seen = new Set();
+    let x = 0;
+    const rng = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+    for (let i = 0; i < 5000; i++) seen.add(rollGift(rng, { weights: cfg.weights }));
+    expect([...seen].sort()).toEqual(['life', 'shield', 'xp']);
+  });
+  test('розклад біому — за його everyMs і firstMs', () => {
+    const cfg = giftConfig('lava');
+    const s = createGiftState(2000, cfg);
+    expect(s.nextAt).toBe(2000 + B.firstMs);
+    expect(giftDue(s, s.nextAt, () => 0.5, false, cfg).state.nextAt).toBeCloseTo(s.nextAt + B.everyMs);
+    expect(giftDue(s, s.nextAt, () => 0.5, true, cfg).spawn).toBe(false);
+  });
+  test('з повними життями — без життя', () => {
+    const cfg = giftConfig('hell');
+    for (let i = 0; i < 100; i++) expect(rollGift(() => i / 100, { livesFull: true, weights: cfg.weights })).not.toBe('life');
   });
 });
 

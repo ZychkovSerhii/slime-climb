@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { pickNearest } from '../src/systems/Targeting.js';
+import { pickNearest, projectileIncoming } from '../src/systems/Targeting.js';
 
 const from = { x: 0, y: 0 };
 
@@ -54,4 +54,30 @@ test('plant fires only when at least minAbovePx above the player (feedback-2)', 
   expect(plantMayFire(600, 900)).toBe(true);
   expect(plantMayFire(750, 900)).toBe(false); // майже на рівні — горизонтальна куля, від якої не втекти
   expect(plantMayFire(1000, 900)).toBe(false); // нижче за гравця
+});
+
+describe('projectileIncoming (фідбек-14 етап 3: один снаряд у гравця)', () => {
+  const opts = { withinMs: 700, hitPx: 70 };
+  const target = { x: 0, y: 0 };
+  test('летить прямо в гравця й долетить за 0,5 с — так', () => {
+    expect(projectileIncoming([{ x: -300, y: 0, vx: 600, vy: 0 }], target, opts)).toBe(true);
+  });
+  test('долетить пізніше за withinMs — ні', () => {
+    expect(projectileIncoming([{ x: -900, y: 0, vx: 600, vy: 0 }], target, opts)).toBe(false);
+  });
+  test('вже пролетів повз — ні', () => {
+    expect(projectileIncoming([{ x: 200, y: 0, vx: 600, vy: 0 }], target, opts)).toBe(false);
+  });
+  test('пролетить збоку далі за hitPx — ні', () => {
+    expect(projectileIncoming([{ x: -300, y: 120, vx: 600, vy: 0 }], target, opts)).toBe(false);
+  });
+  test('свій снаряд стрільця не рахується', () => {
+    const me = {};
+    expect(projectileIncoming([{ x: -300, y: 0, vx: 600, vy: 0, owner: me }], target, { ...opts, except: me })).toBe(false);
+    expect(projectileIncoming([{ x: -300, y: 0, vx: 600, vy: 0, owner: {} }], target, { ...opts, except: me })).toBe(true);
+  });
+  test('нерухомий снаряд — лише якщо вже на гравці', () => {
+    expect(projectileIncoming([{ x: 30, y: 0, vx: 0, vy: 0 }], target, opts)).toBe(true);
+    expect(projectileIncoming([{ x: 300, y: 0, vx: 0, vy: 0 }], target, opts)).toBe(false);
+  });
 });

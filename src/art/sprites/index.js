@@ -46,6 +46,10 @@ import gift from './gift.js';
 import snowflake from './snowflake.js';
 import shkodko from './shkodko.js';
 import giftBomb from './giftBomb.js';
+import giftBamboo from './giftBamboo.js';
+import giftLava from './giftLava.js';
+import giftGrass from './giftGrass.js';
+import giftHell from './giftHell.js';
 import { wagon, loco } from './train.js';
 import slimeShkodko from './slimeShkodko.js';
 import sack from './sack.js';
@@ -110,7 +114,7 @@ import lavaBear from './lavaBear.js'; // фідбек-13
 
 export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog,
   wallIce, icicle, elf, candy, bear, penguin, santa, gift, snowflake,
-  shkodko, giftBomb, wagon, loco,
+  shkodko, giftBomb, giftBamboo, giftLava, giftGrass, giftHell, wagon, loco,
   slimeShkodko, sack,
   wallBamboo, stake, ninja, smoke, shuriken, lantern, kolya, slug, slimeSpit, larva, slimeKolya,
   traitStar,

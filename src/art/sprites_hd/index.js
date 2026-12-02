@@ -30,6 +30,10 @@ import penguin from './penguin.js';
 import santa from './santa.js';
 import gift from './gift.js';
 import giftBomb from './giftBomb.js';
+import giftBamboo from './giftBamboo.js';
+import giftLava from './giftLava.js';
+import giftGrass from './giftGrass.js';
+import giftHell from './giftHell.js';
 import shkodko from './shkodko.js';
 import sack from './sack.js';
 import slimeShkodko from './slimeShkodko.js';
@@ -92,7 +96,7 @@ import webBall from './webBall.js';
 import lavaBear from './lavaBear.js'; // фідбек-13
 
 export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile, spider, smallSpider, webShot, slimeSpider, shotgun, axe, hat, frost, chakraVeins,
-  wallIce, icicle, elf, bear, penguin, santa, gift, giftBomb, shkodko, sack, slimeShkodko, wagon, loco,
+  wallIce, icicle, elf, bear, penguin, santa, gift, giftBomb, giftBamboo, giftLava, giftGrass, giftHell, shkodko, sack, slimeShkodko, wagon, loco,
   wallBamboo, stake, ninja, smoke, lantern, kolya, slug, larva, slimeKolya, batBamboo, lionBamboo,
   wallLava, basalt, puddle, lavaDrop, beam, spark, batLava, salamander, kazan, lid, bubble, ladle, slimeKazan, hotSpring,
   wallGrass, thornBush, hairySpider, archer, puffball, zombie, hen, flesh, heartRot, sun, moon,

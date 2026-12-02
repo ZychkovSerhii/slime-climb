@@ -1,3 +1,4 @@
+import { mayShoot } from '../game/FireRule.js';
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import { spiritHoverPoint, spiritMayFire } from '../systems/Hell.js';
@@ -79,7 +80,8 @@ export default class FireSpirit extends Enemy {
     if (this.mode === 'stand') {
       while (this.shots < CFG.volley && since >= (this.shots * CFG.volleyGapMs) / slow) {
         this.shots += 1;
-        if (spiritMayFire(this.y, scene.player.y)) this.shoot();
+        // фідбек-14 етап 3: чужий снаряд уже летить у гравця — ця куля залпу пропадає (свої кулі не заважають)
+        if (spiritMayFire(this.y, scene.player.y) && mayShoot(scene, this)) this.shoot();
       }
       if (since >= CFG.standMs / slow) {
         this.setMode('reload');
@@ -99,6 +101,7 @@ export default class FireSpirit extends Enemy {
     const ball = new Projectile(scene, this.x, this.y + this.displayHeight * 0.15, 'hellBall');
     ball.burns = true;
     ball.type = 'spiritBall';
+    ball.owner = this;
     ball.setScale(CFG.ballScale);
     scene.enemyProjectiles.add(ball);
     ball.launch(scene.player.x, scene.player.y, CFG.ballSpeed);

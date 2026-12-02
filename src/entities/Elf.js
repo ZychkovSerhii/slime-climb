@@ -1,3 +1,4 @@
+import { mayShoot } from '../game/FireRule.js';
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import { sfx } from '../systems/Audio.js';
@@ -67,6 +68,10 @@ export default class Elf extends Enemy {
       return;
     }
     if (now < this.nextThrowAt) return;
+    if (!mayShoot(scene, this)) {
+      this.nextThrowAt = now + BALANCE.enemyFire.holdMs; // фідбек-14 етап 3: чужий снаряд уже летить у гравця
+      return;
+    }
     this.endWindup();
     this.nextThrowAt = now + CFG.throwMs / mul;
     this.throwCandy();
@@ -83,6 +88,7 @@ export default class Elf extends Enemy {
     const scene = this.scene;
     const candy = new Candy(scene, this.x, this.y).setScale(CFG.candyScale); // етап 10: ×2, хітбокс теж
     candy.type = 'elfCandy'; // у Шкодька — 'candy'
+    candy.owner = this;
     scene.enemyProjectiles.add(candy);
     candy.launch(scene.player.x, scene.player.y, CFG.candySpeed);
     sfx('throw');

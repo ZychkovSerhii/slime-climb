@@ -1,3 +1,4 @@
+import { mayShoot } from '../game/FireRule.js';
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import { kolyaBounds, spitterTarget } from '../systems/KolyaPlanner.js';
@@ -54,11 +55,16 @@ export default class Slug extends Enemy {
       this.setTint(WINDUP_TINT);
     }
     if (now < this.nextSpitAt) return;
+    if (!mayShoot(scene, this)) {
+      this.nextSpitAt = now + BALANCE.enemyFire.holdMs; // фідбек-14 етап 3: чужий снаряд уже летить у гравця
+      return;
+    }
     this.windup = false;
     this.tintedSlow = undefined;
     this.clearTint();
     this.nextSpitAt = now + (this.trait?.spitMs ?? SPITTER.spitMs) / spitMul; // посилена — плює частіше
     const s = new SlimeSpit(scene, this.x, this.y);
+    s.owner = this;
     scene.enemyProjectiles.add(s);
     s.launch(p.x, p.y, BALANCE.kolya.spit.speed);
     sfx('spit');

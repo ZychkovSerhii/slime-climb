@@ -27,7 +27,8 @@ export function pickUpGift(scene, gift) {
     scene.gainXp(gift.xp, true, 'rain'); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
     return;
   }
-  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives }));
+  const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Шагів поза зимою)
+  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }));
 }
 
 /** Бонус зимового подарунка з написом над слизаком. */

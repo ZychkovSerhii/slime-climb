@@ -363,6 +363,23 @@ export const BALANCE = deepFreeze({
   // кожні everySec без появи +chanceStep; поза боєм і тишею. Їде зі світом на стіні; дотик — життя до максимуму, одноразове.
   // Фідбек-14: шанс 15% (було 10%), +7% (було 5%), кидок щосекунди (було раз на хвилину).
   hotSpring: { chance: 0.15, chanceStep: 0.07, everySec: 60, rollSec: 1, spikeGapPx: 160 },
+  // Фідбек-14 етап 3: звичайний ворог не стріляє, поки чужий снаряд уже летить у гравця й долетить за incomingMs
+  // (найближче зближення ближче hitPx). Тоді постріл чекає (підказка триває) і пробує знову за holdMs.
+  // Свої снаряди стрільця (черга, віяло) не рахуються; боси правилом не обмежені.
+  enemyFire: { incomingMs: 700, hitPx: 70, holdMs: 200 },
+  // Фідбек-14 етап 3: аналог зимового подарунка в інших біомах (рішення користувача 2026-12-02: свій вигляд, рідше,
+  // без Шагів). Летить зі світом посеред коридору, як зимовий; досвід (частка winter.gift.xpShare рівня),
+  // щит (winter.gift.shieldMs) або +1 життя (при повних — інше). Не в бою, підготовці й тиші.
+  biomeGift: {
+    everyMs: 12000, jitter: 0.35, firstMs: 6000,
+    weights: { xp: 60, shield: 30, life: 10 },
+    kinds: {
+      bamboo: { sprite: 'giftBamboo', name: 'Бамбуковий вузлик' },
+      lava: { sprite: 'giftLava', name: 'Обсидіанова скринька' },
+      grass: { sprite: 'giftGrass', name: 'Кошик з ягодами' },
+      hell: { sprite: 'giftHell', name: 'Скляночка душі' },
+    },
+  },
   heart: { firstSec: 60, minSec: 20, maxSec: 70, afterFullSec: 20, spikeGapPx: 120, scale: 1.4 },
 
   // Спавн

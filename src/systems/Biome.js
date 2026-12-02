@@ -30,14 +30,25 @@ export function santaDue(state, tSec, rng, suppressed = false) {
   return { state: next, spawn: rng() < BALANCE.enemies.santa.chancePerMin };
 }
 
-/** Подарунки: { nextAt } у мс гри. Перший — через firstMs від початку зими, далі everyMs ± jitter. */
-export function createGiftState(winterStartMs) {
-  return { nextAt: winterStartMs + W.gift.firstMs };
+/**
+ * Подарунок біому (фідбек-14 етап 3): зимовий — BALANCE.winter.gift, інші — BALANCE.biomeGift (свій спрайт, рідше,
+ * без Шагів). Повертає { everyMs, jitter, firstMs, weights, sprite, name } або null (у біомі подарунків немає).
+ */
+export function giftConfig(biome) {
+  if (biome === 'winter') return { ...W.gift, sprite: 'gift', name: 'Подарунок' };
+  const B = BALANCE.biomeGift;
+  const kind = B.kinds[biome];
+  return kind ? { everyMs: B.everyMs, jitter: B.jitter, firstMs: B.firstMs, weights: B.weights, ...kind } : null;
 }
 
-export function giftDue(state, nowMs, rng, suppressed = false) {
+/** Подарунки: { nextAt } у мс гри. Перший — через firstMs від початку біому, далі everyMs ± jitter (cfg — giftConfig). */
+export function createGiftState(startMs, cfg = W.gift) {
+  return { nextAt: startMs + cfg.firstMs };
+}
+
+export function giftDue(state, nowMs, rng, suppressed = false, cfg = W.gift) {
   if (nowMs < state.nextAt) return { state, spawn: false };
-  const delay = W.gift.everyMs * (1 - W.gift.jitter + 2 * W.gift.jitter * rng());
+  const delay = cfg.everyMs * (1 - cfg.jitter + 2 * cfg.jitter * rng());
   return { state: { nextAt: nowMs + delay }, spawn: !suppressed };
 }
 
@@ -76,10 +87,10 @@ export function xpToLevelUp(xp, need) {
 
 /**
  * Бонус подарунка (фідбек-3): 'xp' | 'steps' | 'shield' | 'life' за вагами gift.weights.
- * livesFull — життя повні: +1 життя нічого б не дало, тож вага life не рахується.
+ * livesFull — життя повні: +1 життя нічого б не дало, тож вага life не рахується. weights — ваги біому (giftConfig).
  */
-export function rollGift(rng, { livesFull = false } = {}) {
-  const weights = { ...W.gift.weights };
+export function rollGift(rng, { livesFull = false, weights: base = W.gift.weights } = {}) {
+  const weights = { ...base };
   if (livesFull) delete weights.life;
   const total = Object.values(weights).reduce((a, b) => a + b, 0);
   let x = rng() * total;
