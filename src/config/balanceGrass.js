@@ -9,14 +9,14 @@ export const GRASS_ENEMIES = {
   hairySpider: { hp: 30, xp: 4, points: 40, speed: 359, lungeSpeed: 560, lungeYFrac: 0.55, windupMs: 400, returns: 1, scale: 1.3 },
   // Лучник у каптурі: ходить по стіні без гравця у верхній половині (minYFrac…maxYFrac), стріла раз на fireMs, перед нею
   // блимає windupMs; стріляє, лише коли вище за гравця на minAbovePx (як квітка — від стріли рятує стрибок). За lifeMs іде вгору.
-  archer: { hp: 25, xp: 4, points: 40, speed: 240, fireMs: 2000, firstShotMs: 700, windupMs: 300, arrowSpeed: 330,
+  archer: { hp: 25, xp: 4, points: 40, speed: 240, fireMs: 3000, /* фідбек-14: було 2000 */ firstShotMs: 700, windupMs: 300, arrowSpeed: 330,
     minYFrac: 0.1, maxYFrac: 0.42, minAbovePx: 200, lifeMs: 11000 },
   // Лучник верхи на Волохані: hp разом; після spiderHp шкоди павук гине, лучник лишається з рештою HP (рішення користувача)
   rider: { hp: 60, spiderHp: 30, xp: 8, points: 80 },
   // Пшикач (вибуховик): згори по стіні гравця до нього; за fusePx «пш-ш» fuseMs (повзе далі на creepSpeed) і вибух.
   // Ближче contactPx (тіла майже торкаються) — мінус contactDamage життів, у radiusPx — мінус 1. Убитий до вибуху — без вибуху.
   puffball: { hp: 40, // фідбек-10: було 20
-    xp: 3, points: 30, speed: 420, fusePx: 150, fuseMs: 900, creepSpeed: 110, radiusPx: 110, contactPx: 56, contactDamage: 3 },
+    xp: 3, points: 30, speed: 550, /* фідбек-14: було 420 */ fusePx: 150, fuseMs: 900, creepSpeed: 110, radiusPx: 110, contactPx: 56, contactDamage: 3 },
   // Малий мрець (Мрець-Велетень на 65%): згори на гравця; ближче homingStopPx перестає доворачувати
   zombieMini: { hp: 45, // фідбек-10: було 20
     xp: 2, points: 20, speed: 200, homingStopPx: 170 },

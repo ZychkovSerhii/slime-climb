@@ -16,9 +16,9 @@ describe('біом 5: моби трави', () => {
 
   test('ТЗ: HP і швидкості мобів', () => {
     expect(E.hairySpider).toMatchObject({ hp: 30, speed: 359 });
-    expect(E.archer).toMatchObject({ hp: 25, speed: 240, fireMs: 2000 });
+    expect(E.archer).toMatchObject({ hp: 25, speed: 240, fireMs: 3000 }); // фідбек-14
     expect(E.rider).toMatchObject({ hp: 60, spiderHp: 30 });
-    expect(E.puffball).toMatchObject({ hp: 40, speed: 420, contactDamage: 3 });
+    expect(E.puffball).toMatchObject({ hp: 40, speed: 550, contactDamage: 3 }); // фідбек-14
     expect(BALANCE.grass.from.rider).toBe(30);
   });
 
