@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import {
-  autoNick, currentNick, enqueueResult, fetchTop, flush, loadNick, pendingResult, playerId, saveNick, sendNick, statusLine,
+  autoNick, currentNick, enqueueResult, markNickAsked, shouldAskNick, fetchTop, flush, loadNick, pendingResult, playerId, saveNick, sendNick, statusLine,
 } from '../src/systems/Leaderboard.js';
 import { maxHeightPoints, validateNick } from '../src/systems/LeaderboardRules.js';
 
@@ -175,5 +175,23 @@ describe('автонік (фідбек-14 етап 1б)', () => {
     expect(currentNick(s)).toEqual({ nick: autoNick(id), auto: true });
     saveNick(s, 'Сашко');
     expect(currentNick(s)).toEqual({ nick: 'Сашко', auto: false });
+  });
+});
+
+describe('перший вхід: чи питати нік (фідбек-14 етап 1в)', () => {
+  test('без ніку — питаємо раз; після «пропустити» — ні', () => {
+    const s = memStorage();
+    expect(shouldAskNick(s)).toBe(true);
+    markNickAsked(s);
+    expect(shouldAskNick(s)).toBe(false);
+  });
+  test('свій нік уже є — не питаємо', () => {
+    const s = memStorage();
+    saveNick(s, 'Сашко');
+    expect(shouldAskNick(s)).toBe(false);
+  });
+  test('зламане сховище — не питаємо (інакше вікно щоразу)', () => {
+    expect(shouldAskNick(brokenStorage())).toBe(false);
+    expect(() => markNickAsked(brokenStorage())).not.toThrow();
   });
 });
