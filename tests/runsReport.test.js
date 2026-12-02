@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { parseJsonl, runsReport } from '../scripts/runs-report.mjs';
+import { runDetail } from '../scripts/runs-v3.mjs';
 
 const text = readFileSync(join(import.meta.dirname, 'fixtures', 'runs.jsonl'), 'utf8');
 
@@ -39,4 +40,32 @@ test('v2: кинуті окремо (не в таблиці смертей), п�
   expect(md).toMatch(/\| samsung SM-A525F \| 14 \| 4 \| 412x915 \| 3 \| 54 \|/);
   expect(md).toMatch(/заряджених: 4 з 180 \(2.2%\)/);
   expect(md).toMatch(/від 1 до 3/);
+});
+
+describe('v3 (фідбек-14 етап 1): коло × біом, боси кіл, Шаги, --rid', () => {
+  const base = { build: 'b3', variant: 'Норма', skill: 'human', picks: 'human', distancePx: 1000, outcome: 'dead', v: 3 };
+  const rows = [
+    {
+      ...base, rid: '1', t: 600, steps: 120, killer: 'arrow',
+      biomes: { cave: { t: 100, hits: { spike: 2 } }, 'grass@2': { t: 60, hits: { arrow: 3, spike: 1 } } },
+      bosses: { spider: { reachedT: 90, killedT: 100 }, 'spider@2': { reachedT: 400, killedT: 430 } },
+      stepsFrom: { kill: 100, boss: 20 }, xpFrom: { kill: 900 }, oneHp: { n: 2, healed: 1, died: 1, form: 1, invis: 0 },
+      forms: { swarm: 3 }, invis: 2, cards: { damage: 3 },
+    },
+    { ...base, rid: '2', v: undefined, t: 60, steps: 5, killer: 'bat', bosses: {}, cards: ['damage', 'damage'] }, // v2 — без нових розділів
+  ];
+  test('звіт: таблиці коло × біом, боси кожного кола, Шаги за хвилину', () => {
+    const md = runsReport(rows);
+    expect(md).toMatch(/\| 1 \| cave \| 1 \| 100 \/ 100 \| 2 \| 1\.2 \| spike 2 \|/);
+    expect(md).toMatch(/\| 2 \| grass \| 1 \| 60 \/ 60 \| 4 \| 4 \| arrow 3, spike 1 \|/);
+    expect(md).toMatch(/\| 2 \| spider \| 1 \| 1 \| 30 \| 30 \|/);
+    expect(md).toMatch(/Шаги за забіг: медіана 120, за хвилину 12 \(забігів: 1\)\. Звідки \(усього\): kill 100, boss 20/);
+    expect(md).toMatch(/Моменти «1 життя»: 2; вилікувались 1, загинули 1/);
+  });
+  test('--rid: один забіг; старий масив карток теж читається', () => {
+    expect(runDetail(rows[0])).toMatch(/Загинув від «arrow» на 600 с/);
+    expect(runDetail(rows[0])).toMatch(/\| 2 \| grass \| 60 \| arrow 3, spike 1 \|/);
+    expect(runDetail(rows[1])).toMatch(/Картки \(2\): damage 2/);
+    expect(runDetail(undefined)).toMatch(/не знайдено/);
+  });
 });
