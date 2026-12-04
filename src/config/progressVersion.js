@@ -3,4 +3,4 @@
 //  - гра на старті обнуляє рекорд, Шаги, скіни, досягнення й чергу результату (src/systems/ProgressReset.js);
 //  - сервер приймає результати лише цієї версії, і таблиця лідерів показує лише її (server/src/index.js).
 // Сервер імпортує цей файл, тож зміна деплоїть Worker (leaderboard-deploy.yml) — APK і Worker мають іти разом.
-export const PROGRESS_VERSION = 1;
+export const PROGRESS_VERSION = 2; // 2 — фідбек-16: менше досвіду з подарунків
