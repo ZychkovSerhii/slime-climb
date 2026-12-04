@@ -89,8 +89,8 @@ export default class BearBoss extends Enemy {
     if (was !== this.invulnerable) this.emitHud();
   }
 
-  takeHit(damage, fx, nowMs) {
-    super.takeHit(damage, fx, nowMs);
+  takeHit(damage, fx, nowMs, src) {
+    super.takeHit(damage, fx, nowMs, src);
     if (!this.active) return;
     if (bearBatsDue(this.hp / this.maxHp, this.batsDone)) {
       this.batsDone = true;

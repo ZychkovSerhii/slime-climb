@@ -79,3 +79,27 @@ describe('v3 (фідбек-14 етап 1): коло × біом, боси кіл
     expect(runDetail(undefined)).toMatch(/не знайдено/);
   });
 });
+
+describe('v4: запропоновані картки й шкода за джерелом', () => {
+  const base = { build: 'b4', variant: 'Норма', skill: 'human', picks: 'human', distancePx: 1000, bosses: {}, killer: 'bat', outcome: 'dead', v: 4 };
+  const rows = [
+    { ...base, rid: '1', t: 60, offered: { hat: 2, damage: 2, shuriken: 1 }, cards: { hat: 2 }, dmg: { start: 300, hat: 100 }, dmgBoss: { hat: 100 } },
+    { ...base, rid: '2', t: 60, offered: { damage: 2, shuriken: 1 }, cards: { damage: 1, shuriken: 1 }, dmg: { start: 100, shuriken: 300 }, dmgBoss: {} },
+    { ...base, rid: '3', t: 60, cards: ['damage'] }, // v2 — у розділи v4 не йде
+  ];
+  test('картки: відкидані згори, частка взяття', () => {
+    const md = runsReport(rows);
+    expect(md).toMatch(/## Картки: запропоновано і взято \(v4, забігів: 2\)/);
+    expect(md).toMatch(/\| damage \| 4 \| 1 \| 25% \|\n\| shuriken \| 2 \| 1 \| 50% \|\n\| hat \| 2 \| 2 \| 100% \|/);
+  });
+  test('шкода: частка, за хвилину гри, частка по босах', () => {
+    const md = runsReport(rows);
+    expect(md).toMatch(/## Шкода за джерелом \(v4, забігів: 2, 2 хв гри\)/);
+    expect(md).toMatch(/\| start \| 400 \| 50% \| 200 \| 0% \|/);
+    expect(md).toMatch(/\| hat \| 100 \| 13% \| 50 \| 100% \|/);
+  });
+  test('без записів v4 розділів немає', () => {
+    const md = runsReport([rows[2]]);
+    expect(md).not.toMatch(/## Картки: запропоновано|## Шкода за джерелом/);
+  });
+});

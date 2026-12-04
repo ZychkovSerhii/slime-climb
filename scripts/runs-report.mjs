@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { renderMarkdown, summarize } from './bot/summarize.js';
 import { biomeSection, bossSection, economySection, runDetail } from './runs-v3.mjs';
+import { damageSection, offerSection } from './runs-v4.mjs';
 
 export function parseJsonl(text) {
   const rows = [];
@@ -95,7 +96,8 @@ export function runsReport(rows, { build = '', bot = [] } = {}) {
     bot.length ? `Бот: ${bot.length} рядків.` : '',
   ].filter(Boolean);
   const extra = [
-    biomeSection(humans), bossSection(humans), economySection(humans), quitSection(quits), habitSection(humans), deviceSection(humans),
+    biomeSection(humans), bossSection(humans), economySection(humans), offerSection(humans), damageSection(humans),
+    quitSection(quits), habitSection(humans), deviceSection(humans),
   ].filter(Boolean);
   return `${head.join('\n')}\n\n${renderMarkdown(summarize([...deaths, ...bot]))}${extra.length ? `\n${extra.join('\n')}` : ''}`;
 }

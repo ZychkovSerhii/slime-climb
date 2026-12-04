@@ -65,7 +65,7 @@ export default class AllyDead {
           this.nextHitAt = now + A.hitMs;
           sfx('bite');
           const t = this.target;
-          t.takeHit(A.damage, null, now);
+          t.takeHit(A.damage, null, now, 'necro');
           if (!t.active || t.hp <= 0) return true;
         }
         if (retaliates(this.target, now, this.hurtAt)) {

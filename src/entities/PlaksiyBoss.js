@@ -84,10 +84,10 @@ export default class PlaksiyBoss extends Enemy {
     this.scene.events.emit('hud:boss', { hp: this.hp, maxHp: this.maxHp, name: P.name, invulnerable: this.invulnerable });
   }
 
-  takeHit(damage, fx, nowMs) {
+  takeHit(damage, fx, nowMs, src) {
     if (!this.active || this.invulnerable) return;
     const allowed = Math.max(this.hp - plaksiyHpFloor(this.maxHp, this.screamUntil !== null), 0);
-    super.takeHit(Math.min(damage, allowed), fx, nowMs);
+    super.takeHit(Math.min(damage, allowed), fx, nowMs, src);
     if (!this.active) return;
     if (plaksiyPhase(this.hp / this.maxHp, this.scene.nowMs, this.screamUntil) === 'scream' && this.screamUntil === null) this.startScream();
     this.emitHud();

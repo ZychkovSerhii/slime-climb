@@ -13,7 +13,7 @@ const STYLE = {
   loot: { fill: 0x1c1424, stroke: 0xd04a6a, desc: '#e8c8d4' },
 };
 
-/** Пауза + вибір однієї з карток. Після вибору: подія 'levelup:picked' (id) у сцені Game. */
+/** Пауза + вибір однієї з карток. Відкрито: 'levelup:offered' (ids); після вибору: 'levelup:picked' (id) у сцені Game. */
 export default class LevelUpScene extends Phaser.Scene {
   constructor() {
     super('LevelUp');
@@ -25,6 +25,8 @@ export default class LevelUpScene extends Phaser.Scene {
     this.scale.once(Phaser.Scale.Events.RESIZE, onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, onResize));
     const { width, height } = this.scale;
+    // статистика (RunRecorder): що запропонували — разом із 'levelup:picked' видно, які картки відкидають
+    this.scene.get('Game').events.emit('levelup:offered', [...cards]);
     this.add.rectangle(0, 0, width, height, 0x000000, 0.7).setOrigin(0).setInteractive();
     this.add
       .text(width / 2, height * 0.2, title, { fontFamily: 'sans-serif', fontSize: '64px', color: '#ffd84a' })

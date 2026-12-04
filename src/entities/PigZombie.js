@@ -38,8 +38,8 @@ export default class PigZombie extends Enemy {
     this.body.setVelocity(0, 0);
   }
 
-  takeHit(damage, fx, nowMs) {
-    super.takeHit(damage, fx, nowMs);
+  takeHit(damage, fx, nowMs, src) {
+    super.takeHit(damage, fx, nowMs, src);
     if (this.active && this.hp > 0 && !this.raging) this.enrage();
     // посилені (коло 1+, фідбек-14 етап 4): поранив чи вбив одного — лютує вся група
     if (this.trait?.sharedRage) {

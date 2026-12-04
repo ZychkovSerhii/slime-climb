@@ -63,8 +63,8 @@ export default class SpiderBoss extends Enemy {
     this.scene.events.emit('hud:boss', { hp: this.hp, maxHp: this.maxHp, name: bossName('spider', this.scene.loop), invulnerable: this.invulnerable });
   }
 
-  takeHit(damage, fx, nowMs) {
-    super.takeHit(damage, fx, nowMs);
+  takeHit(damage, fx, nowMs, src) {
+    super.takeHit(damage, fx, nowMs, src);
     if (!this.active) return;
     if (shouldStartSwarm(this.hp, this.maxHp, this.swarmDone) && !this.invulnerable) this.startSwarmPhase();
     if (!this.rage && isRage(this.hp, this.maxHp, this.rageAt)) this.enterRage();

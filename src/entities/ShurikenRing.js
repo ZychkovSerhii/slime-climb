@@ -46,7 +46,7 @@ export default class ShurikenRing {
       const reach = R.hitPx + Math.min(e.displayWidth, e.displayHeight) / 2;
       if (!pts.some((p) => Phaser.Math.Distance.Between(p.x, p.y, e.x, e.y) <= reach)) continue;
       this.lastHit.set(e, now);
-      e.takeHit(orbitDamage(st.damage, mul, e.isBoss), null, now);
+      e.takeHit(orbitDamage(st.damage, mul, e.isBoss), null, now, 'shuriken');
       hit = true;
     }
     if (hit) sfx('hit');

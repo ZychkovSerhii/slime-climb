@@ -58,6 +58,7 @@ export default class LootEffects {
         restMs: L.oksana.intervalMs,
         // росте з «Уроном» і з біомом — тим самим множником, що й HP ворогів (фідбек-6)
         damage: () => familiarDamage(L.oksana.damage, s.weapon.damage, s.biomeIdx),
+        src: 'oksana',
       });
     }
     // трансформації: діє остання взята (павук або Шкодько), скін — її
@@ -176,7 +177,7 @@ export default class LootEffects {
     const p = s.player;
     const ring = s.add.circle(p.x, p.y, I.radiusPx, 0xf06a1e, 0.35).setStrokeStyle(4, 0xffd25a, 0.9).setDepth(40);
     s.tweens.add({ targets: ring, alpha: 0, scale: 1.1, duration: 400, onComplete: () => ring.destroy() });
-    for (const e of ringVictims(p, s.visibleEnemies())) e.takeHit(I.damage, null, now);
+    for (const e of ringVictims(p, s.visibleEnemies())) e.takeHit(I.damage, null, now, 'iam');
     s.events.emit('hud:banner', { text: 'Кришка!', ms: 900 });
   }
 
@@ -186,7 +187,8 @@ export default class LootEffects {
     const targets = s.visibleEnemies();
     if (!targets.length) return false;
     const t = pickNearest(from, targets);
-    const proj = new Projectile(s, from.x, from.y, texture, { damage, fx: null }).setScale(0.7);
+    const src = texture === 'magma' ? 'ladle' : 'larva'; // статистика шкоди
+    const proj = new Projectile(s, from.x, from.y, texture, { damage, fx: null, src }).setScale(0.7);
     if (texture === 'slimeSpit') proj.setTint(LARVA_SHOT_TINT); // магма черпачка — своїм кольором
     s.playerProjectiles.add(proj);
     proj.launch(t.x, t.y, speed);

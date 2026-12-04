@@ -92,18 +92,18 @@ export default class ZombieBoss extends Enemy {
     });
   }
 
-  takeHit(damage, fx, nowMs) {
+  takeHit(damage, fx, nowMs, src) {
     if (!this.active || this.invulnerable) return;
     if (this.riding) {
       // поки сидить на курці — шкоду бере курка (ефекти — на мерця: тикають сюди ж)
-      super.takeHit(0, fx, nowMs);
+      super.takeHit(0, fx, nowMs, src);
       this.henHp -= damage;
       if (this.henHp <= 0) this.henDies();
       this.emitHud();
       return;
     }
     const allowed = Math.max(this.hp - zombieHpFloor(this.maxHp, this.events), 0);
-    super.takeHit(Math.min(damage, allowed), fx, nowMs);
+    super.takeHit(Math.min(damage, allowed), fx, nowMs, src);
     if (!this.active) return;
     const ph = zombiePhase(this.hp / this.maxHp, this.events);
     if (ph === 'summon') this.summon();

@@ -20,8 +20,8 @@ export default class KolyaPart extends KolyaBody {
     return this.boss;
   }
 
-  takeHit(damage, fx, nowMs) {
-    super.takeHit(damage, fx, nowMs);
+  takeHit(damage, fx, nowMs, src) {
+    super.takeHit(damage, fx, nowMs, src);
     if (this.boss.active) this.boss.emitHud();
   }
 

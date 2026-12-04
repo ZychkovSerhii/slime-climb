@@ -4,7 +4,7 @@
 import * as Phaser from 'phaser';
 import {
   finishRecord, loopKey, newRecord, recordBiomeTime, recordBoss, recordCharge, recordFps, recordGain, recordHit, recordJump,
-  recordLives, recordPause, recordPauseTime, recordPick, recordSkill,
+  recordDamage, recordLives, recordOffer, recordPause, recordPauseTime, recordPick, recordSkill,
 } from '../systems/RunRecord.js';
 import { nextRunNo, statsEnabled } from '../systems/RunStats.js';
 import { deviceInfo } from '../systems/DeviceInfo.js';
@@ -37,6 +37,7 @@ export default class RunRecorder {
     this.wasPaused = false;
     this.now = env.now ?? (() => Date.now());
     this.pausedAt = null; // реальний час, коли відкрився оверлей паузи
+    this.offerOpen = false; // вікно карток уже пораховане, чекаємо вибору
     this.lastT = scene.elapsedSec ?? 0; // для часу в біомі
     this.lastLives = scene.health?.lives ?? null;
     const safe = (f) => (...a) => {
@@ -46,7 +47,16 @@ export default class RunRecorder {
     };
     const on = {
       'player:hurt': safe((n, src) => { this.rec = recordHit(this.rec, scene.elapsedSec, src ?? hitSource(scene), this.biomeKey()); }),
-      'levelup:picked': safe((id) => { this.rec = recordPick(this.rec, id); }),
+      // LevelUpScene перебудовується при зміні розміру й шле ті самі картки ще раз — рахуємо вікно один раз до вибору
+      'levelup:offered': safe((ids) => {
+        if (!this.offerOpen) this.rec = recordOffer(this.rec, ids);
+        this.offerOpen = true;
+      }),
+      'levelup:picked': safe((id) => {
+        this.offerOpen = false;
+        this.rec = recordPick(this.rec, id);
+      }),
+      'enemy:damaged': safe((src, n, isBoss) => { this.rec = recordDamage(this.rec, src, n, isBoss); }),
       'enemy:killed': safe((e) => { this.rec = recordBoss(this.rec, e?.type, 'killed', scene.elapsedSec, scene.loop ?? 0); }),
       'run:steps': safe((n, from) => { this.rec = recordGain(this.rec, 'stepsFrom', from, n); }),
       'run:xp': safe((n, from) => { this.rec = recordGain(this.rec, 'xpFrom', from, n); }),
