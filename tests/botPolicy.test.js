@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { SKILLS, immortalRefill, noticeDelay, pickCard } from '../scripts/bot/policy.js';
+import { SKILLS, immortalRefill, noticeDelay, pickCard, wantInvis } from '../scripts/bot/policy.js';
 
 test('pro: помічає одразу', () => {
   expect(noticeDelay(SKILLS.pro, () => 0)).toBe(0);
@@ -47,4 +47,25 @@ test('безсмертя: удар, що вбив би (і −3 від Пшик�
 test('«Не брати» у вікні трофеїв бот не обирає ні в meta, ні в random', () => {
   expect(pickCard(['loot:web', 'loot:armor', 'lootSkip'], 'meta', Math.random)).toBe('loot:web');
   expect(pickCard(['loot:web', 'loot:armor', 'lootSkip'], 'random', () => 0.99)).toBe('loot:armor');
+});
+
+// етап «кнопки» (2026-12-04): люди беруть extraLife 1–3 рази й невидимість раз (D1, 7 забігів v3+)
+test('meta бере extraLife до 2 разів і невидимість раз', () => {
+  expect(pickCard(['damage', 'extraLife'], 'meta', Math.random, null, {})).toBe('extraLife');
+  expect(pickCard(['damage', 'extraLife'], 'meta', Math.random, null, { extraLife: 1 })).toBe('extraLife');
+  expect(pickCard(['damage', 'extraLife'], 'meta', Math.random, null, { extraLife: 2 })).toBe('damage');
+  expect(pickCard(['damage', 'invisibility'], 'meta', Math.random, null, {})).toBe('invisibility');
+  expect(pickCard(['damage', 'invisibility'], 'meta', Math.random, null, { invisibility: 1 })).toBe('damage');
+  expect(pickCard(['extraLife', 'b'], 'random', () => 0.99, null, {})).toBe('b');
+});
+
+test('невидимість — лише коли удару не уникнути і мало сердець або бос', () => {
+  const base = { ready: true, invisible: false, lives: 2, boss: false, hitInSec: 0.3 };
+  expect(wantInvis(base)).toBe(true);
+  expect(wantInvis({ ...base, lives: 3 })).toBe(false);
+  expect(wantInvis({ ...base, lives: 3, boss: true })).toBe(true);
+  expect(wantInvis({ ...base, hitInSec: 0.8 })).toBe(false);
+  expect(wantInvis({ ...base, ready: false })).toBe(false);
+  expect(wantInvis({ ...base, invisible: true })).toBe(false);
+  expect(wantInvis({ ...base, blinking: true })).toBe(false);
 });

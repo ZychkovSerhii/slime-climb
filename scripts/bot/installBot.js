@@ -5,7 +5,7 @@
 // З mortal після смерті заповнюється window.__report.result (див. scripts/balance.mjs).
 export async function installBot(opts = {}) {
   const { mortal = false, skill = 'pro', picks = 'meta', botSeed = 1 } = opts;
-  const { SKILLS, immortalRefill, noticeDelay, pickCard } = await import('/scripts/bot/policy.js');
+  const { SKILLS, immortalRefill, noticeDelay, pickCard, wantInvis } = await import('/scripts/bot/policy.js');
   const { mulberry32 } = await import('/src/systems/Rng.js');
   const { hitSource } = await import('/src/game/hitSource.js');
   const botRand = mulberry32(botSeed);
@@ -32,7 +32,7 @@ export async function installBot(opts = {}) {
     const src = this.lastHurtSrc ?? hitSource(this); // справжнє джерело з hurtPlayer (фідбек-14 етап 1)
     report.hits.push({ t: +this.elapsedSec.toFixed(1), src });
     if (mortal && this.dead && !report.result) {
-      report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses };
+      report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses, invis: report.invis?.length ?? 0 };
     }
     if (window.__hitctx) {
       const k = this.enemies.getChildren().find((e) => e.type === 'kazan');
@@ -308,6 +308,12 @@ export async function installBot(opts = {}) {
       // жодного безпечного варіанту в прогнозі: обираємо, де небезпека пізніше
       const stay = dangerOnWall(s.player.side, 0, 2, list);
       const jump = safeIfJump(list, 2);
+      // як людина: кнопка невидимості, коли удару не уникнути (стан кнопки, серця й бос — на екрані)
+      const inv = s.buttons.invisHud();
+      if (inv && wantInvis({ ready: inv.charge >= 1, invisible: inv.active, blinking: s.nowMs < s.health.invulnerableUntil, lives: s.health.lives, boss: Boolean(s.bossActive), hitInSec: Math.max(stay, jump) })) {
+        s.events.emit('skill:invis'); // те саме, що тап по кнопці в HUD
+        (report.invis ??= []).push({ t: +s.elapsedSec.toFixed(1), lives: s.health.lives, boss: Boolean(s.bossActive) });
+      }
       if (jump > stay) s.player.jump();
     }
   });
@@ -331,7 +337,7 @@ export async function installBot(opts = {}) {
     const lu = g.scene.getScene('LevelUp');
     if (!lu.sys.isActive()) return;
     const cards = lu.sys.settings.data.cards;
-    const pick = pickCard(cards, picks, botRand, s.progression.arsenal?.pending ?? null); // трофеї павучихи — перший
+    const pick = pickCard(cards, picks, botRand, s.progression.arsenal?.pending ?? null, s.progression.picks); // трофеї павучихи — перший
     const rects = lu.children.list.filter((o) => o.type === 'Rectangle' && o.input && o.width < g.scale.width);
     const idx = cards.indexOf(pick);
     if (rects[idx]) {
