@@ -4,7 +4,7 @@
 import * as Phaser from 'phaser';
 import {
   finishRecord, loopKey, newRecord, recordBiomeTime, recordBoss, recordCharge, recordFps, recordGain, recordHit, recordJump,
-  recordLives, recordPause, recordPick, recordSkill,
+  recordLives, recordPause, recordPauseTime, recordPick, recordSkill,
 } from '../systems/RunRecord.js';
 import { nextRunNo, statsEnabled } from '../systems/RunStats.js';
 import { deviceInfo } from '../systems/DeviceInfo.js';
@@ -18,6 +18,7 @@ const defaultEnv = () => ({
   search: globalThis.location?.search ?? '',
   webdriver: Boolean(globalThis.navigator?.webdriver),
   nowMs: Date.now(),
+  now: () => Date.now(),
   variant: presetName(tuning()),
   build: BUILD,
   dev: deviceInfo(),
@@ -34,6 +35,8 @@ export default class RunRecorder {
     });
     this.fpsAt = -Infinity;
     this.wasPaused = false;
+    this.now = env.now ?? (() => Date.now());
+    this.pausedAt = null; // реальний час, коли відкрився оверлей паузи
     this.lastT = scene.elapsedSec ?? 0; // для часу в біомі
     this.lastLives = scene.health?.lives ?? null;
     const safe = (f) => (...a) => {
@@ -77,7 +80,11 @@ export default class RunRecorder {
     this.lastT = s.elapsedSec ?? 0;
     // пауза — лише оверлей «Продовжити» (кнопка паузи, згорнута гра), а не вікно рівня/трофеїв: їх видно в cards
     const paused = Boolean(s.pause?.overlayOpen) && !s.dead;
-    if (paused && !this.wasPaused) this.rec = recordPause(this.rec);
+    if (paused && !this.wasPaused) {
+      this.rec = recordPause(this.rec, s.pause?.reason);
+      this.pausedAt = this.now();
+    }
+    if (!paused && this.wasPaused) this.closePause();
     this.wasPaused = paused;
     if (s.paused || s.dead) return;
     this.rec = recordBiomeTime(this.rec, this.biomeKey(), dt);
@@ -88,11 +95,19 @@ export default class RunRecorder {
     }
   }
 
+  /** Закрити відрізок паузи: його тривалість — у pauseSec. */
+  closePause() {
+    if (this.pausedAt == null) return;
+    this.rec = recordPauseTime(this.rec, this.now() - this.pausedAt);
+    this.pausedAt = null;
+  }
+
   /** Рядок для черги (RunStats.enqueueRun) або null, якщо запис вимкнено чи зламався. outcome: 'dead' | 'quit'. */
   finish(outcome = 'dead') {
     if (!this.active) return null;
     try {
       const s = this.scene;
+      this.closePause(); // «У меню» з паузи: пауза тривала до виходу
       return finishRecord(this.rec, {
         t: s.elapsedSec, steps: s.runSteps, distancePx: s.distancePx, biome: s.biome, stage: s.stage, loop: s.loop,
         maxLevel: s.progression.level, slots: [...(s.progression.arsenal?.slots ?? [])],

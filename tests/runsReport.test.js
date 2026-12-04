@@ -40,6 +40,16 @@ test('v2: кинуті окремо (не в таблиці смертей), п�
   expect(md).toMatch(/\| samsung SM-A525F \| 14 \| 4 \| 412x915 \| 3 \| 54 \|/);
   expect(md).toMatch(/заряджених: 4 з 180 \(2.2%\)/);
   expect(md).toMatch(/від 1 до 3/);
+  expect(md).not.toMatch(/Паузи \(v4/); // до v4 причин немає
+});
+test('v4: причини пауз і час на паузі', () => {
+  const base = { build: 'b4', variant: 'Норма', skill: 'human', picks: 'human', distancePx: 1000, bosses: {}, killer: 'bat', outcome: 'dead', v: 4 };
+  const md = runsReport([
+    { ...base, rid: '1', t: 60, jumps: 60, pauses: 2, pauseFrom: { app: 1, button: 1 }, pauseSec: 40 },
+    { ...base, rid: '2', t: 90, jumps: 80, pauses: 1, pauseFrom: { app: 1 }, pauseSec: 10 },
+    { ...base, rid: '3', t: 30, jumps: 20, pauses: 0, pauseFrom: {}, pauseSec: 0 },
+  ]);
+  expect(md).toMatch(/Паузи \(v4, забігів: 3\): згорнули 2, кнопка 1; на паузі за забіг \(медіана\): 10 с, найдовше 40 с\./);
 });
 
 describe('v3 (фідбек-14 етап 1): коло × біом, боси кіл, Шаги, --rid', () => {

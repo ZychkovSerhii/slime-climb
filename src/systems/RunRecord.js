@@ -3,10 +3,11 @@
 // (systems/DeviceInfo.js), runNo — котрий це забіг на пристрої (крива навчання).
 // v3 (фідбек-14 етап 1): картки — лічильники, боси кожного кола, час і удари по біомах, звідки Шаги й досвід,
 // форми й невидимість, моменти «1 життя».
+// v4: причина паузи (pauseFrom: button | app | back) і скільки секунд гра стояла на паузі (pauseSec); удари павучихи — spider.
 const BOSS_OF = { boss: 'spider' }; // тип ворога → id боса, як у боті
 const r1 = (x) => Math.round(x * 10) / 10;
 const inc = (obj, k, n = 1) => ({ ...obj, [k]: (obj[k] ?? 0) + n });
-export const RECORD_V = 3;
+export const RECORD_V = 4;
 
 /** Ключ кола: 1-ше коло — голий id (як у боті й старих записах), далі id@2, id@3… loop — номер кола з 0. */
 export const loopKey = (id, loop = 0) => (loop > 0 ? `${id}@${loop + 1}` : id);
@@ -14,7 +15,7 @@ export const loopKey = (id, loop = 0) => (loop > 0 ? `${id}@${loop + 1}` : id);
 export function newRecord({ startedAtMs, variant, build, dev = null, runNo = null }) {
   return {
     startedAtMs, variant, build, dev, runNo, hits: {}, lastSrc: null, cards: {}, bosses: {}, fpsSum: 0, fpsN: 0,
-    jumps: 0, charged: 0, pauses: 0, biomes: {}, stepsFrom: {}, xpFrom: {}, forms: {}, invis: 0,
+    jumps: 0, charged: 0, pauses: 0, pauseFrom: {}, pauseMs: 0, biomes: {}, stepsFrom: {}, xpFrom: {}, forms: {}, invis: 0,
     oneHp: { n: 0, healed: 0, died: 0, form: 0, invis: 0 }, at1: false,
   };
 }
@@ -28,8 +29,15 @@ export function recordCharge(rec) {
   return { ...rec, charged: rec.charged + 1 };
 }
 
-export function recordPause(rec) {
-  return { ...rec, pauses: rec.pauses + 1 };
+/** Пауза з оверлеєм «Продовжити»; reason — хто її відкрив: 'button' (кнопка в HUD), 'app' (застосунок згорнули), 'back' («Назад»). */
+export function recordPause(rec, reason = null) {
+  return { ...rec, pauses: rec.pauses + 1, pauseFrom: inc(rec.pauseFrom ?? {}, reason || '?') };
+}
+
+/** Скільки мс гра простояла на паузі (реальний час, разом із часом у фоні). */
+export function recordPauseTime(rec, ms) {
+  if (!(ms > 0)) return rec;
+  return { ...rec, pauseMs: (rec.pauseMs ?? 0) + ms };
 }
 
 /** Удар: загальний лічильник джерел і, якщо відомий біом (ключ loopKey), — лічильник цього біому. */
@@ -97,7 +105,7 @@ export function finishRecord(rec, { t, steps, distancePx, biome, stage, loop, ma
     t: r1(t), steps, distancePx: Math.round(distancePx), biome, stage, loop,
     killer: outcome === 'dead' ? rec.lastSrc ?? '?' : null, maxLevel, cards: rec.cards, bosses: rec.bosses, hits: rec.hits, slots,
     fps: rec.fpsN ? Math.round(rec.fpsSum / rec.fpsN) : null,
-    jumps: rec.jumps ?? 0, charged: rec.charged ?? 0, pauses: rec.pauses ?? 0, runNo: rec.runNo ?? null, dev: rec.dev ?? null,
+    jumps: rec.jumps ?? 0, charged: rec.charged ?? 0, pauses: rec.pauses ?? 0, pauseFrom: rec.pauseFrom ?? {}, pauseSec: Math.round((rec.pauseMs ?? 0) / 1000), runNo: rec.runNo ?? null, dev: rec.dev ?? null,
     biomes: roundBiomes(rec.biomes), stepsFrom: rec.stepsFrom, xpFrom: rec.xpFrom, forms: rec.forms, invis: rec.invis, oneHp,
   };
 }

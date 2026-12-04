@@ -131,12 +131,15 @@ describe('POST /runs', () => {
 
   test('пристрій, лічильники й quit зберігаються; чуже поле в dev — ні; відповідь v 2', async () => {
     const dev = { platform: 'android', maker: 'samsung', model: 'SM-A525F', osVer: '14', screen: '412x915', dpr: 2.63, memGb: 4, cores: 8, virtual: false, name: 'Телефон Сергія' };
-    const r = await runs(1, [run(1, { dev, jumps: 120, charged: 4, pauses: 2, runNo: 9 }), run(2, { outcome: 'quit', killer: 'bat' }), run(3, { outcome: 'win' })]);
+    const r = await runs(1, [run(1, { dev, jumps: 120, charged: 4, pauses: 2, pauseFrom: { button: 1, app: 1, a: 1, b: 1, c: 1, d: 1 }, pauseSec: 75, runNo: 9 }), run(2, { outcome: 'quit', killer: 'bat' }), run(3, { outcome: 'win' })]);
     expect(r.body).toEqual({ saved: 3, dropped: 0, v: 2 });
     const data = async (rid) => JSON.parse((await env.DB.prepare('SELECT data FROM runs WHERE rid = ?').bind(rid).first()).data);
     const d1 = await data('1');
     expect(d1).toMatchObject({ jumps: 120, charged: 4, pauses: 2, runNo: 9, dev: { model: 'SM-A525F', memGb: 4, virtual: false } });
     expect(d1.dev.name).toBeUndefined();
+    expect(d1.pauseSec).toBe(75);
+    expect(Object.keys(d1.pauseFrom)).toHaveLength(5); // v4: причини паузи — не більше 5 ключів
+    expect(d1.pauseFrom).toMatchObject({ button: 1, app: 1 });
     expect(await data('2')).toMatchObject({ outcome: 'quit', killer: null });
     expect((await data('3')).outcome).toBe('dead');
     const col = await env.DB.prepare("SELECT killer FROM runs WHERE rid = '2'").first();

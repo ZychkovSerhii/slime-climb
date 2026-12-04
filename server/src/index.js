@@ -151,7 +151,7 @@ function sanitizeRun(r) {
     rid: r.rid, build: r.build, variant: r.variant, skill: 'human', picks: 'human', outcome,
     t: r.t, steps: intOrNull(r.steps), distancePx: r.distancePx, biome: str(r.biome), stage: str(r.stage), loop: intOrNull(r.loop),
     killer: outcome === 'dead' ? str(r.killer) : null, maxLevel: intOrNull(r.maxLevel), cards, bosses, hits, slots, fps: intOrNull(r.fps),
-    jumps: count(r.jumps), charged: count(r.charged), pauses: count(r.pauses), runNo: count(r.runNo), dev: sanitizeDev(r.dev),
+    jumps: count(r.jumps), charged: count(r.charged), pauses: count(r.pauses), pauseFrom: counts(r.pauseFrom, 5), pauseSec: count(r.pauseSec), runNo: count(r.runNo), dev: sanitizeDev(r.dev),
     v: intOrNull(r.v), biomes, stepsFrom: counts(r.stepsFrom, 10, 1_000_000), xpFrom: counts(r.xpFrom, 10, 10_000_000),
     forms: counts(r.forms, 10), invis: count(r.invis), oneHp,
   };
