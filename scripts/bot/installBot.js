@@ -129,6 +129,17 @@ export async function installBot(opts = {}) {
     const virt = [];
     for (const e of s.enemies.getChildren()) {
       if (!e.active) continue;
+      // тінь удару павучихи: людина бачить її весь telegraphMs. Сама павучиха в цей час ковзає вбік на висоті hangY,
+      // і прогноз за швидкістю падіння не бачить — бот дізнавався про удар лише з початком падіння (~0,5 с до удару).
+      // Небезпечна колона — від кінця тіні, поки павучиха падає й повертається вгору повз гравця.
+      if (e.type === 'boss' && e.state === 'telegraph' && e.shadow?.visible) {
+        const T = e.timings();
+        const mul = e.speedMul(now) || 1;
+        const from = Math.max(e.stateUntil - now, 0) / 1000;
+        const drop = (e.strikeY() - e.y) / (T.dropSpeed * mul);
+        const back = (e.strikeY() - s.player.baseY + s.player.displayHeight + e.displayHeight / 2) / (T.retreatSpeed * mul);
+        virt.push({ x: e.strikeX, y: s.player.baseY, displayWidth: e.displayWidth, displayHeight: 2000, active: true, type: 'boss', scrollsWithWorld: false, from, to: from + drop + back });
+      }
       if (e.salamander && ['warn', 'breath', 'gap'].includes(e.state)) {
         const left = Math.max(e.nextAt - now, 0) / 1000;
         const from = e.state === 'breath' ? 0 : left;
