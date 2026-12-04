@@ -74,6 +74,7 @@ export async function installBot(opts = {}) {
   // тривалість стрибка залежить від стану (ричання ведмедя — утричі довший)
   const jumpT = () => 0.38 / (s.player.speedMul || 1);
   const HORIZON = 1.2;
+  const LION_STOP = 220; // BALANCE.enemies.lion.lungeBelowPx (бот не імпортує баланс)
 
   /** Чи зачепить об'єкт o гравця, якщо той стоїть у (x, y) в момент t (сек від зараз). */
   function hitsAt(o, x, y, t, scroll) {
@@ -85,7 +86,10 @@ export async function installBot(opts = {}) {
     let vy = o.body ? o.body.velocity.y : 0;
     if (o.scrollsWithWorld !== false) vy += scroll;
     const ox = o.x + vx * t;
-    const oy = o.y + vy * t;
+    let oy = o.y + vy * t;
+    // левиця, що біжить угору стіною, завжди зупиняється на LION_STOP під гравцем і блимає перед ривком — людина це бачить.
+    // Лінійний прогноз «добігала» її до гравця, закривав ту стіну на 2,5 с, і бот панікував та стрибав у шипи (етап 1, 2026-12-04).
+    if (o.type === 'lion' && !o.lunging) oy = Math.max(oy, s.player.baseY + LION_STOP);
     return Math.abs(ox - x) < bw + HALF_P + MARGIN && Math.abs(oy - y) < bh + HALF_P + MARGIN;
   }
 
