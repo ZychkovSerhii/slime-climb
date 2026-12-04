@@ -154,7 +154,7 @@ export const BALANCE = deepFreeze({
     gift: {
       everyMs: 9000, jitter: 0.35, xp: 4, firstMs: 4000,
       weights: { xp: 45, steps: 30, shield: 20, life: 5 },
-      xpShare: 0.35, stepsMin: 4, stepsMax: 10, /* фідбек-14: було рівно 4 */ shieldMs: 5000, // фідбек-6: щит удвічі довший (було 2,5 с)
+      xpShare: 0.2, /* фідбек-16: було 0,35 — подарунки давали 35–42% досвіду забігу */ stepsMin: 4, stepsMax: 10, /* фідбек-14: було рівно 4 */ shieldMs: 5000, // фідбек-6: щит удвічі довший (було 2,5 с)
     },
     // сніг: мало, повільно, низький контраст; вимикається в меню
     snow: { count: 26, alpha: 0.32, minSpeed: 22, maxSpeed: 55, drift: 14 },
@@ -384,8 +384,9 @@ export const BALANCE = deepFreeze({
   // без Шагів). Летить зі світом посеред коридору, як зимовий; досвід (частка winter.gift.xpShare рівня),
   // щит (winter.gift.shieldMs) або +1 життя (при повних — інше). Не в бою, підготовці й тиші.
   biomeGift: {
-    everyMs: 12000, jitter: 0.35, firstMs: 6000,
-    weights: { xp: 60, shield: 30, life: 10 },
+    // фідбек-16 (рішення користувача 2026-12-04, «частка + рідше»): було раз на 12 с, ваги 60/30/10
+    everyMs: 16000, jitter: 0.35, firstMs: 6000,
+    weights: { xp: 45, shield: 40, life: 15 },
     kinds: {
       bamboo: { sprite: 'giftBamboo', name: 'Бамбуковий вузлик' },
       lava: { sprite: 'giftLava', name: 'Обсидіанова скринька' },
