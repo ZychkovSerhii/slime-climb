@@ -3,6 +3,9 @@ import { resumeAudio, stopMusic, suspendAudio } from '../systems/Audio.js';
 import { recordResult } from '../systems/HighScore.js';
 import { showBanner } from '../ads/AdService.js';
 import { enqueueRun } from '../systems/RunStats.js';
+import { enqueueResult } from '../systems/Leaderboard.js';
+import { LEADERBOARD_URL } from '../config/leaderboard.js';
+import { leaderboardEntry } from './endRun.js';
 import { bugReport } from '../bugreport/index.js';
 import BugJournal from './BugJournal.js';
 
@@ -130,12 +133,15 @@ export default class PauseController {
     this.banner = null;
   }
 
-  /** Закінчити забіг з паузи: рекорд зберігається (Шаги й лічильники вже записані при вбивствах), далі — меню. */
+  /** Закінчити забіг з паузи: рекорд і результат для таблиці лідерів зберігаються (Шаги й лічильники вже записані при вбивствах), далі — меню. */
   quitToMenu() {
     const scene = this.scene;
     // уже мертвий (GAME OVER не відкрився) — усе одно виходимо: «У меню» не має бути глухим кутом (фідбек-6)
     if (!scene.dead) {
       recordResult(scene.storage, scene.score);
+      // таблиця лідерів: вихід з паузи — теж результат (2026-12-04: 23-хв забіг до цього губився); відправить меню (MenuScene → flush)
+      const lb = leaderboardEntry(scene);
+      if (lb.eligible && LEADERBOARD_URL) enqueueResult(scene.storage, lb);
       // статистика: кинутий забіг теж видно (відправить меню — MenuScene.flushRuns)
       enqueueRun(scene.storage, scene.recorder?.finish('quit') ?? null);
     }
