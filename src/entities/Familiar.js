@@ -11,7 +11,7 @@ const HIT_PX = 18;
  */
 export default class Familiar extends Phaser.GameObjects.Sprite {
   /**
-   * @param {object} o { texture, anim, offset: {x, y}, speed, restMs, damage: () => number, tint, scale, spin }
+   * @param {object} o { texture, anim, offset: {x, y}, speed, restMs, damage: () => number, tint, scale, spin, src } (src — джерело в статистиці шкоди)
    */
   constructor(scene, o) {
     super(scene, scene.player.x + o.offset.x, scene.player.y + o.offset.y, o.texture);
@@ -73,7 +73,7 @@ export default class Familiar extends Phaser.GameObjects.Sprite {
         return;
       }
       if (move(t.x, t.y) || Phaser.Math.Distance.Between(this.x, this.y, t.x, t.y) < HIT_PX) {
-        t.takeHit(this.o.damage(), null, now);
+        t.takeHit(this.o.damage(), null, now, this.o.src);
         scene.onFamiliarHit?.(t);
         this.state = 'back';
       }

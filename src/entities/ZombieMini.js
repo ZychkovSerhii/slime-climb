@@ -38,9 +38,9 @@ export default class ZombieMini extends Enemy {
     else if (this.seen) this.destroy();
   }
 
-  takeHit(damage, fx, nowMs) {
+  takeHit(damage, fx, nowMs, src) {
     const { x, y, scene } = this; // після смерті this.scene уже порожній
-    super.takeHit(damage, fx, nowMs);
+    super.takeHit(damage, fx, nowMs, src);
     if (!this.active && this.hp <= 0) scene?.spawner?.dropFlesh(x, y);
   }
 }

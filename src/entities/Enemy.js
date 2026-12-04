@@ -117,7 +117,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.dot) {
       const r = stepDot(this.dot, now);
       this.dot = r.state;
-      if (r.damage > 0) this.takeHit(r.damage, null, now);
+      if (r.damage > 0) this.takeHit(r.damage, null, now, 'venom');
       if (!this.active) return;
     }
     if (this.burn) {
@@ -125,7 +125,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.burn = r.state;
       if (r.damage > 0) {
         this.scene.events.emit('burn:tick', this); // перекидання вогню (Combat)
-        this.takeHit(r.damage, null, now);
+        this.takeHit(r.damage, null, now, 'fire');
         if (!this.active) return;
       }
       if (!this.burn) this.burnFx = null;
@@ -134,7 +134,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       if (now >= this.rootUntil) this.webDot = null;
       else if (now >= this.webDot.nextAt) {
         this.webDot.nextAt += this.webDot.tickMs;
-        this.takeHit(this.webDot.damage, null, now);
+        this.takeHit(this.webDot.damage, null, now, 'web');
         if (!this.active) return;
       }
     }
@@ -230,9 +230,13 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
   /**
    * Влучання. fx — ефекти (systems/Skills.hitEffects): { slow, dot, root } або null.
    * Павутина не стакується: поки ворог приклеєний, нове влучання таймер не продовжує.
+   * src — хто вдарив, для статистики (зброя, скіл, трофей): подія 'enemy:damaged' (src, шкода в межах HP, чи бос).
+   * 'none' — не шкода (смерть за сценарієм); без src — '?', щоб пропущене джерело було видно у звіті.
    */
-  takeHit(damage, fx, nowMs) {
+  takeHit(damage, fx, nowMs, src = null) {
     if (!this.active || this.hp <= 0 || this.invulnerable) return;
+    const dealt = Math.min(Math.max(damage, 0), this.hp);
+    if (dealt > 0 && src !== 'none') this.scene.events.emit('enemy:damaged', src ?? '?', dealt, this.isBoss);
     this.hp -= damage;
     if (fx?.slow) {
       // бос лише трішки сповільнюється (крига — на 5%)

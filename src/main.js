@@ -70,7 +70,7 @@ if (debugEnabled) {
 // (У браузері те саме робить visibilitychange у GameScene.)
 function pauseGame() {
   const scene = game.scene.getScene('Game');
-  if (scene && scene.sys.isActive()) scene.pauseWithOverlay();
+  if (scene && scene.sys.isActive()) scene.pauseWithOverlay('app');
 }
 if (Capacitor.isNativePlatform()) {
   // звук приспати на будь-якому екрані (меню, магазин, GAME OVER), а не лише в грі — баг «музика при вимкненому екрані».
@@ -92,7 +92,7 @@ if (Capacitor.isNativePlatform()) {
     else if (action === 'closePatchNotes') patchNotes().close();
     else if (action === 'closeCodex') codex().close();
     else if (action === 'closeLeaderboard') leaderboard().close();
-    else if (action === 'pause') gameScene.pauseWithOverlay();
+    else if (action === 'pause') gameScene.pauseWithOverlay('back');
     else if (action === 'menu') {
       for (const key of ['GameOver', 'Shop', 'Achievements', 'Tuning']) game.scene.stop(key);
       game.scene.start('Menu');

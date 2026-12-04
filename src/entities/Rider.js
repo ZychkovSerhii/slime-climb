@@ -37,8 +37,8 @@ export default class Rider extends HairySpider {
     }
   }
 
-  takeHit(damage, fx, nowMs) {
-    super.takeHit(damage, fx, nowMs);
+  takeHit(damage, fx, nowMs, src) {
+    super.takeHit(damage, fx, nowMs, src);
     if (!this.active || !riderSpiderDead(this.hp, this.maxHp)) return;
     const scene = this.scene;
     // павук гине: нагорода як за Волоханя; лучник лишається на стіні, де гравця немає, у смузі лучника

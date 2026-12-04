@@ -77,7 +77,7 @@ export default class ShkodkoBoss extends Enemy {
     return 0;
   }
 
-  takeHit(damage, fx, nowMs) {
+  takeHit(damage, fx, nowMs, src) {
     if (!this.active || this.invulnerable) return;
     if (this.state === 'train') {
       // визирає з паровоза: шкода проходить, але не нижче peekFloor
@@ -86,7 +86,7 @@ export default class ShkodkoBoss extends Enemy {
       return;
     }
     const allowed = Math.max(this.hp - this.hpFloor(), 0);
-    super.takeHit(Math.min(damage, allowed), fx, nowMs);
+    super.takeHit(Math.min(damage, allowed), fx, nowMs, src);
     if (!this.active) return;
     this.checkPhase();
     this.emitHud();

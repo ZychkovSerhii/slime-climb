@@ -53,10 +53,10 @@ export default class RideTrain {
       const er = Math.min(e.displayWidth, e.displayHeight) / 2;
       if (!this.cars.some((c) => Math.hypot(c.x - e.x, c.y - e.y) < r + er)) continue;
       const kind = rideHit(e, this.hitAt.get(e), now);
-      if (kind === 'kill') e.takeHit(e.hp, null, now);
+      if (kind === 'kill') e.takeHit(e.hp, null, now, 'train');
       else if (kind === 'boss') {
         this.hitAt.set(e, now);
-        e.takeHit(T.bossDamage, null, now);
+        e.takeHit(T.bossDamage, null, now, 'train');
         sfx('hit');
       }
     }

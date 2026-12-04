@@ -51,7 +51,7 @@ export default class FriendlySpider {
     if (this.target) {
       const reach = S.hitPx + Math.min(this.target.displayWidth, this.target.displayHeight) / 2;
       if (d <= reach) {
-        this.target.takeHit(S.damage, null, scene.nowMs);
+        this.target.takeHit(S.damage, null, scene.nowMs, 'spiders');
         sfx('bite');
         return this.die(false);
       }

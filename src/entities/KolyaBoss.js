@@ -50,10 +50,10 @@ export default class KolyaBoss extends KolyaBody {
     this.scene.events.emit('hud:boss', { hp, maxHp: this.maxHp, name: K.name, invulnerable: this.invulnerable });
   }
 
-  takeHit(damage, fx, nowMs) {
+  takeHit(damage, fx, nowMs, src) {
     if (!this.active || this.invulnerable) return;
     const allowed = Math.max(this.hp - kolyaHpFloor(this.maxHp, this.events), 0);
-    super.takeHit(Math.min(damage, allowed), fx, nowMs);
+    super.takeHit(Math.min(damage, allowed), fx, nowMs, src);
     if (!this.active) return;
     this.checkPhase();
     this.emitHud();
@@ -223,7 +223,7 @@ export default class KolyaBoss extends KolyaBody {
     this.setPosition(last.x, last.y);
     this.invulnerable = false;
     this.eaten = true;
-    super.takeHit(this.hp, null, this.scene.nowMs);
+    super.takeHit(this.hp, null, this.scene.nowMs, 'none'); // не шкода: уламки вже вбито
   }
 
   destroy(fromScene) {

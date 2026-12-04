@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { renderMarkdown, summarize } from './bot/summarize.js';
 import { biomeSection, bossSection, economySection, runDetail } from './runs-v3.mjs';
+import { damageSection, offerSection } from './runs-v4.mjs';
 
 export function parseJsonl(text) {
   const rows = [];
@@ -67,7 +68,21 @@ function habitSection(rows) {
     '',
     `Стрибків за хвилину (медіана): ${fmt(median(withJ.map((r) => (r.jumps / r.t) * 60)))}; заряджених: ${charged} з ${jumps} (${jumps ? fmt((charged / jumps) * 100, 1) : '—'}%); пауз за забіг (медіана): ${fmt(median(withJ.map((r) => r.pauses ?? 0)))}.`,
     runNos.length ? `Номер забігу на пристрої: від ${Math.min(...runNos)} до ${Math.max(...runNos)}.` : '',
+    pauseLine(withJ),
   ].filter(Boolean).join('\n')}\n`;
+}
+
+const PAUSE_FROM = { button: 'кнопка', app: 'згорнули', back: '«Назад»', '?': 'невідомо' };
+
+/** v4: хто відкривав паузу і скільки гра на ній стояла (у записах до v4 причин немає — їх не рахуємо). */
+function pauseLine(rows) {
+  const v4 = rows.filter((r) => r.pauseFrom && typeof r.pauseFrom === 'object');
+  if (!v4.length) return '';
+  const from = {};
+  for (const r of v4) for (const [k, n] of Object.entries(r.pauseFrom)) from[k] = (from[k] ?? 0) + n;
+  const parts = Object.entries(from).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${PAUSE_FROM[k] ?? k} ${n}`);
+  const sec = v4.map((r) => r.pauseSec ?? 0);
+  return `Паузи (v4, забігів: ${v4.length}): ${parts.join(', ') || 'жодної'}; на паузі за забіг (медіана): ${fmt(median(sec))} с, найдовше ${Math.max(...sec)} с.`;
 }
 
 export function runsReport(rows, { build = '', bot = [] } = {}) {
@@ -81,7 +96,8 @@ export function runsReport(rows, { build = '', bot = [] } = {}) {
     bot.length ? `Бот: ${bot.length} рядків.` : '',
   ].filter(Boolean);
   const extra = [
-    biomeSection(humans), bossSection(humans), economySection(humans), quitSection(quits), habitSection(humans), deviceSection(humans),
+    biomeSection(humans), bossSection(humans), economySection(humans), offerSection(humans), damageSection(humans),
+    quitSection(quits), habitSection(humans), deviceSection(humans),
   ].filter(Boolean);
   return `${head.join('\n')}\n\n${renderMarkdown(summarize([...deaths, ...bot]))}${extra.length ? `\n${extra.join('\n')}` : ''}`;
 }

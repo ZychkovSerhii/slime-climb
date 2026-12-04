@@ -74,6 +74,38 @@ describe('RunRecorder', () => {
     s.events.emit('postupdate');
     expect(rec.finish('quit')).toMatchObject({ outcome: 'quit', killer: null, jumps: 2, charged: 1, pauses: 1, runNo: 5, dev: { model: 'X1' } });
   });
+  test('v4: причина паузи й реальна тривалість; вихід «У меню» з паузи закриває відрізок', () => {
+    const s = fakeScene();
+    let now = 10_000;
+    const rec = new RunRecorder(s, { ...ENV, now: () => now });
+    s.paused = true; s.pause.overlayOpen = true; s.pause.reason = 'button';
+    s.events.emit('postupdate');
+    now += 4_000;
+    s.paused = false; s.pause.overlayOpen = false;
+    s.events.emit('postupdate');
+    s.paused = true; s.pause.overlayOpen = true; s.pause.reason = 'app';
+    s.events.emit('postupdate');
+    now += 90_400; // застосунок у фоні півтори хвилини, потім «У меню»
+    expect(rec.finish('quit')).toMatchObject({ pauses: 2, pauseFrom: { button: 1, app: 1 }, pauseSec: 94 });
+  });
+  test('v4: вікно карток рахується раз до вибору (перебудова при resize — не нове вікно); шкода з подій ворогів', () => {
+    const s = fakeScene();
+    const rec = new RunRecorder(s, ENV);
+    s.events.emit('levelup:offered', ['damage', 'hat']);
+    s.events.emit('levelup:offered', ['damage', 'hat']); // resize
+    s.events.emit('levelup:picked', 'hat');
+    s.events.emit('levelup:offered', ['damage', 'shuriken']);
+    s.events.emit('enemy:damaged', 'shuriken', 5, false);
+    s.events.emit('enemy:damaged', 'shuriken', 7, true);
+    expect(rec.finish()).toMatchObject({ offered: { damage: 2, hat: 1, shuriken: 1 }, cards: { hat: 1 }, dmg: { shuriken: 12 }, dmgBoss: { shuriken: 7 } });
+  });
+  test('удар павучихи (type boss) без рядка-джерела → spider', () => {
+    const s = fakeScene();
+    s.hazards = grp(); s.enemies = grp({ x: 0, y: 1, type: 'boss' });
+    const rec = new RunRecorder(s, ENV);
+    s.events.emit('player:hurt', 1);
+    expect(rec.finish()).toMatchObject({ hits: { spider: 1 }, killer: 'spider' });
+  });
   test('SHUTDOWN відписує; помилка в обробнику не кидає', () => {
     const s = fakeScene();
     new RunRecorder(s, ENV);

@@ -58,11 +58,11 @@ export default class Combat {
         // фідбек-10: хвиля сокири пробиває — кожного ворога раз
         if (proj.hitSet.has(enemy)) return;
         proj.hitSet.add(enemy);
-        enemy.takeHit(proj.damage, proj.fx, scene.nowMs);
+        enemy.takeHit(proj.damage, proj.fx, scene.nowMs, proj.src);
         if (enemy.active) sfx('hit');
         return;
       }
-      enemy.takeHit(proj.damage, proj.fx, scene.nowMs);
+      enemy.takeHit(proj.damage, proj.fx, scene.nowMs, proj.src);
       proj.destroy();
       if (enemy.active) sfx('hit');
     });
@@ -84,7 +84,7 @@ export default class Combat {
     const near = this.visibleEnemies().filter((t) => t !== e && !t.burn);
     const close = inRadius(e, near, A.spreadPx);
     if (!close.length) return;
-    pickNearest(e, close).takeHit(0, { burn: spreadBurn(e.burnFx) }, this.scene.nowMs);
+    pickNearest(e, close).takeHit(0, { burn: spreadBurn(e.burnFx) }, this.scene.nowMs, 'fire');
   }
 
   /** Згорілий ворог вибухає: шкода всім довкола (без нового підпалу — щоб вибухи не йшли ланцюгом без кінця). */
@@ -95,7 +95,7 @@ export default class Combat {
     g.fillStyle(0xf06a1e, 0.4).fillCircle(x, y, A.explodePx).lineStyle(4, 0xffd25a, 0.9).strokeCircle(x, y, A.explodePx);
     scene.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
     sfx('boom');
-    for (const t of inRadius({ x, y }, this.visibleEnemies(), A.explodePx)) t.takeHit(dps * A.explodeMul, null, scene.nowMs);
+    for (const t of inRadius({ x, y }, this.visibleEnemies(), A.explodePx)) t.takeHit(dps * A.explodeMul, null, scene.nowMs, 'fire');
   }
 
   /** Вороги, видимі на екрані й живі — кандидати в цілі. */
@@ -137,6 +137,7 @@ export default class Combat {
         spin: true,
         scale: 0.6,
         // фідбек-13: +perLevel за кожну прокачку сокири після miniAxeAt
+        src: 'axe',
         damage: () => M.damage + M.perLevel * Math.max(weaponUpgrades(scene.progression, 'axe') - BALANCE.weaponUpgrades.axe.miniAxeAt, 0),
       });
     }
@@ -219,7 +220,7 @@ export default class Combat {
     const hm = main === 'chakra' ? chakraHoming(upgrades) : null;
     const homing = hm ? { ...hm, target } : null;
     for (const a of angles) {
-      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: shotFx, bounceMul, homing });
+      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: shotFx, bounceMul, homing, src: view ? main ?? 'start' : 'clones' });
       if (relics.includes('venom') && !fire) proj.setTint(VENOM_SHOT_TINT);
       if (fire) proj.setScale(1.6); // вогняна куля помітніша за грудочку слизу
       scene.playerProjectiles.add(proj);
@@ -241,10 +242,11 @@ export default class Combat {
     const dmg = overload ? damage * A.overloadMul : damage;
     const chain = chainTargets(target, targets, st.targets);
     const points = [{ x: origin.x, y: origin.y }, ...chain.map((t) => ({ x: t.x, y: t.y }))];
-    chain.forEach((t, i) => t.takeHit(chainDamage(dmg, i), fx, scene.nowMs));
+    const src = view ? 'lightning' : 'clones'; // статистика шкоди: клони «Я КОЛЯ» окремо
+    chain.forEach((t, i) => t.takeHit(chainDamage(dmg, i), fx, scene.nowMs, src));
     const end = points[points.length - 1];
     if (st.blast) {
-      for (const t of inRadius(end, this.visibleEnemies(), A.blastPx)) t.takeHit(dmg * A.blastMul, null, scene.nowMs);
+      for (const t of inRadius(end, this.visibleEnemies(), A.blastPx)) t.takeHit(dmg * A.blastMul, null, scene.nowMs, src);
     }
     new LightningBolt(scene, points, st.blast ? A.blastPx : 0, overload);
     if (!view) return;
@@ -257,7 +259,8 @@ export default class Combat {
     const st = boomerangStats(upgrades);
     const d = (BALANCE.weaponUpgrades.boomerang.twinDeg * Math.PI) / 180;
     const angles = st.count > 1 ? [angle - d, angle + d] : [angle];
-    for (const a of angles) this.boomerangs.push(new Boomerang(this.scene, { angle: a, rangePx: st.rangePx, damage, fx, shield: owner === this.scene.player && st.shield, owner, target }));
+    const src = owner === this.scene.player ? 'boomerang' : 'clones';
+    for (const a of angles) this.boomerangs.push(new Boomerang(this.scene, { angle: a, rangePx: st.rangePx, damage, fx, shield: owner === this.scene.player && st.shield, owner, target, src }));
     sfx('whoosh');
   }
 
@@ -272,7 +275,7 @@ export default class Combat {
     let kills = 0;
     for (const t of targets) {
       if (!t.active || t.invulnerable) continue;
-      t.takeHit(damage, hitEffects(scene.weapon.slow, scene.progression.relics), scene.nowMs);
+      t.takeHit(damage, hitEffects(scene.weapon.slow, scene.progression.relics), scene.nowMs, view ? 'axe' : 'clones');
       if (t.active && t.hp > 0) hitAlive = true;
       else kills++;
     }
@@ -306,7 +309,7 @@ export default class Combat {
     if (!target) return;
     const A = BALANCE.weaponUpgrades.axe;
     const fx = hitEffects(scene.weapon.slow, scene.progression.relics);
-    const proj = new Projectile(scene, p.x, p.y, 'axeWave', { damage, fx, pierce: true, spin: true });
+    const proj = new Projectile(scene, p.x, p.y, 'axeWave', { damage, fx, pierce: true, spin: true, src: 'axe' });
     proj.setScale(1.6);
     scene.playerProjectiles.add(proj);
     proj.launch(target.x, target.y, A.waveSpeed, BALANCE.projectileHitboxMul);
@@ -343,6 +346,7 @@ export default class Combat {
           speed: H.speed,
           restMs: H.restMs,
           spin: true,
+          src: 'hat',
           damage: () => hatStats(scene.progression.picks.hat ?? 0).damage,
         }),
       );

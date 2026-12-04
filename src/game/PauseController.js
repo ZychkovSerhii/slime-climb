@@ -93,14 +93,18 @@ export default class PauseController {
   /** Згортання вкладки/застосунку ставить паузу з оверлеєм; відписка — на SHUTDOWN сцени. */
   watchVisibility() {
     const onVisibility = () => {
-      if (document.hidden) this.openOverlay();
+      if (document.hidden) this.openOverlay('app');
     };
     document.addEventListener('visibilitychange', onVisibility);
     this.scene.events.once('shutdown', () => document.removeEventListener('visibilitychange', onVisibility));
   }
 
-  /** Пауза з кнопкою «Продовжити» (згортання застосунку / вкладки, кнопка паузи). */
-  openOverlay() {
+  /**
+   * Пауза з кнопкою «Продовжити». reason — для статистики, хто її відкрив: 'button' (кнопка паузи), 'app' (згортання
+   * застосунку чи вкладки), 'back' (Android «Назад»). Повторний виклик при відкритому оверлеї причину не міняє.
+   */
+  openOverlay(reason = 'app') {
+    if (!this.overlay.visible) this.reason = reason;
     this.set(true);
     suspendAudio();
     this.overlay.setVisible(true);

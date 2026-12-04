@@ -131,12 +131,17 @@ describe('POST /runs', () => {
 
   test('пристрій, лічильники й quit зберігаються; чуже поле в dev — ні; відповідь v 2', async () => {
     const dev = { platform: 'android', maker: 'samsung', model: 'SM-A525F', osVer: '14', screen: '412x915', dpr: 2.63, memGb: 4, cores: 8, virtual: false, name: 'Телефон Сергія' };
-    const r = await runs(1, [run(1, { dev, jumps: 120, charged: 4, pauses: 2, runNo: 9 }), run(2, { outcome: 'quit', killer: 'bat' }), run(3, { outcome: 'win' })]);
+    const r = await runs(1, [run(1, { dev, jumps: 120, charged: 4, pauses: 2, pauseFrom: { button: 1, app: 1, a: 1, b: 1, c: 1, d: 1 }, pauseSec: 75, offered: { hat: 3, damage: 2 }, dmg: { hat: 1500, shuriken: 2.5 }, dmgBoss: { hat: 400 }, runNo: 9 }), run(2, { outcome: 'quit', killer: 'bat' }), run(3, { outcome: 'win' })]);
     expect(r.body).toEqual({ saved: 3, dropped: 0, v: 2 });
     const data = async (rid) => JSON.parse((await env.DB.prepare('SELECT data FROM runs WHERE rid = ?').bind(rid).first()).data);
     const d1 = await data('1');
     expect(d1).toMatchObject({ jumps: 120, charged: 4, pauses: 2, runNo: 9, dev: { model: 'SM-A525F', memGb: 4, virtual: false } });
     expect(d1.dev.name).toBeUndefined();
+    expect(d1.pauseSec).toBe(75);
+    expect(Object.keys(d1.pauseFrom)).toHaveLength(5); // v4: причини паузи — не більше 5 ключів
+    expect(d1.pauseFrom).toMatchObject({ button: 1, app: 1 });
+    expect(d1).toMatchObject({ offered: { hat: 3, damage: 2 }, dmg: { hat: 1500 }, dmgBoss: { hat: 400 } });
+    expect(d1.dmg.shuriken).toBeUndefined(); // дробове відкидається — клієнт шле цілі
     expect(await data('2')).toMatchObject({ outcome: 'quit', killer: null });
     expect((await data('3')).outcome).toBe('dead');
     const col = await env.DB.prepare("SELECT killer FROM runs WHERE rid = '2'").first();
@@ -208,7 +213,7 @@ describe('POST /runs', () => {
     expect(row.data.length).toBeGreaterThan(2000);
     expect(JSON.parse(row.data).dev.model).toHaveLength(32);
   });
-  test('v3 (фідбек-14 етап 1): довгий забіг на 3 кола — біоми, картки-лічильники, боси кіл — влазить у MAX_DATA', async () => {
+  test('v3/v4: довгий забіг на 3 кола — біоми, картки, боси кіл, запропоноване й шкода — влазить у MAX_DATA', async () => {
     const BIOMES = ['cave', 'winter', 'bamboo', 'lava', 'grass', 'hell'];
     const BOSSES = ['spider', 'bear', 'shkodko', 'kolya', 'lavaBear', 'kazan', 'zombie', 'plaksiy'];
     const at = (id, l) => (l ? `${id}@${l + 1}` : id);
@@ -223,6 +228,11 @@ describe('POST /runs', () => {
       hits: Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`enemy-source-${i}`, 999])),
       stepsFrom: { kill: 4000, boss: 1500, gift: 40, loot: 30 }, xpFrom: { kill: 90000, boss: 20000, gift: 300, rain: 500, loot: 100, santa: 70 },
       forms: { swarm: 12, train: 10, clones: 9, raise: 3 }, invis: 40, oneHp: { n: 9, healed: 7, died: 1, form: 3, invis: 2, junk: 5 },
+      // v4: усі картки запропоновано, шкода з ~20 джерел (числа на 3 кола — мільйони)
+      offered: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`upgrade:weapon-card-${i}`, 12])),
+      dmg: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`source-${i}`, 12345678])),
+      dmgBoss: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`source-${i}`, 1234567])),
+      pauseFrom: { button: 3, app: 2, back: 1 }, pauseSec: 900,
     });
     expect((await runs(1, [long])).body).toEqual({ saved: 1, dropped: 0, v: 2 });
     const row = await env.DB.prepare('SELECT data FROM runs').first();
@@ -232,7 +242,8 @@ describe('POST /runs', () => {
     expect(d.cards['upgrade:weapon-card-59']).toBe(3);
     expect(d.oneHp).toEqual({ n: 9, healed: 7, died: 1, form: 3, invis: 2 });
     expect(d).toMatchObject({ v: 3, invis: 40, stepsFrom: { kill: 4000 } });
-    expect(row.data.length).toBeLessThan(8000);
+    expect(row.data.length).toBeGreaterThan(8000); // v4: старої стелі 8000 уже не вистачало б
+    expect(row.data.length).toBeLessThan(16000);
   });
   test('v3: сміття в нових полях вичищається', async () => {
     const bad = run(1, {

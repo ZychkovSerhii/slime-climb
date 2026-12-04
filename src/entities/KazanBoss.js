@@ -78,10 +78,10 @@ export default class KazanBoss extends Enemy {
     this.scene.events.emit('hud:boss', { hp: this.hp, maxHp: this.maxHp, name: K.name, invulnerable: this.invulnerable });
   }
 
-  takeHit(damage, fx, nowMs) {
+  takeHit(damage, fx, nowMs, src) {
     if (!this.active || this.invulnerable) return;
     const allowed = Math.max(this.hp - kazanHpFloor(this.maxHp, this.events), 0);
-    super.takeHit(Math.min(damage, allowed), fx, nowMs);
+    super.takeHit(Math.min(damage, allowed), fx, nowMs, src);
     if (!this.active) return;
     const ph = kazanPhase(this.hp / this.maxHp, this.events);
     if (ph === 'boil') this.startBoil();

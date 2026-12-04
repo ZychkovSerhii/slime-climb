@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   finishRecord, loopKey, newRecord, recordBiomeTime, recordBoss, recordCharge, recordFps, recordGain, recordHit, recordJump, recordLives,
-  recordPause, recordPick, recordSkill,
+  recordDamage, recordOffer, recordPause, recordPauseTime, recordPick, recordSkill,
 } from '../src/systems/RunRecord.js';
 import { summarize } from '../scripts/bot/summarize.js';
 
@@ -22,10 +22,10 @@ function fullRun(startedAtMs = 1700000000000) {
 describe('RunRecord', () => {
   test('повний сценарій → рядок у форматі бота', () => {
     expect(fullRun()).toEqual({
-      v: 3, rid: '1700000000000', build: 'abc1234', variant: 'Норма', skill: 'human', picks: 'human', outcome: 'dead',
+      v: 4, rid: '1700000000000', build: 'abc1234', variant: 'Норма', skill: 'human', picks: 'human', outcome: 'dead',
       t: 150, steps: 80, distancePx: 20001, biome: 'winter', stage: 'after', loop: 0, killer: 'bat', maxLevel: 7,
       cards: { damage: 1 }, bosses: { spider: { reachedT: 60, killedT: 120.5 } }, hits: { spike: 1, bat: 1 },
-      slots: ['start', 'shotgun'], fps: 46, jumps: 0, charged: 0, pauses: 0, runNo: null, dev: null,
+      slots: ['start', 'shotgun'], fps: 46, jumps: 0, charged: 0, pauses: 0, pauseFrom: {}, pauseSec: 0, offered: {}, dmg: {}, dmgBoss: {}, runNo: null, dev: null,
       biomes: {}, stepsFrom: {}, xpFrom: {}, forms: {}, invis: 0, oneHp: { n: 0, healed: 0, died: 0, form: 0, invis: 0 },
     });
   });
@@ -33,8 +33,23 @@ describe('RunRecord', () => {
     let r = newRecord({ startedAtMs: 1, variant: 'Норма', build: 'dev', dev: { model: 'SM-A525F' }, runNo: 7 });
     r = recordJump(recordJump(recordJump(r)));
     r = recordCharge(r);
-    r = recordPause(r);
-    expect(finishRecord(r, END)).toMatchObject({ jumps: 3, charged: 1, pauses: 1, runNo: 7, dev: { model: 'SM-A525F' } });
+    r = recordPauseTime(recordPause(recordPause(r, 'button'), null), 2_600);
+    expect(finishRecord(r, END)).toMatchObject({
+      jumps: 3, charged: 1, pauses: 2, pauseFrom: { button: 1, '?': 1 }, pauseSec: 3, runNo: 7, dev: { model: 'SM-A525F' },
+    });
+  });
+  test('v4: запропоновані картки й шкода за джерелом (по босах окремо, цілими)', () => {
+    let r = newRecord({ startedAtMs: 1, variant: 'Норма', build: 'dev' });
+    r = recordOffer(r, ['damage', 'hat', 'weapon:axe']);
+    r = recordPick(r, 'hat');
+    r = recordOffer(r, ['damage', 'shuriken', null]);
+    r = recordDamage(r, 'hat', 2.4);
+    r = recordDamage(r, 'hat', 3.3, true);
+    r = recordDamage(r, 'shuriken', 0);
+    r = recordDamage(r, null, 1);
+    expect(finishRecord(r, END)).toMatchObject({
+      offered: { damage: 2, hat: 1, 'weapon:axe': 1, shuriken: 1 }, cards: { hat: 1 }, dmg: { hat: 6, '?': 1 }, dmgBoss: { hat: 3 },
+    });
   });
   test('кинутий забіг: outcome quit, вбивці немає', () => {
     const r = recordHit(newRecord({ startedAtMs: 1, variant: 'Норма', build: 'dev' }), 3, 'spike');

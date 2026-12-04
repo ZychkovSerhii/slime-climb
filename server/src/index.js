@@ -104,8 +104,9 @@ async function getTop(request, env, url) {
 // Статистика забігів (src/systems/RunStats.js): пачка 1–20 записів, невалідні відкидаються поштучно.
 const MAX_RUNS = 20;
 const MAX_RUN_T = 7200;
-// запас: забіг v2 ~1800 символів; v3 (фідбек-14 етап 1: біоми кожного кола, картки-лічильники) довгий — до ~5000
-const MAX_DATA = 8000;
+// запас: забіг v2 ~1800 символів; v3 (біоми кожного кола, картки-лічильники) довгий — до ~5000;
+// v4 (запропоновані картки, шкода за джерелом) на 3 кола — до ~9500, тож стеля 16000 (D1 тримає рядки до 2 МБ)
+const MAX_DATA = 16000;
 // спільна стеля на всі пристрої: ID вигадує клієнт, тож без неї скрипт заллє D1 (спільну з таблицею лідерів)
 const RUNS_PER_HOUR = 300;
 const HOUR_MS = 3_600_000;
@@ -151,7 +152,8 @@ function sanitizeRun(r) {
     rid: r.rid, build: r.build, variant: r.variant, skill: 'human', picks: 'human', outcome,
     t: r.t, steps: intOrNull(r.steps), distancePx: r.distancePx, biome: str(r.biome), stage: str(r.stage), loop: intOrNull(r.loop),
     killer: outcome === 'dead' ? str(r.killer) : null, maxLevel: intOrNull(r.maxLevel), cards, bosses, hits, slots, fps: intOrNull(r.fps),
-    jumps: count(r.jumps), charged: count(r.charged), pauses: count(r.pauses), runNo: count(r.runNo), dev: sanitizeDev(r.dev),
+    jumps: count(r.jumps), charged: count(r.charged), pauses: count(r.pauses), pauseFrom: counts(r.pauseFrom, 5), pauseSec: count(r.pauseSec),
+    offered: counts(r.offered, 120), dmg: counts(r.dmg, 30, 1_000_000_000), dmgBoss: counts(r.dmgBoss, 30, 1_000_000_000), runNo: count(r.runNo), dev: sanitizeDev(r.dev),
     v: intOrNull(r.v), biomes, stepsFrom: counts(r.stepsFrom, 10, 1_000_000), xpFrom: counts(r.xpFrom, 10, 10_000_000),
     forms: counts(r.forms, 10), invis: count(r.invis), oneHp,
   };

@@ -186,7 +186,7 @@ export default class GameScene extends Phaser.Scene {
       if (this.paused || this.dead || this.game.loop.time < this.inputBlockedUntil) return;
       // кнопка паузи в правому верхньому куті (фідбек-6): малює HUD, ловимо тут — щоб тап не став стрибком
       if (inPauseButton(pointer.x, pointer.y, this.scale.width, this.scene.get('Hud').top ?? 0)) {
-        this.pauseWithOverlay();
+        this.pauseWithOverlay('button');
         return;
       }
       // тап по кнопці невидимості чи зброї не стрибок (кнопки малює і ловить HUD)
@@ -290,8 +290,8 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // Пауза живе в game/PauseController; ці три методи — зовнішній договір (main.js, HUD, сутності, бот).
-  pauseWithOverlay() {
-    this.pause.openOverlay();
+  pauseWithOverlay(reason = 'app') {
+    this.pause.openOverlay(reason);
   }
 
   quitToMenu() {
