@@ -181,7 +181,13 @@ export async function installBot(opts = {}) {
     for (const l of s.enemyProjectiles.getChildren()) {
       if (l.active && l.type === 'lid') virt.push({ x: W / 2, y: l.y, displayWidth: W, displayHeight: 40, active: true, type: 'lid', scrollsWithWorld: false, from: 0, to: (1600 - (now - l.bornAt)) / 1000 });
     }
-    return [...s.hazards.getChildren(), ...s.enemies.getChildren(), ...s.enemyProjectiles.getChildren().filter((o) => o.type !== 'lid'), ...bombs, ...lanterns, ...virt].filter(
+    const real = [...s.hazards.getChildren(), ...s.enemies.getChildren(), ...s.enemyProjectiles.getChildren().filter((o) => o.type !== 'lid')];
+    // Годинник реакції — з першої появи на екрані (етап 3, 2026-12-04), як у людини: вона бачить кажана згори екрана
+    // й пінгвіна, що блимає перед ривком. Раніше годинник стартував, лише коли об'єкт ставав загрозою: кажан — ближче
+    // за 250 px (≈0,6 с до удару, і ще 250–650 мс реакції), пінгвін — після ривка.
+    const H = s.scale.height;
+    for (const o of real) if (o.active && o.visible !== false && o.y + (o.displayHeight || 0) / 2 > 0 && o.y - (o.displayHeight || 0) / 2 < H) noticed(o);
+    return [...real, ...bombs, ...lanterns, ...virt].filter(
       (o) => o.active && !o.harmless && o.visible !== false && !o.controlled && !farChaser(o, p) && noticed(o),
     ).concat(swarmThreats());
   }
