@@ -277,6 +277,9 @@ export async function installBot(opts = {}) {
     if (hand && decision !== 'jump') decision = 'jump';
     report.decisions = report.decisions || {};
     report.decisions[decision] = (report.decisions[decision] || 0) + 1;
+    // те саме по біомах: частку panic у зимі не видно з суми за весь забіг (етап 3)
+    const byB = ((report.decisionsBy ??= {})[s.biome] ??= {});
+    byB[decision] = (byB[decision] || 0) + 1;
     if (window.__hitctx) report.lastDecision = `${decision}@${s.elapsedSec.toFixed(2)} n=${list.filter((o) => o.controlled).length}`;
     if (decision === 'jump') s.player.jump();
     else if (decision === 'panic') {
@@ -288,6 +291,8 @@ export async function installBot(opts = {}) {
           if (hitsAt(o, x, s.player.baseY, t, s.currentScroll)) {
             const k = s.hazards.contains(o) ? 'spike' : o.type || 'bullet';
             report.panicBy[k] = (report.panicBy[k] || 0) + 1;
+            const pb = ((report.panicByBiome ??= {})[s.biome] ??= {});
+            pb[k] = (pb[k] || 0) + 1;
             break;
           }
         }
