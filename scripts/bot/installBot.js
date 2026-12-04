@@ -206,6 +206,7 @@ export async function installBot(opts = {}) {
 
   const STEP = 0.05;
   const N = Math.round(2.5 / STEP);
+  const LEAD_STEPS = Math.round(0.4 / STEP); // за скільки до удару по своїй стіні людина вже стрибає
 
   /** Пошук на 2,5 с уперед: чи можна вижити, якщо зараз стояти / стрибнути. */
   function plan(list) {
@@ -241,10 +242,16 @@ export async function installBot(opts = {}) {
       return r;
     };
     const side = s.player.side;
+    const jumpOk = () => !hitJump(side, 0) && ok(sides[sides.indexOf(side) ^ 1], J);
     const stayOk = !hitWall(side, 0) && ok(side, 1);
-    if (stayOk) return 'stay';
-    const jumpOk = !hitJump(side, 0) && ok(sides[sides.indexOf(side) ^ 1], J);
-    return jumpOk ? 'jump' : 'panic';
+    if (stayOk) {
+      // Як людина (етап 1, 2026-12-04): загроза на своїй стіні ближче за LEAD — стрибаємо зараз, якщо стрибок безпечний.
+      // До цього бот стояв до останнього кадру, коли стрибок ще встигав: будь-яка неточність — удар, а кілька відкладань
+      // поспіль закривали обидві стіни (panic) — 53% ударів до павучихи були шипи, які людина бачить здалеку.
+      for (let i = 1; i <= LEAD_STEPS; i++) if (hitWall(side, i)) return jumpOk() ? 'jump' : 'stay';
+      return 'stay';
+    }
+    return jumpOk() ? 'jump' : 'panic';
   }
 
   s.events.on('postupdate', () => {
