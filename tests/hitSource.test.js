@@ -33,6 +33,10 @@ describe('hitName (фідбек-14 етап 1: справжнє джерело �
     expect(hitName(null)).toBe(null);
     expect(hitName('')).toBe(null);
   });
+  test('павучиха (історичний type "boss") → spider, як id боса в записі', () => {
+    expect(hitName({ type: 'boss', texture: { key: 'spider' } })).toBe('spider');
+    expect(hitSource(scene({ enemies: grp({ x: 100, y: 501, type: 'boss' }) }))).toBe('spider');
+  });
   test('власний type, а не Phaser-овий Image/Sprite', () => {
     expect(hitName({ type: 'arrow', texture: { key: 'x' } })).toBe('arrow');
     expect(hitName({ type: 'Image', texture: { key: 'plantBullet' } })).toBe('plantBullet');
