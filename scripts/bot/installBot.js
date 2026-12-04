@@ -37,7 +37,7 @@ export async function installBot(opts = {}) {
     if (window.__hitctx) {
       const k = this.enemies.getChildren().find((e) => e.type === 'kazan');
       const near = [...this.enemyProjectiles.getChildren(), ...this.enemies.getChildren(), ...this.hazards.getChildren()].filter((o) => o.active && Math.hypot(o.x - p.x, o.y - p.y) < 140).map((o) => `${o.type ?? (o.lavaDrop ? "drop" : "haz")}@${Math.round(o.x)},${Math.round(o.y)}`);
-      (report.hitCtx ??= []).push({ t: +this.elapsedSec.toFixed(1), side: p.side, jumping: p.isJumping, y: Math.round(p.y), near, pours: k ? k.pours.map((q) => `${q.side}:${Math.round(q.pourFrom - this.nowMs)}..${Math.round(q.pourTo - this.nowMs)}`) : [], lid: k?.lidWarn ? 'warn' : '' });
+      (report.hitCtx ??= []).push({ t: +this.elapsedSec.toFixed(1), side: p.side, jumping: p.isJumping, y: Math.round(p.y), near, pours: k ? k.pours.map((q) => `${q.side}:${Math.round(q.pourFrom - this.nowMs)}..${Math.round(q.pourTo - this.nowMs)}`) : [], lid: k?.lidWarn ? 'warn' : '', swarm: this.enemies.getChildren().find((e) => e.swarm)?.swarm.locked, last: report.lastDecision });
     }
     return took;
   };
@@ -98,9 +98,24 @@ export async function installBot(opts = {}) {
     return s.nowMs >= noticeAt.get(key);
   }
 
-  // переслідувачів (кажан, павучок) здалеку збиває автострільба — як і людина, бот зважає на них лише поблизу
+  // переслідувачів (кажан, павучок) здалеку збиває автострільба — як і людина, бот зважає на них лише поблизу.
+  // Крім рою павучихи (controlled) — він окремо, swarmThreats нижче. До 2026-12-04 рій ішов як звичайні павучки: бот стрибав
+  // в останню мить крізь хмару з розкидом ±70 px, а «проґавлені» скілом павучки строю були невидимі (люди 7/7 вбили павучиху, бот 13–38%).
   const CHASERS = new Set(['bat', 'smallSpider']);
   const CHASER_RANGE = 250;
+  const farChaser = (o, p) => CHASERS.has(o.type) && Math.hypot(o.x - p.x, o.y - p.y) > CHASER_RANGE;
+  // Рій людина бачить як одну зграю: помічає її разом (ключ — center заходу, новий на кожен захід), годинник реакції — з вильоту.
+  // Поки зграя доводиться, стрибок марний (вона поверне за гравцем) — бот, як людина, чекає, доки рій піде прямо (locked).
+  // Розкид і тремтіння строю бот не прогнозує, тож павучок рою — ширший на SWARM_PAD з кожного боку.
+  const SWARM_PAD = 16;
+  function swarmThreats() {
+    const sw = s.enemies.getChildren().find((e) => e.active && e.swarm)?.swarm;
+    if (!sw || sw.state !== 'flying' || !sw.center || !noticed({ src: sw.center }) || !sw.locked) return [];
+    return sw.spiders.filter((sp) => sp.active && sp.body).map((sp) => ({
+      x: sp.x, y: sp.y, displayWidth: sp.displayWidth + 2 * SWARM_PAD, displayHeight: sp.displayHeight + 2 * SWARM_PAD,
+      body: sp.body, scrollsWithWorld: false, active: true, type: 'smallSpider', controlled: true, src: sw.center,
+    }));
+  }
   const BALANCE_FALL = 950; // BALANCE.plaksiy.scream.fallSpeed (бот не імпортує баланс)
   function threats() {
     const p = s.player;
@@ -150,8 +165,8 @@ export async function installBot(opts = {}) {
       if (l.active && l.type === 'lid') virt.push({ x: W / 2, y: l.y, displayWidth: W, displayHeight: 40, active: true, type: 'lid', scrollsWithWorld: false, from: 0, to: (1600 - (now - l.bornAt)) / 1000 });
     }
     return [...s.hazards.getChildren(), ...s.enemies.getChildren(), ...s.enemyProjectiles.getChildren().filter((o) => o.type !== 'lid'), ...bombs, ...lanterns, ...virt].filter(
-      (o) => o.active && !o.harmless && o.visible !== false && !(CHASERS.has(o.type) && Math.hypot(o.x - p.x, o.y - p.y) > CHASER_RANGE) && noticed(o),
-    );
+      (o) => o.active && !o.harmless && o.visible !== false && !o.controlled && !farChaser(o, p) && noticed(o),
+    ).concat(swarmThreats());
   }
 
   /** Перший момент удару, якщо стояти на стіні side від t0 до t1. */
@@ -240,6 +255,7 @@ export async function installBot(opts = {}) {
     if (hand && decision !== 'jump') decision = 'jump';
     report.decisions = report.decisions || {};
     report.decisions[decision] = (report.decisions[decision] || 0) + 1;
+    if (window.__hitctx) report.lastDecision = `${decision}@${s.elapsedSec.toFixed(2)} n=${list.filter((o) => o.controlled).length}`;
     if (decision === 'jump') s.player.jump();
     else if (decision === 'panic') {
       // хто заважає: типи об'єктів, що влучили б, якщо стояти, у найближчі 0.6 с
