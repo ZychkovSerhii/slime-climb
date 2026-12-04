@@ -1,5 +1,5 @@
 -- Таблиця лідерів (етап 12). Один рядок на пристрій — найкращий результат.
--- Застосовується повторно без шкоди (IF NOT EXISTS). Стерти все перед релізом: DELETE FROM scores;
+-- Застосовується повторно без шкоди (IF NOT EXISTS). Стара таблиця (до версій прогресу) — тепер див. leaders нижче.
 CREATE TABLE IF NOT EXISTS scores (
   id TEXT PRIMARY KEY,
   nick TEXT NOT NULL,
@@ -10,6 +10,22 @@ CREATE TABLE IF NOT EXISTS scores (
   nick_at INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS scores_height ON scores (height DESC, updated_at ASC);
+
+-- Таблиця лідерів з версіями прогресу (2026-12-04, src/config/progressVersion.js): рядок на (версія, пристрій).
+-- Worker пише й читає лише поточну версію; старі лишаються історією. `scores` вище більше не пишеться.
+-- Окрема таблиця, а не ALTER scores: схема застосовується на кожен деплой, а ADD COLUMN удруге падає.
+CREATE TABLE IF NOT EXISTS leaders (
+  pv INTEGER NOT NULL,
+  id TEXT NOT NULL,
+  nick TEXT NOT NULL,
+  height INTEGER NOT NULL DEFAULT 0,
+  time_sec INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  last_submit_at INTEGER NOT NULL,
+  nick_at INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (pv, id)
+);
+CREATE INDEX IF NOT EXISTS leaders_height ON leaders (pv, height DESC, updated_at ASC);
 
 -- Статистика забігів гравців: один рядок на смерть, data — увесь запис (формат бота балансу, src/systems/RunRecord.js).
 -- Без ніка й IP; device — окремий ID статистики. Стерти перед релізом: DELETE FROM runs;

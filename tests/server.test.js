@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { handle } from '../server/src/index.js';
 import { maxHeightPoints } from '../src/systems/LeaderboardRules.js';
 import { createFakeD1 } from './helpers/fakeD1.js';
+import { PROGRESS_VERSION } from '../src/config/progressVersion.js';
 
 const schema = readFileSync(join(import.meta.dirname, '..', 'server', 'schema.sql'), 'utf8');
 const BASE = 'https://lb.example';
@@ -23,7 +24,8 @@ const call = async (method, path, body, headers = {}) => {
   const text = await res.text();
   return { status: res.status, body: text ? JSON.parse(text) : null, headers: res.headers };
 };
-const score = (id, height, nick = 'Гравець', timeSec = 300) => call('POST', '/score', { id: ID(id), nick, height, timeSec });
+const score = (id, height, nick = 'Гравець', timeSec = 300, pv = PROGRESS_VERSION) =>
+  call('POST', '/score', { id: ID(id), nick, height, timeSec, pv });
 const top = (id) => call('GET', `/top?id=${ID(id)}`);
 
 describe('POST /score', () => {
@@ -49,6 +51,18 @@ describe('POST /score', () => {
     expect((await score(1, 120)).status).toBe(429);
     now += 15_000;
     expect((await score(1, 120)).status).toBe(200);
+  });
+
+  test('лише поточна версія прогресу: старий APK не пише, старі рядки не видно', async () => {
+    expect((await call('POST', '/score', { id: ID(1), nick: 'Старий', height: 100, timeSec: 300 })).body).toEqual({ error: 'old_version' });
+    expect((await score(2, 100, 'Минулий', 300, PROGRESS_VERSION - 1)).status).toBe(422);
+    // рядок минулої версії в базі (до підняття версії) — не в топі й не впливає на місце
+    await env.DB.prepare("INSERT INTO leaders (pv, id, nick, height, time_sec, updated_at, last_submit_at) VALUES (?, ?, 'Минулий', 9000, 1, 1, 1)")
+      .bind(PROGRESS_VERSION - 1, ID(3)).run();
+    expect((await score(4, 50)).body).toEqual({ rank: 1, best: 50 });
+    const t = await top(3);
+    expect(t.body.top).toEqual([{ nick: 'Гравець', height: 50 }]);
+    expect(t.body.me).toBeNull();
   });
 
   test('погані дані', async () => {

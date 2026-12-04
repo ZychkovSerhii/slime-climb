@@ -2,6 +2,7 @@
 // Сховище й fetch передаються ззовні (тести). Жодна функція не кидає: мережа і сховище можуть зламатися,
 // гра від цього не має гальмувати чи падати.
 import { isPlausible, validateNick } from './LeaderboardRules.js';
+import { PROGRESS_VERSION } from '../config/progressVersion.js';
 
 const ID_KEY = 'slime-climb.lb.id';
 const NICK_KEY = 'slime-climb.lb.nick';
@@ -136,11 +137,12 @@ export async function flush(storage, { url = '', fetchFn, timeoutMs } = {}) {
   if (!pending) return { status: 'empty' };
   // фідбек-14 етап 1б: без свого ніку — автонік (раніше результат без ніку не йшов зовсім)
   const { nick, auto } = currentNick(storage);
-  const r = await request(`${url}/score`, jsonPost({ id: playerId(storage), nick, ...pending }), { fetchFn, timeoutMs });
+  const r = await request(`${url}/score`, jsonPost({ id: playerId(storage), nick, ...pending, pv: PROGRESS_VERSION }), { fetchFn, timeoutMs });
   if (r?.status === 200 && Number.isInteger(r.body?.rank)) {
     write(storage, PENDING_KEY, null);
     return { status: 'sent', rank: r.body.rank, best: r.body.best, auto };
   }
+  // 422 — і результат старої версії гри (pv): сервер його вже не прийме
   if (r?.status === 400 || r?.status === 422) {
     write(storage, PENDING_KEY, null);
     return { status: 'rejected' };

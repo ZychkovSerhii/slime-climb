@@ -3,6 +3,7 @@ import {
   autoNick, currentNick, enqueueResult, markNickAsked, shouldAskNick, fetchTop, flush, loadNick, pendingResult, playerId, saveNick, sendNick, statusLine,
 } from '../src/systems/Leaderboard.js';
 import { maxHeightPoints, validateNick } from '../src/systems/LeaderboardRules.js';
+import { PROGRESS_VERSION } from '../src/config/progressVersion.js';
 
 const memStorage = () => {
   const m = new Map();
@@ -78,7 +79,7 @@ describe('flush', () => {
     enqueueResult(s, { height: 100, timeSec: 60 });
     const f = vi.fn(reply(200, { rank: 4, best: 100 }));
     expect(await flush(s, opts(f))).toEqual({ status: 'sent', rank: 4, best: 100, auto: true });
-    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ id, nick: autoNick(id), height: 100, timeSec: 60 });
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ id, nick: autoNick(id), height: 100, timeSec: 60, pv: PROGRESS_VERSION });
     expect(pendingResult(s)).toBeNull();
     expect(loadNick(s)).toBeNull();
   });
@@ -95,7 +96,7 @@ describe('flush', () => {
     const [url, init] = f.mock.calls[0];
     expect(url).toBe(`${URL}/score`);
     expect(init.method).toBe('POST');
-    expect(JSON.parse(init.body)).toEqual({ id: playerId(s), nick: 'Сашко', height: 100, timeSec: 60 });
+    expect(JSON.parse(init.body)).toEqual({ id: playerId(s), nick: 'Сашко', height: 100, timeSec: 60, pv: PROGRESS_VERSION });
   });
   test.each([
     ['500', reply(500, {})],

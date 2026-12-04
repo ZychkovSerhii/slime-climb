@@ -11,6 +11,8 @@ import { bugReport, bugReportOpen } from './bugreport/index.js';
 import { backAction } from './systems/Navigation.js';
 import { setAppBackground } from './systems/Audio.js';
 import { loadDeviceInfo } from './systems/DeviceInfo.js';
+import { resetProgressOnNewVersion } from './systems/ProgressReset.js';
+import { PROGRESS_VERSION } from './config/progressVersion.js';
 import BootScene from './scenes/BootScene.js';
 import MenuScene from './scenes/MenuScene.js';
 import GameScene from './scenes/GameScene.js';
@@ -24,6 +26,8 @@ import TuningScene from './scenes/TuningScene.js';
 
 // статистика забігів: модель і Android з нативного плагіна — раз на старті (не кидає; до відповіді — браузерна частина)
 loadDeviceInfo();
+// нова версія гри — рекорд і Шаги з нуля (до будь-якої сцени: меню вже покаже 0)
+resetProgressOnNewVersion(browserStorage(), PROGRESS_VERSION);
 
 export const GAME_WIDTH = 720;
 export const GAME_HEIGHT = 1280;

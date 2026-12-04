@@ -3,6 +3,7 @@
 import { isPlausible, validateNick } from '../../src/systems/LeaderboardRules.js';
 import { heightPoints } from '../../src/systems/Score.js';
 import { BODY_MAX, cleanDevice, sanitizeReport } from '../../src/systems/BugReportRules.js';
+import { PROGRESS_VERSION as PV } from '../../src/config/progressVersion.js';
 
 const TOP_LIMIT = 50;
 const MIN_GAP_MS = 20_000;
@@ -40,17 +41,17 @@ async function checkCommon(request, env, body, now, column) {
   if (!body || !ID_RE.test(body.id ?? '')) return { error: json(request, 400, { error: 'bad_request' }) };
   const v = validateNick(body.nick);
   if (!v.ok) return { error: json(request, 422, { error: v.error }) };
-  const row = await env.DB.prepare(`SELECT ${column} AS at FROM scores WHERE id = ?`).bind(body.id).first();
+  const row = await env.DB.prepare(`SELECT ${column} AS at FROM leaders WHERE pv = ? AND id = ?`).bind(PV, body.id).first();
   if (row && now - row.at < MIN_GAP_MS) return { error: json(request, 429, { error: 'too_often' }) };
   return { nick: v.nick };
 }
 
 async function rankOf(env, id) {
-  const me = await env.DB.prepare('SELECT height, updated_at FROM scores WHERE id = ?').bind(id).first();
+  const me = await env.DB.prepare('SELECT height, updated_at FROM leaders WHERE pv = ? AND id = ?').bind(PV, id).first();
   if (!me || me.height <= 0) return null;
   const r = await env.DB
-    .prepare('SELECT COUNT(*) AS n FROM scores WHERE height > ?1 OR (height = ?1 AND updated_at < ?2)')
-    .bind(me.height, me.updated_at)
+    .prepare('SELECT COUNT(*) AS n FROM leaders WHERE pv = ?3 AND (height > ?1 OR (height = ?1 AND updated_at < ?2))')
+    .bind(me.height, me.updated_at, PV)
     .first();
   return { rank: Number(r.n) + 1, height: me.height };
 }
@@ -59,19 +60,21 @@ async function postScore(request, env, now) {
   const body = await readBody(request);
   const c = await checkCommon(request, env, body, now, 'last_submit_at');
   if (c.error) return c.error;
+  // результати лише поточної версії гри (рішення користувача 2026-12-04): старий APK — 422, клієнт викидає з черги
+  if (body.pv !== PV) return json(request, 422, { error: 'old_version' });
   const run = { height: body.height, timeSec: body.timeSec };
   if (!isPlausible(run)) return json(request, 422, { error: 'implausible' });
   await env.DB
     .prepare(
-      `INSERT INTO scores (id, nick, height, time_sec, updated_at, last_submit_at) VALUES (?1, ?2, ?3, ?4, ?5, ?5)
-       ON CONFLICT(id) DO UPDATE SET
+      `INSERT INTO leaders (pv, id, nick, height, time_sec, updated_at, last_submit_at) VALUES (?6, ?1, ?2, ?3, ?4, ?5, ?5)
+       ON CONFLICT(pv, id) DO UPDATE SET
          nick = excluded.nick,
-         time_sec = CASE WHEN excluded.height > scores.height THEN excluded.time_sec ELSE scores.time_sec END,
-         updated_at = CASE WHEN excluded.height > scores.height THEN excluded.updated_at ELSE scores.updated_at END,
-         height = MAX(scores.height, excluded.height),
+         time_sec = CASE WHEN excluded.height > leaders.height THEN excluded.time_sec ELSE leaders.time_sec END,
+         updated_at = CASE WHEN excluded.height > leaders.height THEN excluded.updated_at ELSE leaders.updated_at END,
+         height = MAX(leaders.height, excluded.height),
          last_submit_at = excluded.last_submit_at`,
     )
-    .bind(body.id, c.nick, run.height, Math.round(run.timeSec), now)
+    .bind(body.id, c.nick, run.height, Math.round(run.timeSec), now, PV)
     .run();
   const me = await rankOf(env, body.id);
   return json(request, 200, { rank: me?.rank ?? 0, best: me?.height ?? 0 });
@@ -83,18 +86,18 @@ async function postNick(request, env, now) {
   if (c.error) return c.error;
   await env.DB
     .prepare(
-      `INSERT INTO scores (id, nick, height, time_sec, updated_at, last_submit_at, nick_at) VALUES (?1, ?2, 0, 0, ?3, 0, ?3)
-       ON CONFLICT(id) DO UPDATE SET nick = excluded.nick, nick_at = excluded.nick_at`,
+      `INSERT INTO leaders (pv, id, nick, height, time_sec, updated_at, last_submit_at, nick_at) VALUES (?4, ?1, ?2, 0, 0, ?3, 0, ?3)
+       ON CONFLICT(pv, id) DO UPDATE SET nick = excluded.nick, nick_at = excluded.nick_at`,
     )
-    .bind(body.id, c.nick, now)
+    .bind(body.id, c.nick, now, PV)
     .run();
   return json(request, 200, { ok: true });
 }
 
 async function getTop(request, env, url) {
   const { results } = await env.DB
-    .prepare('SELECT nick, height FROM scores WHERE height > 0 ORDER BY height DESC, updated_at ASC LIMIT ?')
-    .bind(TOP_LIMIT)
+    .prepare('SELECT nick, height FROM leaders WHERE pv = ? AND height > 0 ORDER BY height DESC, updated_at ASC LIMIT ?')
+    .bind(PV, TOP_LIMIT)
     .all();
   const id = url.searchParams.get('id') ?? '';
   const me = ID_RE.test(id) ? await rankOf(env, id) : null;
