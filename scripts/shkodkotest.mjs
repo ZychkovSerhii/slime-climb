@@ -62,6 +62,19 @@ const bad = ready ? await page.evaluate(async () => {
     }
     if (v < S.dance.p1.speed * 2) out.push(`фаза 1: ривок ${Math.round(v)} px/с, чекали ~×${S.dance.p1.aimSpeedMul}`);
   }
+  // 2026-12-05: фаза 2 настала під час блимання (шкода за ці 450 мс) → ривок рахувався з p2 без aimSpeedMul,
+  // швидкість NaN, Шкодько зникав назавжди (бот у balance: бій до ліміту 900 с)
+  await until(() => b.state === 'pause', 8000);
+  b.stopNo = S.dance.p1.aimEvery - 1;
+  if (!(await until(() => b.state === 'windup', 6000))) out.push('фаза 1→2: немає блимання');
+  else {
+    b.setPosition(s.scale.width / 2, S.zone.top + 100); // далеко від гравця, як у бою (ривок не «прибуває» одразу)
+    b.hp = b.maxHp * (S.phases.p2 - 0.01);
+    b.checkPhase();
+    if (!(await until(() => b.target?.lunge && b.state === 'dance', 3000))) out.push('фаза 1→2: ривку немає');
+    await wait(300);
+    if (!Number.isFinite(b.x) || !Number.isFinite(b.y)) out.push(`фаза 1→2 під час блимання: Шкодько на (${b.x}, ${b.y})`);
+  }
   // фаза 3: дощ — подарунки швидкі, цукерки летять, ціль провалена → лікування
   b.hp = b.maxHp * 0.49;
   b.checkPhase();
@@ -115,4 +128,4 @@ if (bad.length) {
   console.log(`shkodkotest: ПРОВАЛ\n- ${bad.join('\n- ')}`);
   process.exit(1);
 }
-console.log('shkodkotest: OK — ривок, дощ з цукерками й лікуванням, змійка з пірнанням, лють без оглушення');
+console.log('shkodkotest: OK — ривок (і при зміні фази під час блимання), дощ з цукерками й лікуванням, змійка з пірнанням, лють без оглушення');
