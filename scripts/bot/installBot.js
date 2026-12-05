@@ -9,6 +9,7 @@ export async function installBot(opts = {}) {
   const { mulberry32 } = await import('/src/systems/Rng.js');
   const { hitSource } = await import('/src/game/hitSource.js');
   const { trainDiveWindows } = await import('/scripts/bot/trainDive.js');
+  const { giftsOnJump } = await import('/scripts/bot/giftCatch.js');
   const { BALANCE } = await import('/src/config/balance.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
@@ -34,7 +35,7 @@ export async function installBot(opts = {}) {
     const src = this.lastHurtSrc ?? hitSource(this); // справжнє джерело з hurtPlayer (фідбек-14 етап 1)
     report.hits.push({ t: +this.elapsedSec.toFixed(1), src });
     if (mortal && this.dead && !report.result) {
-      report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses, invis: report.invis?.length ?? 0 };
+      report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses, invis: report.invis?.length ?? 0, rush: report.rushCaught ?? [] };
     }
     if (window.__hitctx) {
       const k = this.enemies.getChildren().find((e) => e.type === 'kazan');
@@ -59,6 +60,9 @@ export async function installBot(opts = {}) {
   };
   s.events.on('hud:banner', (b) => {
     if (b?.text === 'Санта!') report.winter.santa += 1;
+    // подарунковий дощ Шкодька: скільки зловлено за кожен дощ (плашка «Лови подарунки! N/6»)
+    const rc = /Лови подарунки! (\d+)/.exec(b?.text ?? '');
+    if (rc) { const n = +rc[1]; if (n === 0) (report.rushCaught ??= []).push(0); else if (report.rushCaught?.length) report.rushCaught[report.rushCaught.length - 1] = n; }
     // фази Шкодька видно з плашок
     if (b?.text && /Шкодько|Коля|Казан|Потяг|Ціль|подарунки!|Коло|БОС|ведмідь/.test(b.text) && !/Лови подарунки! [1-9]/.test(b.text)) report.boss.push(`${b.text}@${s.elapsedSec.toFixed(1)}`);
   });
@@ -288,6 +292,9 @@ export async function installBot(opts = {}) {
       const b = (report.bosses[s.seg.boss] ??= { reachedT: null, killedT: null });
       b.reachedT ??= +s.elapsedSec.toFixed(1);
     }
+    // подарунки дощу людина бачить, щойно вони вилітають зі Шкодька, — годинник реакції стартує й під час стрибка
+    const shk = s.enemies.getChildren().find((e) => e.active && e.type === 'shkodko' && e.state === 'rush');
+    if (shk) for (const q of shk.rushGifts) if (q.active) noticed(q);
     if (s.player.isJumping) return;
     if (s.bossActive && report.bossStart === null) report.bossStart = +s.elapsedSec.toFixed(1);
     report.maxLevel = Math.max(report.maxLevel, s.progression.level);
@@ -299,6 +306,17 @@ export async function installBot(opts = {}) {
     // біом 5, як людина: тінь руки мерця на нашій стіні — стрибаємо на іншу (прогноз бачить старт стрибка в смузі й панікує)
     const hand = s.enemies.getChildren().find((o) => o.type === 'zombie' && o.strike && !o.strike.slammed && o.strike.zone.side === s.player.side);
     if (hand && decision !== 'jump') decision = 'jump';
+    // етап 4, як людина: дощ подарунків — стрибаємо, коли стрибок зараз перетне подарунок, що падає (видно на екрані),
+    // і стрибок безпечний. Зі стіни їх не взяти: лягають у середні 60% коридору. До цього бот ловив 0/6 (Шкодько +25% HP).
+    if (shk && decision === 'stay') {
+      const gifts = shk.rushGifts.filter((q) => q.active && q.body && q.y > 0 && noticed(q))
+        .map((q) => ({ x: q.x, y: q.y, vx: q.body.velocity.x, vy: q.body.velocity.y, w: q.displayWidth, h: q.displayHeight }));
+      const other = s.player.side === 'left' ? 'right' : 'left';
+      if (gifts.length && giftsOnJump({ gifts, fromX: s.player.wallX(s.player.side), toX: s.player.wallX(other), baseY: s.player.y, jumpT: jumpT(), arcPx: BALANCE.jumpArcPx, halfP: HALF_P }) > 0 && safeIfJump(list, 1.2) > 0.8) {
+        decision = 'jump';
+        report.giftJumps = (report.giftJumps || 0) + 1;
+      }
+    }
     report.decisions = report.decisions || {};
     report.decisions[decision] = (report.decisions[decision] || 0) + 1;
     // те саме по біомах: частку panic у зимі не видно з суми за весь забіг (етап 3)
