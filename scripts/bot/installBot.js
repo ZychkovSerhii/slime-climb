@@ -8,6 +8,8 @@ export async function installBot(opts = {}) {
   const { SKILLS, immortalRefill, noticeDelay, pickCard, wantInvis } = await import('/scripts/bot/policy.js');
   const { mulberry32 } = await import('/src/systems/Rng.js');
   const { hitSource } = await import('/src/game/hitSource.js');
+  const { trainDiveWindows } = await import('/scripts/bot/trainDive.js');
+  const { BALANCE } = await import('/src/config/balance.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
   const g = window.game;
@@ -160,6 +162,20 @@ export async function installBot(opts = {}) {
         }
         if (e.lidWarn) virt.push({ x: W / 2, y: e.lidWarn.y, displayWidth: W, displayHeight: 40, active: true, type: 'lid', scrollsWithWorld: false, from: (e.lidWarn.at - now) / 1000, to: (e.lidWarn.at - now + 900) / 1000 }); // туди — на висоті гравця, назад — вище
       }
+    }
+    // етап 4: пірнання потяга Шкодька — людина бачить стрілку на стіні за warnPx шляху, далі сам потяг (див. trainDive.js)
+    const tr = s.enemies.getChildren().find((e) => e.active && e.type === 'shkodko' && e.train && !e.train.finished)?.train;
+    if (tr) {
+      const N = BALANCE.shkodko.train;
+      const cars = [tr.loco, ...tr.wagons];
+      let last = 0;
+      cars.forEach((c, i) => { if (c.active) last = i; });
+      const wins = trainDiveWindows({
+        dives: tr.snake.dives, headD: tr.snake.headD, length: last * tr.spacing + tr.layout.carW / 2,
+        speed: N.speed * (tr.loco.speedMul?.(now) || 1), near: tr.layout.carW / 2 + s.player.displayHeight / 2 + 10,
+        horiz: Math.abs(tr.layout.xEnd('left') - tr.layout.xUp('left')), warnPx: N.snake.warnPx,
+      });
+      for (const w of wins) virt.push({ x: s.player.wallX(w.side), y: s.player.baseY, displayWidth: 20, displayHeight: 40, active: true, type: 'wagon', scrollsWithWorld: false, from: w.from, to: w.to });
     }
     // біом 5: удар рукою мерця — смуга на стіні від замаху до кінця удару; Пшикач з ґнотом — коло вибуху
     for (const e of s.enemies.getChildren()) {
