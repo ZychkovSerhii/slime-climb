@@ -215,6 +215,22 @@ export async function installBot(opts = {}) {
           virt.push({ x: s.player.wallX(side), y: s.player.baseY, displayWidth: 20, displayHeight: 140, active: true, type: 'stone', scrollsWithWorld: false, from: hit - 0.2, to: hit + 0.15, hitAs: 'stalactite' });
         }
       }
+      // 2-ге коло й лава (фідбек-14 4б): смуги вздовж стіни — гарячий слід ведмедя, гейзер Казана, повінь Плаксія.
+      // Людина бачить бліде блимання warnMs до удару; бот (до 2026-12-05) зон не бачив зовсім. Зона б'є лише того, хто
+      // сидить на її стіні в [yFrom, yTo] (гейзер росте знизу — беремо всю висоту, як обережна людина). Без шкоди (лід
+      // ведмедя — лише попередження бурульок, ms 0; слиз Колі) — не загроза.
+      const ZONE_HIT = { lavaBear: { hot: 'lavaBearTrail' }, kazan: { steam: 'kazanGeyser' }, plaksiy: { '*': 'plaksiyTears' } };
+      const zoneHit = ZONE_HIT[e.type];
+      if (e.active && zoneHit && e.zones?.list) {
+        for (const z of e.zones.list) {
+          const name = zoneHit[z.kind] ?? zoneHit['*'];
+          if (!name || !(z.ms > 0)) continue;
+          const on = (z.bornAt + z.warnMs - now) / 1000;
+          const off = (z.bornAt + z.warnMs + z.ms - now) / 1000;
+          if (off < 0) continue;
+          virt.push({ x: s.player.wallX(z.side), y: (z.yFrom + z.yTo) / 2, displayWidth: 20, displayHeight: z.yTo - z.yFrom, active: true, type: 'zone', scrollsWithWorld: false, from: on, to: off, src: z, hitAs: name });
+        }
+      }
       if (e.active && e.puffball && e.fuseAt != null) virt.push({ x: e.x, y: e.y, displayWidth: 240, displayHeight: 240, active: true, type: 'puffBlast', scrollsWithWorld: false, src: e, hitAs: 'puffball' });
     }
     for (const l of s.enemyProjectiles.getChildren()) {
