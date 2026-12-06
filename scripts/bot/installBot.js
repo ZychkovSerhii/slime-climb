@@ -38,7 +38,7 @@ export async function installBot(opts = {}) {
     const p = this.player;
     const src = this.lastHurtSrc ?? hitSource(this); // справжнє джерело з hurtPlayer (фідбек-14 етап 1)
     const bh = tracker.hit(this.elapsedSec, srcObj, src, p.isJumping ? curJump ?? { why: 'plan' } : null);
-    report.hits.push({ t: +this.elapsedSec.toFixed(1), src, cls: bh.cls, lead: bh.lead, biome: this.biome, jumping: p.isJumping });
+    report.hits.push({ t: +this.elapsedSec.toFixed(2), src, cls: bh.cls, lead: bh.lead, biome: this.biome, jumping: p.isJumping, rev: Boolean(p.jumpState?.reversed), k: p.jumpState ? +p.jumpState.k.toFixed(2) : null });
     if (mortal && this.dead && !report.result) {
       report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses, invis: report.invis?.length ?? 0, rush: report.rushCaught ?? [], blind: report.hits.reduce((m, h) => { const r = (m[h.src] ??= {}); r[h.cls] = (r[h.cls] || 0) + 1; return m; }, {}) };
     }
@@ -343,8 +343,8 @@ export async function installBot(opts = {}) {
     return false;
   }
 
-  /** У польоті, як людина: сяду на удар (у польоті чи до REV_SOON після приземлення), а назад — безпечно або удар
-   *  пізніше щонайменше на REV_GAIN → тап (розворот). Лише «вижити 2,5 с» (як ok) замало: у panic прогноз закриває
+  /** У польоті, як людина: сяду на удар (у польоті чи до REV_SOON після приземлення), а назад — безпечно або
+   *  зворотний політ чистий і на своїй стіні є щонайменше REV_GAIN до удару → тап (розворот). Лише «вижити 2,5 с» (як ok) замало: у panic прогноз закриває
    *  обидві стіни, і перша версія не розвернулась жодного разу, навіть за мить до шипа (трава seed 2, 2026-12-06). */
   const REV_SOON = Math.round(0.3 / STEP);
   const REV_GAIN = 2;
@@ -355,10 +355,17 @@ export async function installBot(opts = {}) {
     const fwd = flightPath(js.k, 1, J);
     if (pathOk(js.from, fwd.fs, 0, js.to)) return false;
     const back = flightPath(js.k, -1, J);
-    if (pathOk(js.from, back.fs, 0, js.from)) return true;
     const fd = pathDanger(js.from, fwd.fs, js.to);
+    const log = (why, bd) => (report.revLog ??= []).push({ t: +s.elapsedSec.toFixed(2), k: +js.k.toFixed(2), why, fwd: fd, back: bd, fwdLen: fwd.fs.length, backLen: back.fs.length });
+    if (pathOk(js.from, back.fs, 0, js.from)) { log('safe', null); return true; }
     if (fd > fwd.fs.length - 1 + REV_SOON) return false; // удар не скоро — ще встигнемо стрибнути далі
-    return pathDanger(js.from, back.fs, js.from) >= fd + REV_GAIN;
+    const bd = pathDanger(js.from, back.fs, js.from);
+    // удар на зворотному шляху в повітрі — не порятунок: другого розвороту немає, бот лише міняє один удар на інший
+    // (трава seed 3, 2026-12-06: усі 4 удари в польоті прийшли після таких розворотів, саме тоді, коли казав прогноз).
+    // Тож розворот «пізніше» — лише якщо назад летимо чисто й на стіні є REV_GAIN, щоб стрибнути знову.
+    if (bd < back.fs.length - 1 + REV_GAIN || bd < fd + REV_GAIN) return false;
+    log('later', bd);
+    return true;
   }
 
   /** Пошук на 2,5 с уперед: чи можна вижити, якщо зараз стояти / стрибнути. */
