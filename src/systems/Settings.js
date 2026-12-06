@@ -1,8 +1,8 @@
-// Налаштування гравця (етап 6a: сніг; етап 9: туман; етап 11: іскри лави; апскейл: HD-графіка). Сховище передається ззовні — localStorage або підробка в тестах.
+// Налаштування гравця (етап 6a: сніг; етап 11: іскри лави; туман бамбука з 2026-12-06 запечено у фон; апскейл: HD-графіка). Сховище передається ззовні — localStorage або підробка в тестах.
 const KEY = 'slime-climb.settings';
 
 export function defaultSettings() {
-  return { snow: true, fog: true, embers: true };
+  return { snow: true, embers: true };
 }
 
 /**

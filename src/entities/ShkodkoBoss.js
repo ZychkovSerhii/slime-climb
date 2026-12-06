@@ -132,7 +132,7 @@ export default class ShkodkoBoss extends Enemy {
         if (now >= this.stateUntil) this.lunge();
         break;
       case 'dance':
-        if (this.moveTo(this.target.x, this.target.y, D.speed * (this.target.lunge ? D.aimSpeedMul : 1) * mul)) {
+        if (this.moveTo(this.target.x, this.target.y, D.speed * (this.target.lunge ? this.lungeMul : 1) * mul)) {
           if (this.target.lunge) this.bite();
           this.body.setVelocity(0, 0);
           this.setState('pause', D.pauseMs);
@@ -206,6 +206,9 @@ export default class ShkodkoBoss extends Enemy {
   startWindup() {
     const D = this.danceCfg;
     this.body.setVelocity(0, 0);
+    // множник ривка — з фази, у якій почалось блимання: шкода за ці 450 мс могла ввімкнути фазу 2 без aimSpeedMul
+    // (швидкість NaN → Шкодько зникав назавжди, 2026-12-05)
+    this.lungeMul = D.aimSpeedMul;
     this.windupTween = this.scene.tweens.add({ targets: this, alpha: 0.45, duration: D.biteWindupMs / 4, yoyo: true, repeat: 1 });
     this.setState('windup', D.biteWindupMs);
   }

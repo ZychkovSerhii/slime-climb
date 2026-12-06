@@ -1,7 +1,6 @@
 import { BALANCE } from '../config/balance.js';
 import { background } from '../art/textures.js';
 import Snow from '../entities/Snow.js';
-import Fog from '../entities/Fog.js';
 import Embers from '../entities/Embers.js';
 import DayNight from '../entities/DayNight.js';
 import { playMusic } from '../systems/Audio.js';
@@ -20,7 +19,7 @@ const TEX = {
 const BIOME_BANNER = { winter: 'Зима', bamboo: 'Туманний бамбук', lava: 'Лавові надра', grass: "Трав'яні пагорби", hell: 'Пекло' };
 
 /**
- * Вигляд біому: фон, стіни, перехід між біомами, погода (сніг, туман, іскри).
+ * Вигляд біому: фон, стіни, перехід між біомами, погода (сніг, іскри; туман — у фоні бамбука).
  * Назва поточного біому лишається в scene.biome (її читають сутності), стан спавну — у game/SpawnDirector.
  * Від сцени бере: scale, add, tweens, events, settings, loop.
  */
@@ -29,7 +28,6 @@ export default class BiomeDirector {
     this.scene = scene;
     const { width, height } = scene.scale;
     this.snow = null;
-    this.fog = null; // туман бамбука (етап 9)
     this.embers = null; // іскри лави (етап 11)
     this.dayNight = null; // сонце, місяць і ніч трави (біом 5)
     // Фон біому між стінами: тайловий, їде повільніше за стіни (паралакс)
@@ -63,14 +61,7 @@ export default class BiomeDirector {
       this.snow.destroy();
       this.snow = null;
     }
-    // туман — лише в бамбуку (етап 9), вимикається в меню
-    if (biome === 'bamboo' && scene.settings.fog && !this.fog) {
-      this.fog = new Fog(scene);
-      if (!instant) this.fog.fadeIn(BALANCE.bamboo.transitionMs);
-    } else if (biome !== 'bamboo' && this.fog) {
-      this.fog.destroy();
-      this.fog = null;
-    }
+    // туман бамбука запечено у фон bgBamboo (art/backgrounds/bambooFog.js): окремі шари на весь екран коштували ~25% кадру
     // іскри — лише в лаві (етап 11), вимикаються в меню
     const hot = biome === 'lava' || biome === 'hell'; // біом 6: ті самі іскри на фоні
     if (hot && scene.settings.embers && !this.embers) this.embers = new Embers(scene);
@@ -125,7 +116,6 @@ export default class BiomeDirector {
   /** Погода за кадр. */
   step(dt, dy) {
     this.snow?.step(dt, dy);
-    this.fog?.step(dt, dy);
     this.embers?.step(dt, dy);
     this.dayNight?.step();
   }
@@ -137,7 +127,6 @@ export default class BiomeDirector {
     this.bg.setSize(width - 2 * w, height).setPosition(width / 2, height / 2);
     left.setSize(w, height).setPosition(w / 2, height / 2);
     right.setSize(w, height).setPosition(width - w / 2, height / 2);
-    this.fog?.relayout();
     this.dayNight?.relayout();
   }
 }

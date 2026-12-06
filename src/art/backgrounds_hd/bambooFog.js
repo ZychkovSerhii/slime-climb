@@ -1,9 +1,8 @@
 // HD-фон бамбука й туман (апскейл ×2, етап 3): ті самі малювальники з backgrounds/bambooFog.js, клітинка вдвічі менша.
 // Фон: cell 2, step ×2 (плями того самого розміру в пікселях), sporeEvery ×4 (стільки ж ліхтарів), тепле сяйво ліхтарів кільцями;
 // далекі стебла тієї самої ширини (16 px), але з відблиском, тінню й світлим валиком під колінцем — по 2 px.
-// Туман: cell 4 замість 8, step ×2 і проміжні рівні — м'якші краї клаптів. Плитка та сама, тож на швидкість кадру не впливає
-// (текстура малюється раз при старті).
-import { bgBamboo, fog, CFG, FOG } from '../backgrounds/bambooFog.js';
+// Туман (запечений у фон): cell 4 замість 8, step ×2 і проміжні рівні — м'якші краї клаптів. Текстура малюється раз при старті.
+import { bgBamboo, CFG, FOG } from '../backgrounds/bambooFog.js';
 
 export const HD_CFG = {
   ...CFG,
@@ -34,5 +33,4 @@ export const HD_FOG = {
   ],
 };
 
-export const bgBambooHd = { ...bgBamboo, draw: (g, w, h) => bgBamboo.draw(g, w, h, HD_CFG) };
-export const fogHd = { ...fog, draw: (g, w, h) => fog.draw(g, w, h, HD_FOG) };
+export const bgBambooHd = { ...bgBamboo, draw: (g, w, h) => bgBamboo.draw(g, w, h, HD_CFG, HD_FOG) };

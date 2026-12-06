@@ -85,13 +85,13 @@ async function runOne(job) {
       await page.waitForTimeout(5000);
       const st = await withTimeout(page.evaluate(() => {
         const s = window.game.scene.getScene('Game');
-        return { result: window.__report.result, t: s.elapsedSec ?? -1, active: window.game.scene.isActive('Game'), fps: window.game.loop.actualFps, picks: window.__report.picks, bosses: window.__report.bosses, maxLevel: window.__report.maxLevel, steps: s.runSteps, distancePx: Math.round(s.distancePx), biome: s.biome, loop: s.loop };
+        return { result: window.__report.result, t: s.elapsedSec ?? -1, active: window.game.scene.isActive('Game'), fps: window.game.loop.actualFps, picks: window.__report.picks, bosses: window.__report.bosses, maxLevel: window.__report.maxLevel, rush: window.__report.rushCaught ?? [], steps: s.runSteps, distancePx: Math.round(s.distancePx), biome: s.biome, loop: s.loop };
       }), 30000, 'опитування сторінки');
       if (st.active) fps.push(st.fps);
       if (st.result) { Object.assign(row, st.result); break; }
       if (errors.length || !st.active) { row.error = errors[0] ?? 'сцена Game зупинилась без смерті'; row.t = +st.t.toFixed(1); break; }
       if (st.t >= MAX_SEC || Date.now() > wallLimit) {
-        Object.assign(row, { outcome: st.t >= MAX_SEC ? 'timeout' : 'stalled', t: +st.t.toFixed(1), steps: st.steps, distancePx: st.distancePx, biome: st.biome, loop: st.loop, killer: null, maxLevel: st.maxLevel, cards: st.picks, bosses: st.bosses });
+        Object.assign(row, { outcome: st.t >= MAX_SEC ? 'timeout' : 'stalled', t: +st.t.toFixed(1), steps: st.steps, distancePx: st.distancePx, biome: st.biome, loop: st.loop, killer: null, maxLevel: st.maxLevel, cards: st.picks, bosses: st.bosses, rush: st.rush });
         break;
       }
     }

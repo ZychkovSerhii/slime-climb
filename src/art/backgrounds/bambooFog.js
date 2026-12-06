@@ -1,6 +1,7 @@
 // Фон бамбука (етап 9): темно-зелений шум, як у печері (slimeCave.draw), далекі стебла і подекуди теплі паперові ліхтарі.
-// Туман 'fog' — окрема прозора плитка: два шари над фоном (під стінами, шипами й ворогами) — див. entities/Fog.js.
-// Заміна готовим малюнком: src/art/png/bgBamboo.png, src/art/png/fog.png (прозорий PNG).
+// Туман запечено у фон (perf, 2026-12-06): два шари клаптів малюються в ту саму плитку один раз при старті.
+// Раніше це були дві окремі прозорі плитки на весь екран — кожен кадр, і бамбук падав до 45–47 fps (без туману 60).
+// Заміна готовим малюнком: src/art/png/bgBamboo.png (туман уже має бути в ньому).
 import slimeCave from './slimeCave.js';
 
 export const CFG = {
@@ -23,6 +24,11 @@ export const FOG = {
   seed: 5,
   step: 6,
   color: 0xc6dccf,
+  // шари, запечені у фон: прозорість шару × прозорість клаптя; offsetX — щоб шари не збігалися (колишні alpha 0.12 / 0.08)
+  layers: [
+    { alpha: 0.12, offsetX: 0 },
+    { alpha: 0.08, offsetX: 170 },
+  ],
   // частка непрозорості за рівнем шуму: м'які клапті, між ними — прозоро
   levels: [
     [0.5, 0.35],
@@ -42,7 +48,7 @@ const bgBamboo = {
   tileH: 576,
   // cfg — для HD-версії (backgrounds_hd/bambooFog.js): та сама геометрія в пікселях (стебло 16 px, колінце 4 px),
   // а клітинка менша — відблиск, тінь і світлий валик колінця (stalkLight/stalkShade/nodeLight, необов'язкові).
-  draw(g, w, h, cfg = CFG) {
+  draw(g, w, h, cfg = CFG, fogCfg = FOG) {
     slimeCave.draw(g, w, h, cfg);
     const px = cfg.stalkPx ?? cfg.cell; // одиниця геометрії стебел у пікселях (старий фон: 4)
     const c = cfg.cell;
@@ -70,40 +76,39 @@ const bgBamboo = {
         }
       }
     }
+    for (const layer of fogCfg.layers) drawFog(g, w, h, fogCfg, layer);
   },
 };
 
-const fog = {
-  key: 'fog',
-  parallax: 0.15,
-  tileW: 480,
-  tileH: 480,
-  draw(g, w, h, cfg = FOG) {
-    const cell = cfg.cell;
-    const cw = Math.ceil(w / cell);
-    const ch = Math.ceil(h / cell);
-    const rnd = rng(cfg.seed);
-    const gw = Math.max(1, Math.round(cw / cfg.step));
-    const gh = Math.max(1, Math.round(ch / cfg.step));
-    const lat = Array.from({ length: gh }, () => Array.from({ length: gw }, rnd));
-    const L = (x, y) => lat[((y % gh) + gh) % gh][((x % gw) + gw) % gw];
-    for (let y = 0; y < ch; y++) {
-      for (let x = 0; x < cw; x++) {
-        const fx = (x * gw) / cw;
-        const fy = (y * gh) / ch;
-        const x0 = Math.floor(fx);
-        const y0 = Math.floor(fy);
-        const tx = fx - x0;
-        const ty = fy - y0;
-        const v = L(x0, y0) * (1 - tx) * (1 - ty) + L(x0 + 1, y0) * tx * (1 - ty) + L(x0, y0 + 1) * (1 - tx) * ty + L(x0 + 1, y0 + 1) * tx * ty;
-        let a = 0;
-        for (const [lvl, alpha] of cfg.levels) if (v >= lvl) a = alpha;
-        if (!a) continue;
-        g.fillStyle(cfg.color, a);
-        g.fillRect(x * cell, y * cell, cell, cell);
-      }
+/**
+ * Клапті туману поверх уже намальованого фону: шум на ґратці, що замикається по w і h (плитка стикується).
+ * layer — { alpha, offsetX }: прозорість шару і зсув шуму вбік у пікселях.
+ */
+function drawFog(g, w, h, cfg, { alpha, offsetX }) {
+  const cell = cfg.cell;
+  const cw = Math.ceil(w / cell);
+  const ch = Math.ceil(h / cell);
+  const rnd = rng(cfg.seed);
+  const gw = Math.max(1, Math.round(cw / cfg.step));
+  const gh = Math.max(1, Math.round(ch / cfg.step));
+  const lat = Array.from({ length: gh }, () => Array.from({ length: gw }, rnd));
+  const L = (x, y) => lat[((y % gh) + gh) % gh][((x % gw) + gw) % gw];
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      const fx = ((x * cell + offsetX) * gw) / (cw * cell);
+      const fy = (y * gh) / ch;
+      const x0 = Math.floor(fx);
+      const y0 = Math.floor(fy);
+      const tx = fx - x0;
+      const ty = fy - y0;
+      const v = L(x0, y0) * (1 - tx) * (1 - ty) + L(x0 + 1, y0) * tx * (1 - ty) + L(x0, y0 + 1) * (1 - tx) * ty + L(x0 + 1, y0 + 1) * tx * ty;
+      let a = 0;
+      for (const [lvl, lvlAlpha] of cfg.levels) if (v >= lvl) a = lvlAlpha;
+      if (!a) continue;
+      g.fillStyle(cfg.color, a * alpha);
+      g.fillRect(x * cell, y * cell, cell, cell);
     }
-  },
-};
+  }
+}
 
-export { bgBamboo, fog };
+export { bgBamboo };

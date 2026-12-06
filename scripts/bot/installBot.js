@@ -5,9 +5,13 @@
 // З mortal після смерті заповнюється window.__report.result (див. scripts/balance.mjs).
 export async function installBot(opts = {}) {
   const { mortal = false, skill = 'pro', picks = 'meta', botSeed = 1 } = opts;
-  const { SKILLS, immortalRefill, noticeDelay, pickCard } = await import('/scripts/bot/policy.js');
+  const { SKILLS, immortalRefill, noticeDelay, pickCard, wantInvis } = await import('/scripts/bot/policy.js');
   const { mulberry32 } = await import('/src/systems/Rng.js');
-  const { hitSource } = await import('/src/game/hitSource.js');
+  const { hitName, hitSource } = await import('/src/game/hitSource.js');
+  const { trainDiveWindows } = await import('/scripts/bot/trainDive.js');
+  const { giftsOnJump } = await import('/scripts/bot/giftCatch.js');
+  const { createHitTracker } = await import('/scripts/bot/blindHits.js');
+  const { BALANCE } = await import('/src/config/balance.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
   const g = window.game;
@@ -18,7 +22,8 @@ export async function installBot(opts = {}) {
 
   // безсмертя з чесним підрахунком: справжня логіка шкоди, але життя відновлюються
   const origHurt = s.hurtPlayer.bind(s);
-  s.hurtPlayer = function (amount = 1) {
+  const tracker = createHitTracker(); // «сліпі удари»: не бачив / відкинув / запізно / пастка (blindHits.js)
+  s.hurtPlayer = function (amount = 1, srcObj = null) {
     if (this.paused || this.dead) return false;
     const before = this.health.invulnerableUntil;
     const refill = immortalRefill(this.health.lives, amount);
@@ -30,9 +35,10 @@ export async function installBot(opts = {}) {
     if (wouldDie) { report.deaths.push(+this.elapsedSec.toFixed(1)); report.stepsAtDeath ??= this.runSteps; }
     const p = this.player;
     const src = this.lastHurtSrc ?? hitSource(this); // справжнє джерело з hurtPlayer (фідбек-14 етап 1)
-    report.hits.push({ t: +this.elapsedSec.toFixed(1), src });
+    const bh = tracker.hit(this.elapsedSec, srcObj, src);
+    report.hits.push({ t: +this.elapsedSec.toFixed(1), src, cls: bh.cls, lead: bh.lead, biome: this.biome, jumping: p.isJumping });
     if (mortal && this.dead && !report.result) {
-      report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses };
+      report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses, invis: report.invis?.length ?? 0, rush: report.rushCaught ?? [], blind: report.hits.reduce((m, h) => { const r = (m[h.src] ??= {}); r[h.cls] = (r[h.cls] || 0) + 1; return m; }, {}) };
     }
     if (window.__hitctx) {
       const k = this.enemies.getChildren().find((e) => e.type === 'kazan');
@@ -57,6 +63,9 @@ export async function installBot(opts = {}) {
   };
   s.events.on('hud:banner', (b) => {
     if (b?.text === 'Санта!') report.winter.santa += 1;
+    // подарунковий дощ Шкодька: скільки зловлено за кожен дощ (плашка «Лови подарунки! N/6»)
+    const rc = /Лови подарунки! (\d+)/.exec(b?.text ?? '');
+    if (rc) { const n = +rc[1]; if (n === 0) (report.rushCaught ??= []).push(0); else if (report.rushCaught?.length) report.rushCaught[report.rushCaught.length - 1] = n; }
     // фази Шкодька видно з плашок
     if (b?.text && /Шкодько|Коля|Казан|Потяг|Ціль|подарунки!|Коло|БОС|ведмідь/.test(b.text) && !/Лови подарунки! [1-9]/.test(b.text)) report.boss.push(`${b.text}@${s.elapsedSec.toFixed(1)}`);
   });
@@ -74,6 +83,7 @@ export async function installBot(opts = {}) {
   // тривалість стрибка залежить від стану (ричання ведмедя — утричі довший)
   const jumpT = () => 0.38 / (s.player.speedMul || 1);
   const HORIZON = 1.2;
+  const LION_STOP = 220; // BALANCE.enemies.lion.lungeBelowPx (бот не імпортує баланс)
 
   /** Чи зачепить об'єкт o гравця, якщо той стоїть у (x, y) в момент t (сек від зараз). */
   function hitsAt(o, x, y, t, scroll) {
@@ -85,7 +95,10 @@ export async function installBot(opts = {}) {
     let vy = o.body ? o.body.velocity.y : 0;
     if (o.scrollsWithWorld !== false) vy += scroll;
     const ox = o.x + vx * t;
-    const oy = o.y + vy * t;
+    let oy = o.y + vy * t;
+    // левиця, що біжить угору стіною, завжди зупиняється на LION_STOP під гравцем і блимає перед ривком — людина це бачить.
+    // Лінійний прогноз «добігала» її до гравця, закривав ту стіну на 2,5 с, і бот панікував та стрибав у шипи (етап 1, 2026-12-04).
+    if (o.type === 'lion' && !o.lunging) oy = Math.max(oy, s.player.baseY + LION_STOP);
     return Math.abs(ox - x) < bw + HALF_P + MARGIN && Math.abs(oy - y) < bh + HALF_P + MARGIN;
   }
 
@@ -101,9 +114,11 @@ export async function installBot(opts = {}) {
   // переслідувачів (кажан, павучок) здалеку збиває автострільба — як і людина, бот зважає на них лише поблизу.
   // Крім рою павучихи (controlled) — він окремо, swarmThreats нижче. До 2026-12-04 рій ішов як звичайні павучки: бот стрибав
   // в останню мить крізь хмару з розкидом ±70 px, а «проґавлені» скілом павучки строю були невидимі (люди 7/7 вбили павучиху, бот 13–38%).
-  const CHASERS = new Set(['bat', 'smallSpider']);
-  const CHASER_RANGE = 250;
-  const farChaser = (o, p) => CHASERS.has(o.type) && Math.hypot(o.x - p.x, o.y - p.y) > CHASER_RANGE;
+  // Ельф (етап 3, 2026-12-04) — теж переслідувач: доворачує на гравця, доки не підлетить на homingStopPx (240), а далі летить
+  // прямо. Лінійний прогноз тягнув далекого ельфа на 2,5 с уперед, і він разом із шипами закривав обидві стіни: у зимі 10% кадрів
+  // були panic. Людина бачить, що ельф ще наводиться, і ухиляється, коли він «зважився» (≈1 с до удару на 250 px/с).
+  const CHASER_RANGE = { bat: 250, smallSpider: 250, elf: 240 };
+  const farChaser = (o, p) => CHASER_RANGE[o.type] !== undefined && Math.hypot(o.x - p.x, o.y - p.y) > CHASER_RANGE[o.type];
   // Рій людина бачить як одну зграю: помічає її разом (ключ — center заходу, новий на кожен захід), годинник реакції — з вильоту.
   // Поки зграя доводиться, стрибок марний (вона поверне за гравцем) — бот, як людина, чекає, доки рій піде прямо (locked).
   // Розкид і тремтіння строю бот не прогнозує, тож павучок рою — ширший на SWARM_PAD з кожного боку.
@@ -116,13 +131,29 @@ export async function installBot(opts = {}) {
       body: sp.body, scrollsWithWorld: false, active: true, type: 'smallSpider', controlled: true, src: sw.center,
     }));
   }
+  let candidates = []; // усе, що бот розглядав у цьому кадрі, до відбору (для «сліпих ударів»)
+  // назва джерела, як її дасть hurtPlayer: віртуальні загрози мають hitAs, шипи — 'spike'
+  const nameOf = (o) => o.hitAs ?? (s.hazards.contains(o) ? hitName(o) ?? 'spike' : hitName(o.src && typeof o.src === 'object' && o.src.scene ? o.src : o) ?? o.type);
+  /** Кадр трекера: чи влучить кожен кандидат у гравця на його стіні за HORIZON с. */
+  function trackHits(list) {
+    const listed = new Set(list);
+    const x = s.player.wallX(s.player.side);
+    const items = [];
+    for (const o of [...candidates, ...list.filter((o) => o.controlled)]) {
+      if (!o.active || o.visible === false) continue;
+      let predicted = false;
+      if (listed.has(o)) for (let t = 0; t <= HORIZON; t += 0.05) if (hitsAt(o, x, s.player.baseY, t, s.currentScroll)) { predicted = true; break; }
+      items.push({ key: o.src && typeof o.src === 'object' ? o.src : o, name: nameOf(o), predicted, listed: listed.has(o) });
+    }
+    tracker.frame(s.elapsedSec, items);
+  }
   const BALANCE_FALL = 950; // BALANCE.plaksiy.scream.fallSpeed (бот не імпортує баланс)
   function threats() {
     const p = s.player;
     // бомба Шкодька, що лежить, — небезпека розміром з радіус вибуху (стоїть і їде зі світом)
-    const bombs = s.bombs.getChildren().filter((b) => b.landed).map((b) => ({ x: b.x, y: b.y, displayWidth: b.radius * 2, displayHeight: b.radius * 2, active: true, type: 'bomb', src: b }));
+    const bombs = s.bombs.getChildren().filter((b) => b.landed).map((b) => ({ x: b.x, y: b.y, displayWidth: b.radius * 2, displayHeight: b.radius * 2, active: true, type: 'bomb', src: b, hitAs: 'bomb' }));
     // ліхтарик, що зайнявся, — небезпека розміром з радіус вибуху
-    const lanterns = s.enemies.getChildren().filter((e) => e.active && e.type === 'lantern' && e.armedAt != null).map((e) => ({ x: e.x, y: e.y, displayWidth: e.radius * 2, displayHeight: e.radius * 2, active: true, type: 'lanternBlast', body: e.body, scrollsWithWorld: false, src: e }));
+    const lanterns = s.enemies.getChildren().filter((e) => e.active && e.type === 'lantern' && e.armedAt != null).map((e) => ({ x: e.x, y: e.y, displayWidth: e.radius * 2, displayHeight: e.radius * 2, active: true, type: 'lanternBlast', body: e.body, scrollsWithWorld: false, src: e, hitAs: 'lantern' }));
     // етап 11: струмінь саламандри — смуга через коридор на висоті beamY у вікні видиху
     const now = s.nowMs;
     const W = s.scale.width;
@@ -138,28 +169,42 @@ export async function installBot(opts = {}) {
         const from = Math.max(e.stateUntil - now, 0) / 1000;
         const drop = (e.strikeY() - e.y) / (T.dropSpeed * mul);
         const back = (e.strikeY() - s.player.baseY + s.player.displayHeight + e.displayHeight / 2) / (T.retreatSpeed * mul);
-        virt.push({ x: e.strikeX, y: s.player.baseY, displayWidth: e.displayWidth, displayHeight: 2000, active: true, type: 'boss', scrollsWithWorld: false, from, to: from + drop + back });
+        virt.push({ x: e.strikeX, y: s.player.baseY, displayWidth: e.displayWidth, displayHeight: 2000, active: true, type: 'boss', scrollsWithWorld: false, from, to: from + drop + back, src: e, hitAs: 'spider' });
       }
       if (e.salamander && ['warn', 'breath', 'gap'].includes(e.state)) {
         const left = Math.max(e.nextAt - now, 0) / 1000;
         const from = e.state === 'breath' ? 0 : left;
         const to = from + (e.tl.breathMs * e.breathsLeft + e.tl.gapMs * Math.max(e.breathsLeft - 1, 0)) / 1000 + 0.1;
-        virt.push({ x: W / 2, y: e.beamY ?? s.player.baseY, displayWidth: W, displayHeight: 36, active: true, type: 'beam', scrollsWithWorld: false, from, to });
+        virt.push({ x: W / 2, y: e.beamY ?? s.player.baseY, displayWidth: W, displayHeight: 36, active: true, type: 'beam', scrollsWithWorld: false, from, to, src: e, hitAs: 'salamander' });
       }
       if (e.type === 'kazan' && e.pours) {
         for (const p of e.pours) {
           const busyTo = p.pourTo + (p.enhanced ? 2000 : 0);
           if (busyTo < now) continue;
-          virt.push({ x: s.player.wallX(p.side), y: s.player.baseY, displayWidth: 20, displayHeight: 2000, active: true, type: 'lava', scrollsWithWorld: false, from: (p.pourFrom - now) / 1000 - 0.05, to: (busyTo - now) / 1000 });
+          virt.push({ x: s.player.wallX(p.side), y: s.player.baseY, displayWidth: 20, displayHeight: 2000, active: true, type: 'lava', scrollsWithWorld: false, from: (p.pourFrom - now) / 1000 - 0.05, to: (busyTo - now) / 1000, hitAs: 'kazanPour' });
         }
-        if (e.lidWarn) virt.push({ x: W / 2, y: e.lidWarn.y, displayWidth: W, displayHeight: 40, active: true, type: 'lid', scrollsWithWorld: false, from: (e.lidWarn.at - now) / 1000, to: (e.lidWarn.at - now + 900) / 1000 }); // туди — на висоті гравця, назад — вище
+        if (e.lidWarn) virt.push({ x: W / 2, y: e.lidWarn.y, displayWidth: W, displayHeight: 40, active: true, type: 'lid', scrollsWithWorld: false, from: (e.lidWarn.at - now) / 1000, to: (e.lidWarn.at - now + 900) / 1000, hitAs: 'lid' }); // туди — на висоті гравця, назад — вище
       }
+    }
+    // етап 4: пірнання потяга Шкодька — людина бачить стрілку на стіні за warnPx шляху, далі сам потяг (див. trainDive.js)
+    const tr = s.enemies.getChildren().find((e) => e.active && e.type === 'shkodko' && e.train && !e.train.finished)?.train;
+    if (tr) {
+      const N = BALANCE.shkodko.train;
+      const cars = [tr.loco, ...tr.wagons];
+      let last = 0;
+      cars.forEach((c, i) => { if (c.active) last = i; });
+      const wins = trainDiveWindows({
+        dives: tr.snake.dives, headD: tr.snake.headD, length: last * tr.spacing + tr.layout.carW / 2,
+        speed: N.speed * (tr.loco.speedMul?.(now) || 1), near: tr.layout.carW / 2 + s.player.displayHeight / 2 + 10,
+        horiz: Math.abs(tr.layout.xEnd('left') - tr.layout.xUp('left')), warnPx: N.snake.warnPx,
+      });
+      for (const w of wins) virt.push({ x: s.player.wallX(w.side), y: s.player.baseY, displayWidth: 20, displayHeight: 40, active: true, type: 'wagon', scrollsWithWorld: false, from: w.from, to: w.to, hitAs: 'wagon' });
     }
     // біом 5: удар рукою мерця — смуга на стіні від замаху до кінця удару; Пшикач з ґнотом — коло вибуху
     for (const e of s.enemies.getChildren()) {
       if (e.active && e.type === 'zombie' && e.strike) {
         const z = e.strike.zone;
-        virt.push({ x: z.x + z.w / 2, y: z.y + z.h / 2, displayWidth: z.w, displayHeight: z.h, active: true, type: 'hand', scrollsWithWorld: false, from: (e.strike.hitAt - now) / 1000 - 0.05, to: (e.strike.hitAt + 300 - now) / 1000 });
+        virt.push({ x: z.x + z.w / 2, y: z.y + z.h / 2, displayWidth: z.w, displayHeight: z.h, active: true, type: 'hand', scrollsWithWorld: false, from: (e.strike.hitAt - now) / 1000 - 0.05, to: (e.strike.hitAt + 300 - now) / 1000, hitAs: 'zombieStrike' });
       }
       // біом 6: попередження каменя Плаксія — стіна небезпечна від приблизного удару каменя до його проходу
       if (e.active && e.type === 'plaksiy' && e.stones) {
@@ -167,15 +212,38 @@ export async function installBot(opts = {}) {
           if (!st.warning) continue;
           const side = st.x < W / 2 ? 'left' : 'right';
           const hit = (st.dropAt - now) / 1000 + (s.player.baseY + 40) / BALANCE_FALL;
-          virt.push({ x: s.player.wallX(side), y: s.player.baseY, displayWidth: 20, displayHeight: 140, active: true, type: 'stone', scrollsWithWorld: false, from: hit - 0.2, to: hit + 0.15 });
+          virt.push({ x: s.player.wallX(side), y: s.player.baseY, displayWidth: 20, displayHeight: 140, active: true, type: 'stone', scrollsWithWorld: false, from: hit - 0.2, to: hit + 0.15, hitAs: 'stalactite' });
         }
       }
-      if (e.active && e.puffball && e.fuseAt != null) virt.push({ x: e.x, y: e.y, displayWidth: 240, displayHeight: 240, active: true, type: 'puffBlast', scrollsWithWorld: false });
+      // 2-ге коло й лава (фідбек-14 4б): смуги вздовж стіни — гарячий слід ведмедя, гейзер Казана, повінь Плаксія.
+      // Людина бачить бліде блимання warnMs до удару; бот (до 2026-12-05) зон не бачив зовсім. Зона б'є лише того, хто
+      // сидить на її стіні в [yFrom, yTo] (гейзер росте знизу — беремо всю висоту, як обережна людина). Без шкоди (лід
+      // ведмедя — лише попередження бурульок, ms 0; слиз Колі) — не загроза.
+      const ZONE_HIT = { lavaBear: { hot: 'lavaBearTrail' }, kazan: { steam: 'kazanGeyser' }, plaksiy: { '*': 'plaksiyTears' } };
+      const zoneHit = ZONE_HIT[e.type];
+      if (e.active && zoneHit && e.zones?.list) {
+        for (const z of e.zones.list) {
+          const name = zoneHit[z.kind] ?? zoneHit['*'];
+          if (!name || !(z.ms > 0)) continue;
+          const on = (z.bornAt + z.warnMs - now) / 1000;
+          const off = (z.bornAt + z.warnMs + z.ms - now) / 1000;
+          if (off < 0) continue;
+          virt.push({ x: s.player.wallX(z.side), y: (z.yFrom + z.yTo) / 2, displayWidth: 20, displayHeight: z.yTo - z.yFrom, active: true, type: 'zone', scrollsWithWorld: false, from: on, to: off, src: z, hitAs: name });
+        }
+      }
+      if (e.active && e.puffball && e.fuseAt != null) virt.push({ x: e.x, y: e.y, displayWidth: 240, displayHeight: 240, active: true, type: 'puffBlast', scrollsWithWorld: false, src: e, hitAs: 'puffball' });
     }
     for (const l of s.enemyProjectiles.getChildren()) {
-      if (l.active && l.type === 'lid') virt.push({ x: W / 2, y: l.y, displayWidth: W, displayHeight: 40, active: true, type: 'lid', scrollsWithWorld: false, from: 0, to: (1600 - (now - l.bornAt)) / 1000 });
+      if (l.active && l.type === 'lid') virt.push({ x: W / 2, y: l.y, displayWidth: W, displayHeight: 40, active: true, type: 'lid', scrollsWithWorld: false, from: 0, to: (1600 - (now - l.bornAt)) / 1000, src: l, hitAs: 'lid' });
     }
-    return [...s.hazards.getChildren(), ...s.enemies.getChildren(), ...s.enemyProjectiles.getChildren().filter((o) => o.type !== 'lid'), ...bombs, ...lanterns, ...virt].filter(
+    const real = [...s.hazards.getChildren(), ...s.enemies.getChildren(), ...s.enemyProjectiles.getChildren().filter((o) => o.type !== 'lid')];
+    // Годинник реакції — з першої появи на екрані (етап 3, 2026-12-04), як у людини: вона бачить кажана згори екрана
+    // й пінгвіна, що блимає перед ривком. Раніше годинник стартував, лише коли об'єкт ставав загрозою: кажан — ближче
+    // за 250 px (≈0,6 с до удару, і ще 250–650 мс реакції), пінгвін — після ривка.
+    const H = s.scale.height;
+    for (const o of real) if (o.active && o.visible !== false && o.y + (o.displayHeight || 0) / 2 > 0 && o.y - (o.displayHeight || 0) / 2 < H) noticed(o);
+    candidates = [...real, ...bombs, ...lanterns, ...virt];
+    return candidates.filter(
       (o) => o.active && !o.harmless && o.visible !== false && !o.controlled && !farChaser(o, p) && noticed(o),
     ).concat(swarmThreats());
   }
@@ -206,6 +274,7 @@ export async function installBot(opts = {}) {
 
   const STEP = 0.05;
   const N = Math.round(2.5 / STEP);
+  const LEAD_STEPS = Math.round(0.4 / STEP); // за скільки до удару по своїй стіні людина вже стрибає
 
   /** Пошук на 2,5 с уперед: чи можна вижити, якщо зараз стояти / стрибнути. */
   function plan(list) {
@@ -241,10 +310,16 @@ export async function installBot(opts = {}) {
       return r;
     };
     const side = s.player.side;
+    const jumpOk = () => !hitJump(side, 0) && ok(sides[sides.indexOf(side) ^ 1], J);
     const stayOk = !hitWall(side, 0) && ok(side, 1);
-    if (stayOk) return 'stay';
-    const jumpOk = !hitJump(side, 0) && ok(sides[sides.indexOf(side) ^ 1], J);
-    return jumpOk ? 'jump' : 'panic';
+    if (stayOk) {
+      // Як людина (етап 1, 2026-12-04): загроза на своїй стіні ближче за LEAD — стрибаємо зараз, якщо стрибок безпечний.
+      // До цього бот стояв до останнього кадру, коли стрибок ще встигав: будь-яка неточність — удар, а кілька відкладань
+      // поспіль закривали обидві стіни (panic) — 53% ударів до павучихи були шипи, які людина бачить здалеку.
+      for (let i = 1; i <= LEAD_STEPS; i++) if (hitWall(side, i)) return jumpOk() ? 'jump' : 'stay';
+      return 'stay';
+    }
+    return jumpOk() ? 'jump' : 'panic';
   }
 
   s.events.on('postupdate', () => {
@@ -253,10 +328,14 @@ export async function installBot(opts = {}) {
       const b = (report.bosses[s.seg.boss] ??= { reachedT: null, killedT: null });
       b.reachedT ??= +s.elapsedSec.toFixed(1);
     }
+    // подарунки дощу людина бачить, щойно вони вилітають зі Шкодька, — годинник реакції стартує й під час стрибка
+    const shk = s.enemies.getChildren().find((e) => e.active && e.type === 'shkodko' && e.state === 'rush');
+    if (shk) for (const q of shk.rushGifts) if (q.active) noticed(q);
     if (s.player.isJumping) return;
     if (s.bossActive && report.bossStart === null) report.bossStart = +s.elapsedSec.toFixed(1);
     report.maxLevel = Math.max(report.maxLevel, s.progression.level);
     const list = threats();
+    trackHits(list);
     let decision = plan(list);
     // як людина (етап 10): ведмідь присів і стрілка показує на нашу стіну — стрибаємо на іншу, якщо там безпечно
     const bear = s.enemies.getChildren().find((o) => (o.type === 'bear' || o.type === 'lavaBear') && o.act === 'warn' && o.target);
@@ -264,8 +343,22 @@ export async function installBot(opts = {}) {
     // біом 5, як людина: тінь руки мерця на нашій стіні — стрибаємо на іншу (прогноз бачить старт стрибка в смузі й панікує)
     const hand = s.enemies.getChildren().find((o) => o.type === 'zombie' && o.strike && !o.strike.slammed && o.strike.zone.side === s.player.side);
     if (hand && decision !== 'jump') decision = 'jump';
+    // етап 4, як людина: дощ подарунків — стрибаємо, коли стрибок зараз перетне подарунок, що падає (видно на екрані),
+    // і стрибок безпечний. Зі стіни їх не взяти: лягають у середні 60% коридору. До цього бот ловив 0/6 (Шкодько +25% HP).
+    if (shk && decision === 'stay') {
+      const gifts = shk.rushGifts.filter((q) => q.active && q.body && q.y > 0 && noticed(q))
+        .map((q) => ({ x: q.x, y: q.y, vx: q.body.velocity.x, vy: q.body.velocity.y, w: q.displayWidth, h: q.displayHeight }));
+      const other = s.player.side === 'left' ? 'right' : 'left';
+      if (gifts.length && giftsOnJump({ gifts, fromX: s.player.wallX(s.player.side), toX: s.player.wallX(other), baseY: s.player.y, jumpT: jumpT(), arcPx: BALANCE.jumpArcPx, halfP: HALF_P }) > 0 && safeIfJump(list, 1.2) > 0.8) {
+        decision = 'jump';
+        report.giftJumps = (report.giftJumps || 0) + 1;
+      }
+    }
     report.decisions = report.decisions || {};
     report.decisions[decision] = (report.decisions[decision] || 0) + 1;
+    // те саме по біомах: частку panic у зимі не видно з суми за весь забіг (етап 3)
+    const byB = ((report.decisionsBy ??= {})[s.biome] ??= {});
+    byB[decision] = (byB[decision] || 0) + 1;
     if (window.__hitctx) report.lastDecision = `${decision}@${s.elapsedSec.toFixed(2)} n=${list.filter((o) => o.controlled).length}`;
     if (decision === 'jump') s.player.jump();
     else if (decision === 'panic') {
@@ -277,6 +370,8 @@ export async function installBot(opts = {}) {
           if (hitsAt(o, x, s.player.baseY, t, s.currentScroll)) {
             const k = s.hazards.contains(o) ? 'spike' : o.type || 'bullet';
             report.panicBy[k] = (report.panicBy[k] || 0) + 1;
+            const pb = ((report.panicByBiome ??= {})[s.biome] ??= {});
+            pb[k] = (pb[k] || 0) + 1;
             break;
           }
         }
@@ -284,6 +379,12 @@ export async function installBot(opts = {}) {
       // жодного безпечного варіанту в прогнозі: обираємо, де небезпека пізніше
       const stay = dangerOnWall(s.player.side, 0, 2, list);
       const jump = safeIfJump(list, 2);
+      // як людина: кнопка невидимості, коли удару не уникнути (стан кнопки, серця й бос — на екрані)
+      const inv = s.buttons.invisHud();
+      if (inv && wantInvis({ ready: inv.charge >= 1, invisible: inv.active, blinking: s.nowMs < s.health.invulnerableUntil, lives: s.health.lives, boss: Boolean(s.bossActive), hitInSec: Math.max(stay, jump) })) {
+        s.events.emit('skill:invis'); // те саме, що тап по кнопці в HUD
+        (report.invis ??= []).push({ t: +s.elapsedSec.toFixed(1), lives: s.health.lives, boss: Boolean(s.bossActive) });
+      }
       if (jump > stay) s.player.jump();
     }
   });
@@ -307,7 +408,7 @@ export async function installBot(opts = {}) {
     const lu = g.scene.getScene('LevelUp');
     if (!lu.sys.isActive()) return;
     const cards = lu.sys.settings.data.cards;
-    const pick = pickCard(cards, picks, botRand, s.progression.arsenal?.pending ?? null); // трофеї павучихи — перший
+    const pick = pickCard(cards, picks, botRand, s.progression.arsenal?.pending ?? null, s.progression.picks); // трофеї павучихи — перший
     const rects = lu.children.list.filter((o) => o.type === 'Rectangle' && o.input && o.width < g.scale.width);
     const idx = cards.indexOf(pick);
     if (rects[idx]) {
