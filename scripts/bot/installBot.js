@@ -12,6 +12,7 @@ export async function installBot(opts = {}) {
   const { giftsOnJump } = await import('/scripts/bot/giftCatch.js');
   const { createHitTracker } = await import('/scripts/bot/blindHits.js');
   const { flightPath, reversePlanPath } = await import('/scripts/bot/reverse.js');
+  const { hitbox } = await import('/scripts/bot/hitbox.js');
   const { BALANCE } = await import('/src/config/balance.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
@@ -91,13 +92,14 @@ export async function installBot(opts = {}) {
   function hitsAt(o, x, y, t, scroll) {
     // етап 11: віртуальні загрози з вікном часу (струмінь саламандри, лава й кришка Казана)
     if (o.from !== undefined && (t < o.from || t > o.to)) return false;
-    const bw = (o.displayWidth || 40) / 2;
-    const bh = (o.displayHeight || 40) / 2;
+    const box = hitbox(o);
+    const bw = box.w / 2;
+    const bh = box.h / 2;
     const vx = o.body ? o.body.velocity.x : 0;
     let vy = o.body ? o.body.velocity.y : 0;
     if (o.scrollsWithWorld !== false) vy += scroll;
-    const ox = o.x + vx * t;
-    let oy = o.y + vy * t;
+    const ox = box.x + vx * t;
+    let oy = box.y + vy * t;
     // левиця, що біжить угору стіною, завжди зупиняється на LION_STOP під гравцем і блимає перед ривком — людина це бачить.
     // Лінійний прогноз «добігала» її до гравця, закривав ту стіну на 2,5 с, і бот панікував та стрибав у шипи (етап 1, 2026-12-04).
     if (o.type === 'lion' && !o.lunging) oy = Math.max(oy, s.player.baseY + LION_STOP);
