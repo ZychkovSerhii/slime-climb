@@ -1,6 +1,6 @@
 // Нічний прогін по локаціях (2026-12-05): кожна локація стартує одразу з неї, з колодою свого рівня, бот без смерті.
 // Замість одного `balance` 32 на годину після кожного кроку — одна таблиця на всі локації: удари за хвилину, хто б'є
-// і чому («сліпі удари»: unseen — не бачив, ignored — відкинув, late — запізно, trapped — бачив, не втік), чи вбито боса.
+// і чому («сліпі удари»: unseen — не бачив, ignored — відкинув, late — запізно, trapped — бачив, не втік, panic — стрибок без виходу, inJump — у польоті), чи вбито боса.
 // Використання: node scripts/sweep.mjs [--seeds 1-3] [--seconds 180] [--only winter,kolya] [--out balance-results/sweep]
 // Локації — по одній (ботів паралельно не ганяти: fps падає). Кожен бій пишеться одразу в <out>/<локація>-<seed>.json,
 // тож перерваний прогін продовжується з того ж місця (готові бої пропускаються).
@@ -8,7 +8,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { blindSummary } from './bot/blindHits.js';
+import { HIT_CLASSES, blindSummary } from './bot/blindHits.js';
 
 const opt = (name, def) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : def; };
 const range = (s) => { const m = /^(\d+)-(\d+)$/.exec(s); if (!m) return s.split(',').map(Number); const out = []; for (let i = +m[1]; i <= +m[2]; i++) out.push(i); return out; };
@@ -58,8 +58,8 @@ for (const j of jobs) {
 
 // зведення: на локацію — удари/хв, хто б'є і чому, вбивство боса, panic
 const BOSS = { bear: 'bear', shkodko: 'shkodko', kolya: 'kolya', kazan: 'kazan', zombie: 'zombie', plaksiy: 'plaksiy', 'loop-bear': 'bear', 'loop-kazan': 'kazan', 'loop-plaksiy': 'plaksiy' };
-const md = [`# Нічний прогін по локаціях`, '', `seed ${SEEDS.join(',')}, ${SECONDS} с, mid meta, без смерті. Класи: unseen — не бачив, ignored — відкинув, late — запізно (<0,3 с), trapped — бачив, не втік.`, ''];
-md.push('| локація | бої | удари/хв | panic | бос вбито, с | unseen | ignored | late | trapped | хто б\'є (класи) |', '|---|---|---|---|---|---|---|---|---|---|');
+const md = [`# Нічний прогін по локаціях`, '', `seed ${SEEDS.join(',')}, ${SECONDS} с, mid meta, без смерті. Класи: unseen — не бачив, ignored — відкинув, late — запізно (<0,3 с), trapped — бачив, не втік, panic — panic-стрибок (знав, що вдарить), inJump — удар в іншому стрибку.`, ''];
+md.push('| локація | бої | удари/хв | panic | бос вбито, с | unseen | ignored | late | trapped | panic | inJump | хто б\'є (класи) |', '|---|---|---|---|---|---|---|---|---|---|---|---|');
 const summary = {};
 for (const sc of SCENARIOS) {
   const reps = SEEDS.map((seed) => join(OUT, `${sc.id}-${seed}.json`)).filter(existsSync).map((f) => JSON.parse(readFileSync(f, 'utf8'))[0]);
@@ -71,8 +71,8 @@ for (const sc of SCENARIOS) {
   const killed = reps.map((r) => (BOSS[sc.id] ? r[`${BOSS[sc.id]}Killed`] : null)).map((x) => (x == null ? '—' : x)).join(' / ');
   const cls = (c) => hits.filter((h) => h.cls === c).length;
   const by = blindSummary(hits);
-  const who = Object.entries(by).slice(0, 6).map(([k, v]) => `${k} ${v.hits} (${['unseen', 'ignored', 'late', 'trapped'].filter((c) => v[c]).map((c) => `${c[0]}${v[c]}`).join(' ')})`).join(', ');
-  md.push(`| ${sc.id} | ${reps.length} | ${(hits.length / mins).toFixed(2)} | ${((100 * (dec.panic || 0)) / frames).toFixed(0)}% | ${BOSS[sc.id] ? killed : ''} | ${cls('unseen')} | ${cls('ignored')} | ${cls('late')} | ${cls('trapped')} | ${who} |`);
+  const who = Object.entries(by).slice(0, 6).map(([k, v]) => `${k} ${v.hits} (${HIT_CLASSES.filter((c) => v[c]).map((c) => `${c === 'inJump' ? 'j' : c[0]}${v[c]}`).join(' ')})`).join(', ');
+  md.push(`| ${sc.id} | ${reps.length} | ${(hits.length / mins).toFixed(2)} | ${((100 * (dec.panic || 0)) / frames).toFixed(0)}% | ${BOSS[sc.id] ? killed : ''} | ${cls('unseen')} | ${cls('ignored')} | ${cls('late')} | ${cls('trapped')} | ${cls('panic')} | ${cls('inJump')} | ${who} |`);
   summary[sc.id] = { fights: reps.length, hitsPerMin: +(hits.length / mins).toFixed(2), panicPct: +((100 * (dec.panic || 0)) / frames).toFixed(1), bossKilled: killed, by, errors: reps.flatMap((r) => r.errors ?? []) };
 }
 writeFileSync(join(OUT, 'sweep.md'), md.join('\n') + '\n');

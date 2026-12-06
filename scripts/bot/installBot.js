@@ -22,7 +22,8 @@ export async function installBot(opts = {}) {
 
   // безсмертя з чесним підрахунком: справжня логіка шкоди, але життя відновлюються
   const origHurt = s.hurtPlayer.bind(s);
-  const tracker = createHitTracker(); // «сліпі удари»: не бачив / відкинув / запізно / пастка (blindHits.js)
+  const tracker = createHitTracker(); // «сліпі удари»: не бачив / відкинув / запізно / пастка / panic / у стрибку (blindHits.js)
+  let curJump = null; // чому бот стрибнув: { why: 'panic' | 'plan' } — удар у польоті класифікується окремо
   s.hurtPlayer = function (amount = 1, srcObj = null) {
     if (this.paused || this.dead) return false;
     const before = this.health.invulnerableUntil;
@@ -35,7 +36,7 @@ export async function installBot(opts = {}) {
     if (wouldDie) { report.deaths.push(+this.elapsedSec.toFixed(1)); report.stepsAtDeath ??= this.runSteps; }
     const p = this.player;
     const src = this.lastHurtSrc ?? hitSource(this); // справжнє джерело з hurtPlayer (фідбек-14 етап 1)
-    const bh = tracker.hit(this.elapsedSec, srcObj, src);
+    const bh = tracker.hit(this.elapsedSec, srcObj, src, p.isJumping ? curJump ?? { why: 'plan' } : null);
     report.hits.push({ t: +this.elapsedSec.toFixed(1), src, cls: bh.cls, lead: bh.lead, biome: this.biome, jumping: p.isJumping });
     if (mortal && this.dead && !report.result) {
       report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses, invis: report.invis?.length ?? 0, rush: report.rushCaught ?? [], blind: report.hits.reduce((m, h) => { const r = (m[h.src] ??= {}); r[h.cls] = (r[h.cls] || 0) + 1; return m; }, {}) };
@@ -360,7 +361,7 @@ export async function installBot(opts = {}) {
     const byB = ((report.decisionsBy ??= {})[s.biome] ??= {});
     byB[decision] = (byB[decision] || 0) + 1;
     if (window.__hitctx) report.lastDecision = `${decision}@${s.elapsedSec.toFixed(2)} n=${list.filter((o) => o.controlled).length}`;
-    if (decision === 'jump') s.player.jump();
+    if (decision === 'jump') { curJump = { why: 'plan' }; s.player.jump(); }
     else if (decision === 'panic') {
       // хто заважає: типи об'єктів, що влучили б, якщо стояти, у найближчі 0.6 с
       const x = s.player.wallX(s.player.side);
@@ -385,7 +386,7 @@ export async function installBot(opts = {}) {
         s.events.emit('skill:invis'); // те саме, що тап по кнопці в HUD
         (report.invis ??= []).push({ t: +s.elapsedSec.toFixed(1), lives: s.health.lives, boss: Boolean(s.bossActive) });
       }
-      if (jump > stay) s.player.jump();
+      if (jump > stay) { curJump = { why: 'panic' }; s.player.jump(); }
     }
   });
 

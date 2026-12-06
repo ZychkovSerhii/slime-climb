@@ -106,7 +106,7 @@ for (const [i, rep] of results.entries()) {
   console.log(`\nRun ${i + 1}: seed ${SEED ?? '-'}, played ${rep.endT}s, fps ${rep.fps}, level ${rep.maxLevel}`);
   console.log(`  deaths (with real lives & healing): ${rep.deaths.length ? rep.deaths.join(', ') : 'none'}`);
   console.log(`  hits ${rep.hits.length}:`, JSON.stringify(bySrc));
-  console.log(`  чому вдарили (unseen — не бачив, ignored — відкинув, late — запізно, trapped — бачив, не втік):`, JSON.stringify(blindSummary(rep.hits)));
+  console.log(`  чому вдарили (unseen — не бачив, ignored — відкинув, late — запізно, trapped — бачив, не втік, panic — стрибок без виходу, inJump — у польоті):`, JSON.stringify(blindSummary(rep.hits)));
   console.log(`  hit times:`, rep.hits.map((h) => `${h.t}(${h.src})`).join(' '));
   console.log(`  Шаги: ${rep.steps} (на першій смерті: ${rep.stepsAtDeath ?? '-'}), вбивства: ${JSON.stringify(rep.kills ?? {})}`);
   if (rep.relics) console.log(`  relics: ${rep.relics.join(', ')}`);
