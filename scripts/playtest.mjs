@@ -7,7 +7,7 @@
 // --lava — одразу лава без боса (?lava=1); --kazan — лава і Пан Казан на 6-й с (?kazan=1) (етап 11)
 // --grass — одразу трава без боса (?grass=1); --zombie — трава і Мрець-Велетень на 6-й с (?zombie=1) (біом 5)
 // --hell — одразу пекло без боса (?hell=1); --portal — трава з порталом на 5-й с (?portal=1); --plaksiy — пекло і Плаксій на 6-й с (біом 6)
-// Потрібен браузер Playwright (npx playwright install chromium) або CHROME_PATH.
+// Потрібен браузер Playwright (npx playwright install chromium) або CHROME_PATH. PLAYTEST_GPU=1 — рендер на відеокарті.
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { installBot } from './bot/installBot.js';
@@ -50,7 +50,9 @@ const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.CHROME_PATH || undefined,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  // PLAYTEST_GPU=1 — справжня відеокарта (ANGLE через EGL). На ноутбуці (i5-1135G7, Iris Xe, 2026-12-06) SwiftShader дає
+  // 28 fps, GPU — 61 fps. За замовчуванням — SwiftShader (CPU), як і всі старі заміри.
+  args: process.env.PLAYTEST_GPU === '1' ? ['--use-angle=gl-egl'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 
 const results = [];
