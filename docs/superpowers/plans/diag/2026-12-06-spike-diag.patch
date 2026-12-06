@@ -1,0 +1,113 @@
+diff --git a/scripts/bot/installBot.js b/scripts/bot/installBot.js
+index 84365dc..7c468b9 100644
+--- a/scripts/bot/installBot.js
++++ b/scripts/bot/installBot.js
+@@ -36,6 +36,12 @@ export async function installBot(opts = {}) {
+     const p = this.player;
+     const src = this.lastHurtSrc ?? hitSource(this); // справжнє джерело з hurtPlayer (фідбек-14 етап 1)
+     const bh = tracker.hit(this.elapsedSec, srcObj, src);
++    if (src === 'spike' && srcObj && p.isJumping) { // DIAG spikes
++      const sb = srcObj.body, pb = p.body;
++      (report.spikeDiag ??= []).push({ t: +this.elapsedSec.toFixed(2), why: diagJ.why, ctx: diagJ.why === 'panic' ? diagJ.ctx : null, sinceJ: +((this.nowMs - diagJ.at) / 1000).toFixed(2), predSafe: diagJ.safe,
++        k: +p.jumpState.k.toFixed(2), from: p.jumpState.from, spike: { side: srcObj.side, x: Math.round(srcObj.x), y: Math.round(srcObj.y), dw: srcObj.displayWidth, dh: srcObj.displayHeight, bw: sb?.width, bh: sb?.height, bx: Math.round(sb?.x), by: Math.round(sb?.y), atJ: diagJ.spikes?.find((q) => q.o === srcObj)?.y ?? 'new' },
++        pl: { x: Math.round(p.x), y: Math.round(p.y), baseY: Math.round(p.baseY), bw: pb?.width, bh: pb?.height, bx: Math.round(pb?.x), by: Math.round(pb?.y) }, scroll: +s.currentScroll.toFixed(1), speedMul: p.speedMul });
++    }
+     report.hits.push({ t: +this.elapsedSec.toFixed(1), src, cls: bh.cls, lead: bh.lead, biome: this.biome, jumping: p.isJumping });
+     if (mortal && this.dead && !report.result) {
+       report.result = { outcome: 'dead', t: +this.elapsedSec.toFixed(1), steps: this.runSteps, distancePx: Math.round(this.distancePx), biome: this.biome, stage: this.stage, loop: this.loop, killer: src, maxLevel: report.maxLevel, cards: report.picks, bosses: report.bosses, invis: report.invis?.length ?? 0, rush: report.rushCaught ?? [], blind: report.hits.reduce((m, h) => { const r = (m[h.src] ??= {}); r[h.cls] = (r[h.cls] || 0) + 1; return m; }, {}) };
+@@ -78,8 +84,9 @@ export async function installBot(opts = {}) {
+   });
+   s.events.on('boss:rage', () => report.boss.push(`rage@${s.elapsedSec.toFixed(1)}`));
+ 
++  const diagJ = { why: null, at: 0, safe: null, spikes: null }; // DIAG
+   const HALF_P = 24;
+-  const MARGIN = 10; // запас прогнозу, px
++  let MARGIN = 10; // запас прогнозу, px (DIAG: let)
+   // тривалість стрибка залежить від стану (ричання ведмедя — утричі довший)
+   const jumpT = () => 0.38 / (s.player.speedMul || 1);
+   const HORIZON = 1.2;
+@@ -272,6 +279,7 @@ export async function installBot(opts = {}) {
+     return dangerOnWall(other, jumpT(), horizon, list);
+   }
+ 
++  let diagWhy = 'none'; // DIAG
+   const STEP = 0.05;
+   const N = Math.round(2.5 / STEP);
+   const LEAD_STEPS = Math.round(0.4 / STEP); // за скільки до удару по своїй стіні людина вже стрибає
+@@ -309,6 +317,7 @@ export async function installBot(opts = {}) {
+       memo.set(key, r);
+       return r;
+     };
++    diagWhy = 'none';
+     const side = s.player.side;
+     const jumpOk = () => !hitJump(side, 0) && ok(sides[sides.indexOf(side) ^ 1], J);
+     const stayOk = !hitWall(side, 0) && ok(side, 1);
+@@ -316,9 +325,10 @@ export async function installBot(opts = {}) {
+       // Як людина (етап 1, 2026-12-04): загроза на своїй стіні ближче за LEAD — стрибаємо зараз, якщо стрибок безпечний.
+       // До цього бот стояв до останнього кадру, коли стрибок ще встигав: будь-яка неточність — удар, а кілька відкладань
+       // поспіль закривали обидві стіни (panic) — 53% ударів до павучихи були шипи, які людина бачить здалеку.
+-      for (let i = 1; i <= LEAD_STEPS; i++) if (hitWall(side, i)) return jumpOk() ? 'jump' : 'stay';
++      for (let i = 1; i <= LEAD_STEPS; i++) if (hitWall(side, i)) { diagWhy = 'lead'; return jumpOk() ? 'jump' : 'stay'; }
+       return 'stay';
+     }
++    diagWhy = 'mustJump';
+     return jumpOk() ? 'jump' : 'panic';
+   }
+ 
+@@ -337,12 +347,13 @@ export async function installBot(opts = {}) {
+     const list = threats();
+     trackHits(list);
+     let decision = plan(list);
++    report.lastWhy = 'plan:' + diagWhy;
+     // як людина (етап 10): ведмідь присів і стрілка показує на нашу стіну — стрибаємо на іншу, якщо там безпечно
+     const bear = s.enemies.getChildren().find((o) => (o.type === 'bear' || o.type === 'lavaBear') && o.act === 'warn' && o.target);
+-    if (bear && decision === 'stay' && Math.abs(bear.target.x - s.player.x) < 60 && safeIfJump(list, 1.2) > 0.8) decision = 'jump';
++    if (bear && decision === 'stay' && Math.abs(bear.target.x - s.player.x) < 60 && safeIfJump(list, 1.2) > 0.8) { decision = 'jump'; report.lastWhy = 'bear'; }
+     // біом 5, як людина: тінь руки мерця на нашій стіні — стрибаємо на іншу (прогноз бачить старт стрибка в смузі й панікує)
+     const hand = s.enemies.getChildren().find((o) => o.type === 'zombie' && o.strike && !o.strike.slammed && o.strike.zone.side === s.player.side);
+-    if (hand && decision !== 'jump') decision = 'jump';
++    if (hand && decision !== 'jump') { decision = 'jump'; report.lastWhy = 'hand'; }
+     // етап 4, як людина: дощ подарунків — стрибаємо, коли стрибок зараз перетне подарунок, що падає (видно на екрані),
+     // і стрибок безпечний. Зі стіни їх не взяти: лягають у середні 60% коридору. До цього бот ловив 0/6 (Шкодько +25% HP).
+     if (shk && decision === 'stay') {
+@@ -350,7 +361,7 @@ export async function installBot(opts = {}) {
+         .map((q) => ({ x: q.x, y: q.y, vx: q.body.velocity.x, vy: q.body.velocity.y, w: q.displayWidth, h: q.displayHeight }));
+       const other = s.player.side === 'left' ? 'right' : 'left';
+       if (gifts.length && giftsOnJump({ gifts, fromX: s.player.wallX(s.player.side), toX: s.player.wallX(other), baseY: s.player.y, jumpT: jumpT(), arcPx: BALANCE.jumpArcPx, halfP: HALF_P }) > 0 && safeIfJump(list, 1.2) > 0.8) {
+-        decision = 'jump';
++        decision = 'jump'; report.lastWhy = 'gift';
+         report.giftJumps = (report.giftJumps || 0) + 1;
+       }
+     }
+@@ -360,7 +371,7 @@ export async function installBot(opts = {}) {
+     const byB = ((report.decisionsBy ??= {})[s.biome] ??= {});
+     byB[decision] = (byB[decision] || 0) + 1;
+     if (window.__hitctx) report.lastDecision = `${decision}@${s.elapsedSec.toFixed(2)} n=${list.filter((o) => o.controlled).length}`;
+-    if (decision === 'jump') s.player.jump();
++    if (decision === 'jump') { diagJ.why = report.lastWhy ?? decision; diagJ.at = s.nowMs; diagJ.safe = +safeIfJump(list, 2.5).toFixed(2); diagJ.spikes = s.hazards.getChildren().map((o) => ({ o, y: Math.round(o.y) })); s.player.jump(); }
+     else if (decision === 'panic') {
+       // хто заважає: типи об'єктів, що влучили б, якщо стояти, у найближчі 0.6 с
+       const x = s.player.wallX(s.player.side);
+@@ -376,6 +387,13 @@ export async function installBot(opts = {}) {
+           }
+         }
+       }
++      { // DIAG: що знайшов би план із точним хітбоксом і хто закриває стіни
++        MARGIN = 0; const alt = plan(list); MARGIN = 10;
++        const pa = (report.panicAlt ??= {}); pa[alt] = (pa[alt] || 0) + 1;
++        const side = s.player.side, other = side === 'left' ? 'right' : 'left';
++        const who = (sd) => list.map((o) => { for (let t = 0; t < 2.5; t += 0.05) if (hitsAt(o, s.player.wallX(sd), s.player.baseY, t, s.currentScroll)) return nameOf(o) + '@' + t.toFixed(2); return null; }).filter(Boolean);
++        diagJ.panicCtx = { alt, own: who(side), other: who(other), scroll: +s.currentScroll.toFixed(0) };
++      }
+       // жодного безпечного варіанту в прогнозі: обираємо, де небезпека пізніше
+       const stay = dangerOnWall(s.player.side, 0, 2, list);
+       const jump = safeIfJump(list, 2);
+@@ -385,7 +403,7 @@ export async function installBot(opts = {}) {
+         s.events.emit('skill:invis'); // те саме, що тап по кнопці в HUD
+         (report.invis ??= []).push({ t: +s.elapsedSec.toFixed(1), lives: s.health.lives, boss: Boolean(s.bossActive) });
+       }
+-      if (jump > stay) s.player.jump();
++      if (jump > stay) { diagJ.ctx = diagJ.panicCtx; diagJ.why = 'panic'; diagJ.at = s.nowMs; diagJ.safe = +jump.toFixed(2); diagJ.spikes = s.hazards.getChildren().map((o) => ({ o, y: Math.round(o.y) })); s.player.jump(); }
+     }
+   });
+ 
