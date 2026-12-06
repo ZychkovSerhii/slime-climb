@@ -170,8 +170,6 @@ export const BALANCE = deepFreeze({
     lion: { name: 'Туманна левиця', sprite: 'lionBamboo', hp: 18 },
     // фідбек-9: своя миша (спрайт batBamboo), швидкість 480 числом (було 359 × 1,15 ≈ 413), HP 12 (було 4)
     bat: { name: 'Бамбукова летюча миша', sprite: 'batBamboo', hp: 12, speed: 480 },
-    // туман: 2 шари лише на фоні (під стінами, шипами й ворогами), повільний паралакс і дрейф, низький контраст
-    fog: { layers: [{ alpha: 0.12, parallax: 0.12, driftX: 7 }, { alpha: 0.08, parallax: 0.22, driftX: -4 }] },
     transitionMs: 1500,
   },
   lava: LAVA, kazan: KAZAN, kazanLoot: KAZAN_LOOT, // біом 4 і Пан Казан — config/balanceLava.js
