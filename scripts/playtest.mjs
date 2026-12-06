@@ -113,6 +113,7 @@ for (const [i, rep] of results.entries()) {
   console.log(`  зима: ричань по гравцю ${rep.winter.roars}, подарунків ${rep.winter.gifts}, Санта ${rep.winter.santa}`);
   console.log(`  boss start ${rep.bossStart ?? '-'}, boss killed ${rep.bossKilled ?? '-'}, Шкодько killed ${rep.shkodkoKilled ?? '-'}, Коля killed ${rep.kolyaKilled ?? '-'}, ведмідь killed ${rep.bearKilled ?? "-"}, Казан killed ${rep.kazanKilled ?? "-"}, Мрець killed ${rep.zombieKilled ?? "-"}, Плаксій killed ${rep.plaksiyKilled ?? "-"}, phases: ${rep.boss.join(' ') || '-'}`);
   console.log(`  picks: ${rep.picks.join(', ')}`, 'decisions', JSON.stringify(rep.decisions), 'panicBy', JSON.stringify(rep.panicBy));
+  console.log(`  розвороти в польоті: ${JSON.stringify(rep.reverses ?? {})}, panic з виходом через розворот: ${JSON.stringify(rep.panicRescue ?? {})}`);
   if (rep.hitCtx) console.log('  hitCtx:', JSON.stringify(rep.hitCtx));
   if (rep.result) console.log('  result:', JSON.stringify(rep.result));
   if (rep.errors.length) console.log('  ERRORS:', rep.errors);

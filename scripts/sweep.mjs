@@ -59,7 +59,7 @@ for (const j of jobs) {
 // зведення: на локацію — удари/хв, хто б'є і чому, вбивство боса, panic
 const BOSS = { bear: 'bear', shkodko: 'shkodko', kolya: 'kolya', kazan: 'kazan', zombie: 'zombie', plaksiy: 'plaksiy', 'loop-bear': 'bear', 'loop-kazan': 'kazan', 'loop-plaksiy': 'plaksiy' };
 const md = [`# Нічний прогін по локаціях`, '', `seed ${SEEDS.join(',')}, ${SECONDS} с, mid meta, без смерті. Класи: unseen — не бачив, ignored — відкинув, late — запізно (<0,3 с), trapped — бачив, не втік, panic — panic-стрибок (знав, що вдарить), inJump — удар в іншому стрибку.`, ''];
-md.push('| локація | бої | удари/хв | panic | бос вбито, с | unseen | ignored | late | trapped | panic | inJump | хто б\'є (класи) |', '|---|---|---|---|---|---|---|---|---|---|---|---|');
+md.push('| локація | бої | удари/хв | panic | розвороти | бос вбито, с | unseen | ignored | late | trapped | panic | inJump | хто б\'є (класи) |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 const summary = {};
 for (const sc of SCENARIOS) {
   const reps = SEEDS.map((seed) => join(OUT, `${sc.id}-${seed}.json`)).filter(existsSync).map((f) => JSON.parse(readFileSync(f, 'utf8'))[0]);
@@ -70,10 +70,11 @@ for (const sc of SCENARIOS) {
   const frames = Object.values(dec).reduce((a, b) => a + b, 0) || 1;
   const killed = reps.map((r) => (BOSS[sc.id] ? r[`${BOSS[sc.id]}Killed`] : null)).map((x) => (x == null ? '—' : x)).join(' / ');
   const cls = (c) => hits.filter((h) => h.cls === c).length;
+  const revs = reps.reduce((a, r) => a + Object.values(r.reverses ?? {}).reduce((x, y) => x + y, 0), 0);
   const by = blindSummary(hits);
   const who = Object.entries(by).slice(0, 6).map(([k, v]) => `${k} ${v.hits} (${HIT_CLASSES.filter((c) => v[c]).map((c) => `${c === 'inJump' ? 'j' : c[0]}${v[c]}`).join(' ')})`).join(', ');
-  md.push(`| ${sc.id} | ${reps.length} | ${(hits.length / mins).toFixed(2)} | ${((100 * (dec.panic || 0)) / frames).toFixed(0)}% | ${BOSS[sc.id] ? killed : ''} | ${cls('unseen')} | ${cls('ignored')} | ${cls('late')} | ${cls('trapped')} | ${cls('panic')} | ${cls('inJump')} | ${who} |`);
-  summary[sc.id] = { fights: reps.length, hitsPerMin: +(hits.length / mins).toFixed(2), panicPct: +((100 * (dec.panic || 0)) / frames).toFixed(1), bossKilled: killed, by, errors: reps.flatMap((r) => r.errors ?? []) };
+  md.push(`| ${sc.id} | ${reps.length} | ${(hits.length / mins).toFixed(2)} | ${((100 * (dec.panic || 0)) / frames).toFixed(0)}% | ${revs} | ${BOSS[sc.id] ? killed : ''} | ${cls('unseen')} | ${cls('ignored')} | ${cls('late')} | ${cls('trapped')} | ${cls('panic')} | ${cls('inJump')} | ${who} |`);
+  summary[sc.id] = { fights: reps.length, hitsPerMin: +(hits.length / mins).toFixed(2), panicPct: +((100 * (dec.panic || 0)) / frames).toFixed(1), reverses: revs, bossKilled: killed, by, errors: reps.flatMap((r) => r.errors ?? []) };
 }
 writeFileSync(join(OUT, 'sweep.md'), md.join('\n') + '\n');
 writeFileSync(join(OUT, 'sweep.json'), JSON.stringify(summary, null, 1));

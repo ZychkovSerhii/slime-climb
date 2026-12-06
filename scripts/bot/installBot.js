@@ -11,6 +11,7 @@ export async function installBot(opts = {}) {
   const { trainDiveWindows } = await import('/scripts/bot/trainDive.js');
   const { giftsOnJump } = await import('/scripts/bot/giftCatch.js');
   const { createHitTracker } = await import('/scripts/bot/blindHits.js');
+  const { flightPath, reversePlanPath } = await import('/scripts/bot/reverse.js');
   const { BALANCE } = await import('/src/config/balance.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
@@ -277,10 +278,9 @@ export async function installBot(opts = {}) {
   const N = Math.round(2.5 / STEP);
   const LEAD_STEPS = Math.round(0.4 / STEP); // за скільки до удару по своїй стіні людина вже стрибає
 
-  /** Пошук на 2,5 с уперед: чи можна вижити, якщо зараз стояти / стрибнути. */
-  function plan(list) {
+  /** Прогноз на 2,5 с уперед над списком загроз: стояти, стрибати, а також шлях польоту (розворот). */
+  function search(list) {
     const J = Math.round(jumpT() / STEP);
-    const sides = ['left', 'right'];
     const scroll = s.currentScroll;
     const y = s.player.baseY;
     const xs = { left: s.player.wallX('left'), right: s.player.wallX('right') };
@@ -310,6 +310,61 @@ export async function installBot(opts = {}) {
       memo.set(key, r);
       return r;
     };
+    /** Шлях польоту від стіни side: fs[i] — прогрес через i0+i кроків; потім стояти на стіні land (і далі як ok). */
+    const pathOk = (side, fs, i0, land) => {
+      const other = side === 'left' ? 'right' : 'left';
+      for (let i = 0; i < fs.length; i++) {
+        const f = fs[i];
+        const x = xs[side] + (xs[other] - xs[side]) * f;
+        const yy = y - 80 * Math.sin(Math.PI * f);
+        if (list.some((o) => hitsAt(o, x, yy, (i0 + i) * STEP, scroll))) return false;
+      }
+      return ok(land, i0 + fs.length - 1);
+    };
+    /** Крок першого удару на шляху й далі стоячи на стіні land (Infinity — без удару до кінця прогнозу). */
+    const pathDanger = (side, fs, land) => {
+      const other = side === 'left' ? 'right' : 'left';
+      for (let i = 0; i < fs.length; i++) {
+        const x = xs[side] + (xs[other] - xs[side]) * fs[i];
+        if (list.some((o) => hitsAt(o, x, y - 80 * Math.sin(Math.PI * fs[i]), i * STEP, scroll))) return i;
+      }
+      for (let i = fs.length - 1; i < N; i++) if (hitWall(land, i)) return i;
+      return Infinity;
+    };
+    return { J, hitWall, hitJump, ok, pathOk, pathDanger };
+  }
+
+  /** Розворот (2026-12-06): стрибнути зараз і розвернутися на кроці r — чи є r, з яким виживаємо на своїй стіні. */
+  function reverseRescue(list) {
+    const { J, hitWall, pathOk } = search(list);
+    const side = s.player.side;
+    if (hitWall(side, 1)) return false; // реальна затримка старту, як у hitJump
+    for (let r = 1; r < J; r++) if (pathOk(side, reversePlanPath(r, J).fs, 0, side)) return true;
+    return false;
+  }
+
+  /** У польоті, як людина: сяду на удар (у польоті чи до REV_SOON після приземлення), а назад — безпечно або удар
+   *  пізніше щонайменше на REV_GAIN → тап (розворот). Лише «вижити 2,5 с» (як ok) замало: у panic прогноз закриває
+   *  обидві стіни, і перша версія не розвернулась жодного разу, навіть за мить до шипа (трава seed 2, 2026-12-06). */
+  const REV_SOON = Math.round(0.3 / STEP);
+  const REV_GAIN = 2;
+  function reverseInFlight(list) {
+    const js = s.player.jumpState;
+    if (!js || js.reversed) return false;
+    const { J, pathOk, pathDanger } = search(list);
+    const fwd = flightPath(js.k, 1, J);
+    if (pathOk(js.from, fwd.fs, 0, js.to)) return false;
+    const back = flightPath(js.k, -1, J);
+    if (pathOk(js.from, back.fs, 0, js.from)) return true;
+    const fd = pathDanger(js.from, fwd.fs, js.to);
+    if (fd > fwd.fs.length - 1 + REV_SOON) return false; // удар не скоро — ще встигнемо стрибнути далі
+    return pathDanger(js.from, back.fs, js.from) >= fd + REV_GAIN;
+  }
+
+  /** Пошук на 2,5 с уперед: чи можна вижити, якщо зараз стояти / стрибнути. */
+  function plan(list) {
+    const { J, hitWall, hitJump, ok } = search(list);
+    const sides = ['left', 'right'];
     const side = s.player.side;
     const jumpOk = () => !hitJump(side, 0) && ok(sides[sides.indexOf(side) ^ 1], J);
     const stayOk = !hitWall(side, 0) && ok(side, 1);
@@ -332,7 +387,16 @@ export async function installBot(opts = {}) {
     // подарунки дощу людина бачить, щойно вони вилітають зі Шкодька, — годинник реакції стартує й під час стрибка
     const shk = s.enemies.getChildren().find((e) => e.active && e.type === 'shkodko' && e.state === 'rush');
     if (shk) for (const q of shk.rushGifts) if (q.active) noticed(q);
-    if (s.player.isJumping) return;
+    if (s.player.isJumping) {
+      if (s.player.jumpState.reversed) return;
+      if (reverseInFlight(threats())) {
+        s.player.press(); // те саме, що тап людини в польоті
+        curJump = { why: 'reverse' };
+        const rb = ((report.reverses ??= {})[s.biome] ??= 0);
+        report.reverses[s.biome] = rb + 1;
+      }
+      return;
+    }
     if (s.bossActive && report.bossStart === null) report.bossStart = +s.elapsedSec.toFixed(1);
     report.maxLevel = Math.max(report.maxLevel, s.progression.level);
     const list = threats();
@@ -386,7 +450,10 @@ export async function installBot(opts = {}) {
         s.events.emit('skill:invis'); // те саме, що тап по кнопці в HUD
         (report.invis ??= []).push({ t: +s.elapsedSec.toFixed(1), lives: s.health.lives, boss: Boolean(s.bossActive) });
       }
-      if (jump > stay) { curJump = { why: 'panic' }; s.player.jump(); }
+      // розворот у польоті: стрибок + тап назад рятує — стрибаємо, далі вирішує reverseInFlight
+      const rescue = reverseRescue(list);
+      if (rescue) { const pr = (report.panicRescue ??= {}); pr[s.biome] = (pr[s.biome] || 0) + 1; }
+      if (rescue || jump > stay) { curJump = { why: 'panic' }; s.player.jump(); }
     }
   });
 
