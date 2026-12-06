@@ -331,7 +331,20 @@ export async function installBot(opts = {}) {
       for (let i = fs.length - 1; i < N; i++) if (hitWall(land, i)) return i;
       return Infinity;
     };
-    return { J, hitWall, hitJump, ok, pathOk, pathDanger };
+    /** Для журналу: хто перший влучить на шляху (назва, тип, позиція й швидкість), як у pathDanger. */
+    const pathWho = (side, fs, land) => {
+      const other = side === 'left' ? 'right' : 'left';
+      const d = (o, i) => ({ who: nameOf(o), type: o.type ?? null, step: i, o: [Math.round(o.x), Math.round(o.y)], v: o.body ? [Math.round(o.body.velocity.x), Math.round(o.body.velocity.y)] : null, sww: o.scrollsWithWorld ?? null, size: [Math.round(o.displayWidth || 0), Math.round(o.displayHeight || 0)] });
+      for (let i = 0; i < fs.length; i++) {
+        const x = xs[side] + (xs[other] - xs[side]) * fs[i];
+        const yy = y - 80 * Math.sin(Math.PI * fs[i]);
+        const o = list.find((q) => hitsAt(q, x, yy, i * STEP, scroll));
+        if (o) return { ...d(o, i), p: [Math.round(x), Math.round(yy)] };
+      }
+      for (let i = fs.length - 1; i < N; i++) { const o = list.find((q) => hitsAt(q, xs[land], y, i * STEP, scroll)); if (o) return d(o, i); }
+      return null;
+    };
+    return { J, hitWall, hitJump, ok, pathOk, pathDanger, pathWho };
   }
 
   /** Розворот (2026-12-06): стрибнути зараз і розвернутися на кроці r — чи є r, з яким виживаємо на своїй стіні. */
@@ -348,24 +361,53 @@ export async function installBot(opts = {}) {
    *  обидві стіни, і перша версія не розвернулась жодного разу, навіть за мить до шипа (трава seed 2, 2026-12-06). */
   const REV_SOON = Math.round(0.3 / STEP);
   const REV_GAIN = 2;
-  function reverseInFlight(list) {
-    const js = s.player.jumpState;
-    if (!js || js.reversed) return false;
-    const { J, pathOk, pathDanger } = search(list);
+  /** Чи влучить o на шляху fs від стіни side і далі стоячи на land до кроку until. */
+  function objOnPath(o, side, fs, land, until) {
+    const other = side === 'left' ? 'right' : 'left';
+    const xa = s.player.wallX(side), xb = s.player.wallX(other), y = s.player.baseY, sc = s.currentScroll;
+    for (let i = 0; i < fs.length; i++) if (hitsAt(o, xa + (xb - xa) * fs[i], y - 80 * Math.sin(Math.PI * fs[i]), i * STEP, sc)) return true;
+    const xl = s.player.wallX(land);
+    for (let i = fs.length - 1; i <= until; i++) if (hitsAt(o, xl, y, i * STEP, sc)) return true;
+    return false;
+  }
+
+  /** Рішення про розворот над списком загроз: 'safe' | 'later' | null (+ журнал відмов). */
+  function reverseDecision(list, js, tag) {
+    const { J, pathOk, pathDanger, pathWho } = search(list);
     const fwd = flightPath(js.k, 1, J);
-    if (pathOk(js.from, fwd.fs, 0, js.to)) return false;
+    if (pathOk(js.from, fwd.fs, 0, js.to)) return { why: null, fwd };
     const back = flightPath(js.k, -1, J);
     const fd = pathDanger(js.from, fwd.fs, js.to);
-    const log = (why, bd) => (report.revLog ??= []).push({ t: +s.elapsedSec.toFixed(2), k: +js.k.toFixed(2), why, fwd: fd, back: bd, fwdLen: fwd.fs.length, backLen: back.fs.length });
-    if (pathOk(js.from, back.fs, 0, js.from)) { log('safe', null); return true; }
-    if (fd > fwd.fs.length - 1 + REV_SOON) return false; // удар не скоро — ще встигнемо стрибнути далі
+    const log = (why, bd) => (report.revLog ??= []).push({ t: +s.elapsedSec.toFixed(2), k: +js.k.toFixed(2), why: why + tag, fwd: fd, back: bd, fwdLen: fwd.fs.length, backLen: back.fs.length });
+    if (pathOk(js.from, back.fs, 0, js.from)) { log('safe', null); return { why: 'safe' }; }
+    if (fd > fwd.fs.length - 1 + REV_SOON) return { why: null, fwd, back, late: true }; // удар не скоро — ще встигнемо стрибнути далі
     const bd = pathDanger(js.from, back.fs, js.from);
     // удар на зворотному шляху в повітрі — не порятунок: другого розвороту немає, бот лише міняє один удар на інший
     // (трава seed 3, 2026-12-06: усі 4 удари в польоті прийшли після таких розворотів, саме тоді, коли казав прогноз).
     // Тож розворот «пізніше» — лише якщо назад летимо чисто й на стіні є REV_GAIN, щоб стрибнути знову.
-    if (bd < back.fs.length - 1 + REV_GAIN || bd < fd + REV_GAIN) return false;
+    if (bd < back.fs.length - 1 + REV_GAIN || bd < fd + REV_GAIN) {
+      // журнал відмов (розбір лави, 2026-12-06): хто, за прогнозом, вдарить уперед і назад — звірити з тим, що вдарило
+      const rj = (report.revReject ??= []);
+      if (rj.length < 300) rj.push({ t: +s.elapsedSec.toFixed(2), k: +js.k.toFixed(2), tag, fwd: fd, back: bd, backLen: back.fs.length, fWho: pathWho(js.from, fwd.fs, js.to), bWho: pathWho(js.from, back.fs, js.from) });
+      return { why: null, fwd, back };
+    }
     log('later', bd);
-    return true;
+    return { why: 'later' };
+  }
+
+  function reverseInFlight(list) {
+    const js = s.player.jumpState;
+    if (!js || js.reversed) return false;
+    const r = reverseDecision(list, js, '');
+    if (r.why) return true;
+    if (!r.back || r.late) return false;
+    // Як людина (розбір лави, 2026-12-06): що влучить і вперед, і назад — неминуче, рішення не міняє. Струмінь
+    // саламандри — смуга через увесь коридор — закривав обидва шляхи на тому ж кроці, і бот не тікав від шипа
+    // на місці приземлення (5 з 6 ударів шипом при k ≈ 0,96). Відкладаємо спільні загрози й вирішуємо за рештою.
+    const fu = r.fwd.fs.length - 1 + REV_SOON, bu = r.back.fs.length - 1 + REV_SOON;
+    const common = new Set(list.filter((o) => objOnPath(o, js.from, r.fwd.fs, js.to, fu) && objOnPath(o, js.from, r.back.fs, js.from, bu)));
+    if (!common.size) return false;
+    return Boolean(reverseDecision(list.filter((o) => !common.has(o)), js, '-common').why);
   }
 
   /** Пошук на 2,5 с уперед: чи можна вижити, якщо зараз стояти / стрибнути. */
