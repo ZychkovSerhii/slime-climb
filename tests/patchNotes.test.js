@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { PATCH_NOTES } from '../src/config/patchNotes.js';
-import { latestId, markPatchNotesSeen, shouldShowPatchNotes } from '../src/systems/PatchNotes.js';
+import { latestId, markPatchNotesSeen, notesToShow, shouldShowPatchNotes } from '../src/systems/PatchNotes.js';
 import { backAction } from '../src/systems/Navigation.js';
 
 const mem = () => {
@@ -32,4 +32,10 @@ test('патчноут: зламане сховище не ламає меню',
 
 test('«Назад» спершу закриває «Що нового»', () => {
   expect(backAction(['Menu'], false, false, false, true)).toBe('closePatchNotes');
+});
+
+test('«Що нового» показує лише останнє оновлення, а не всю історію', () => {
+  expect(PATCH_NOTES.length).toBeGreaterThan(1);
+  expect(notesToShow()).toEqual([PATCH_NOTES[0]]);
+  expect(notesToShow([])).toEqual([]);
 });

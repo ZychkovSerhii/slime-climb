@@ -1,5 +1,6 @@
 // Вікно «Що нового» (фідбек-8): HTML-шар поверх меню, як довідник і «Лідери» — довгий список зручно гортати пальцем.
 import { PATCH_NOTES } from '../config/patchNotes.js';
+import { notesToShow } from '../systems/PatchNotes.js';
 
 const CSS = `
 .pn{position:fixed;inset:0;z-index:21;display:flex;align-items:center;justify-content:center;background:rgba(5,10,7,.82);
@@ -33,7 +34,7 @@ export function createPatchNotes(parent = document.body, notes = PATCH_NOTES) {
   root.setAttribute('aria-label', 'Що нового');
   const box = el('div', 'pn-box');
   const list = el('div', 'pn-list');
-  for (const n of notes) {
+  for (const n of notesToShow(notes)) {
     list.append(el('h2', null, n.title));
     const ul = el('ul');
     for (const item of n.items) ul.append(el('li', null, item));

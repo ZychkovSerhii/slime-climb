@@ -7,6 +7,11 @@ export function latestId(notes = PATCH_NOTES) {
   return notes[0]?.id ?? null;
 }
 
+/** Що показати у вікні: лише останнє оновлення (рішення користувача 2026-12-06), не всю історію. */
+export function notesToShow(notes = PATCH_NOTES) {
+  return notes.slice(0, 1);
+}
+
 /** Показати вікно? Так, якщо найновіший запис ще не бачили на цьому пристрої (і при першій установці теж). */
 export function shouldShowPatchNotes(storage, notes = PATCH_NOTES) {
   const id = latestId(notes);
