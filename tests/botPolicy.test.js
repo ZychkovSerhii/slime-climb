@@ -69,3 +69,27 @@ test('невидимість — лише коли удару не уникну�
   expect(wantInvis({ ...base, invisible: true })).toBe(false);
   expect(wantInvis({ ...base, blinking: true })).toBe(false);
 });
+
+// human (2026-12-07): обидва людські забіги, що пройшли коло, тримались на другій зброї з повною прокачкою
+// (блискавка ×10 — 90% шкоди, чакра ×17). Бот обирає зброю сам — першу запропоновану за HUMAN_WEAPONS — і веде її.
+test('human: без зброї бере першу запропоновану, з кількох — за пріоритетом', () => {
+  expect(pickCard(['damage', 'weapon:fire', 'slow'], 'human', Math.random)).toBe('weapon:fire');
+  expect(pickCard(['weapon:fire', 'weapon:lightning', 'damage'], 'human', Math.random)).toBe('weapon:lightning');
+});
+
+test('human: обрану зброю веде до кінця — чужу зброю не бере', () => {
+  const picks = { 'weapon:chakra': 1 };
+  expect(pickCard(['weapon:lightning', 'weapon:chakra', 'damage'], 'human', Math.random, null, picks)).toBe('weapon:chakra');
+  expect(pickCard(['weapon:lightning', 'damage'], 'human', Math.random, null, picks)).toBe('damage');
+});
+
+test('human: прокачка своєї зброї важливіша за урон; extraLife/невидимість — як meta', () => {
+  const picks = { 'weapon:chakra': 2 };
+  expect(pickCard(['damage', 'upgrade:chakra'], 'human', Math.random, null, picks)).toBe('upgrade:chakra');
+  expect(pickCard(['upgrade:chakra', 'extraLife'], 'human', Math.random, null, picks)).toBe('extraLife');
+  expect(pickCard(['upgrade:chakra', 'extraLife'], 'human', Math.random, null, { ...picks, extraLife: 2 })).toBe('upgrade:chakra');
+});
+
+test('human: вікно слота — залишити (друга зброя вже в руках)', () => {
+  expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'human', Math.random, 'fire', { 'weapon:chakra': 2 })).toBe('slot:keep');
+});

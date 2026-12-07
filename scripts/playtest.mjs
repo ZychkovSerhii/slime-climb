@@ -1,6 +1,6 @@
 // Бот-плейтест: справжня гра в headless Chromium, бот сам стрибає і вибирає картки.
 // Смерть вимкнена: рахуємо кожен удар (з джерелом і часом), щоб оцінити, чи реально дожити до боса і вбити його.
-// Використання: node scripts/playtest.mjs [--json out.json] [--seconds 160] [--runs 1] [--seed N] [--mortal] [--skill pro|mid|noob] [--picks meta|random|weapon:<id>] [--no-enemies] [--weapon axe|chakra|shotgun] [--cards hat,hat,extraLife] [--winter] [--shkodko] [--bamboo] [--kolya] [--bear] [--lava] [--kazan] [--grass] [--zombie] [--hell] [--portal] [--plaksiy]
+// Використання: node scripts/playtest.mjs [--json out.json] [--seconds 160] [--runs 1] [--seed N] [--mortal] [--skill pro|mid|noob] [--picks meta|random|human|weapon:<id>] [--no-enemies] [--weapon axe|chakra|shotgun] [--cards hat,hat,extraLife] [--winter] [--shkodko] [--bamboo] [--kolya] [--bear] [--lava] [--kazan] [--grass] [--zombie] [--hell] [--portal] [--plaksiy]
 // --winter — одразу зимовий біом без павучихи (?winter=1); --shkodko — зима і Шкодько на 6-й с (?shkodko=1)
 // --bamboo — одразу бамбук без боса (?bamboo=1); --kolya — бамбук і Коля на 6-й с (?kolya=1)
 // --bear — зима і ведмідь-міні-бос на 6-й с (?bear=1), далі Шкодько (етап 10)
@@ -40,7 +40,7 @@ const LOOP = process.argv.includes('--loop'); // 2-ге коло (?loop=1): по
 const MORTAL = process.argv.includes('--mortal'); // справжня смерть: забіг закінчується
 const sv = (name, def) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : def; };
 const SKILL = sv('--skill', 'pro'); // pro | mid | noob (scripts/bot/policy.js)
-const PICKS = sv('--picks', 'meta'); // meta | random | weapon:<id>
+const PICKS = sv('--picks', 'meta'); // meta | random | human | weapon:<id>
 const SEED = arg('--seed', null); // --seed N — той самий забіг (?seed=N, systems/Rng.js)
 const JSON_OUT = sv('--json', null); // --json file — повні звіти забігів (hits з часом, bosses, decisionsBy) для розбору
 

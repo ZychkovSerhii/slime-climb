@@ -26,14 +26,43 @@ const META = ['damage', 'attackSpeed', 'slow'];
 const META_SKILLS = { extraLife: 2, invisibility: 1 };
 const isSlot = (c) => c.startsWith('slot:');
 
+// human (2026-12-07): людські забіги, що пройшли коло, — друга зброя з повною прокачкою (D1: блискавка ×10 дала 90% шкоди,
+// чакра ×17). Користувач: «спасала імба-збірка, коли противники не встигали зблизитися». Пріоритет, коли запропоновано
+// кілька, — [Claude] за цими двома забігами; решту люди брали й кидали (вогонь, дробовик) — у кінці списку.
+export const HUMAN_WEAPONS = ['lightning', 'chakra', 'boomerang', 'shotgun', 'fire', 'axe'];
+const weaponOf = (c) => (c.startsWith('weapon:') ? c.slice('weapon:'.length) : null);
+
+/** Зброя, яку human уже почав брати (картка weapon:<id> є в picks), або null. */
+export function humanWeapon(picks = {}) {
+  return HUMAN_WEAPONS.find((w) => (picks[`weapon:${w}`] ?? 0) > 0) ?? null;
+}
+
 /**
- * Яку картку взяти. strategy: 'meta' | 'random' | 'weapon:<id>'.
+ * Яку картку взяти. strategy: 'meta' | 'random' | 'weapon:<id>' | 'human' (сам обирає зброю й веде її).
  * pending — зброя, для якої відкрилось вікно «Куди поставити?» (картки 'slot:0' | 'slot:1' | 'slot:keep').
  * picks — скільки разів кожну картку вже взято (progression.picks).
  */
 export function pickCard(cards, strategy, r, pending = null, picks = {}) {
   // «Не брати» у вікні трофеїв бот не обирає — щоб звіти лишались порівнянними зі старими
   if (cards.length > 1 && cards.includes('lootSkip')) cards = cards.filter((c) => c !== 'lootSkip');
+  if (strategy === 'human') {
+    const own = humanWeapon(picks);
+    if (!own && !cards.some(isSlot)) {
+      const w = HUMAN_WEAPONS.find((id) => cards.includes(`weapon:${id}`));
+      if (w) return `weapon:${w}`;
+    }
+    if (own) {
+      if (cards.includes(`weapon:${own}`)) return `weapon:${own}`;
+      // чужу зброю human не бере: картки weapon:<інша> відкидаємо, решта — як meta, але прокачка своєї перед уроном
+      const rest = cards.filter((c) => !weaponOf(c) || weaponOf(c) === own);
+      if (rest.length) cards = rest; // лише чужа зброя у вікні — брати доведеться її
+    }
+    const skill = Object.keys(META_SKILLS).find((c) => cards.includes(c) && (picks[c] ?? 0) < META_SKILLS[c]);
+    if (cards.some(isSlot)) return cards.includes('slot:keep') ? 'slot:keep' : cards[0];
+    if (skill) return skill;
+    if (own && cards.includes(`upgrade:${own}`)) return `upgrade:${own}`;
+    return META.find((c) => cards.includes(c)) ?? cards[0];
+  }
   const want = strategy.startsWith('weapon:') ? strategy.slice('weapon:'.length) : null;
   if (cards.some(isSlot)) {
     if (want) return pending === want ? cards.find((c) => c !== 'slot:keep') ?? cards[0] : 'slot:keep';
