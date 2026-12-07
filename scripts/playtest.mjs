@@ -7,7 +7,7 @@
 // --lava — одразу лава без боса (?lava=1); --kazan — лава і Пан Казан на 6-й с (?kazan=1) (етап 11)
 // --grass — одразу трава без боса (?grass=1); --zombie — трава і Мрець-Велетень на 6-й с (?zombie=1) (біом 5)
 // --hell — одразу пекло без боса (?hell=1); --portal — трава з порталом на 5-й с (?portal=1); --plaksiy — пекло і Плаксій на 6-й с (біом 6)
-// Потрібен браузер Playwright (npx playwright install chromium) або CHROME_PATH.
+// Потрібен браузер Playwright (npx playwright install chromium) або CHROME_PATH. PLAYTEST_GPU=1 — рендер на відеокарті.
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { installBot } from './bot/installBot.js';
@@ -50,7 +50,9 @@ const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.CHROME_PATH || undefined,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  // PLAYTEST_GPU=1 — справжня відеокарта (ANGLE через EGL). На ноутбуці (i5-1135G7, Iris Xe, 2026-12-06) SwiftShader дає
+  // 28 fps, GPU — 61 fps. За замовчуванням — SwiftShader (CPU), як і всі старі заміри.
+  args: process.env.PLAYTEST_GPU === '1' ? ['--use-angle=gl-egl'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 
 const results = [];
@@ -106,13 +108,14 @@ for (const [i, rep] of results.entries()) {
   console.log(`\nRun ${i + 1}: seed ${SEED ?? '-'}, played ${rep.endT}s, fps ${rep.fps}, level ${rep.maxLevel}`);
   console.log(`  deaths (with real lives & healing): ${rep.deaths.length ? rep.deaths.join(', ') : 'none'}`);
   console.log(`  hits ${rep.hits.length}:`, JSON.stringify(bySrc));
-  console.log(`  чому вдарили (unseen — не бачив, ignored — відкинув, late — запізно, trapped — бачив, не втік):`, JSON.stringify(blindSummary(rep.hits)));
+  console.log(`  чому вдарили (unseen — не бачив, ignored — відкинув, late — запізно, trapped — бачив, не втік, panic — стрибок без виходу, inJump — у польоті):`, JSON.stringify(blindSummary(rep.hits)));
   console.log(`  hit times:`, rep.hits.map((h) => `${h.t}(${h.src})`).join(' '));
   console.log(`  Шаги: ${rep.steps} (на першій смерті: ${rep.stepsAtDeath ?? '-'}), вбивства: ${JSON.stringify(rep.kills ?? {})}`);
   if (rep.relics) console.log(`  relics: ${rep.relics.join(', ')}`);
   console.log(`  зима: ричань по гравцю ${rep.winter.roars}, подарунків ${rep.winter.gifts}, Санта ${rep.winter.santa}`);
   console.log(`  boss start ${rep.bossStart ?? '-'}, boss killed ${rep.bossKilled ?? '-'}, Шкодько killed ${rep.shkodkoKilled ?? '-'}, Коля killed ${rep.kolyaKilled ?? '-'}, ведмідь killed ${rep.bearKilled ?? "-"}, Казан killed ${rep.kazanKilled ?? "-"}, Мрець killed ${rep.zombieKilled ?? "-"}, Плаксій killed ${rep.plaksiyKilled ?? "-"}, phases: ${rep.boss.join(' ') || '-'}`);
   console.log(`  picks: ${rep.picks.join(', ')}`, 'decisions', JSON.stringify(rep.decisions), 'panicBy', JSON.stringify(rep.panicBy));
+  console.log(`  розвороти в польоті: ${JSON.stringify(rep.reverses ?? {})}, panic з виходом через розворот: ${JSON.stringify(rep.panicRescue ?? {})}`);
   if (rep.hitCtx) console.log('  hitCtx:', JSON.stringify(rep.hitCtx));
   if (rep.result) console.log('  result:', JSON.stringify(rep.result));
   if (rep.errors.length) console.log('  ERRORS:', rep.errors);

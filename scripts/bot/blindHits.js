@@ -9,6 +9,10 @@
  *   late    — бачив, але прогноз показав удар менш ніж за reactS до нього (або не показав): прогноз не той (телепорт,
  *             доворот, попередження, якого бот не читає);
  *   trapped — прогноз показав удар вчасно, а бот не втік: рішення (обидві стіни закриті, panic, стрибок у щось).
+ * Удар у польоті (2026-12-06, розбір шипів): трекер прогнозує лише стояння на стіні, тож late/trapped у стрибку брехали:
+ *   panic   — стрибок почався з panic: бот знав, що удару не уникнути, і вибрав пізніший (56 з ~80 «late» шипів у sweep);
+ *   inJump  — інший стрибок (план, ведмідь, рука, подарунок): у польоті бот нічого не вирішує.
+ *   unseen/ignored у стрибку лишаються — це прогалина сприйняття, хоч де б бот був.
  * Збіг — спершу за об'єктом (ключ), інакше за назвою: віртуальні загрози (тінь, смуга) мають інший об'єкт, ніж те, що б'є.
  */
 export function createHitTracker({ reactS = 0.3, seenWindowS = 3 } = {}) {
@@ -41,23 +45,27 @@ export function createHitTracker({ reactS = 0.3, seenWindowS = 3 } = {}) {
         byName.set(name, r);
       }
     },
-    /** now, key — об'єкт, що вдарив (або null), name — назва джерела. → { cls, lead } (lead у с або null). */
-    hit(now, key, name) {
+    /** now, key — об'єкт, що вдарив (або null), name — назва джерела, jump — поточний стрибок { why } або null.
+     *  → { cls, lead } (lead у с або null). */
+    hit(now, key, name, jump = null) {
       const recs = [key && typeof key === 'object' ? byKey.get(key) : null, name ? byName.get(name) : null].filter(Boolean);
       const seen = recs.some((r) => now - r.seenAt <= seenWindowS);
       if (!seen) return { cls: recs.some((r) => now - r.rawAt <= seenWindowS) ? 'ignored' : 'unseen', lead: null };
       const leads = recs.filter((r) => r.dangerFrom != null && now - r.seenAt <= seenWindowS).map((r) => now - r.dangerFrom);
       const lead = leads.length ? Math.max(...leads) : null;
-      return { cls: lead != null && lead >= reactS ? 'trapped' : 'late', lead: lead == null ? null : +lead.toFixed(2) };
+      const cls = jump ? (jump.why === 'panic' ? 'panic' : 'inJump') : lead != null && lead >= reactS ? 'trapped' : 'late';
+      return { cls, lead: lead == null ? null : +lead.toFixed(2) };
     },
   };
 }
 
-/** Зведення ударів [{ src, cls }] → { src: { hits, unseen, late, trapped } }, найчастіші зверху. */
+export const HIT_CLASSES = ['unseen', 'ignored', 'late', 'trapped', 'panic', 'inJump'];
+
+/** Зведення ударів [{ src, cls }] → { src: { hits, ...HIT_CLASSES } }, найчастіші зверху. */
 export function blindSummary(hits) {
   const out = {};
   for (const h of hits) {
-    const r = (out[h.src] ??= { hits: 0, unseen: 0, ignored: 0, late: 0, trapped: 0 });
+    const r = (out[h.src] ??= { hits: 0, ...Object.fromEntries(HIT_CLASSES.map((c) => [c, 0])) });
     r.hits += 1;
     if (h.cls) r[h.cls] += 1;
   }
