@@ -13,6 +13,7 @@ export async function installBot(opts = {}) {
   const { createHitTracker } = await import('/scripts/bot/blindHits.js');
   const { flightPath, reversePlanPath } = await import('/scripts/bot/reverse.js');
   const { hitbox } = await import('/scripts/bot/hitbox.js');
+  const { batFar } = await import('/scripts/bot/bats.js');
   const { BALANCE } = await import('/src/config/balance.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
@@ -38,6 +39,7 @@ export async function installBot(opts = {}) {
     if (wouldDie) { report.deaths.push(+this.elapsedSec.toFixed(1)); report.stepsAtDeath ??= this.runSteps; }
     const p = this.player;
     const src = this.lastHurtSrc ?? hitSource(this); // справжнє джерело з hurtPlayer (фідбек-14 етап 1)
+    if (srcObj?.type === 'bat' && bats.has(srcObj)) bats.get(srcObj).hit = true;
     const bh = tracker.hit(this.elapsedSec, srcObj, src, p.isJumping ? curJump ?? { why: 'plan' } : null);
     report.hits.push({ t: +this.elapsedSec.toFixed(2), src, cls: bh.cls, lead: bh.lead, biome: this.biome, jumping: p.isJumping, rev: Boolean(p.jumpState?.reversed), k: p.jumpState ? +p.jumpState.k.toFixed(2) : null });
     if (mortal && this.dead && !report.result) {
@@ -50,6 +52,29 @@ export async function installBot(opts = {}) {
     }
     return took;
   };
+
+  // кажани (етап «кажани», 2026-12-07): чим скінчився кожен — убито / влучив / зник — і скільки разів бот стрибав,
+  // поки той був поруч (< BAT_NEAR). Користувач: стрибок збиває приціл автострільби (кажан доворачує), тож поруч з кажаном стрибає рідше.
+  const BAT_NEAR = 400;
+  const bats = new Map(); // кажан → { jumps, hit }
+  const batsEnd = (b, how) => {
+    const r = bats.get(b);
+    if (!r) return;
+    bats.delete(b);
+    const out = (report.bats ??= { kill: 0, hit: 0, gone: 0, jumpsKill: 0, jumpsHit: 0, jumpsGone: 0 });
+    out[how] += 1;
+    out[`jumps${how[0].toUpperCase()}${how.slice(1)}`] += r.jumps;
+  };
+  const origJump = s.player.jump.bind(s.player);
+  s.player.jump = function (...a) {
+    for (const [b, r] of bats) if (b.active && Math.hypot(b.x - this.x, b.y - this.y) < BAT_NEAR) r.jumps += 1;
+    return origJump(...a);
+  };
+  s.events.on('postupdate', () => {
+    for (const e of s.enemies.getChildren()) if (e.active && e.type === 'bat' && !bats.has(e)) bats.set(e, { jumps: 0, hit: false });
+    for (const [b, r] of bats) if (!b.active) batsEnd(b, r.hit ? 'hit' : 'gone');
+  });
+  s.events.on('enemy:killed', (e) => { if (e.type === 'bat') batsEnd(e.obj, bats.get(e.obj)?.hit ? 'hit' : 'kill'); });
 
   // фази боса: коли почався і скінчився рій (невразливість), коли лють
   report.boss = [];
@@ -122,7 +147,13 @@ export async function installBot(opts = {}) {
   // прямо. Лінійний прогноз тягнув далекого ельфа на 2,5 с уперед, і він разом із шипами закривав обидві стіни: у зимі 10% кадрів
   // були panic. Людина бачить, що ельф ще наводиться, і ухиляється, коли він «зважився» (≈1 с до удару на 250 px/с).
   const CHASER_RANGE = { bat: 250, smallSpider: 250, elf: 240 };
-  const farChaser = (o, p) => CHASER_RANGE[o.type] !== undefined && Math.hypot(o.x - p.x, o.y - p.y) > CHASER_RANGE[o.type];
+  // Кажан (етап «кажани», 2026-12-07): стрибок збиває приціл автострільби — бот, як людина, стоїть і ухиляється
+  // лише за BAT_DODGE_SEC до контакту (scripts/bot/bats.js). Кажани ведмедя й 2-го кола — так само.
+  const farChaser = (o, p) => {
+    const d = Math.hypot(o.x - p.x, o.y - p.y);
+    if (o.type === 'bat' && o.body) return d > CHASER_RANGE.bat || batFar(d, Math.hypot(o.body.velocity.x, o.body.velocity.y + s.currentScroll * (o.scrollsWithWorld === false ? 0 : 1)));
+    return CHASER_RANGE[o.type] !== undefined && d > CHASER_RANGE[o.type];
+  };
   // Рій людина бачить як одну зграю: помічає її разом (ключ — center заходу, новий на кожен захід), годинник реакції — з вильоту.
   // Поки зграя доводиться, стрибок марний (вона поверне за гравцем) — бот, як людина, чекає, доки рій піде прямо (locked).
   // Розкид і тремтіння строю бот не прогнозує, тож павучок рою — ширший на SWARM_PAD з кожного боку.
