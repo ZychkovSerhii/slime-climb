@@ -47,3 +47,23 @@ export function lanternThreats(lantern, player, now, cfg, margin, near = LANTERN
   }
   return out;
 }
+
+/** На скільки частин ділити крок прогнозу стрибка для нерухомого тіла. 0,05 с / 4 ≈ 18 px шляху — менше за ліхтарик. [Claude] */
+const PATH_SUB = 4;
+
+/**
+ * Чи стрибок зачепить нерухоме тіло ліхтарика (lanternBody) між кроками прогнозу.
+ * Прогноз стрибка (search у installBot) міряє раз на 0,05 с: це ~70 px шляху, більше за ліхтарик разом зі слизаком.
+ * Ліхтарик, що висить над ботом, удар потрапляв між кроками (A/B 2026-12-08: 8 ударів inJump на k 0,04–0,06).
+ * Тіло не рухається, тож час тут не потрібен. arc(f) → [x, y] — точка стрибка на частці f; hits(o, x, y) — як hitsAt при t = 0.
+ */
+export function lanternOnJumpPath(list, arc, steps, hits) {
+  const still = list.filter((o) => o.type === 'lanternBody');
+  if (!still.length) return false;
+  const n = steps * PATH_SUB;
+  for (let q = 0; q <= n; q++) {
+    const [x, y] = arc(q / n);
+    if (still.some((o) => hits(o, x, y))) return true;
+  }
+  return false;
+}

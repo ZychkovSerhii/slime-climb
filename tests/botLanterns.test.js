@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LANTERN_FLIGHT_S, LANTERN_NEAR_PX, lanternThreats } from '../scripts/bot/lanterns.js';
+import { LANTERN_FLIGHT_S, LANTERN_NEAR_PX, lanternOnJumpPath, lanternThreats } from '../scripts/bot/lanterns.js';
 
 const CFG = { blinkMs: 450, armPx: 60 };
 
@@ -78,5 +78,25 @@ describe('lanternThreats — далекий ліхтарик летить (сл�
   it('зайнявся — не летить (стоїть до вибуху), лише вибух', () => {
     const list = lanternThreats(flying({ armedAt: 0 }), player, 100, CFG, 10);
     expect(list.map((o) => o.type)).toEqual(['lanternBlast']);
+  });
+});
+
+// A/B 2026-12-08 (picks-ab3, lantern-flight): 8 ударів inJump на відштовхуванні (k 0,04–0,06) — ліхтарик висить над ботом.
+// Прогноз стрибка міряє раз на 0,05 с (~70 px шляху) — більше за ширину ліхтарика з слизаком, удар потрапляв між кроками.
+describe('lanternOnJumpPath — нерухоме тіло на шляху стрибка, дрібними кроками', () => {
+  // точна перевірка, як hitsAt із тілом, зменшеним на MARGIN: |dx| < 8 + 24 + 10, |dy| < 12 + 24 + 10
+  const box = (o, x, y) => Math.abs(o.x - x) < 42 && Math.abs(o.y - y) < 46;
+  const arc = (f) => [84 + 552 * f, 896 - 80 * Math.sin(Math.PI * f)];
+  const body = { type: 'lanternBody', x: 110, y: 846 };
+  it('ліхтарик над точкою відштовхування: кроки 0 і 1/8 його минають, дрібні — ловлять', () => {
+    expect(box(body, ...arc(0))).toBe(false);
+    expect(box(body, ...arc(1 / 8))).toBe(false);
+    expect(lanternOnJumpPath([body], arc, 8, box)).toBe(true);
+  });
+  it('далеко від шляху — ні', () => {
+    expect(lanternOnJumpPath([{ ...body, y: 600 }], arc, 8, box)).toBe(false);
+  });
+  it('лише нерухоме тіло: політ і вибух мають своє вікно часу — їх міряє звичайний прогноз', () => {
+    expect(lanternOnJumpPath([{ ...body, type: 'lanternFlight' }, { ...body, type: 'lanternBlast' }], arc, 8, box)).toBe(false);
   });
 });

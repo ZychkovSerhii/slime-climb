@@ -14,7 +14,7 @@ export async function installBot(opts = {}) {
   const { flightPath, reversePlanPath } = await import('/scripts/bot/reverse.js');
   const { hitbox } = await import('/scripts/bot/hitbox.js');
   const { batFar } = await import('/scripts/bot/bats.js');
-  const { lanternThreats } = await import('/scripts/bot/lanterns.js');
+  const { lanternOnJumpPath, lanternThreats } = await import('/scripts/bot/lanterns.js');
   const { BALANCE } = await import('/src/config/balance.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
@@ -326,6 +326,9 @@ export async function installBot(opts = {}) {
       const other = side === 'left' ? 'right' : 'left';
       // реальна затримка: твін зрушує слизака лише за 1–2 кадри — один крок він ще на стіні
       if (hitWall(side, i + 1)) return true;
+      // нерухомий ліхтарик над ботом потрапляє між кроками — для нього дрібніші (scripts/bot/lanterns.js)
+      const arc = (f) => [xs[side] + (xs[other] - xs[side]) * f, y - 80 * Math.sin(Math.PI * f)];
+      if (lanternOnJumpPath(list, arc, J, (o, x, yy) => hitsAt(o, x, yy, 0, scroll))) return true;
       for (let k = 0; k <= J; k++) {
         const f = k / J;
         const x = xs[side] + (xs[other] - xs[side]) * f;
