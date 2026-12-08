@@ -34,9 +34,11 @@ export default class Lantern extends Enemy {
     const scene = this.scene;
     const p = scene.player;
     const now = scene.nowMs;
-    const angle = Phaser.Math.Angle.Between(this.x, this.y, p.x, p.y);
-    scene.physics.velocityFromRotation(angle, CFG.speed * this.speedMul(now), this.body.velocity);
     if (this.armedAt === null) {
+      // летить до гравця лише до займання. До 2026-12-08 швидкість ставилась щокадру й після займання: setVelocity(0, 0)
+      // діяв один кадр, і ліхтарик усе блимання доганяв гравця й бив дотиком (з фідбеку-7, 2026-11-18)
+      const angle = Phaser.Math.Angle.Between(this.x, this.y, p.x, p.y);
+      scene.physics.velocityFromRotation(angle, CFG.speed * this.speedMul(now), this.body.velocity);
       if (lanternShouldArm(Phaser.Math.Distance.Between(this.x, this.y, p.x, p.y))) {
         this.armedAt = now;
         this.body.setVelocity(0, 0); // фідбек-7: зупиняється й невразливий, поки блимає
