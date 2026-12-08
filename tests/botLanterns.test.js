@@ -71,9 +71,10 @@ describe('lanternThreats — далекий ліхтарик летить (сл�
     expect(f.to).toBeCloseTo((d - CFG.armPx) / 390, 5);
     expect(f.to).toBeLessThan(LANTERN_FLIGHT_S);
   });
-  it('поруч — лише нерухоме тіло, без польоту', () => {
+  it('поруч — нерухоме тіло, без польоту', () => {
     const list = lanternThreats(flying({ x: 130, y: 860 }), player, 0, CFG, 10);
-    expect(list.map((o) => o.type)).toEqual(['lanternBody']);
+    expect(list.map((o) => o.type)).toContain('lanternBody');
+    expect(list.map((o) => o.type)).not.toContain('lanternFlight');
   });
   it('зайнявся — не летить (стоїть до вибуху), лише вибух', () => {
     const list = lanternThreats(flying({ armedAt: 0 }), player, 100, CFG, 10);
@@ -98,5 +99,39 @@ describe('lanternOnJumpPath — нерухоме тіло на шляху стр
   });
   it('лише нерухоме тіло: політ і вибух мають своє вікно часу — їх міряє звичайний прогноз', () => {
     expect(lanternOnJumpPath([{ ...body, type: 'lanternFlight' }, { ...body, type: 'lanternBlast' }], arc, 8, box)).toBe(false);
+  });
+});
+
+// Бамбук seed 1–3 (lantern-fine): ліхтарик зависав над ботом і займався — стояти вибух, стрибати крізь тіло. Бот чекав,
+// бо після вікна польоту ліхтарик зникав із прогнозу. Тепер бот знає, де ліхтарик стане і коли там вибухне, якщо стояти.
+describe('lanternThreats — де ліхтарик зупиниться, якщо стояти', () => {
+  const v = (x, y) => ({ velocity: { x, y } });
+  // підлітає згори прямо над гравцем: d = 400, швидкість 390 вниз
+  const above = (o) => lantern({ x: 84, y: 496, body: v(0, 390), ...o });
+  const ta = (400 - 60) / 390;
+  it('стане на armPx від гравця з боку підльоту, нерухомим тілом від ta і далі', () => {
+    const st = of(lanternThreats(above(), player, 0, CFG, 10), 'lanternStop');
+    expect([st.x, st.y]).toEqual([84, 896 - 60]);
+    expect(st.from).toBeCloseTo(ta, 5);
+    expect(st.to).toBe(Infinity);
+    expect([st.displayWidth, st.displayHeight, st.hitAs, st.body]).toEqual([16, 24, 'lantern', undefined]);
+  });
+  it('там вибухне через blinkMs після зупинки — квадрат 2×radius, вікно ширше (час прильоту неточний)', () => {
+    const b = of(lanternThreats(above(), player, 0, CFG, 10), 'lanternSoon');
+    expect([b.x, b.y, b.displayWidth, b.hitAs]).toEqual([84, 836, 152, 'lantern']);
+    expect(b.from).toBeCloseTo(ta + 0.45 - 0.1, 5);
+    expect(b.to).toBeCloseTo(ta + 0.45 + 0.1, 5);
+  });
+  it('уже поруч і ще летить — прогноз теж є (зупинка майже зараз)', () => {
+    const list = lanternThreats(above({ y: 896 - 100 }), player, 0, CFG, 10);
+    expect(of(list, 'lanternStop').from).toBeCloseTo(40 / 390, 5);
+    expect(of(list, 'lanternSoon')).toBeTruthy();
+  });
+  it('зайнявся — прогнозу немає, є справжній вибух', () => {
+    const list = lanternThreats(above({ armedAt: 0 }), player, 100, CFG, 10);
+    expect(list.map((o) => o.type)).toEqual(['lanternBlast']);
+  });
+  it('без швидкості — прогнозу немає', () => {
+    expect(of(lanternThreats(lantern(), player, 0, CFG, 10), 'lanternStop')).toBeUndefined();
   });
 });

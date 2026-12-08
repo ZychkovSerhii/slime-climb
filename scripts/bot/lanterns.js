@@ -11,6 +11,8 @@
 // Тепер ліхтарик — нерухома перешкода точного розміру (лише на шляху стрибка, бо стояти поруч безпечно: він сам зупиниться)
 // і вибух у своєму вікні часу. Далекий ліхтарик (A/B з нуля 2026-12-08: 4 удари ignored — бот стрибав через коридор і влітав
 // у ліхтарик посередині) — рухома перешкода лише на час стрибка: далі він доверне, а гравця, що стоїть, не досягне ближче armPx.
+// Ліхтарик, що ще летить, бот прогнозує й далі: якщо стояти, він стане на armPx з боку підльоту і вибухне через blinkMs
+// (бамбук seed 1–3: без цього бот чекав, ліхтарик зависав над ним — стояти вибух, стрибати крізь тіло).
 
 /** Ближче — нерухоме тіло, далі — політ (lanternFlight). За стрибок (0,38 с) ліхтарик пролітає ~150 px. [Claude] */
 export const LANTERN_NEAR_PX = 200;
@@ -21,8 +23,12 @@ export const LANTERN_FLIGHT_S = 0.4;
 /** Запас вікна вибуху з кожного боку, с: кадр гри й крок прогнозу (0,05 с). [Claude] */
 const BLAST_PAD = 0.05;
 
+/** Те саме для вибуху, що буде після зупинки: час прильоту неточний (ліхтарик доворачує, прискорюється). [Claude] */
+const SOON_PAD = 0.1;
+
 /**
- * Загрози бота від одного ліхтарика: нерухоме тіло (ближче за near), політ (далі, ще не зайнявся) і вибух (зайнявся).
+ * Загрози бота від одного ліхтарика: нерухоме тіло (ближче за near), політ (далі, ще не зайнявся), вибух (зайнявся),
+ * а для того, що ще летить, — де він стане, якщо стояти (lanternStop), і вибух там (lanternSoon).
  * margin — запас прогнозу бота (MARGIN у installBot): тіло зменшено на нього, бо ліхтарик точного розміру прогноз не помиляє.
  * now — мс гри; cfg — BALANCE.enemies.lantern (blinkMs, armPx); from/to — секунди від now.
  */
@@ -39,6 +45,20 @@ export function lanternThreats(lantern, player, now, cfg, margin, near = LANTERN
     // вікно не довше, ніж ліхтарик летить до armPx від гравця, що стоїть: там він зупиниться, тож «стояти» лишається безпечним
     if (speed > 1) out.push({ ...common, ...size, x: lantern.x, y: lantern.y, type: 'lanternFlight', body: { velocity: { x: vx, y: vy } },
       from: 0, to: Math.min(LANTERN_FLIGHT_S, (dist - cfg.armPx) / speed) });
+  }
+  if (lantern.armedAt == null && lantern.body) {
+    const { x: vx, y: vy } = lantern.body.velocity;
+    const speed = Math.hypot(vx, vy);
+    if (speed > 1 && dist > 0) {
+      const ta = Math.max(dist - cfg.armPx, 0) / speed;
+      const k = Math.min(cfg.armPx / dist, 1);
+      const x = player.x + (lantern.x - player.x) * k;
+      const y = player.y + (lantern.y - player.y) * k;
+      const at = ta + cfg.blinkMs / 1000;
+      out.push({ ...common, ...size, x, y, type: 'lanternStop', from: ta, to: Infinity });
+      out.push({ ...common, x, y, type: 'lanternSoon', displayWidth: lantern.radius * 2, displayHeight: lantern.radius * 2,
+        from: at - SOON_PAD, to: at + SOON_PAD });
+    }
   }
   if (lantern.armedAt != null) {
     const at = (lantern.armedAt + cfg.blinkMs - now) / 1000;
