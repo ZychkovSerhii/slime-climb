@@ -14,6 +14,7 @@ export async function installBot(opts = {}) {
   const { flightPath, reversePlanPath } = await import('/scripts/bot/reverse.js');
   const { hitbox } = await import('/scripts/bot/hitbox.js');
   const { batFar } = await import('/scripts/bot/bats.js');
+  const { lanternThreats } = await import('/scripts/bot/lanterns.js');
   const { BALANCE } = await import('/src/config/balance.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
@@ -152,6 +153,8 @@ export async function installBot(opts = {}) {
   const farChaser = (o, p) => {
     const d = Math.hypot(o.x - p.x, o.y - p.y);
     if (o.type === 'bat' && o.body) return d > CHASER_RANGE.bat || batFar(d, Math.hypot(o.body.velocity.x, o.body.velocity.y + s.currentScroll * (o.scrollsWithWorld === false ? 0 : 1)));
+    // ліхтарик — замість спрайта нерухоме тіло й вибух у своєму вікні (lanternThreats нижче, scripts/bot/lanterns.js)
+    if (o.type === 'lantern') return true;
     return CHASER_RANGE[o.type] !== undefined && d > CHASER_RANGE[o.type];
   };
   // Рій людина бачить як одну зграю: помічає її разом (ключ — center заходу, новий на кожен захід), годинник реакції — з вильоту.
@@ -187,10 +190,11 @@ export async function installBot(opts = {}) {
     const p = s.player;
     // бомба Шкодька, що лежить, — небезпека розміром з радіус вибуху (стоїть і їде зі світом)
     const bombs = s.bombs.getChildren().filter((b) => b.landed).map((b) => ({ x: b.x, y: b.y, displayWidth: b.radius * 2, displayHeight: b.radius * 2, active: true, type: 'bomb', src: b, hitAs: 'bomb' }));
-    // ліхтарик, що зайнявся, — небезпека розміром з радіус вибуху
-    const lanterns = s.enemies.getChildren().filter((e) => e.active && e.type === 'lantern' && e.armedAt != null).map((e) => ({ x: e.x, y: e.y, displayWidth: e.radius * 2, displayHeight: e.radius * 2, active: true, type: 'lanternBlast', body: e.body, scrollsWithWorld: false, src: e, hitAs: 'lantern' }));
-    // етап 11: струмінь саламандри — смуга через коридор на висоті beamY у вікні видиху
     const now = s.nowMs;
+    // ліхтарик (2026-12-08): поруч — нерухоме тіло точного розміру, що зайнявся, — ще й вибух лише в мить вибуху
+    // (до цього: летить — як куля, вибух — одразу й назавжди; бот усередині, panic, 23 удари на 3 бої в бамбуку)
+    const lanterns = s.enemies.getChildren().filter((e) => e.active && e.type === 'lantern').flatMap((e) => lanternThreats(e, p, now, BALANCE.enemies.lantern.blinkMs, MARGIN));
+    // етап 11: струмінь саламандри — смуга через коридор на висоті beamY у вікні видиху
     const W = s.scale.width;
     const virt = [];
     for (const e of s.enemies.getChildren()) {
