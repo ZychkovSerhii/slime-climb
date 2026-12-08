@@ -9,28 +9,39 @@
 //   здавалось ударом на кроці 0, хоча стрибок саме тоді рятує;
 // - сам ліхтарик за 60 px (дотику в грі немає) з запасом прогнозу MARGIN «торкався» бота — знову удар на кроці 0.
 // Тепер ліхтарик — нерухома перешкода точного розміру (лише на шляху стрибка, бо стояти поруч безпечно: він сам зупиниться)
-// і вибух у своєму вікні часу.
+// і вибух у своєму вікні часу. Далекий ліхтарик (A/B з нуля 2026-12-08: 4 удари ignored — бот стрибав через коридор і влітав
+// у ліхтарик посередині) — рухома перешкода лише на час стрибка: далі він доверне, а гравця, що стоїть, не досягне ближче armPx.
 
-/** Далі за цю відстань ліхтарик бот не враховує зовсім. За стрибок (0,38 с) ліхтарик пролітає ~150 px. [Claude] */
+/** Ближче — нерухоме тіло, далі — політ (lanternFlight). За стрибок (0,38 с) ліхтарик пролітає ~150 px. [Claude] */
 export const LANTERN_NEAR_PX = 200;
+
+/** Скільки секунд бот вважає політ далекого ліхтарика лінійним: стрибок 0,38 с + кадр. [Claude] */
+export const LANTERN_FLIGHT_S = 0.4;
 
 /** Запас вікна вибуху з кожного боку, с: кадр гри й крок прогнозу (0,05 с). [Claude] */
 const BLAST_PAD = 0.05;
 
 /**
- * Загрози бота від одного ліхтарика: нерухоме тіло (якщо ближче за near) і вибух (якщо зайнявся).
- * margin — запас прогнозу бота (MARGIN у installBot): тіло зменшено на нього, бо нерухомий ліхтарик прогноз не помиляє.
- * now — мс гри, blinkMs — BALANCE.enemies.lantern.blinkMs; from/to вибуху — секунди від now.
+ * Загрози бота від одного ліхтарика: нерухоме тіло (ближче за near), політ (далі, ще не зайнявся) і вибух (зайнявся).
+ * margin — запас прогнозу бота (MARGIN у installBot): тіло зменшено на нього, бо ліхтарик точного розміру прогноз не помиляє.
+ * now — мс гри; cfg — BALANCE.enemies.lantern (blinkMs, armPx); from/to — секунди від now.
  */
-export function lanternThreats(lantern, player, now, blinkMs, margin, near = LANTERN_NEAR_PX) {
+export function lanternThreats(lantern, player, now, cfg, margin, near = LANTERN_NEAR_PX) {
   const out = [];
   const common = { active: true, scrollsWithWorld: false, src: lantern, hitAs: 'lantern' };
-  if (Math.hypot(lantern.x - player.x, lantern.y - player.y) < near) {
-    out.push({ ...common, x: lantern.x, y: lantern.y, type: 'lanternBody',
-      displayWidth: Math.max(lantern.displayWidth - 2 * margin, 1), displayHeight: Math.max(lantern.displayHeight - 2 * margin, 1) });
+  const size = { displayWidth: Math.max(lantern.displayWidth - 2 * margin, 1), displayHeight: Math.max(lantern.displayHeight - 2 * margin, 1) };
+  const dist = Math.hypot(lantern.x - player.x, lantern.y - player.y);
+  if (dist < near) {
+    out.push({ ...common, ...size, x: lantern.x, y: lantern.y, type: 'lanternBody' });
+  } else if (lantern.armedAt == null && lantern.body) {
+    const { x: vx, y: vy } = lantern.body.velocity;
+    const speed = Math.hypot(vx, vy);
+    // вікно не довше, ніж ліхтарик летить до armPx від гравця, що стоїть: там він зупиниться, тож «стояти» лишається безпечним
+    if (speed > 1) out.push({ ...common, ...size, x: lantern.x, y: lantern.y, type: 'lanternFlight', body: { velocity: { x: vx, y: vy } },
+      from: 0, to: Math.min(LANTERN_FLIGHT_S, (dist - cfg.armPx) / speed) });
   }
   if (lantern.armedAt != null) {
-    const at = (lantern.armedAt + blinkMs - now) / 1000;
+    const at = (lantern.armedAt + cfg.blinkMs - now) / 1000;
     out.push({ ...common, x: lantern.x, y: lantern.y, type: 'lanternBlast', displayWidth: lantern.radius * 2, displayHeight: lantern.radius * 2,
       from: at - BLAST_PAD, to: at + BLAST_PAD });
   }

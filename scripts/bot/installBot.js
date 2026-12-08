@@ -153,7 +153,7 @@ export async function installBot(opts = {}) {
   const farChaser = (o, p) => {
     const d = Math.hypot(o.x - p.x, o.y - p.y);
     if (o.type === 'bat' && o.body) return d > CHASER_RANGE.bat || batFar(d, Math.hypot(o.body.velocity.x, o.body.velocity.y + s.currentScroll * (o.scrollsWithWorld === false ? 0 : 1)));
-    // ліхтарик — замість спрайта нерухоме тіло й вибух у своєму вікні (lanternThreats нижче, scripts/bot/lanterns.js)
+    // ліхтарик — замість спрайта тіло, політ і вибух у своїх вікнах (lanternThreats нижче, scripts/bot/lanterns.js)
     if (o.type === 'lantern') return true;
     return CHASER_RANGE[o.type] !== undefined && d > CHASER_RANGE[o.type];
   };
@@ -193,7 +193,7 @@ export async function installBot(opts = {}) {
     const now = s.nowMs;
     // ліхтарик (2026-12-08): поруч — нерухоме тіло точного розміру, що зайнявся, — ще й вибух лише в мить вибуху
     // (до цього: летить — як куля, вибух — одразу й назавжди; бот усередині, panic, 23 удари на 3 бої в бамбуку)
-    const lanterns = s.enemies.getChildren().filter((e) => e.active && e.type === 'lantern').flatMap((e) => lanternThreats(e, p, now, BALANCE.enemies.lantern.blinkMs, MARGIN));
+    const lanterns = s.enemies.getChildren().filter((e) => e.active && e.type === 'lantern').flatMap((e) => lanternThreats(e, p, now, BALANCE.enemies.lantern, MARGIN));
     // етап 11: струмінь саламандри — смуга через коридор на висоті beamY у вікні видиху
     const W = s.scale.width;
     const virt = [];
