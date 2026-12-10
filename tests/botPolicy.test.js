@@ -103,3 +103,12 @@ test('human: прокачка своєї зброї важливіша за ур
 test('human: вікно слота — залишити (друга зброя вже в руках)', () => {
   expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'human', Math.random, 'fire', { 'weapon:chakra': 2 })).toBe('slot:keep');
 });
+
+// 2026-12-10, користувач: «качав урон, а блискавку — лише коли не випадав урон». Ведмідь: блискавка з колодою
+// «прокачка перед уроном» билась 47,8 с проти 13,6 с чакри. Чакру лишаємо як було (2 з 3 з нуля дійшли до Казана).
+test('human з блискавкою: урон важливіший за прокачку блискавки; прокачка — коли урону немає', () => {
+  const picks = { 'weapon:lightning': 2 };
+  expect(pickCard(['upgrade:lightning', 'damage', 'slow'], 'human', Math.random, null, picks)).toBe('damage');
+  expect(pickCard(['upgrade:lightning', 'attackSpeed', 'slow'], 'human', Math.random, null, picks)).toBe('upgrade:lightning');
+  expect(pickCard(['damage', 'extraLife'], 'human', Math.random, null, picks)).toBe('extraLife');
+});

@@ -31,6 +31,8 @@ const isSlot = (c) => c.startsWith('slot:');
 // кілька, — [Claude] за цими двома забігами. 2026-12-10: користувач — «мета» = чакра або блискавка, тож іншу зброю human
 // не бере зовсім і чекає на ці дві (A/B 2026-12-09: з бумерангом і дробовиком бот гинув у бамбуку, з чакрою — пройшов).
 export const HUMAN_WEAPONS = ['lightning', 'chakra'];
+/** Зброя, яку human качає лише тоді, коли урону у вікні немає (так грав користувач). */
+export const DAMAGE_FIRST = ['lightning'];
 const weaponOf = (c) => (c.startsWith('weapon:') ? c.slice('weapon:'.length) : null);
 
 /** Зброя, яку human уже почав брати (картка weapon:<id> є в picks), або null. */
@@ -65,6 +67,8 @@ export function pickCard(cards, strategy, r, pending = null, picks = {}) {
       return cards.includes('slot:keep') ? 'slot:keep' : cards[0];
     }
     if (skill) return skill;
+    // блискавку користувач качав лише без урону (2026-12-10): її прокачка +25% шкоди, урон — на все
+    if (own && DAMAGE_FIRST.includes(own) && cards.includes('damage')) return 'damage';
     if (own && cards.includes(`upgrade:${own}`)) return `upgrade:${own}`;
     return META.find((c) => cards.includes(c)) ?? cards[0];
   }
