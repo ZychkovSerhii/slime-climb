@@ -72,9 +72,19 @@ test('невидимість — лише коли удару не уникну�
 
 // human (2026-12-07): обидва людські забіги, що пройшли коло, тримались на другій зброї з повною прокачкою
 // (блискавка ×10 — 90% шкоди, чакра ×17). Бот обирає зброю сам — першу запропоновану за HUMAN_WEAPONS — і веде її.
-test('human: без зброї бере першу запропоновану, з кількох — за пріоритетом', () => {
-  expect(pickCard(['damage', 'weapon:fire', 'slow'], 'human', Math.random)).toBe('weapon:fire');
-  expect(pickCard(['weapon:fire', 'weapon:lightning', 'damage'], 'human', Math.random)).toBe('weapon:lightning');
+// 2026-12-10: користувач — «мета» = чакра або блискавка; іншу зброю human не бере, чекає на ці дві.
+test('human: без зброї бере лише чакру чи блискавку, з двох — за пріоритетом', () => {
+  expect(pickCard(['damage', 'weapon:chakra', 'slow'], 'human', Math.random)).toBe('weapon:chakra');
+  expect(pickCard(['weapon:chakra', 'weapon:lightning', 'damage'], 'human', Math.random)).toBe('weapon:lightning');
+});
+
+test('human: іншу зброю (бумеранг, дробовик, вогонь) не бере, поки чекає чакру чи блискавку', () => {
+  expect(pickCard(['weapon:boomerang', 'damage', 'slow'], 'human', Math.random)).toBe('damage');
+  expect(pickCard(['weapon:shotgun', 'weapon:fire', 'slow'], 'human', Math.random)).toBe('slow');
+});
+
+test('human: вікно слота для своєї зброї — ставить у слот 1, а не відкидає', () => {
+  expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'human', Math.random, 'chakra', { 'weapon:chakra': 2 })).toBe('slot:1');
 });
 
 test('human: обрану зброю веде до кінця — чужу зброю не бере', () => {

@@ -28,8 +28,9 @@ const isSlot = (c) => c.startsWith('slot:');
 
 // human (2026-12-07): людські забіги, що пройшли коло, — друга зброя з повною прокачкою (D1: блискавка ×10 дала 90% шкоди,
 // чакра ×17). Користувач: «спасала імба-збірка, коли противники не встигали зблизитися». Пріоритет, коли запропоновано
-// кілька, — [Claude] за цими двома забігами; решту люди брали й кидали (вогонь, дробовик) — у кінці списку.
-export const HUMAN_WEAPONS = ['lightning', 'chakra', 'boomerang', 'shotgun', 'fire', 'axe'];
+// кілька, — [Claude] за цими двома забігами. 2026-12-10: користувач — «мета» = чакра або блискавка, тож іншу зброю human
+// не бере зовсім і чекає на ці дві (A/B 2026-12-09: з бумерангом і дробовиком бот гинув у бамбуку, з чакрою — пройшов).
+export const HUMAN_WEAPONS = ['lightning', 'chakra'];
 const weaponOf = (c) => (c.startsWith('weapon:') ? c.slice('weapon:'.length) : null);
 
 /** Зброя, яку human уже почав брати (картка weapon:<id> є в picks), або null. */
@@ -51,14 +52,18 @@ export function pickCard(cards, strategy, r, pending = null, picks = {}) {
       const w = HUMAN_WEAPONS.find((id) => cards.includes(`weapon:${id}`));
       if (w) return `weapon:${w}`;
     }
-    if (own) {
-      if (cards.includes(`weapon:${own}`)) return `weapon:${own}`;
-      // чужу зброю human не бере: картки weapon:<інша> відкидаємо, решта — як meta, але прокачка своєї перед уроном
-      const rest = cards.filter((c) => !weaponOf(c) || weaponOf(c) === own);
-      if (rest.length) cards = rest; // лише чужа зброя у вікні — брати доведеться її
-    }
+    if (own && cards.includes(`weapon:${own}`)) return `weapon:${own}`;
+    // чужу зброю human не бере: картки weapon:<інша> відкидаємо, решта — як meta, але прокачка своєї перед уроном.
+    // Без своєї зброї «чужа» — усе, крім HUMAN_WEAPONS (їх уже взяли б вище, якби запропонували)
+    const mine = (w) => (own ? w === own : HUMAN_WEAPONS.includes(w));
+    const rest = cards.filter((c) => !weaponOf(c) || mine(weaponOf(c)));
+    if (rest.length) cards = rest; // лише чужа зброя у вікні — брати доведеться її
     const skill = Object.keys(META_SKILLS).find((c) => cards.includes(c) && (picks[c] ?? 0) < META_SKILLS[c]);
-    if (cards.some(isSlot)) return cards.includes('slot:keep') ? 'slot:keep' : cards[0];
+    if (cards.some(isSlot)) {
+      // своя зброя вкачана, а обидва слоти зайняті (чужою, взятою силоміць): ставимо в слот 1, стартова атака лишається [Claude]
+      if (own && pending === own && cards.includes('slot:1')) return 'slot:1';
+      return cards.includes('slot:keep') ? 'slot:keep' : cards[0];
+    }
     if (skill) return skill;
     if (own && cards.includes(`upgrade:${own}`)) return `upgrade:${own}`;
     return META.find((c) => cards.includes(c)) ?? cards[0];
