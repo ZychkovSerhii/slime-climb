@@ -15,6 +15,7 @@ export async function installBot(opts = {}) {
   const { hitbox } = await import('/scripts/bot/hitbox.js');
   const { batFar } = await import('/scripts/bot/bats.js');
   const { lanternOnJumpPath, lanternThreats } = await import('/scripts/bot/lanterns.js');
+  const { salamanderThreat } = await import('/scripts/bot/salamander.js');
   const { BALANCE } = await import('/src/config/balance.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
@@ -194,7 +195,7 @@ export async function installBot(opts = {}) {
     // ліхтарик (2026-12-08): поруч — нерухоме тіло точного розміру, що зайнявся, — ще й вибух лише в мить вибуху
     // (до цього: летить — як куля, вибух — одразу й назавжди; бот усередині, panic, 23 удари на 3 бої в бамбуку)
     const lanterns = s.enemies.getChildren().filter((e) => e.active && e.type === 'lantern').flatMap((e) => lanternThreats(e, p, now, BALANCE.enemies.lantern, MARGIN));
-    // етап 11: струмінь саламандри — смуга через коридор на висоті beamY у вікні видиху
+    // струмінь саламандри — стовп уздовж її стіни (salamander.js); павучиха, Казан, потяг — нижче
     const W = s.scale.width;
     const virt = [];
     for (const e of s.enemies.getChildren()) {
@@ -210,12 +211,7 @@ export async function installBot(opts = {}) {
         const back = (e.strikeY() - s.player.baseY + s.player.displayHeight + e.displayHeight / 2) / (T.retreatSpeed * mul);
         virt.push({ x: e.strikeX, y: s.player.baseY, displayWidth: e.displayWidth, displayHeight: 2000, active: true, type: 'boss', scrollsWithWorld: false, from, to: from + drop + back, src: e, hitAs: 'spider' });
       }
-      if (e.salamander && ['warn', 'breath', 'gap'].includes(e.state)) {
-        const left = Math.max(e.nextAt - now, 0) / 1000;
-        const from = e.state === 'breath' ? 0 : left;
-        const to = from + (e.tl.breathMs * e.breathsLeft + e.tl.gapMs * Math.max(e.breathsLeft - 1, 0)) / 1000 + 0.1;
-        virt.push({ x: W / 2, y: e.beamY ?? s.player.baseY, displayWidth: W, displayHeight: 36, active: true, type: 'beam', scrollsWithWorld: false, from, to, src: e, hitAs: 'salamander' });
-      }
+      if (e.salamander) { const b = salamanderThreat(e, s.player, now, BALANCE.enemies.salamander); if (b) virt.push(b); }
       if (e.type === 'kazan' && e.pours) {
         for (const p of e.pours) {
           const busyTo = p.pourTo + (p.enhanced ? 2000 : 0);
