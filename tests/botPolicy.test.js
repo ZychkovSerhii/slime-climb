@@ -109,6 +109,15 @@ test('human: вікно слота — залишити (друга зброя �
 test('human з блискавкою: урон важливіший за прокачку блискавки; прокачка — коли урону немає', () => {
   const picks = { 'weapon:lightning': 2 };
   expect(pickCard(['upgrade:lightning', 'damage', 'slow'], 'human', Math.random, null, picks)).toBe('damage');
-  expect(pickCard(['upgrade:lightning', 'attackSpeed', 'slow'], 'human', Math.random, null, picks)).toBe('upgrade:lightning');
+  expect(pickCard(['upgrade:lightning', 'slow', 'invisibility'], 'human', Math.random, null, { ...picks, invisibility: 1 })).toBe('upgrade:lightning');
   expect(pickCard(['damage', 'extraLife'], 'human', Math.random, null, picks)).toBe('extraLife');
+});
+
+// 2026-12-10, користувач: «швидкість також брав» — урон і швидкість атаки перед прокачкою блискавки (кажан бамбука —
+// 2 розряди, блискавка з ~1 розрядом за с не встигала).
+test('human з блискавкою: швидкість атаки теж важливіша за прокачку блискавки; урон — перед швидкістю', () => {
+  const picks = { 'weapon:lightning': 2 };
+  expect(pickCard(['upgrade:lightning', 'attackSpeed', 'slow'], 'human', Math.random, null, picks)).toBe('attackSpeed');
+  expect(pickCard(['attackSpeed', 'damage', 'upgrade:lightning'], 'human', Math.random, null, picks)).toBe('damage');
+  expect(pickCard(['upgrade:lightning', 'slow'], 'human', Math.random, null, picks)).toBe('upgrade:lightning');
 });
