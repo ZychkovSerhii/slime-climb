@@ -57,6 +57,7 @@ export function weaponPerks(weaponId) {
       ...a.moreAt.map((at) => [at, 'ще один перескок']),
       [a.overloadAt, `перевантаження: кожен ${a.overloadEvery}-й розряд ×${num(a.overloadMul)} шкоди`],
       [a.blastAt, `вибух у кінці ланцюга (×${num(a.blastMul)} шкоди)`],
+      [a.rodAt, `громовідвід: проти однієї цілі другий удар (×${num(a.rodMul)})`],
     ],
     fire: () => [
       [a.spreadAt, `вогонь перекидається на сусіда (×${num(a.spreadMul)})`],
@@ -72,7 +73,13 @@ export function weaponPerks(weaponId) {
       [a.tripleAt, 'три бумеранги'],
       [a.longShieldAt, `щит крутиться ×${num(a.longShieldMul)} довше`],
     ],
-    chakra: () => [[a.homingAt, 'кулі черги самонаводяться на ціль']],
+    chakra: () => [
+      [a.splitAt, `кожна ${a.splitEvery}-а куля розколюється надвоє (×${num(a.splitMul)} шкоди)`],
+      [a.homingAt, 'кулі черги самонаводяться на ціль'],
+      [a.parryAt, 'кулі збивають ворожі снаряди'],
+      [a.pierceAt, 'остання куля черги пробиває ворогів'],
+      [a.breathAt, `перезарядка черги на ${Math.round((1 - a.breathMul) * 100)}% швидша`],
+    ],
   }[weaponId];
   return (list ? list() : []).map(([at, text]) => ({ at, text })).sort((x, y) => x.at - y.at);
 }

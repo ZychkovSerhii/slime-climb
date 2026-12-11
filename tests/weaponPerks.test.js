@@ -2,10 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { PERKS_PER_WEAPON, weaponPerks } from '../src/systems/CardText.js';
 import { applyBurn } from '../src/systems/Skills.js';
-import { axeHeavy, boomerangStats, burnStats, fireBall, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
+import { axeHeavy, boomerangStats, burnStats, chakraParry, chakraPierceLast, chakraReloadMul, chakraSplit, fireBall, lightningRodHits, stepFire, upgradeIntervalMul, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
 
-// контент-18: у кожної зброї рівно 5 здібностей. Зброя, якій ще не додали нові, — у PENDING (задачі 2–4 скорочують, задача 4 видаляє).
-const PENDING = ['chakra', 'lightning', 'acid'];
+// контент-18: у кожної зброї рівно 5 здібностей. Зброя, якій ще не додали нові, — у PENDING (задача 4 видаляє).
+const PENDING = ['acid'];
 
 describe('контент-18: сторож «5 здібностей»', () => {
   test('PERKS_PER_WEAPON = 5', () => expect(PERKS_PER_WEAPON).toBe(5));
@@ -113,5 +113,42 @@ describe('контент-18: бумеранг', () => {
   test('зворотний шлях ×1,3 з 6-ї', () => {
     expect(boomerangStats(5).backMul).toBe(1);
     expect(boomerangStats(6).backMul).toBe(1.3);
+  });
+});
+
+describe('контент-18: чакра', () => {
+  test('перки 3/5/8/11/14', () => expect(weaponPerks('chakra').map((p) => p.at)).toEqual([3, 5, 8, 11, 14]));
+  test('розкол кожна 5-а куля з 3-ї', () => {
+    expect(chakraSplit(2, 5)).toBe(false);
+    expect(chakraSplit(3, 5)).toBe(true);
+    expect(chakraSplit(3, 4)).toBe(false);
+    expect(chakraSplit(3, 10)).toBe(true);
+  });
+  test('парирування з 8-ї', () => {
+    expect(chakraParry(7)).toBe(false);
+    expect(chakraParry(8)).toBe(true);
+  });
+  test('пробій останньої кулі з 11-ї', () => {
+    expect(chakraPierceLast(10)).toBe(false);
+    expect(chakraPierceLast(11)).toBe(true);
+  });
+  test('перезарядка ×0,9 з 14-ї', () => {
+    expect(chakraReloadMul(13)).toBe(1);
+    expect(chakraReloadMul(14)).toBe(0.9);
+  });
+  test('stepFire: перезарядка після черги ×0,9 з 14-ї', () => {
+    const end = (up) => stepFire({ cooldownMs: 0, burstLeft: 1 }, 16, { main: 'chakra', fireIntervalMs: 1000, hasTarget: true, upgrades: up }).state.cooldownMs;
+    expect(end(14)).toBeCloseTo(1000 * 2 * 0.9 * upgradeIntervalMul('chakra', 14), 6);
+    expect(end(13)).toBeCloseTo(1000 * 2 * upgradeIntervalMul('chakra', 13), 6);
+  });
+});
+
+describe('контент-18: блискавка', () => {
+  test('перки 3/5/6/9/12', () => expect(weaponPerks('lightning').map((p) => p.at)).toEqual([3, 5, 6, 9, 12]));
+  test('громовідвід: другий удар лише по одній цілі з 12-ї', () => {
+    expect(lightningRodHits(11, 1)).toBe(0);
+    expect(lightningRodHits(12, 1)).toBe(1);
+    expect(lightningRodHits(12, 2)).toBe(0);
+    expect(lightningRodHits(12, 0)).toBe(0);
   });
 });

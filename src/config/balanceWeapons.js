@@ -66,7 +66,9 @@ export const WEAPON_UPGRADES = {
   // з blastAt у кінці ланцюга вибух радіусом blastPx на ×blastMul шкоди
   // фідбек-10: «вражені застигають» з 5-ї прокачки прибрано (вороги не долітали — імба); замість — «Перевантаження»
   // (вибір користувача): з overloadAt кожен overloadEvery-й розряд б'є ×overloadMul по всьому ланцюгу (≈+20% шкоди/с)
-  lightning: { speedStep: 1.04, damageAdd: 0.25, moreAt: [3, 6], overloadAt: 5, overloadEvery: 5, overloadMul: 2, blastAt: 9, blastPx: 110, blastMul: 0.6 },
+  lightning: { speedStep: 1.04, damageAdd: 0.25, moreAt: [3, 6], overloadAt: 5, overloadEvery: 5, overloadMul: 2, blastAt: 9, blastPx: 110, blastMul: 0.6,
+      // контент-18: «Громовідвід» — коли ланцюг із однієї цілі, другий удар у ту саму ціль ×rodMul
+      rodAt: 12, rodMul: 0.8 }, // [Claude] контент-18
   // вогонь: горіння сильніше на burnStep і довше на burnMsStep за прокачку; з spreadAt раз на тик вогонь
   // перекидається на найближчого ворога до spreadPx; з explodeAt ворог, що згорів, вибухає (explodePx, ×explodeMul тику)
   // правка 2026-11-18: перекинутий вогонь горить слабше — ×spreadMul від джерела (і далі по ланцюгу)
@@ -82,5 +84,8 @@ export const WEAPON_UPGRADES = {
     backAt: 6, backMul: 1.3, tripleAt: 11, tripleDeg: 14, longShieldAt: 14, longShieldMul: 2 }, // [Claude] контент-18
   // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
   // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
-  chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
+  chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60,
+      // контент-18: з splitAt кожна splitEvery-а куля при влучанні розколюється на дві (±splitDeg, ×splitMul) до найближчих живих;
+      // з parryAt кулі збивають ворожі снаряди; з pierceAt остання куля черги пробиває; з breathAt перезарядка черги ×breathMul
+      splitAt: 3, splitEvery: 5, splitMul: 0.4, splitDeg: 20, parryAt: 8, pierceAt: 11, breathAt: 14, breathMul: 0.9 }, // [Claude] контент-18
 };

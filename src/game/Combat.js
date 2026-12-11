@@ -1,7 +1,7 @@
 import { BALANCE } from '../config/balance.js';
 import { fireIntervalMul } from '../systems/Status.js';
 import {
-  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, fireBall, chainDamage, chainTargets, chakraHoming,
+  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, fireBall, chainDamage, chainTargets, chakraHoming, chakraParry, chakraPierceLast, chakraSplit, lightningRodHits, chakraBurst,
   axeHeavy, createFireState, inRadius, isOverload, lightningInRange, lightningStats, miniAxeCount, shotgunAngles, shotgunCloseMul, shotgunDouble, shotgunIgnites, shotgunRicochet, stepBloodlust,
   stepFire,
 } from '../systems/Weapons.js';
@@ -61,7 +61,7 @@ export default class Combat {
     const scene = this.scene;
     scene.physics.add.overlap(scene.playerProjectiles, scene.enemies, (proj, enemy) => {
       // крізь невразливого боса снаряди пролітають
-      if (scene.paused || !proj.active || !enemy.active || enemy.invulnerable) return;
+      if (scene.paused || !proj.active || !enemy.active || enemy.invulnerable || proj.skip === enemy) return;
       if (proj.pierce) {
         // фідбек-10: хвиля сокири пробиває — кожного ворога раз
         if (proj.hitSet.has(enemy)) return;
@@ -75,8 +75,16 @@ export default class Combat {
       const mul = c ? shotgunCloseMul(c.upgrades, Math.hypot(enemy.x - c.shooter.x, enemy.y - c.shooter.y)) : 1;
       enemy.takeHit(proj.damage * mul, proj.fx, scene.nowMs, proj.src);
       if (proj.ball) this.ballBlast(proj, enemy);
+      if (proj.split) this.splitChakra(proj, enemy);
       proj.destroy();
       if (enemy.active) sfx('hit');
+    });
+    // контент-18: чакра з parryAt — куля, що торкнулась ворожого снаряда, збиває його й зникає (пробивна — летить далі)
+    scene.physics.add.overlap(scene.playerProjectiles, scene.enemyProjectiles, (proj, bullet) => {
+      if (scene.paused || !proj.parry || !proj.active || !bullet.active) return;
+      bullet.destroy();
+      sfx('hit');
+      if (!proj.pierce) proj.destroy();
     });
     // етап 14: вогонь перекидається й вибухає (події з Enemy)
     const onTick = (e) => this.spreadFire(e);
@@ -87,6 +95,27 @@ export default class Combat {
       scene.events.off('burn:tick', onTick);
       scene.events.off('burn:explode', onExplode);
     });
+  }
+
+  /**
+   * Контент-18: розкол кулі чакри — дві кулі під ±splitDeg від напряму на найближчого живого (не влученого), ×splitMul шкоди.
+   * Цілі беремо після влучання: влучений міг загинути (урок 6).
+   */
+  splitChakra(proj, hit) {
+    const scene = this.scene;
+    const A = BALANCE.weaponUpgrades.chakra;
+    const near = this.visibleEnemies().filter((t) => t !== hit && t.active && t.hp > 0);
+    const target = pickNearest(proj, near);
+    if (!target) return;
+    const base = Math.atan2(target.y - proj.y, target.x - proj.x);
+    const d = (A.splitDeg * Math.PI) / 180;
+    for (const a of [base - d, base + d]) {
+      const child = new Projectile(scene, proj.x, proj.y, proj.texture.key, { damage: proj.damage * A.splitMul, fx: proj.fx, src: proj.src });
+      child.skip = hit; // щоб не влучити в того самого, з кого відколота
+      child.setScale(0.7);
+      scene.playerProjectiles.add(child);
+      child.launch(proj.x + Math.cos(a) * 100, proj.y + Math.sin(a) * 100, BALANCE.projectileSpeed, BALANCE.projectileHitboxMul);
+    }
   }
 
   /** Горить ворог з прокачаним вогнем: на кожному тику підпалює найближчого не палаючого сусіда. */
@@ -202,7 +231,9 @@ export default class Combat {
     // контент-18: кожен heavyEvery-й розмах сокири важчий (лічильник swings рахує afterSwing)
     const heavy = main === 'axe' && axeHeavy(upgrades, this.swings + 1);
     const swingDamage = heavy ? damage * BALANCE.weaponUpgrades.axe.heavyMul : damage;
-    const shot = { main, upgrades, damage: swingDamage, targets, radius, size, overload, shotN: main === 'shotgun' ? ++this.shots : 0 };
+    const shot = { main, upgrades, damage: swingDamage, targets, radius, size, overload, shotN: main === 'shotgun' ? ++this.shots : 0,
+      // контент-18: номер кулі в черзі чакри (з 1) і чи вона остання
+      chakraN: main === 'chakra' ? Math.max(chakraBurst(upgrades) - r.state.burstLeft, 1) : 0, chakraLast: main === 'chakra' && r.state.burstLeft === 0 };
     if (inZone) {
       this.swingAxe(inZone, swingDamage, radius);
       this.afterSwing(inZone, targets, damage, upgrades);
@@ -213,7 +244,7 @@ export default class Combat {
   }
 
   /** Одна атака основною зброєю від origin (слизак чи клон). view — повертати зброю слизака і грати звук. */
-  attackFrom(origin, { main, upgrades, damage, targets, radius, size, overload = false, shotN = 0, repeat = false }, view) {
+  attackFrom(origin, { main, upgrades, damage, targets, radius, size, overload = false, shotN = 0, repeat = false, chakraN = 0, chakraLast = false }, view) {
     const scene = this.scene;
     if (main === 'axe') {
       const zone = inRadius(origin, targets, radius, size);
@@ -252,18 +283,24 @@ export default class Combat {
     const hm = main === 'chakra' ? chakraHoming(upgrades) : null;
     const homing = hm ? { ...hm, target } : null;
     const shotgun = main === 'shotgun';
+    const chakra = main === 'chakra';
+    const pierceLast = chakra && chakraLast && chakraPierceLast(upgrades);
     const ball = fire && fireBall(upgrades, ++this.fireShots); // контент-18: куля, що вибухає
     for (const a of angles) {
       // контент-18: кожна igniteEvery-та дробина підпалює (горіння слабше, без перекидання й вибуху)
       const ignite = shotgun && shotgunIgnites(upgrades, ++this.pellets);
       const fxPellet = ignite ? { ...fx, burn: burnStats(damage * BALANCE.weaponUpgrades.shotgun.igniteMul) } : shotFx;
       const close = shotgun ? { shooter: origin, upgrades } : null;
-      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: fxPellet, bounceMul, homing, close, src: view ? main ?? 'start' : 'clones' });
+      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: fxPellet, bounceMul, homing, close, pierce: pierceLast, src: view ? main ?? 'start' : 'clones' });
       if (ball) {
         proj.ball = true;
         proj.setScale(2.2).setTint(0xffb040);
       }
       if (ignite) proj.setTint(0xff9a3a);
+      if (chakra) {
+        proj.split = chakraSplit(upgrades, chakraN); // контент-18
+        proj.parry = chakraParry(upgrades);
+      }
       if (relics.includes('venom') && !fire) proj.setTint(VENOM_SHOT_TINT);
       if (fire) proj.setScale(1.6); // вогняна куля помітніша за грудочку слизу
       scene.playerProjectiles.add(proj);
@@ -294,6 +331,8 @@ export default class Combat {
     const points = [{ x: origin.x, y: origin.y }, ...chain.map((t) => ({ x: t.x, y: t.y }))];
     const src = view ? 'lightning' : 'clones'; // статистика шкоди: клони «Я КОЛЯ» окремо
     chain.forEach((t, i) => t.takeHit(chainDamage(dmg, i), fx, scene.nowMs, src));
+    // контент-18: «Громовідвід» — проти однієї цілі другий удар, якщо вона ще жива (урок 6)
+    if (lightningRodHits(upgrades, chain.length) && target.active && target.hp > 0) target.takeHit(dmg * A.rodMul, fx, scene.nowMs, src);
     const end = points[points.length - 1];
     if (st.blast) {
       for (const t of inRadius(end, this.visibleEnemies(), A.blastPx)) t.takeHit(dmg * A.blastMul, null, scene.nowMs, src);

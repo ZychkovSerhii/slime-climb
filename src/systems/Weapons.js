@@ -78,6 +78,31 @@ export function chakraBurst(upgrades = 0) {
   return Math.min(BALANCE.weapons.chakra.burst + Math.floor(upgrades / U.chakra.burstEvery), U.chakra.burstMax);
 }
 
+/** Контент-18: чи n-а (з 1, у черзі) куля чакри розколюється при влучанні. */
+export function chakraSplit(upgrades, n) {
+  return upgrades >= U.chakra.splitAt && n > 0 && n % U.chakra.splitEvery === 0;
+}
+
+/** Контент-18: чи кулі чакри збивають ворожі снаряди. */
+export function chakraParry(upgrades) {
+  return upgrades >= U.chakra.parryAt;
+}
+
+/** Контент-18: чи остання куля черги пробиває ворогів. */
+export function chakraPierceLast(upgrades) {
+  return upgrades >= U.chakra.pierceAt;
+}
+
+/** Контент-18: множник перезарядки черги чакри (<1 — швидше). */
+export function chakraReloadMul(upgrades) {
+  return upgrades >= U.chakra.breathAt ? U.chakra.breathMul : 1;
+}
+
+/** Контент-18: «Громовідвід» — додатковий удар (0 чи 1), коли ланцюг складається з однієї цілі. */
+export function lightningRodHits(upgrades, chainLen) {
+  return upgrades >= U.lightning.rodAt && chainLen === 1 ? 1 : 0;
+}
+
 /** Множник інтервалу атаки від прокачки основної зброї (<1 — частіше). */
 export function upgradeIntervalMul(main, upgrades = 0) {
   if (!upgrades) return 1;
@@ -313,7 +338,7 @@ export function stepFire(state, dt, { main, fireIntervalMs, hasTarget, upgrades 
   if (main === 'chakra') {
     const c = BALANCE.weapons.chakra;
     const burstLeft = (state.burstLeft > 0 ? state.burstLeft : chakraBurst(upgrades)) - 1;
-    const next = burstLeft > 0 ? c.burstGapMs : capped(fireIntervalMs * c.reloadMul, up);
+    const next = burstLeft > 0 ? c.burstGapMs : capped(fireIntervalMs * c.reloadMul * chakraReloadMul(upgrades), up);
     return { state: { cooldownMs: next, burstLeft }, fire: true };
   }
   const mul = BALANCE.weapons[main]?.intervalMul ?? 1; // сокира й етап 14
