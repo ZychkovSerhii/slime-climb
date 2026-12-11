@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { mulberry32, overrideRand } from '../src/systems/Rng.js';
 import {
-  addLeg, atLowestRow, createPath, createSnake, divesClear, extendPath, nextLeg, pathLength, pointAt, snakeLayout,
+  addLeg, advanceHead, atLowestRow, createPath, createSnake, divesClear, extendPath, nextLeg, pathLength, pointAt, snakeLayout,
   upcomingDive,
 } from '../src/systems/Snake.js';
 
@@ -162,6 +162,41 @@ describe('фідбек-17: стіна пірнання випадкова', () =
       }
     }
     expect(sameWall).toBeGreaterThan(0);
+  });
+});
+
+describe('фідбек-17: +20% швидкості на пірнанні', () => {
+  const dive = { side: 'left', startD: 1000, bottomD: 1600, endD: 2200 };
+  const V = T.speed;
+
+  test('diveSpeedMul = 1,2', () => {
+    expect(T.diveSpeedMul).toBe(1.2);
+  });
+  test('поза пірнанням — speed', () => {
+    expect(advanceHead(0, [dive], V, 1)).toBeCloseTo(V);
+    expect(advanceHead(3000, [dive], V, 0.5)).toBeCloseTo(3000 + V / 2);
+  });
+  test('на ділянці пірнання — speed × 1,2', () => {
+    expect(advanceHead(1100, [dive], V, 0.5)).toBeCloseTo(1100 + V * 1.2 * 0.5);
+  });
+  test('час проходу ділянки = довжина / (speed × 1,2), кроками по 1 мс', () => {
+    let d = dive.startD;
+    let ms = 0;
+    while (d < dive.endD) {
+      d = advanceHead(d, [dive], V, 0.001);
+      ms++;
+    }
+    expect(ms / 1000).toBeCloseTo((dive.endD - dive.startD) / (V * 1.2), 2);
+  });
+  test('межа посеред кадру: до межі — speed, після — speed × 1,2 і назад', () => {
+    const before = 100;
+    const t = 1; // секунда: before px на звичайній швидкості, решта — на пірнанні
+    expect(advanceHead(dive.startD - before, [dive], V, t)).toBeCloseTo(dive.startD + (t - before / V) * V * 1.2);
+    const tail = 50;
+    expect(advanceHead(dive.endD - tail, [dive], V, t)).toBeCloseTo(dive.endD + (t - tail / (V * 1.2)) * V);
+  });
+  test('множник гравця (сповільнення) — у base', () => {
+    expect(advanceHead(1100, [dive], V * 0.5, 0.5)).toBeCloseTo(1100 + V * 0.5 * 1.2 * 0.5);
   });
 });
 

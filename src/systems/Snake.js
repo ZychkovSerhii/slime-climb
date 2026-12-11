@@ -139,6 +139,31 @@ export function nextLeg(snake, layout, want, snakeLen) {
   return { ...addLeg(snake, layout, true), diveSide: null };
 }
 
+/**
+ * Фідбек-17: нова відстань паровоза по шляху через dtSec. На ділянці пірнання [startD, endD) швидкість
+ * base × mul, поза нею — base; кадр, що перетинає межу, ділиться на частини. Вагони стоять на сталій відстані
+ * позаду паровоза (Train.place), тож увесь потяг прискорюється разом і не розривається й не злипається.
+ */
+export function advanceHead(headD, dives, base, dtSec, mul = BALANCE.shkodko.train.diveSpeedMul) {
+  let d = headD;
+  let t = dtSec;
+  while (t > 1e-9 && base > 0) {
+    const cur = dives.find((dv) => d >= dv.startD && d < dv.endD);
+    const nextStart = Math.min(Infinity, ...dives.filter((dv) => dv.startD > d).map((dv) => dv.startD));
+    const v = cur ? base * mul : base;
+    const edge = cur ? cur.endD : nextStart;
+    const toEdge = (edge - d) / v;
+    if (t >= toEdge) {
+      d = edge; // рівно на межу — без похибки округлення
+      t -= toEdge;
+    } else {
+      d += v * t;
+      t = 0;
+    }
+  }
+  return d;
+}
+
 /** Пірнання, про яке треба попереджати зараз: паровоз ще не дійшов до низу, але вже ближче за warnPx до початку. */
 export function upcomingDive(dives, headD, warnPx = BALANCE.shkodko.train.snake.warnPx) {
   return dives.find((d) => headD < d.bottomD && headD > d.startD - warnPx) ?? null;

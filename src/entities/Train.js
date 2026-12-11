@@ -1,5 +1,5 @@
 import { BALANCE } from '../config/balance.js';
-import { atLowestRow, createSnake, nextLeg, pathLength, pointAt, snakeLayout, upcomingDive } from '../systems/Snake.js';
+import { advanceHead, atLowestRow, createSnake, nextLeg, pathLength, pointAt, snakeLayout, upcomingDive } from '../systems/Snake.js';
 import { sfx } from '../systems/Audio.js';
 import Enemy from './Enemy.js';
 
@@ -67,7 +67,9 @@ export default class Train {
     }
     const dt = Math.min(now - this.lastNow, 100);
     this.lastNow = now;
-    this.snake = { ...this.snake, headD: this.snake.headD + (T.speed * this.loco.speedMul(now) * dt) / 1000 };
+    // фідбек-17: на ділянці пірнання паровоз (а з ним і вагони) — × diveSpeedMul
+    const headD = advanceHead(this.snake.headD, this.snake.dives, T.speed * this.loco.speedMul(now), dt / 1000);
+    this.snake = { ...this.snake, headD };
     this.grow(now);
     this.place();
     this.warn(now);
