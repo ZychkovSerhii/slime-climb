@@ -42,6 +42,8 @@ describe('fire timing', () => {
     expect(attacksIn(3000, { main: 'axe', fireIntervalMs: 1000 })).toBe(2);
   });
 
+  test('фідбек-17: чакра відкривається за 3 прокачки', () => expect(BALANCE.weapons.chakra.steps).toBe(3));
+
   test('chakra: burst of 5, then reload ×2', () => {
     const c = BALANCE.weapons.chakra;
     const burstMs = (c.burst - 1) * c.burstGapMs;
@@ -120,11 +122,13 @@ describe('weapon upgrades (feedback-2)', () => {
     expect(W.shotgunAngles(0, 4)).toHaveLength(3);
     expect(W.shotgunAngles(0, 5)).toHaveLength(5);
   });
-  test('chakra: +4% speed (фідбек-14), burst 5 +1 per level up to 15', () => {
+  test('chakra: +4% speed (фідбек-14), burst 5 +1 per 2 upgrades up to 10', () => {
     expect(W.chakraBurst(0)).toBe(5);
-    expect(W.chakraBurst(3)).toBe(8);
-    expect(W.chakraBurst(10)).toBe(15);
-    expect(W.chakraBurst(25)).toBe(15);
+    expect(W.chakraBurst(1)).toBe(5); // фідбек-17: +1 куля кожні 2 прокачки, максимум 10
+    expect(W.chakraBurst(2)).toBe(6);
+    expect(W.chakraBurst(9)).toBe(9);
+    expect(W.chakraBurst(10)).toBe(10);
+    expect(W.chakraBurst(30)).toBe(10);
     let st = W.createFireState();
     let shots = 0;
     for (let i = 0; i < 12; i++) {
@@ -133,7 +137,7 @@ describe('weapon upgrades (feedback-2)', () => {
       if (r.fire) shots++;
       if (st.burstLeft === 0) break;
     }
-    expect(shots).toBe(8);
+    expect(shots).toBe(6);
     expect(st.cooldownMs).toBeCloseTo(2000 / 1.04 ** 3);
   });
 });

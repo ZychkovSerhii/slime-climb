@@ -71,7 +71,7 @@ export const UPGRADE_BASE = {
   lightning: (U) => `+${num(U.lightning.damageAdd)} шкоди розряду,\nшвидкість атаки +${pct(U.lightning.speedStep - 1)}%`,
   fire: (U) => `+${num(U.fire.damageAdd)} шкоди, горіння +${pct(U.fire.burnStep)}%\nі на ${num(U.fire.burnMsStep / 1000)} с довше, атака +${pct(U.fire.speedStep - 1)}%`,
   boomerang: (U) => `+${num(U.boomerang.damageAdd)} шкоди, далі на ${pct(U.boomerang.rangeStep - 1)}%,\nшвидкість атаки +${pct(U.boomerang.speedStep - 1)}%`,
-  chakra: (U) => `+${num(U.damageAdd)} шкоди, +${U.chakra.burstStep} постріл у черзі (до ${U.chakra.burstMax}),\nшвидкість атаки +${pct(U.chakra.speedStep - 1)}%`,
+  chakra: (U) => `+${num(U.damageAdd)} шкоди, +1 постріл у черзі кожні ${U.chakra.burstEvery} прокачки (до ${U.chakra.burstMax}),\nшвидкість атаки +${pct(U.chakra.speedStep - 1)}%`,
 };
 
 /**

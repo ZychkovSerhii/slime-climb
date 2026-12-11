@@ -154,7 +154,7 @@ export const BALANCE = deepFreeze({
     gift: {
       everyMs: 9000, jitter: 0.35, xp: 4, firstMs: 4000,
       weights: { xp: 45, steps: 30, shield: 20, life: 5 },
-      xpShare: 0.2, /* фідбек-16: було 0,35 — подарунки давали 35–42% досвіду забігу */ stepsMin: 4, stepsMax: 10, /* фідбек-14: було рівно 4 */ shieldMs: 5000, // фідбек-6: щит удвічі довший (було 2,5 с)
+      xpShare: 0.1, /* фідбек-17: було 0,2; фідбек-16: було 0,35 — подарунки давали 35–42% досвіду забігу */ stepsMin: 4, stepsMax: 10, /* фідбек-14: було рівно 4 */ shieldMs: 5000, // фідбек-6: щит удвічі довший (було 2,5 с)
     },
     // сніг: мало, повільно, низький контраст; вимикається в меню
     snow: { count: 26, alpha: 0.32, minSpeed: 22, maxSpeed: 55, drift: 14 },
@@ -427,8 +427,8 @@ export const BALANCE = deepFreeze({
     // етап 10: сокира відкривається за 1 прокачку (було 2)
     axe: { name: 'Сокира Рагнара', short: 'Сокира', steps: 1, damageMul: 4, radiusFrac: 1 / 3, triggerFrac: 0.55, intervalMul: 1.5, swingMs: 240 },
     // черга з burst пострілів через burstGapMs, потім перезарядка ×reloadMul; стрибки швидші
-    chakra: { name: 'Ворота чакри', short: 'Чакра', steps: 2, // фідбек-8: було 3
-      burst: 5 /* фідбек-12: було 8; +burstStep за прокачку до burstMax */, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.3 }, // фідбек-10: стрибки +30% (було +50%)
+    chakra: { name: 'Ворота чакри', short: 'Чакра', steps: 3, // фідбек-8: було 3; фідбек-17: було 2 — знову 3
+      burst: 5 /* фідбек-12: було 8; +1 за кожні burstEvery прокачок до burstMax */, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.3 }, // фідбек-10: стрибки +30% (було +50%)
     // 3 кулі: у ціль і дві під ±spreadDeg від неї
     // фідбек-6: «занадто імбовий» — кожна куля ×1 (було ×1,25)
     shotgun: { name: 'Дробовик Хулігана', short: 'Дробовик', steps: 2, damageMul: 1, spreadDeg: 25 },
@@ -487,9 +487,9 @@ export const BALANCE = deepFreeze({
     // крутиться над слизаком shieldMs радіусом shieldPx і б'є кожного не частіше shieldCdMs
     boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25
       rangeStep: 1.04, rangeMaxPx: 700 /* фідбек-11: було 560 */, twinAt: 4, twinDeg: 14, shieldAt: 8, shieldMs: 1500, shieldPx: 64, shieldCdMs: 400 },
-    // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +burstStep постріл у черзі (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
+    // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
     // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
-    chakra: { speedStep: 1.04, burstStep: 1, burstMax: 15, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
+    chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
   },
 
   // Етап 14: два слоти зброї. newWeaponChance — частка вікон, де 3-тя картка нова зброя, а не прокачка зброї в слоті;
