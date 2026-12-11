@@ -51,6 +51,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.slowFactor = 1;
     this.acidSlowUntil = 0; // контент-18: липка калюжа кислоти — окремо від криги й отрути, щоб не множитись щотіку
     this.acidSlowFactor = 1;
+    this.acidTickAt = null; // контент-18: коли востаннє била калюжа кислоти (одне вікно тіку на ворога)
     this.scrollsWithWorld = true;
     this.invulnerable = false;
     this.baseTint = null;

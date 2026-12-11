@@ -146,6 +146,27 @@ export function puddleTickDamage(damage, isBoss) {
   return damage * A.puddleDpsMul * (A.puddleTickMs / 1000) * (isBoss ? A.puddleBossMul : 1);
 }
 
+/**
+ * Лічильник калюжі: після dt мс життя — скільки тіків уже мало бути (floor(age/tickMs), без дрейфу накопичення), чи вийшов
+ * строк. Спершу тік, потім зникнення: калюжа на 2000 мс б'є 4 рази (500/1000/1500/2000). Повертає { ageMs, ticksDone, tick, expired }.
+ */
+export function puddleAdvance(ageMs, ticksDone, dt, lifeMs, tickMs) {
+  const age = ageMs + dt;
+  const due = Math.floor(age / tickMs);
+  return { ageMs: age, ticksDone: Math.max(ticksDone, due), tick: due > ticksDone, expired: age >= lifeMs };
+}
+
+/** Допуск вікна тіку (мс): кадр — не точно 500 мс. [Claude] контент-18 */
+const PUDDLE_GATE_SLACK_MS = 50;
+
+/**
+ * Одне вікно puddleTickMs на ворога незалежно від числа калюж: ворог, якого вже шкодила кислота менш ніж tickMs тому
+ * (lastAt — enemy.acidTickAt), цим тіком не б'ється. Калюжі, що перекриваються, не складаються.
+ */
+export function puddleTickReady(lastAt, nowMs, tickMs) {
+  return lastAt == null || nowMs - lastAt >= tickMs - PUDDLE_GATE_SLACK_MS;
+}
+
 /** Спільна стеля сповільнення: добуток множників швидкості, але не нижче SLOW_FLOOR (отрута + крига + кислота). */
 export const SLOW_FLOOR = 0.5;
 export function slowMul(...factors) {

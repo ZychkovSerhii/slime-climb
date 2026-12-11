@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
-import { inRadius, puddleTickDamage } from '../systems/Weapons.js';
+import { inRadius, puddleAdvance, puddleTickDamage, puddleTickReady } from '../systems/Weapons.js';
 
 const TEX_W = 48; // ширина текстури acidPuddle (px)
 
@@ -19,30 +19,33 @@ export default class AcidPuddle extends Phaser.GameObjects.Image {
     this.src = src;
     this.radius = A.puddlePx;
     this.ageMs = 0;
-    this.tickMs = 0;
+    this.ticksDone = 0;
     this.setDepth(3).setScale((A.puddlePx * 2) / TEX_W).setAlpha(0.85);
   }
 
   step(dt, targets, dy) {
     const A = BALANCE.weaponUpgrades.acid;
     const scene = this.scene;
-    this.ageMs += dt;
+    const adv = puddleAdvance(this.ageMs, this.ticksDone, dt, A.puddleMs, A.puddleTickMs);
+    this.ageMs = adv.ageMs;
+    this.ticksDone = adv.ticksDone;
     this.y += dy;
     this.setAlpha(0.85 * Math.min(1, (A.puddleMs - this.ageMs) / 400 + 0.15)); // гасне в кінці
-    if (this.ageMs >= A.puddleMs || this.y > scene.scale.height + BALANCE.offscreenMarginPx) {
-      this.destroy();
-      return false;
-    }
     const inside = inRadius(this, targets, this.radius);
     if (this.sticky) {
       for (const t of inside) t.acidSlow(A.stickySlow, A.stickyBossSlow, scene.nowMs + 200);
     }
-    this.tickMs += dt;
-    if (this.tickMs >= A.puddleTickMs) {
-      this.tickMs -= A.puddleTickMs;
+    if (adv.tick) {
       for (const t of inside) {
-        if (t.active && t.hp > 0) t.takeHit(puddleTickDamage(this.damage, t.isBoss), null, scene.nowMs, this.src);
+        // acidTickAt — спільне для всіх калюж: перекриті калюжі не складають шкоду (одне вікно puddleTickMs на ворога)
+        if (!t.active || t.hp <= 0 || !puddleTickReady(t.acidTickAt, scene.nowMs, A.puddleTickMs)) continue;
+        t.acidTickAt = scene.nowMs;
+        t.takeHit(puddleTickDamage(this.damage, t.isBoss), null, scene.nowMs, this.src);
       }
+    }
+    if (adv.expired || this.y > scene.scale.height + BALANCE.offscreenMarginPx) {
+      this.destroy();
+      return false;
     }
     return true;
   }
