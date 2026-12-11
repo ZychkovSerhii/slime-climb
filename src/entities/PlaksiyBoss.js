@@ -167,6 +167,7 @@ export default class PlaksiyBoss extends Enemy {
     stone.plaksiyStone = true;
     stone.type = 'stalactite';
     scene.enemyProjectiles.add(stone);
+    stone.bossAttack = true; // контент-18: чакра не парирує атак босів
     stone.body.setSize(18, 52).setOffset(3, 8);
     stone.body.setVelocity(0, P.scream.fallSpeed);
     sfx('rockHit');
@@ -253,6 +254,7 @@ export default class PlaksiyBoss extends Enemy {
     ball.type = 'plaksiyBall';
     ball.setScale(P.shot.scale);
     scene.enemyProjectiles.add(ball);
+    ball.bossAttack = true; // контент-18: чакра не парирує атак босів
     ball.launch(p.x, p.y, P.shot.speed, P.shot.hitboxMul);
     ball.setRotation(Phaser.Math.Angle.Between(this.x, y, p.x, p.y));
     sfx('fireball');

@@ -1,7 +1,7 @@
 import { BALANCE } from '../config/balance.js';
 import { fireIntervalMul } from '../systems/Status.js';
 import {
-  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, fireBall, chainDamage, chainTargets, chakraHoming, chakraParry, chakraPierceLast, chakraSplit, lightningRodHits, chakraBurst,
+  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, fireBall, chainDamage, chainTargets, chakraHoming, chakraParry, chakraPierceLast, chakraSplit, lightningRodHits, chakraBurst, chakraCanParry,
   axeHeavy, createFireState, inRadius, isOverload, lightningInRange, lightningStats, miniAxeCount, shotgunAngles, shotgunCloseMul, shotgunDouble, shotgunIgnites, shotgunRicochet, stepBloodlust,
   stepFire,
 } from '../systems/Weapons.js';
@@ -64,6 +64,7 @@ export default class Combat {
       if (scene.paused || !proj.active || !enemy.active || enemy.invulnerable || proj.skip === enemy) return;
       if (proj.pierce) {
         // фідбек-10: хвиля сокири пробиває — кожного ворога раз
+        // контент-18: остання (пробивна) куля чакри не розколюється (return вище) — так задумано: менше шкоди/с у чакри
         if (proj.hitSet.has(enemy)) return;
         proj.hitSet.add(enemy);
         enemy.takeHit(proj.damage, proj.fx, scene.nowMs, proj.src);
@@ -81,7 +82,8 @@ export default class Combat {
     });
     // контент-18: чакра з parryAt — куля, що торкнулась ворожого снаряда, збиває його й зникає (пробивна — летить далі)
     scene.physics.add.overlap(scene.playerProjectiles, scene.enemyProjectiles, (proj, bullet) => {
-      if (scene.paused || !proj.parry || !proj.active || !bullet.active) return;
+      // атаки босів (сітка павучихи, кришка Казана…) парирувати не можна — вони позначені bossAttack
+      if (scene.paused || !proj.parry || !proj.active || !bullet.active || !chakraCanParry(bullet)) return;
       bullet.destroy();
       sfx('hit');
       if (!proj.pierce) proj.destroy();

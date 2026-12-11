@@ -93,6 +93,11 @@ export function chakraPierceLast(upgrades) {
   return upgrades >= U.chakra.pierceAt;
 }
 
+/** Контент-18: чи може куля чакри збити цей ворожий снаряд — атаки босів (сітка павучихи, кришка Казана) ні. */
+export function chakraCanParry(bullet) {
+  return !bullet.bossAttack;
+}
+
 /** Контент-18: множник перезарядки черги чакри (<1 — швидше). */
 export function chakraReloadMul(upgrades) {
   return upgrades >= U.chakra.breathAt ? U.chakra.breathMul : 1;

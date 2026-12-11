@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { PERKS_PER_WEAPON, weaponPerks } from '../src/systems/CardText.js';
 import { applyBurn } from '../src/systems/Skills.js';
-import { axeHeavy, boomerangStats, burnStats, chakraParry, chakraPierceLast, chakraReloadMul, chakraSplit, fireBall, lightningRodHits, stepFire, upgradeIntervalMul, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
+import { chakraCanParry, axeHeavy, boomerangStats, burnStats, chakraParry, chakraPierceLast, chakraReloadMul, chakraSplit, fireBall, lightningRodHits, stepFire, upgradeIntervalMul, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
 
 // контент-18: у кожної зброї рівно 5 здібностей. Зброя, якій ще не додали нові, — у PENDING (задача 4 видаляє).
 const PENDING = ['acid'];
@@ -150,5 +150,12 @@ describe('контент-18: блискавка', () => {
     expect(lightningRodHits(12, 1)).toBe(1);
     expect(lightningRodHits(12, 2)).toBe(0);
     expect(lightningRodHits(12, 0)).toBe(0);
+  });
+});
+
+describe('контент-18: парирування чакри не чіпає атак босів', () => {
+  test('снаряд з bossAttack не збивається', () => {
+    expect(chakraCanParry({ bossAttack: true })).toBe(false);
+    expect(chakraCanParry({})).toBe(true);
   });
 });

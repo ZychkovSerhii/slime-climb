@@ -255,6 +255,7 @@ export default class KazanBoss extends Enemy {
     for (const a of fanAngles(aim, m.fan, K.magma.spreadDeg)) {
       const d = new MagmaDrop(scene, this.x, my);
       scene.enemyProjectiles.add(d);
+      d.bossAttack = true; // контент-18: чакра не парирує атак босів
       d.launch(this.x + Math.cos(a) * 100, my + Math.sin(a) * 100, K.magma.speed);
     }
     sfx('spit');
@@ -275,6 +276,7 @@ export default class KazanBoss extends Enemy {
     if (!from) return;
     const lid = new KazanLid(scene, from, this.lidWarn.y);
     scene.enemyProjectiles.add(lid);
+    lid.bossAttack = true; // контент-18: чакра не парирує атак босів
     this.lidWarn = null;
     this.nextLidAt = scene.nowMs + (this.mode.lidEveryMs ?? Infinity);
     sfx('throw');

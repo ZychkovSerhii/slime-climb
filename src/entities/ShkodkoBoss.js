@@ -269,6 +269,7 @@ export default class ShkodkoBoss extends Enemy {
       const n = new NestingCandy(scene, this.x, this.y, S.candy.scale);
       n.type = 'nestingCandy';
       scene.enemyProjectiles.add(n);
+      n.bossAttack = true; // контент-18: чакра не парирує атак босів
       n.launch(p.x, p.y, NEST.speed);
       sfx('throw');
       return;
@@ -278,6 +279,7 @@ export default class ShkodkoBoss extends Enemy {
       const c = new Candy(scene, this.x, this.y).setScale(S.candy.scale); // хітбокс теж
       c.type = 'candy';
       scene.enemyProjectiles.add(c);
+      c.bossAttack = true; // контент-18: чакра не парирує атак босів
       c.launch(this.x + Math.cos(a) * 100, this.y + Math.sin(a) * 100, S.candy.speed);
     }
   }
@@ -363,6 +365,7 @@ export default class ShkodkoBoss extends Enemy {
     c.targetX = x;
     c.bornAt = now;
     scene.enemyProjectiles.add(c);
+    c.bossAttack = true; // контент-18: чакра не парирує атак босів
     const t = Math.max(scene.player.baseY - c.y, 200) / S.rush.fallSpeed;
     c.body.setVelocity((x - c.x) / t, S.rush.fallSpeed);
     this.rushCandies.push(c);
