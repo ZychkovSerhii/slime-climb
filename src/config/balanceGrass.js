@@ -19,7 +19,7 @@ export const GRASS_ENEMIES = {
     xp: 3, points: 30, speed: 550, /* фідбек-14: було 420 */ fusePx: 150, fuseMs: 900, creepSpeed: 110, radiusPx: 110, contactPx: 56, contactDamage: 3 },
   // Нориця (контент-18, низька загроза) [Claude]: кріт норить на стіні гравця, ВИЩЕ за нього на aboveMinPx…aboveMaxPx.
   // warnMs — тремтить земля (купка землі, не шкодить), upMs — виринає й кусає дотиком (лише на цій стадії), далі ховається. Один на екрані.
-  norytsia: { hp: 22, xp: 4, points: 40, warnMs: 600, upMs: 1200, aboveMinPx: 120, aboveMaxPx: 320, maxAlive: 1, biteReachPx: 70 }, // [Claude] контент-18
+  norytsia: { hp: 22, xp: 4, points: 40, warnMs: 600, upMs: 1200, aboveMinPx: 120, aboveMaxPx: 640, aboveJitter: 0.3, maxAlive: 1, biteReachPx: 70 }, // [Claude] контент-18: нора їде зі світом, above ≈ scroll×(warn+up/2) ±15%
   // Малий мрець (Мрець-Велетень на 65%): згори на гравця; ближче homingStopPx перестає доворачувати
   zombieMini: { hp: 45, // фідбек-10: було 20
     xp: 2, points: 20, speed: 200, homingStopPx: 170 },

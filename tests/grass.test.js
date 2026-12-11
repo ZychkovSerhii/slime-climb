@@ -103,7 +103,7 @@ describe('біом 5: гнила плоть і тимчасове серце', (
 
 describe('контент-18: Нориця', () => {
   test('числа з брифу', () => {
-    expect(E.norytsia).toMatchObject({ hp: 22, xp: 4, points: 40, warnMs: 600, upMs: 1200, aboveMinPx: 120, aboveMaxPx: 320, maxAlive: 1 });
+    expect(E.norytsia).toMatchObject({ hp: 22, xp: 4, points: 40, warnMs: 600, upMs: 1200, aboveMinPx: 120, aboveMaxPx: 640, maxAlive: 1 });
     expect(BALANCE.grass.spawnBaseMs.norytsia).toBe(13000);
     expect(BALANCE.grass.from.norytsia).toBe(20);
     expect(BALANCE.traits.norytsia.emerges).toBe(2);
@@ -119,13 +119,30 @@ describe('контент-18: Нориця', () => {
   test('норить на стіні гравця й вище за нього в [aboveMinPx, aboveMaxPx]', () => {
     for (const r of [0, 0.25, 0.5, 0.999]) {
       for (const side of ['left', 'right']) {
-        const spot = norytsiaSpot(900, side, () => r);
-        expect(spot.side).toBe(side);
-        expect(900 - spot.y).toBeGreaterThanOrEqual(E.norytsia.aboveMinPx - 1e-9);
-        expect(900 - spot.y).toBeLessThanOrEqual(E.norytsia.aboveMaxPx + 1e-9);
+        for (const scroll of [BALANCE.scrollBase, 300, BALANCE.maxScrollSpeed]) {
+          const spot = norytsiaSpot(900, side, () => r, scroll);
+          expect(spot.side).toBe(side);
+          expect(900 - spot.y).toBeGreaterThanOrEqual(E.norytsia.aboveMinPx - 1e-9);
+          expect(900 - spot.y).toBeLessThanOrEqual(E.norytsia.aboveMaxPx + 1e-9);
+        }
       }
     }
-    expect(norytsiaSpot(900, 'left', () => 0).y).toBe(900 - E.norytsia.aboveMinPx);
+  });
+
+  test('нора їде зі світом і в стадії up проходить повз гравця на відстані biteReachPx (старт і макс. прокрутка)', () => {
+    for (const scroll of [BALANCE.scrollBase, 200, 300, 400, BALANCE.maxScrollSpeed]) {
+      for (const playerY of [560, 700, 900]) {
+        for (const r of [0, 0.25, 0.5, 0.75, 1]) {
+          const spot = norytsiaSpot(playerY, 'left', () => r, scroll);
+          let closest = Infinity;
+          for (let t = E.norytsia.warnMs; t <= E.norytsia.warnMs + E.norytsia.upMs; t += 10) {
+            const dy = spot.y + (scroll * t) / 1000 - playerY; // нора їде вниз, гравець стоїть на playerY
+            closest = Math.min(closest, Math.abs(dy));
+          }
+          expect(closest).toBeLessThanOrEqual(E.norytsia.biteReachPx);
+        }
+      }
+    }
   });
 
   test('кусає лише на стадії up, на тій самій стіні й поруч по висоті', () => {

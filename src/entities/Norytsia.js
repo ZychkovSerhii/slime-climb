@@ -12,14 +12,14 @@ const HIDE_MS = 250; // [Claude] контент-18: коротке «пірна�
  * Нориця (біом 5, контент-18): кріт. Норить на стіні гравця, ВИЩЕ за нього (Grass.norytsiaSpot).
  * Стадії: warn (warnMs — земля тремтить, купка землі, не шкодить і невразлива) → up (upMs — виринає й кусає дотиком,
  * лише тут шкодить: Grass.norytsiaBites) → hide (ховається). Посилена (коло 1+): виринає traits.norytsia.emerges разів
- * (кожен раз — нова нора на тій самій стіні, над гравцем), далі зникає. Рухається відносно екрана.
+ * (кожен раз — нова нора на тій самій стіні, над гравцем), далі зникає. Нора їде зі світом (scrollsWithWorld), спавн вище за гравця розрахований так, щоб у стадії up вона була на його висоті.
  */
 export default class Norytsia extends Enemy {
   constructor(scene) {
     const tex = scene.textures.getFrame('norytsia');
     super(scene, 0, 0, 'norytsia', 'norytsia');
     this.norytsia = true;
-    this.scrollsWithWorld = false;
+    this.scrollsWithWorld = true; // нора їде зі світом: так вона доходить до висоти гравця
     this.halfW = tex.width / 2;
     this.emergesLeft = this.trait?.emerges ?? 1;
     this.stage = 'hide';
@@ -36,16 +36,21 @@ export default class Norytsia extends Enemy {
   dig() {
     const scene = this.scene;
     const p = scene.player;
-    const spot = norytsiaSpot(p.y, p.side, rand);
+    const spot = norytsiaSpot(p.y, p.side, rand, scene.currentScroll);
     this.side = spot.side;
-    this.homeX = spot.side === 'left' ? BALANCE.wallWidth + this.halfW : scene.scale.width - BALANCE.wallWidth - this.halfW;
-    this.setPosition(this.homeX, spot.y);
+    this.setPosition(this.homeX(), spot.y);
     this.setFlipX(spot.side === 'right');
     this.anims.stop();
     this.setFrame(frameOf('norytsia', 'dig'));
     this.invulnerable = true; // купка землі — не ціль
     this.harmless = true;
     this.setStage('warn');
+  }
+
+  /** X біля стіни; рахуємо щоразу, тож зміна розміру вікна (relayout) його не збиває. */
+  homeX() {
+    const w = this.scene.scale.width;
+    return this.side === 'left' ? BALANCE.wallWidth + this.halfW : w - BALANCE.wallWidth - this.halfW;
   }
 
   setStage(stage) {
@@ -77,7 +82,7 @@ export default class Norytsia extends Enemy {
 
   /** Земля тремтить: купка здригається, летять грудки (косметика — fxRand). */
   shake(now) {
-    this.x = this.homeX + (fxRand() - 0.5) * 6;
+    this.x = this.homeX() + (fxRand() - 0.5) * 6;
     if (now < this.nextDustAt) return;
     this.nextDustAt = now + 90;
     const scene = this.scene;
@@ -87,7 +92,7 @@ export default class Norytsia extends Enemy {
 
   emerge() {
     this.emergesLeft -= 1;
-    this.x = this.homeX;
+    this.x = this.homeX();
     this.invulnerable = false;
     this.play(animKey('norytsia', 'up'));
     this.setStage('up');
