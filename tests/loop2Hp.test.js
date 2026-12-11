@@ -125,7 +125,12 @@ describe('таблиця HP 2-го кола', () => {
     // курка Мерця й аура ведмедя — частка від свого боса (Cycle.bossPartHp), не від Мерця й не за формулою ворога
     expect(read('entities/ZombieBoss.js')).toMatch(/bossPartHp\(Z\.hen\.hp, [^;]*'zombie'/);
     expect(read('entities/BearAura.js')).toMatch(/bossPartHp\(/);
+  });
 
+  test('рій: SpiderBoss і Swarm передають номер кола (інакше на 2-му колі рій мовчки 12/18)', () => {
+    const read = (p) => readFileSync(join(import.meta.dirname, '..', 'src', p), 'utf8');
+    expect(read('entities/SpiderBoss.js')).toMatch(/swarmStart\(this\.scene\.loop/);
+    expect(read('entities/Swarm.js')).toMatch(/nextSwarmSize\(this\.survivors, scene\.loop/);
   });
 
   test('кожен виклик enemyHp/bossHp у сутностях передає ключ або тип', () => {
