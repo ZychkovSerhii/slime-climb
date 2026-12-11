@@ -41,7 +41,7 @@ export default class Kiptyukh extends Enemy {
     // x — з чистої функції: швидкість, що веде в потрібну точку за цей кадр
     const wantX = kiptyukhX(this.life, this.baseX, this.zig);
     const vx = ((wantX - this.x) / dt) * 1000;
-    this.body.setVelocity(vx, CFG.speed * mul * this.loopSpeed);
+    this.body.setVelocity(vx, CFG.speed * mul);
     this.setFlipX(vx < 0);
     if (this.y > scene.scale.height + BALANCE.offscreenMarginPx) this.destroy();
   }
