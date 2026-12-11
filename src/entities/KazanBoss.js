@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
-import { kazanHpFloor, kazanPhase, lidLaunchSide, planPour, pourFree, pourBusyTo, wallsBusy } from '../systems/KazanPlanner.js';
+import { kazanHpFloor, kazanPhase, lidLaunchSide, planPour, pourFree, pourBusyTo, pourRectX, wallsBusy } from '../systems/KazanPlanner.js';
 import { fanAngles } from '../systems/KolyaPlanner.js';
 import { otherSide } from '../systems/WallWalkers.js';
 import { sfx } from '../systems/Audio.js';
@@ -19,7 +19,7 @@ const ENTER_SPEED = 180;
 const LAVA = 0xf06a1e;
 const LAVA_HOT = 0xffd25a;
 const PUDDLE = 0xa8321a;
-const LAVA_W = 44; // ширина струменя вздовж внутрішнього краю стіни (ширша за слизака — «стіна в лаві»)
+const LAVA_W = BALANCE.kazan.pour.widthPx; // ширина струменя вздовж внутрішнього краю стіни (фідбек-17: 44 → 66, у конфігу)
 const LINE_ALPHA = 0.35;
 const RAGE_TINT = 0xff9a7a;
 
@@ -275,7 +275,7 @@ export default class KazanBoss extends Enemy {
     const w = BALANCE.wallWidth;
     g.clear();
     for (const p of this.pours) {
-      const x = p.side === 'left' ? w : width - w - LAVA_W;
+      const x = pourRectX(p.side, width, w, LAVA_W).x;
       if (now >= p.warnFrom && now < p.pourFrom) {
         g.fillStyle(LAVA, 0.3 + 0.35 * Math.abs(Math.sin(now / 80)));
         g.fillRect(x, 0, LAVA_W, height);

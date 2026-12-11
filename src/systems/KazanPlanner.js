@@ -91,3 +91,8 @@ export function pourFree(pours, nowMs, windowMs) {
 export function lidLaunchSide(playerSide, isJumping) {
   return isJumping ? null : otherSide(playerSide);
 }
+
+/** Фідбек-17: зона струменя лави по x — ширина widthPx, притиснута до внутрішнього краю стіни гравця. */
+export function pourRectX(side, width, wallW, widthPx) {
+  return { x: side === 'left' ? wallW : width - wallW - widthPx, w: widthPx };
+}

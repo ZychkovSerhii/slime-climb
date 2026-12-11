@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { kazanHpFloor, kazanPhase, lidLaunchSide, lidPath, otherWallFree, planPour, pourBusyTo, pourFree, wallsBusy } from '../src/systems/KazanPlanner.js';
+import { kazanHpFloor, kazanPhase, lidLaunchSide, lidPath, otherWallFree, planPour, pourBusyTo, pourFree, pourRectX, wallsBusy } from '../src/systems/KazanPlanner.js';
 
 const K = BALANCE.kazan;
 
@@ -123,5 +123,19 @@ describe('Кришка не з\'являється на гравці (фінал
     expect(lidLaunchSide('left', false)).toBe('right');
     expect(lidLaunchSide('right', false)).toBe('left');
     expect(lidLaunchSide('left', true)).toBe(null);
+  });
+});
+
+describe('Казан: ширина струменя (фідбек-17)', () => {
+  test('струмінь лави 66 px у конфігу (було 44)', () => {
+    expect(K.pour.widthPx).toBe(66);
+  });
+  test('зона струменя має ширину з конфігу й притиснута до внутрішнього краю стіни гравця', () => {
+    const W = 540, wall = BALANCE.wallWidth;
+    const left = pourRectX('left', W, wall, K.pour.widthPx);
+    const right = pourRectX('right', W, wall, K.pour.widthPx);
+    expect(left).toEqual({ x: wall, w: 66 });
+    expect(right.w).toBe(66);
+    expect(right.x + right.w).toBe(W - wall);
   });
 });
