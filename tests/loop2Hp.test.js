@@ -73,7 +73,7 @@ describe('таблиця HP 2-го кола', () => {
     const BB = BALANCE.bearBoss.aura;
     const LB = BALANCE.lavaBear.aura;
     expect(BB.loopMul).toBe(3);
-    expect(LB.loopMul).toBe(3);
+    expect(LB.loopMul).toBe(1.25);
     // коло 0 — як було: enemyHp(aura.hp, біом), білий — зима (1), Вулканічний — лава (3)
     expect(auraHp(BB, 1, 0)).toBe(enemyHp(BB.hp, 1));
     expect(auraHp(BB, 1, 0)).toBe(55);
@@ -82,7 +82,8 @@ describe('таблиця HP 2-го кола', () => {
     // коло 1: round(55,2 × 3), не 828 за таблицею
     expect(auraHp(BB, 1, 1)).toBe(Math.round(BB.hp * 1.15 * 3));
     expect(auraHp(BB, 1, 1)).toBe(166);
-    expect(auraHp(LB, 3, 1)).toBe(Math.round(LB.hp * 1.15 ** 3 * 3));
+    expect(auraHp(LB, 3, 1)).toBe(Math.round(LB.hp * 1.15 ** 3 * 1.25));
+    expect(auraHp(LB, 3, 1)).toBe(171);
     expect(auraHp(BB, 1, 2)).toBe(Math.round(BB.hp * 1.15 * 9));
   });
 
