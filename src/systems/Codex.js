@@ -96,7 +96,7 @@ function weapons() {
     desc: 'Куля в найближчого ворога. З нею починається кожен забіг.',
     facts: [`Постріл раз на ${sec(BALANCE.fireIntervalMs)} с (картками — до ${sec(BALANCE.minFireIntervalMs)} с)`],
   });
-  const sprites = { axe: 'axe', chakra: 'chakraVeins', shotgun: 'shotgun', lightning: 'staffBolt', fire: 'staffFire', boomerang: 'boomerang' };
+  const sprites = { axe: 'axe', chakra: 'chakraVeins', shotgun: 'shotgun', lightning: 'staffBolt', fire: 'staffFire', boomerang: 'boomerang', acid: 'staffAcid' };
   const damage = Object.fromEntries(Object.entries(BALANCE.weapons).map(([id, w]) => [id, BALANCE.projectileDamage * (w.damageMul ?? 1)]));
   // фідбек-10: у довіднику була лише шкода прокачки — тепер усе, що дає кожна прокачка, і всі здібності за рівнями
   const U = BALANCE.weaponUpgrades;
@@ -110,6 +110,7 @@ function weapons() {
     if (id === 'boomerang') out.push(`Дальність ${w.rangePx} px (з прокачкою — до ${U.boomerang.rangeMaxPx} px); перший на лінії ×1, решта ×${num(w.pierceMul)}`);
     if (id === 'axe') out.push(`Радіус ${pct(w.radiusFrac)}% ширини екрана (з прокачкою — до ${pct(U.axe.radiusMaxFrac)}%); новий вигляд з ${U.axe.tiers.filter(Boolean).join(', ')}-ї прокачки`);
     if (id === 'chakra') out.push(`Пауза між пострілами черги ${sec(w.burstGapMs)} с`);
+    if (id === 'acid') out.push(`Крапля летить ${w.speed} px/с; бризки в радіусі ${w.splashPx} px (з прокачкою — до ${U.acid.splashMaxPx} px) ×${num(w.splashMul)} шкоди`);
     if (id === 'fire') out.push(`Горіння: ×${num(w.burnMul)} удару щосекунди`);
     return out;
   };
@@ -120,7 +121,7 @@ function weapons() {
       name: w.name,
       sprite: sprites[id] ?? null,
       damage: damage[id] ?? null,
-      speed: id === 'axe' || id === 'lightning' ? null : id === 'boomerang' ? w.speed : BALANCE.projectileSpeed,
+      speed: id === 'axe' || id === 'lightning' ? null : id === 'boomerang' || id === 'acid' ? w.speed : BALANCE.projectileSpeed,
       desc: oneLine(WEAPON_DESC[id](w)),
       facts: [
         `Відкривається за ${w.steps} ${plural(w.steps, 'картку', 'картки', 'карток')}`,

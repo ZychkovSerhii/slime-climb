@@ -2,16 +2,14 @@ import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { PERKS_PER_WEAPON, weaponPerks } from '../src/systems/CardText.js';
 import { applyBurn } from '../src/systems/Skills.js';
-import { chakraCanParry, axeHeavy, boomerangStats, burnStats, chakraParry, chakraPierceLast, chakraReloadMul, chakraSplit, fireBall, lightningRodHits, stepFire, upgradeIntervalMul, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
+import { acidBig, acidStats, chakraCanParry, slowMul, splashDamage, axeHeavy, boomerangStats, burnStats, chakraParry, chakraPierceLast, chakraReloadMul, chakraSplit, fireBall, lightningRodHits, stepFire, upgradeIntervalMul, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
 
-// контент-18: у кожної зброї рівно 5 здібностей. Зброя, якій ще не додали нові, — у PENDING (задача 4 видаляє).
-const PENDING = ['acid'];
+// контент-18: у кожної зброї рівно 5 здібностей.
 
 describe('контент-18: сторож «5 здібностей»', () => {
   test('PERKS_PER_WEAPON = 5', () => expect(PERKS_PER_WEAPON).toBe(5));
   for (const id of Object.keys(BALANCE.weapons)) {
-    const run = PENDING.includes(id) ? test.skip : test;
-    run(`${id}: рівно PERKS_PER_WEAPON здібностей, at різні й цілі > 0`, () => {
+    test(`${id}: рівно PERKS_PER_WEAPON здібностей, at різні й цілі > 0`, () => {
       const perks = weaponPerks(id);
       expect(perks.length).toBe(PERKS_PER_WEAPON);
       const ats = perks.map((p) => p.at);
@@ -150,6 +148,46 @@ describe('контент-18: блискавка', () => {
     expect(lightningRodHits(12, 1)).toBe(1);
     expect(lightningRodHits(12, 2)).toBe(0);
     expect(lightningRodHits(12, 0)).toBe(0);
+  });
+});
+
+describe('контент-18: кислотний плювач', () => {
+  const W = BALANCE.weapons.acid;
+  const A = BALANCE.weaponUpgrades.acid;
+  test('перки 3/5/8/11/14', () => expect(weaponPerks('acid').map((p) => p.at)).toEqual([3, 5, 8, 11, 14]));
+  test('радіус бризок: база, ×1,04^n, ×1,3 з 3-ї, стеля 120', () => {
+    expect(acidStats(0).splashPx).toBe(70);
+    expect(acidStats(3).splashPx).toBeCloseTo(Math.min(70 * 1.04 ** 3 * 1.3, 120), 6);
+    expect(acidStats(2).splashPx).toBeCloseTo(70 * 1.04 ** 2, 6);
+    expect(acidStats(20).splashPx).toBe(120);
+  });
+  test('дві краплі з 8-ї, калюжа з 5-ї, липкість з 11-ї', () => {
+    expect(acidStats(7).count).toBe(1);
+    expect(acidStats(8).count).toBe(2);
+    expect(acidStats(4).puddle).toBe(false);
+    expect(acidStats(5).puddle).toBe(true);
+    expect(acidStats(10).sticky).toBe(false);
+    expect(acidStats(11).sticky).toBe(true);
+  });
+  test('велика крапля кожна 4-а з 14-ї', () => {
+    expect(acidBig(13, 4)).toBe(false);
+    expect(acidBig(14, 4)).toBe(true);
+    expect(acidBig(14, 3)).toBe(false);
+    expect(acidBig(14, 8)).toBe(true);
+  });
+  test('бризки — половина шкоди', () => expect(splashDamage(10)).toBe(10 * W.splashMul));
+  test('числа з брифу', () => {
+    expect(W.intervalMul).toBe(1.3);
+    expect(A.puddleBossMul).toBe(0.5);
+  });
+});
+
+describe('контент-18: спільна стеля сповільнення', () => {
+  test('добуток, але не нижче 0,5', () => {
+    expect(slowMul(0.8, 0.65, 0.8)).toBe(0.5);
+    expect(slowMul(0.8, 0.9)).toBeCloseTo(0.72, 6);
+    expect(slowMul(0.8)).toBe(0.8);
+    expect(slowMul()).toBe(1);
   });
 });
 

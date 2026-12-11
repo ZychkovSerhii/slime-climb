@@ -92,6 +92,9 @@ import lavaBall from './lavaBall.js';
 import staffFire from './staffFire.js';
 import staffBolt from './staffBolt.js';
 import fireball from './fireball.js';
+import staffAcid from './staffAcid.js';
+import acidBlob from './acidBlob.js';
+import acidPuddle from './acidPuddle.js';
 import axeWave from './axeWave.js';
 import boomerang from './boomerang.js';
 import wallGrass from './wallGrass.js';
@@ -129,7 +132,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   traitStar,
   wallLava, basalt, salamander, beam, spark, sparkling, lavaDrop, kazan, lid, magma, bubble, puddle, ladle, slimeKazan, ember,
   orbitShuriken, snowball, lionBamboo, lavaBall,
-  staffFire, staffBolt, fireball, boomerang, axeWave,
+  staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
   wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh];
 

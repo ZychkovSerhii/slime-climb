@@ -99,6 +99,9 @@ import shotDog from './shotDog.js';
 import staffFire from './staffFire.js';
 import staffBolt from './staffBolt.js';
 import fireball from './fireball.js';
+import staffAcid from './staffAcid.js';
+import acidBlob from './acidBlob.js';
+import acidPuddle from './acidPuddle.js';
 import axeWave from './axeWave.js';
 import webBall from './webBall.js';
 import lavaBear from './lavaBear.js'; // фідбек-13
@@ -110,4 +113,4 @@ export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArm
   wallGrass, thornBush, hairySpider, archer, puffball, zombie, hen, flesh, heartRot, sun, moon,
   skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
   skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
-  staffFire, staffBolt, fireball, axeWave, webBall, lavaBear, norytsia, kiptyukh];
+  staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, fireball, axeWave, webBall, lavaBear, norytsia, kiptyukh];

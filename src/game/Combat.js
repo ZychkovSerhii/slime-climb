@@ -18,6 +18,7 @@ import WeaponView from '../entities/WeaponView.js';
 import ShurikenRing from '../entities/ShurikenRing.js';
 import Boomerang from '../entities/Boomerang.js';
 import LightningBolt from '../entities/LightningBolt.js';
+import AcidWeapon from './AcidWeapon.js';
 
 const VENOM_SHOT_TINT = 0x9cff3a; // постріли з «Ядовитою мордою» — кислотні
 // шляпа на голові слизака: центр шляпи відносно центру слизака і зсув другої шляпи
@@ -42,6 +43,7 @@ export default class Combat {
     this.pellets = 0; // контент-18: лічильники куль і пострілів дробовика (підпал, дуплет)
     this.shots = 0;
     this.fireShots = 0; // контент-18: лічильник пострілів вогняного жезла (куля-вибух)
+    this.acid = new AcidWeapon(scene, this); // контент-18: кислотний плювач і його калюжі
     this.ring = new ShurikenRing(scene); // фідбек-6 п.8
     this.boomerangs = []; // етап 14
     // фідбек-10: лічильники розрядів блискавки (перевантаження) і розмахів сокири (хвиля), «Кровожерність»
@@ -76,6 +78,7 @@ export default class Combat {
       const mul = c ? shotgunCloseMul(c.upgrades, Math.hypot(enemy.x - c.shooter.x, enemy.y - c.shooter.y)) : 1;
       enemy.takeHit(proj.damage * mul, proj.fx, scene.nowMs, proj.src);
       if (proj.ball) this.ballBlast(proj, enemy);
+      if (proj.acid) this.acid.burst(proj, enemy);
       if (proj.split) this.splitChakra(proj, enemy);
       proj.destroy();
       if (enemy.active) sfx('hit');
@@ -268,11 +271,16 @@ export default class Combat {
     }
     const { vx, vy } = target.screenVelocity(scene.currentScroll);
     // фідбек-11: упередження за швидкістю самого бумеранга (раніше — кулі, 572 px/с проти 700)
-    const speed = main === 'boomerang' ? BALANCE.weapons.boomerang.speed : BALANCE.projectileSpeed;
+    const speed = main === 'boomerang' ? BALANCE.weapons.boomerang.speed : main === 'acid' ? BALANCE.weapons.acid.speed : BALANCE.projectileSpeed;
     const aim = interceptPoint(origin, { x: target.x, y: target.y, vx, vy }, speed);
     const angle = Math.atan2(aim.y - origin.y, aim.x - origin.x);
     if (main === 'boomerang') {
       this.throwBoomerang(angle, damage, upgrades, fx, origin, target);
+      return;
+    }
+    if (main === 'acid') {
+      this.acid.spit(origin, angle, damage, upgrades, fx, view);
+      if (view) this.weaponView.aim(angle);
       return;
     }
     const angles = main === 'shotgun' ? shotgunAngles(angle, upgrades) : [angle];
@@ -286,6 +294,7 @@ export default class Combat {
     const homing = hm ? { ...hm, target } : null;
     const shotgun = main === 'shotgun';
     const chakra = main === 'chakra';
+    // остання (пробивна) куля черги не розколюється — так задумано: менше шкоди/с у чакри (контент-18)
     const pierceLast = chakra && chakraLast && chakraPierceLast(upgrades);
     const ball = fire && fireBall(upgrades, ++this.fireShots); // контент-18: куля, що вибухає
     for (const a of angles) {
@@ -418,6 +427,7 @@ export default class Combat {
 
   /** Щокадру: шляпи й кільце сюрикенів. */
   stepHelpers(dt) {
+    this.acid.step(dt);
     for (const f of this.hats) f.step(dt);
     this.ring.step();
     if (this.boomerangs.length) {

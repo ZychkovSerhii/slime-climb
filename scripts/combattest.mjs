@@ -10,12 +10,12 @@ import { BALANCE } from '../src/config/balance.js';
 const WU = BALANCE.weaponUpgrades;
 // стільки прокачок — і в сокири з'являється міні-сокира; етап 14 — у кожної зброї відкрито останню віху поведінки
 // фідбек-10: сокира до bloodAt (хвиля з waveAt), чакра до homingAt, блискавка до blastAt (≥ overloadAt)
-const UPGRADES = { axe: WU.axe.bloodAt, chakra: WU.chakra.homingAt, shotgun: WU.shotgun.ricochetAt, lightning: WU.lightning.blastAt, fire: WU.fire.explodeAt, boomerang: WU.boomerang.shieldAt };
+const UPGRADES = { axe: WU.axe.bloodAt, chakra: WU.chakra.homingAt, shotgun: WU.shotgun.ricochetAt, lightning: WU.lightning.blastAt, fire: WU.fire.explodeAt, boomerang: WU.boomerang.shieldAt, acid: WU.acid.bigAt }; // кислота — до останньої віхи (дві краплі, калюжа, липкість, велика)
 // шляпа до maxPicks — тоді їх дві
 // і сюрикени до maxPicks (фідбек-6 п.8)
 const SHURIKENS = BALANCE.skills.shuriken;
 const LOOT = `${Array(BALANCE.skills.hat.maxPicks).fill('hat').join(',')},${Array(SHURIKENS.maxPicks).fill('shuriken').join(',')},loot:venom,loot:web`;
-const WEAPONS = ['start', 'axe', 'chakra', 'shotgun', 'lightning', 'fire', 'boomerang'];
+const WEAPONS = ['start', 'axe', 'chakra', 'shotgun', 'lightning', 'fire', 'boomerang', 'acid'];
 const NO_PROJECTILES = new Set(['axe', 'lightning', 'boomerang']); // б'ють без снарядів гравця
 
 const server = await createServer({ server: { port: 5500 + Math.floor(Math.random() * 100) }, logLevel: 'error' });
@@ -129,6 +129,7 @@ for (const weapon of WEAPONS) {
       }
       for (let i = 0; i < 60; i++) {
         place();
+        a.maxPuddles = Math.max(a.maxPuddles ?? 0, s.combat.acid.puddles.filter((p) => p.active).length); // контент-18
         await wait(100);
       }
       const f0 = window.game.loop.frame;
@@ -158,6 +159,10 @@ for (const weapon of WEAPONS) {
     } else if (weapon === 'boomerang') {
       if (r.throws < 2) bad.push(`кидків ${r.throws}`);
       if (r.maxBoomerangs < 2) bad.push(`бумерангів у повітрі ${r.maxBoomerangs}, чекали 2 (twinAt)`);
+    } else if (weapon === 'acid') {
+      if (r.shots < 3) bad.push(`крапель кислоти ${r.shots}`);
+      if (r.maxPuddles < 1) bad.push('немає калюжі (puddleAt)');
+      if (r.venomTint !== r.shots) bad.push(`кислотних пострілів ${r.venomTint} з ${r.shots}`);
     } else if (weapon === 'fire') {
       if (r.shots < 3) bad.push(`вогняних куль ${r.shots}`);
       if (r.burnHits < 2) bad.push(`підпалів ${r.burnHits}`);
@@ -194,4 +199,4 @@ if (failures.length) {
   console.log(`\ncombattest: ПРОВАЛ\n${failures.join('\n')}`);
   process.exit(1);
 }
-console.log('\ncombattest: OK — 7 зброй (з віхами поведінки), шляпи, міні-сокира, трофеї на снарядах, помилок немає');
+console.log('\ncombattest: OK — 8 зброй (з віхами поведінки), шляпи, міні-сокира, трофеї на снарядах, помилок немає');

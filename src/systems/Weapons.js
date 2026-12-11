@@ -116,6 +116,42 @@ export function upgradeIntervalMul(main, upgrades = 0) {
   return 1;
 }
 
+// ---------- Контент-18: кислотний плювач ----------
+
+/** Кислота на рівні upgrades: радіус бризок (зі стелею), крапель за раз, чи є калюжа й липкість. */
+export function acidStats(upgrades = 0) {
+  const A = U.acid;
+  const wider = upgrades >= A.widerAt ? A.widerMul : 1;
+  return {
+    splashPx: Math.min(BALANCE.weapons.acid.splashPx * A.splashStep ** upgrades * wider, A.splashMaxPx),
+    count: upgrades >= A.twinAt ? 2 : 1,
+    puddle: upgrades >= A.puddleAt,
+    sticky: upgrades >= A.stickyAt,
+  };
+}
+
+/** Чи n-й постріл (з 1) — велика крапля (×bigMul шкоди). */
+export function acidBig(upgrades, n) {
+  return upgrades >= U.acid.bigAt && n > 0 && n % U.acid.bigEvery === 0;
+}
+
+/** Шкода бризок сусідам від прямого удару damage. */
+export function splashDamage(damage) {
+  return damage * BALANCE.weapons.acid.splashMul;
+}
+
+/** Шкода калюжі за один тік: damage × puddleDpsMul за секунду, боси ×puddleBossMul. */
+export function puddleTickDamage(damage, isBoss) {
+  const A = U.acid;
+  return damage * A.puddleDpsMul * (A.puddleTickMs / 1000) * (isBoss ? A.puddleBossMul : 1);
+}
+
+/** Спільна стеля сповільнення: добуток множників швидкості, але не нижче SLOW_FLOOR (отрута + крига + кислота). */
+export const SLOW_FLOOR = 0.5;
+export function slowMul(...factors) {
+  return Math.max(SLOW_FLOOR, factors.reduce((a, f) => a * f, 1));
+}
+
 // ---------- Етап 14: блискавка, вогонь, бумеранг, рикошет дробовика ----------
 
 /** Скільки ворогів б'є ланцюг блискавки і що відкрито на рівні upgrades. */

@@ -5,6 +5,7 @@ import { wrapAxis } from '../systems/Biome.js';
 import { bossHp, enemyHp, enhanced, loopMul } from '../systems/Cycle.js';
 import { outlineAlpha, outlineColor } from '../systems/Outline.js';
 import { slowLook } from '../systems/SlowLook.js';
+import { slowMul } from '../systems/Weapons.js';
 import { haloFor } from '../art/halo.js';
 
 // боси: свої блоки балансу, трішки сповільнюються, не «замерзають» (див. takeHit)
@@ -48,6 +49,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.outline = null;
     this.slowUntil = 0;
     this.slowFactor = 1;
+    this.acidSlowUntil = 0; // контент-18: липка калюжа кислоти — окремо від криги й отрути, щоб не множитись щотіку
+    this.acidSlowFactor = 1;
     this.scrollsWithWorld = true;
     this.invulnerable = false;
     this.baseTint = null;
@@ -229,7 +232,16 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   speedMul(nowMs) {
     if (nowMs < this.rootUntil) return ROOT_MIN_MUL;
-    return (nowMs < this.slowUntil ? this.slowFactor : 1) * this.loopSpeed;
+    const base = nowMs < this.slowUntil ? this.slowFactor : 1;
+    // контент-18: кислота + крига + отрута під спільною стелею slowMul (не повільніше за вже наявне сповільнення)
+    const acid = nowMs < this.acidSlowUntil ? Math.min(base, slowMul(base, this.acidSlowFactor)) : base;
+    return acid * this.loopSpeed;
+  }
+
+  /** Контент-18: липка калюжа кислоти сповільнює до untilMs (бос — лише на bossFactor). */
+  acidSlow(factor, bossFactor, untilMs) {
+    this.acidSlowFactor = this.isBoss ? bossFactor : factor;
+    this.acidSlowUntil = untilMs;
   }
 
   /**

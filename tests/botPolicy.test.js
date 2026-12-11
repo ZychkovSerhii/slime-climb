@@ -31,6 +31,13 @@ test('weapon:<id>: бере свою зброю або її прокачку, і
   expect(pickCard(['weapon:axe', 'attackSpeed'], 'weapon:boomerang', Math.random)).toBe('attackSpeed');
 });
 
+test('weapon:acid: бере кислоту, її прокачку й слот', () => {
+  expect(pickCard(['damage', 'weapon:acid', 'hat'], 'weapon:acid', Math.random)).toBe('weapon:acid');
+  expect(pickCard(['upgrade:acid', 'damage'], 'weapon:acid', Math.random)).toBe('upgrade:acid');
+  expect(pickCard(['weapon:fire', 'attackSpeed'], 'weapon:acid', Math.random)).toBe('attackSpeed');
+  expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'weapon:acid', Math.random, 'acid')).toBe('slot:0');
+});
+
 test('вікно слота: своя зброя — ставимо в слот, чужа — «Не брати»', () => {
   expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'weapon:boomerang', Math.random, 'boomerang')).toBe('slot:0');
   expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'meta', Math.random, 'axe')).toBe('slot:keep');

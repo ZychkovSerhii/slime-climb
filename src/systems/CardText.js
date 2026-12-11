@@ -12,6 +12,7 @@ export const WEAPON_DESC = {
   lightning: (w) => `розряд перескакує на ${w.targets} ворогів,\nкожен перескок слабший — проти натовпу`,
   fire: (w) => `вогняна куля: ворог горить ${w.burnMs / 1000} с —\nпроти товстих і босів`,
   boomerang: (w) => `летить і повертається, пробиває\nвсіх на лінії туди й назад`,
+  acid: (w) => `крапля кислоти: бризки ×${num(w.splashMul)} шкоди\nвсім навколо (${w.splashPx} px) — проти натовпу`,
 };
 
 /** Картка зброї: назва з прогресом, опис і що станеться після взяття. */
@@ -73,6 +74,13 @@ export function weaponPerks(weaponId) {
       [a.tripleAt, 'три бумеранги'],
       [a.longShieldAt, `щит крутиться ×${num(a.longShieldMul)} довше`],
     ],
+    acid: () => [
+      [a.widerAt, `бризки ширші на ${pct(a.widerMul - 1)}%`],
+      [a.puddleAt, `калюжа на стіні ${a.puddleMs / 1000} с: ×${num(a.puddleDpsMul)} шкоди за секунду всім у ${a.puddlePx} px (боси ×${num(a.puddleBossMul)})`],
+      [a.twinAt, 'дві краплі за раз'],
+      [a.stickyAt, `липка калюжа: вороги в ній повільніші на ${pct(1 - a.stickySlow)}% (боси — на ${pct(1 - a.stickyBossSlow)}%)`],
+      [a.bigAt, `кожна ${a.bigEvery}-а крапля — велика (×${num(a.bigMul)} шкоди і бризок)`],
+    ],
     chakra: () => [
       [a.splitAt, `кожна ${a.splitEvery}-а куля розколюється надвоє (×${num(a.splitMul)} шкоди)`],
       [a.homingAt, 'кулі черги самонаводяться на ціль'],
@@ -101,6 +109,7 @@ export const UPGRADE_BASE = {
   lightning: (U) => `+${num(U.lightning.damageAdd)} шкоди розряду,\nшвидкість атаки +${pct(U.lightning.speedStep - 1)}%`,
   fire: (U) => `+${num(U.fire.damageAdd)} шкоди, горіння +${pct(U.fire.burnStep)}%\nі на ${num(U.fire.burnMsStep / 1000)} с довше, атака +${pct(U.fire.speedStep - 1)}%`,
   boomerang: (U) => `+${num(U.boomerang.damageAdd)} шкоди, далі на ${pct(U.boomerang.rangeStep - 1)}%,\nшвидкість атаки +${pct(U.boomerang.speedStep - 1)}%`,
+  acid: (U) => `+${num(U.acid.damageAdd)} шкоди, бризки +${pct(U.acid.splashStep - 1)}% (до ${U.acid.splashMaxPx} px),\nшвидкість атаки +${pct(U.acid.speedStep - 1)}%`,
   chakra: (U) => `+${num(U.damageAdd)} шкоди, +1 постріл у черзі кожні ${U.chakra.burstEvery} прокачки (до ${U.chakra.burstMax}),\nшвидкість атаки +${pct(U.chakra.speedStep - 1)}%`,
 };
 
