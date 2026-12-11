@@ -35,11 +35,12 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     this.type = type;
     this.isBoss = type in BOSS_CFG;
-    // посилення (етап 10, §10.1): звичайні — HP ×1,15 за кожен пройдений біом (scene.biomeIdx), боси — ×1,5 за коло;
-    // швидкість руху ×1,08 за коло (scene.loop — номер кола з 0)
+    // посилення: HP — Cycle.enemyHp / bossHp (звичайні ×1,15 за пройдений біом scene.biomeIdx, боси ×2 за коло;
+    // з 2-го кола — не менше таблиці BALANCE.loop2Hp, фідбек-17); швидкість руху ×1,08 за коло (scene.loop — номер кола з 0)
     const loop = scene.loop ?? 0;
     this.biomeIdx = scene.biomeIdx ?? 0;
-    this.hp = this.isBoss ? bossHp(BOSS_CFG[type].hp, loop, type) : enemyHp(BALANCE.enemies[type]?.hp ?? 1, this.biomeIdx);
+    this.hpKey = type; // фідбек-17: ключ таблиці HP 2-го кола (BALANCE.loop2Hp); біомні варіанти міняють через setBaseHp
+    this.hp = this.isBoss ? bossHp(BOSS_CFG[type].hp, loop, type) : enemyHp(BALANCE.enemies[type]?.hp ?? 1, this.biomeIdx, this.hpKey);
     this.loopSpeed = loopMul(loop).speed;
     // властивість посиленого ворога (з кола 1): холодний відтінок і контур (етап 11); боси — +1 атака (кожен сам читає this.enhanced)
     this.enhanced = enhanced(loop);
@@ -78,9 +79,13 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.outline || this.halo) scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncMarks, this);
   }
 
-  /** Перевизначити HP (пінгвін 3–4, зимова миша): з тим самим множником біому. */
-  setBaseHp(baseHp) {
-    this.hp = this.isBoss ? bossHp(baseHp, this.scene.loop ?? 0, this.type) : enemyHp(baseHp, this.biomeIdx);
+  /**
+   * Перевизначити HP (пінгвін 3–4, зимова миша): з тим самим множником біому.
+   * hpKey — ключ таблиці HP 2-го кола для біомного варіанта (winterBat, bambooLion, lavaBall…), інакше — тип.
+   */
+  setBaseHp(baseHp, hpKey = this.hpKey) {
+    this.hpKey = hpKey;
+    this.hp = this.isBoss ? bossHp(baseHp, this.scene.loop ?? 0, this.type, hpKey) : enemyHp(baseHp, this.biomeIdx, hpKey);
   }
 
   /**

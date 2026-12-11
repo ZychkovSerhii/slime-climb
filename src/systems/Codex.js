@@ -4,6 +4,8 @@
 // Досягнення в довідник не входять: вони приховані за задумом.
 import { withLoopAttack } from './CodexBossLoop.js';
 import { BALANCE } from '../config/balance.js';
+import { auraHp, bossHp } from './Cycle.js';
+import { enemyLoop2Fact, plural } from './CodexFacts.js';
 import { cardText, LOOT_TEXT, UPGRADE_BASE, WEAPON_DESC, weaponPerks } from './CardText.js';
 import { CARD_IDS, weaponCard } from './Progression.js';
 import { invisStats, LOOT_IDS, lootCard } from './Skills.js';
@@ -121,11 +123,14 @@ function weapons() {
       speed: id === 'axe' || id === 'lightning' ? null : id === 'boomerang' ? w.speed : BALANCE.projectileSpeed,
       desc: oneLine(WEAPON_DESC[id](w)),
       facts: [
-        `Відкривається за ${w.steps} карток`,
+        `Відкривається за ${w.steps} ${plural(w.steps, 'картку', 'картки', 'карток')}`,
         ...(id === 'chakra' ? [] : [tempo(w)]),
         ...extraFacts(id, w),
         'Два слоти: стандартна атака й зброя; нова — замість слота на твій вибір, перемикання кнопкою',
-        `Кожна прокачка (без межі): ${oneLine(UPGRADE_BASE[id](U))}; рівень зберігається, навіть якщо зброю викинули`,
+        id === 'chakra'
+          ? `Кожна прокачка (без межі): +${num(U.damageAdd)} шкоди, швидкість атаки +${pct(U.chakra.speedStep - 1)}%; рівень зберігається, навіть якщо зброю викинули`
+          : `Кожна прокачка (без межі): ${oneLine(UPGRADE_BASE[id](U))}; рівень зберігається, навіть якщо зброю викинули`,
+        ...(id === 'chakra' ? [`Черга: +1 постріл на кожній ${U.chakra.burstEvery}-й прокачці, до ${U.chakra.burstMax}`] : []),
         ...weaponPerks(id).map((p) => `З ${p.at}-ї прокачки — ${p.text}`),
       ],
     }),
@@ -214,6 +219,7 @@ function enemies() {
     if (TRAIT_TEXT[id]) facts.push(`З 2-го кола посилений (контур): ${TRAIT_TEXT[id]()}`);
     if (id !== 'santa' && id !== 'puffball' && id !== 'pigZombie') facts.unshift('Дотик — мінус 1 життя');
     facts.push(`Досвід: ${E[id].xp}, Шаги: ${BALANCE.meta.stepsPerKill[id] ?? 0}`);
+    if (id !== 'santa') facts.push(enemyLoop2Fact(E[id].hp, i.biome, id)); // фідбек-17: Санта — не бій
     const sprite = { wagon: 'wagon', slugBiter: 'slug', slugSpitter: 'slug', rider: 'hairySpider', zombieMini: 'zombie' }[id] ?? id;
     return entry({ id: `enemy:${id}`, category: 'enemy', sprite, hp: i.hp ?? E[id].hp, ...i, facts });
   });
@@ -227,7 +233,7 @@ function enemies() {
       hp: W.bat.hp,
       speed: Math.round(E.bat.speed * W.bat.speedMul),
       desc: 'Зимовий кажан з холодним відливом. Летить прямо на тебе згори, міцніший за печерного.',
-      facts: ['Дотик — мінус 1 життя', `Прилітає парою на допомогу «${BALANCE.bearBoss.name}»`, `З 2-го кола посилена (контур): ${TRAIT_TEXT.bat()}`],
+      facts: ['Дотик — мінус 1 життя', `Прилітає парою на допомогу «${BALANCE.bearBoss.name}»`, `З 2-го кола посилена (контур): ${TRAIT_TEXT.bat()}`, enemyLoop2Fact(W.bat.hp, 'winter', 'winterBat')],
     }),
     // фідбек-9: свої миші бамбуку й лави
     ...[['bambooBat', 'bamboo', 'Зелена, з листочками бамбуку на крилах. Швидша й міцніша за зимову.'],
@@ -240,7 +246,7 @@ function enemies() {
       hp: BALANCE[biome].bat.hp,
       speed: BALANCE[biome].bat.speed,
       desc: `${desc} Летить прямо на тебе згори.`,
-      facts: ['Дотик — мінус 1 життя', `З 2-го кола посилена (контур): ${TRAIT_TEXT.bat()}`],
+      facts: ['Дотик — мінус 1 життя', `З 2-го кола посилена (контур): ${TRAIT_TEXT.bat()}`, enemyLoop2Fact(BALANCE[biome].bat.hp, biome, id)],
     })),
     // фідбек-11: левиця в бамбуку й лавова куля — ті самі вороги, свій колір і HP
     entry({
@@ -252,7 +258,7 @@ function enemies() {
       hp: BALANCE.bamboo.lion.hp,
       speed: E.lion.speed,
       desc: `Попеляста родичка печерної левиці, міцніша. ${ENEMIES.lion().desc}`,
-      facts: ['Дотик — мінус 1 життя', ...ENEMIES.lion().facts, `Досвід: ${E.lion.xp}, Шаги: ${BALANCE.meta.stepsPerKill.lion}`],
+      facts: ['Дотик — мінус 1 життя', ...ENEMIES.lion().facts, `Досвід: ${E.lion.xp}, Шаги: ${BALANCE.meta.stepsPerKill.lion}`, enemyLoop2Fact(BALANCE.bamboo.lion.hp, 'bamboo', 'bambooLion')],
     }),
     entry({
       id: 'enemy:lavaBall',
@@ -263,7 +269,7 @@ function enemies() {
       hp: BALANCE.lava.ball.hp,
       speed: E.snowball.speed,
       desc: `Розпечена сестра снігової кулі. ${ENEMIES.snowball().desc}`,
-      facts: ['Дотик — мінус 1 життя', 'Не котиться, поки на стіні лавова крапля чи саламандра', `Досвід: ${E.snowball.xp}, Шаги: ${BALANCE.meta.stepsPerKill.snowball}`],
+      facts: ['Дотик — мінус 1 життя', 'Не котиться, поки на стіні лавова крапля чи саламандра', `Досвід: ${E.snowball.xp}, Шаги: ${BALANCE.meta.stepsPerKill.snowball}`, enemyLoop2Fact(BALANCE.lava.ball.hp, 'lava', 'lavaBall')],
     }),
     entry({
       id: 'enemy:spike',
@@ -386,7 +392,10 @@ function bosses() {
   const B = BALANCE.boss;
   const S = BALANCE.shkodko;
   const c = BALANCE.cycle;
-  const cycleFact = `Кожне наступне коло: HP ×${num(BALANCE.scaling.bossHpMul)}, швидкість ×${num(c.speedMul)}; з 2-го кола — додаткова атака`;
+  // фідбек-17: з 2-го кола HP — таблиця BALANCE.loop2Hp (не менше формули ×bossHpMul^коло), далі ×bossHpMul за коло
+  const m = num(BALANCE.scaling.bossHpMul);
+  // base — HP боса на колі 0; type — тип для bossHp (ключ таблиці = тип)
+  const cyc = (base, type) => `На 2-му колі: ${bossHp(base, 1, type)} HP, далі ×${m} за коло; швидкість ×${num(c.speedMul)} за коло; з 2-го кола — додаткова атака`;
   return [
     entry({
       id: 'boss:spider',
@@ -401,9 +410,10 @@ function bosses() {
         `Приходить на ${Math.floor(B.atSec / 60)}:${String(B.atSec % 60).padStart(2, '0')} гри`,
         `З 2-го рівня її звуть «${B.nameLater}»`,
         `На ${pct(B.swarmAt)}% HP — рій: поки він живий, павучиха невразлива`,
+        `З 2-го кола в рою +${B.swarm.loopExtra} павучки, і кожен міцніший`, // фідбек-17
         `На ${B.rageMin === B.rageMax ? pct(B.rageMin) : `${pct(B.rageMin)}–${pct(B.rageMax)}`}% HP — лють: атаки в ${num(B.rageSpeedMul)} раза швидші`,
         `Нагорода: ${BALANCE.meta.stepsPerKill.boss} Шагів і трофей`,
-        cycleFact,
+        cyc(B.hp, 'boss'),
       ],
     }),
     entry({
@@ -418,10 +428,10 @@ function bosses() {
       facts: [
         `Приходить через ${sec(BB.afterSec * 1000)} с після перемоги над «${B.name}», раз за кожну зиму`,
         `Перед стрибком присідає на ${sec(BB.jump.warnMs)} с і показує стрілку — стрибай на іншу стіну`,
-        `Ричить: аура з ${BB.aura.hp} HP захищає його від куль ${sec(BB.aura.ms)} с або поки її не розбили; дотик до аури сповільнює`,
+        `Ричить: аура з ${auraHp(BB.aura, 1, 0)} HP (на 2-му колі — ${auraHp(BB.aura, 1, 1)}) захищає його від куль ${sec(BB.aura.ms)} с або поки її не розбили; дотик до аури сповільнює`,
         `На ${pct(BB.batsAt)}% HP прилітають ${BB.bats} «${W.bat.name}»`,
         `Нагорода: ${BALANCE.meta.stepsPerKill.bear} Шагів`,
-        cycleFact,
+        cyc(BB.hp, 'bear'),
       ],
     }),
     entry({
@@ -440,7 +450,7 @@ function bosses() {
         `Потяг-змійка з ${S.train.wagons} вагонів пірнає до тебе вздовж стіни — стрілка показує куди`,
         'Розбив вагони — одразу лютує: бігає по карті й кидає цукерки',
         `Нагорода: ${BALANCE.meta.stepsPerKill.shkodko} Шагів і трофей`,
-        cycleFact,
+        cyc(S.hp, 'shkodko'),
       ],
     }),
     entry({
@@ -458,10 +468,10 @@ function bosses() {
         `На ${pct(BALANCE.kolya.phases.birth)}% HP народжує малих слимаків, на ${pct(BALANCE.kolya.phases.split)}% — ділиться на ${BALANCE.kolya.split.parts}`,
         `Останній уламок з'їдає рештки, лікується до ${pct(BALANCE.kolya.eat.healTo)}% і впадає в лють`,
         `Нагорода: ${BALANCE.meta.stepsPerKill.kolya} Шагів і трофей`,
-        cycleFact,
+        cyc(BALANCE.kolya.hp, 'kolya'),
       ],
     }),
-    entry(lavaBearBoss(cycleFact)), // фідбек-13 — systems/CodexHell.js
+    entry(lavaBearBoss(cyc(BALANCE.lavaBear.hp, 'lavaBear'))), // фідбек-13 — systems/CodexHell.js
     entry({
       id: 'boss:kazan',
       category: 'boss',
@@ -477,11 +487,11 @@ function bosses() {
         `На ${pct(Z.phases.rage)}% HP — лють: виливає по черзі на обидві стіни, між ними ${sec(Z.rage.gapMs)} с обидві вільні`,
         'З 2-го кола після виливання на стіні лишається калюжа',
         `Нагорода: ${BALANCE.meta.stepsPerKill.kazan} Шагів і трофей`,
-        cycleFact,
+        cyc(Z.hp, 'kazan'),
       ],
     }),
-    zombieBoss(cycleFact), // біом 5
-    entry(plaksiyBoss(cycleFact)), // біом 6 — systems/CodexHell.js
+    zombieBoss(cyc(BALANCE.zombie.hp, 'zombie')), // біом 5
+    entry(plaksiyBoss(cyc(BALANCE.plaksiy.hp, 'plaksiy'))), // біом 6 — systems/CodexHell.js
   ].map(withLoopAttack); // фідбек-14 4б: нова атака з 2-го кола — systems/CodexBossLoop.js
 }
 

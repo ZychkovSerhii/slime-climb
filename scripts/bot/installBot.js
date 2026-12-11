@@ -15,6 +15,7 @@ export async function installBot(opts = {}) {
   const { hitbox } = await import('/scripts/bot/hitbox.js');
   const { batFar } = await import('/scripts/bot/bats.js');
   const { BALANCE } = await import('/src/config/balance.js');
+  const { pourRectX } = await import('/src/systems/KazanPlanner.js');
   const botRand = mulberry32(botSeed);
   const SK = SKILLS[skill] ?? SKILLS.pro;
   const g = window.game;
@@ -216,7 +217,8 @@ export async function installBot(opts = {}) {
         for (const p of e.pours) {
           const busyTo = p.pourTo + (p.enhanced ? 2000 : 0);
           if (busyTo < now) continue;
-          virt.push({ x: s.player.wallX(p.side), y: s.player.baseY, displayWidth: 20, displayHeight: 2000, active: true, type: 'lava', scrollsWithWorld: false, from: (p.pourFrom - now) / 1000 - 0.05, to: (busyTo - now) / 1000, hitAs: 'kazanPour' });
+          const pr = pourRectX(p.side, W, BALANCE.wallWidth, BALANCE.kazan.pour.widthPx); // фідбек-17: смуга з конфігу, небезпечна й у стрибку
+          virt.push({ x: pr.x + pr.w / 2, y: s.player.baseY, displayWidth: pr.w, displayHeight: 2000, active: true, type: 'lava', scrollsWithWorld: false, from: (p.pourFrom - now) / 1000 - 0.05, to: (busyTo - now) / 1000, hitAs: 'kazanPour' });
         }
         if (e.lidWarn) virt.push({ x: W / 2, y: e.lidWarn.y, displayWidth: W, displayHeight: 40, active: true, type: 'lid', scrollsWithWorld: false, from: (e.lidWarn.at - now) / 1000, to: (e.lidWarn.at - now + 900) / 1000, hitAs: 'lid' }); // туди — на висоті гравця, назад — вище
       }

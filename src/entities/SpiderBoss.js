@@ -1,5 +1,5 @@
 import { BALANCE } from '../config/balance.js';
-import { attackTimings, isRage, isSpitAttack, pickRageAt, pickStrikeX, shouldStartSwarm, spitAngles } from '../systems/BossPlanner.js';
+import { attackTimings, isRage, isSpitAttack, pickRageAt, pickStrikeX, shouldStartSwarm, spitAngles, swarmStart } from '../systems/BossPlanner.js';
 import Projectile from './Projectile.js';
 import { sfx } from '../systems/Audio.js';
 import Enemy from './Enemy.js';
@@ -210,7 +210,7 @@ export default class SpiderBoss extends Enemy {
     sfx('bossPain');
     sfx('swarm');
     this.flail = this.scene.tweens.add({ targets: this, angle: { from: -9, to: 9 }, duration: 160, yoyo: true, repeat: -1 });
-    this.swarm.launch(B.swarm.start, this.x, this.y + this.height / 2);
+    this.swarm.launch(swarmStart(this.scene.loop ?? 0), this.x, this.y + this.height / 2); // фідбек-17: з 2-го кола +2
     this.emitHud();
   }
 

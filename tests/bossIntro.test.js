@@ -54,3 +54,13 @@ describe('фідбек-10: рівень боса', () => {
     expect(bossLabel(null, 2)).toBe('БОС · РІВЕНЬ 3');
   });
 });
+
+describe('фідбек-17: довге ім\'я боса', () => {
+  test('fitScale зменшує лише надто широкий текст', async () => {
+    const { fitScale } = await import('../src/systems/BossIntro.js');
+    expect(fitScale(800, 662.4)).toBeCloseTo(0.828, 3);
+    expect(fitScale(500, 662.4)).toBe(1);
+    expect(fitScale(662.4, 662.4)).toBe(1);
+    expect(fitScale(0, 662.4)).toBe(1);
+  });
+});

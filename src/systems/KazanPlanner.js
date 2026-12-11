@@ -91,3 +91,14 @@ export function pourFree(pours, nowMs, windowMs) {
 export function lidLaunchSide(playerSide, isJumping) {
   return isJumping ? null : otherSide(playerSide);
 }
+
+/** Фідбек-17: зона струменя лави по x — ширина widthPx, притиснута до внутрішнього краю стіни гравця. */
+export function pourRectX(side, width, wallW, widthPx) {
+  return { x: side === 'left' ? wallW : width - wallW - widthPx, w: widthPx };
+}
+
+/** Фідбек-17: чи перетинає горизонтальний відрізок гравця [playerLeft, playerRight] смугу струменя на стіні side. */
+export function lavaHitsX(playerLeft, playerRight, side, width, wallW, widthPx) {
+  const { x, w } = pourRectX(side, width, wallW, widthPx);
+  return playerRight > x && playerLeft < x + w;
+}

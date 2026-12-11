@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import {
-  createGiftState, createSantaState, giftConfig, giftDue, giftX, rollGift, penguinHp, roarReaches, santaDue, wrapAxis, xpToLevelUp,
+  createGiftState, createSantaState, giftConfig, giftXp, giftDue, giftX, rollGift, penguinHp, roarReaches, santaDue, wrapAxis, xpToLevelUp,
 } from '../src/systems/Biome.js';
 import { createSpawnState, dueSpawns } from '../src/systems/Spawner.js';
 import { spawnIntervalMs } from '../src/systems/Difficulty.js';
@@ -82,11 +82,14 @@ describe('подарунки біомів (фідбек-14 етап 3)', () => {
     for (let i = 0; i < 5000; i++) seen.add(rollGift(rng, { weights: cfg.weights }));
     expect([...seen].sort()).toEqual(['life', 'shield', 'xp']);
   });
-  test('фідбек-16: досвід з подарунків урізано — 20% рівня, біоми раз на 16 с, досвід ≤ 45% випадань', () => {
-    expect(BALANCE.winter.gift.xpShare).toBeLessThanOrEqual(0.2);
+  test('фідбек-16: біоми раз на 16 с, досвід ≤ 45% випадань', () => {
     expect(B.everyMs).toBeGreaterThanOrEqual(16000);
     const w = B.weights;
     expect(w.xp / (w.xp + w.shield + w.life)).toBeLessThanOrEqual(0.45);
+  });
+  test('фідбек-17: досвід з подарунків — 10% рівня', () => {
+    expect(BALANCE.winter.gift.xpShare).toBe(0.1);
+    expect(giftXp(222)).toBe(22);
   });
   test('розклад біому — за його everyMs і firstMs', () => {
     const cfg = giftConfig('lava');

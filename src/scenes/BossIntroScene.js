@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { introCanSkip, introDone } from '../systems/BossIntro.js';
+import { fitScale, introCanSkip, introDone } from '../systems/BossIntro.js';
 import { textStyle } from './ui.js';
 
 /**
@@ -20,8 +20,9 @@ export default class BossIntroScene extends Phaser.Scene {
     const img = this.add.image(width / 2, height * 0.4, sprite, frame).setScale(scale * 0.6).setAlpha(0);
     this.tweens.add({ targets: img, scale, alpha: 1, duration: 350, ease: 'Back.easeOut' });
     const title = this.add.text(width / 2, height * 0.6, name.toUpperCase(), { ...textStyle(68, '#ffd84a'), stroke: '#000', strokeThickness: 6 }).setOrigin(0.5);
-    title.setScale(0.6);
-    this.tweens.add({ targets: title, scale: 1, duration: 300, ease: 'Back.easeOut' });
+    const fit = fitScale(title.width, width * 0.92); // фідбек-17: довге ім'я («Велетенський павучара») не влазило
+    title.setScale(0.6 * fit);
+    this.tweens.add({ targets: title, scale: fit, duration: 300, ease: 'Back.easeOut' });
     this.add.text(width / 2, height * 0.66, subtitle, textStyle(40, '#cfe8cf')).setOrigin(0.5);
     this.hint = this.add.text(width / 2, height * 0.9, 'Тапни, щоб почати бій', textStyle(30, '#9aa3a8')).setOrigin(0.5).setAlpha(0);
     this.input.on('pointerdown', () => {

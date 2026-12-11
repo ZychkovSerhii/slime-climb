@@ -21,7 +21,7 @@
 
 ## Як Claude читає дані
 
-1. Cloudflare MCP, `d1_database_query` на базі `slime-climb`:
+1. Cloudflare MCP, `d1_database_query` на базі `slime-climb`, або (з 2026-12-11, коли MCP не авторизований) wrangler у `server/` з PowerShell: `npx.cmd wrangler@4 d1 execute slime-climb --remote --json --command "SELECT …"` (з Git Bash `npx.cmd` ламається на пробілі в шляху). Запити:
    `SELECT data FROM runs WHERE build = 'abc1234';` (або без `WHERE` — усе; кількість по збірках: `SELECT build, variant, COUNT(*) FROM runs GROUP BY 1, 2;`; пристрої — `SELECT json_extract(data,'$.dev.model') m, COUNT(*), AVG(fps) FROM runs GROUP BY 1;`; кинуті — `WHERE json_extract(data,'$.outcome') = 'quit'`).
 2. Зберегти результат у файл JSONL — по рядку на запис (`{"data":"…"}` теж годиться).
 3. Записи `build = 'dev'` — це твої/Claude dev-сесії (`npm run dev` шле в бойову базу): фільтруй `--build`.
