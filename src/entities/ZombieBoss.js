@@ -38,7 +38,7 @@ export default class ZombieBoss extends Enemy {
     this.scrollsWithWorld = false;
     this.maxHp = this.hp;
     this.events = { summoned: false, mounted: false, henDead: false };
-    this.henMax = bossHp(Z.hen.hp, scene.loop ?? 0, 'zombie');
+    this.henMax = bossHp(Z.hen.hp, scene.loop ?? 0, 'zombie', 'zombieHen'); // фідбек-17: курки в таблиці 2-го кола немає — формула
     this.henHp = this.henMax;
     this.act = 'enter';
     this.dir = 1;

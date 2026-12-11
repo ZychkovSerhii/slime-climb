@@ -5,6 +5,7 @@ import { GRASS, GRASS_ENEMIES, ZOMBIE, ZOMBIE_LOOT } from './balanceGrass.js';
 import { HELL, HELL_ENEMIES, PLAKSIY, PLAKSIY_ACHIEVEMENTS, PORTAL } from './balanceHell.js';
 import { BOSS_LOOP } from './balanceBossLoop.js'; // фідбек-14 етап 4б: нові атаки босів з 2-го кола
 import { LAVA_BEAR } from './balanceLavaBear.js'; // фідбек-13: міні-бос лави
+import { LOOP2_HP } from './balanceLoop2.js'; // фідбек-17: HP 2-го кола за таблицею
 import { KAZAN, KAZAN_LOOT, LAVA } from './balanceLava.js'; // біом 4 і Пан Казан
 import { SKILLS } from './balanceSkills.js';
 
@@ -337,6 +338,7 @@ export const BALANCE = deepFreeze({
   // Властивості (traits) і +1 атака босів — з кола enhancedFromLoop.
   scaling: { biomeHpMul: 1.15, bossHpMul: 2, // фідбек-8: було 1,5
      enhancedFromLoop: 1 },
+  loop2Hp: LOOP2_HP, // фідбек-17: з 2-го кола HP = max(таблиця × правило кола, формула) — config/balanceLoop2.js, Cycle.enemyHp/bossHp
   // Властивості посилених ворогів (коло ≥ 1), по одній на ворога (§10.1). tint — холодний відтінок, позначка — контур (outline, етап 11).
   traits: {
     tint: 0xbfd8ff,

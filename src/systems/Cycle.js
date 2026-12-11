@@ -110,9 +110,23 @@ export function loopMul(loop) {
   return { speed: BALANCE.cycle.speedMul ** loop * tuning().enemySpeed };
 }
 
-/** HP звичайного ворога: ×biomeHpMul^biome (і множник режиму налаштувань), округлено, не менше 1. */
-export function enemyHp(baseHp, biome) {
-  return Math.max(1, Math.round(baseHp * SC.biomeHpMul ** biome * tuning().enemyHp));
+/**
+ * Фідбек-17: HP з таблиці 2-го кола (BALANCE.loop2Hp) для кола loop ≥ 1: таблиця × mul^(loop−1); 0 — коло 0 або ключа немає.
+ */
+function tableHp(key, loop, mul) {
+  if (loop < 1 || key == null || !Object.hasOwn(BALANCE.loop2Hp, key)) return 0;
+  return BALANCE.loop2Hp[key] * mul ** (loop - 1);
+}
+
+/**
+ * HP звичайного ворога: ×biomeHpMul^biome (і множник режиму налаштувань), округлено, не менше 1.
+ * Фідбек-17: з 2-го кола — не менше таблиці BALANCE.loop2Hp[key] (×biomeHpMul^6 за кожне наступне коло).
+ * key — тип ворога (Enemy.type) або біомний варіант (winterBat, bambooLion, lavaBall…); без ключа — лише формула.
+ */
+export function enemyHp(baseHp, biome, key = null) {
+  const formula = baseHp * SC.biomeHpMul ** biome;
+  const table = tableHp(key, Math.floor(biome / BIOMES_PER_LOOP), SC.biomeHpMul ** BIOMES_PER_LOOP);
+  return Math.max(1, Math.round(Math.max(table, formula) * tuning().enemyHp));
 }
 
 /** Шкода помічника (Оксанка): база + бонус «Урону», ×biomeHpMul^biome — щоб не відставала від HP ворогів. */
@@ -120,9 +134,14 @@ export function familiarDamage(base, weaponDamage, biome) {
   return (base + (weaponDamage - BALANCE.projectileDamage)) * SC.biomeHpMul ** biome;
 }
 
-/** HP боса (і ведмедя-міні-боса): ×bossHpMul^loop і множник режиму налаштувань для type ('boss', 'bear'…). */
-export function bossHp(baseHp, loop, type = null) {
-  return Math.max(1, Math.round(baseHp * SC.bossHpMul ** loop * bossHpTuning(type)));
+/**
+ * HP боса (і ведмедя-міні-боса): ×bossHpMul^loop і множник режиму налаштувань для type ('boss', 'bear'…).
+ * Фідбек-17: з 2-го кола — не менше таблиці BALANCE.loop2Hp[key] (×bossHpMul за кожне наступне коло).
+ * key — ключ таблиці, за замовчуванням type (курка Мерця передає свій, щоб не взяти HP Мерця).
+ */
+export function bossHp(baseHp, loop, type = null, key = type) {
+  const formula = baseHp * SC.bossHpMul ** loop;
+  return Math.max(1, Math.round(Math.max(tableHp(key, loop, SC.bossHpMul), formula) * bossHpTuning(type)));
 }
 
 /** З якого кола вороги мають властивості, а боси — +1 атаку. */
