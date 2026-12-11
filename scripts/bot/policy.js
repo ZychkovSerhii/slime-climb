@@ -36,28 +36,30 @@ export const DAMAGE_FIRST = ['lightning'];
 const weaponOf = (c) => (c.startsWith('weapon:') ? c.slice('weapon:'.length) : null);
 
 /** Зброя, яку human уже почав брати (картка weapon:<id> є в picks), або null. */
-export function humanWeapon(picks = {}) {
-  return HUMAN_WEAPONS.find((w) => (picks[`weapon:${w}`] ?? 0) > 0) ?? null;
+export function humanWeapon(picks = {}, weapons = HUMAN_WEAPONS) {
+  return weapons.find((w) => (picks[`weapon:${w}`] ?? 0) > 0) ?? null;
 }
 
 /**
- * Яку картку взяти. strategy: 'meta' | 'random' | 'weapon:<id>' | 'human' (сам обирає зброю й веде її).
+ * Яку картку взяти. strategy: 'meta' | 'random' | 'weapon:<id>' | 'human' (сам обирає зброю й веде її)
+ * | 'human:<id>' (той самий human, але чекає лише цю зброю: 'human:chakra' — «мета» користувача з чакрою).
  * pending — зброя, для якої відкрилось вікно «Куди поставити?» (картки 'slot:0' | 'slot:1' | 'slot:keep').
  * picks — скільки разів кожну картку вже взято (progression.picks).
  */
 export function pickCard(cards, strategy, r, pending = null, picks = {}) {
   // «Не брати» у вікні трофеїв бот не обирає — щоб звіти лишались порівнянними зі старими
   if (cards.length > 1 && cards.includes('lootSkip')) cards = cards.filter((c) => c !== 'lootSkip');
-  if (strategy === 'human') {
-    const own = humanWeapon(picks);
+  if (strategy === 'human' || strategy.startsWith('human:')) {
+    const weapons = strategy === 'human' ? HUMAN_WEAPONS : [strategy.slice('human:'.length)];
+    const own = humanWeapon(picks, weapons);
     if (!own && !cards.some(isSlot)) {
-      const w = HUMAN_WEAPONS.find((id) => cards.includes(`weapon:${id}`));
+      const w = weapons.find((id) => cards.includes(`weapon:${id}`));
       if (w) return `weapon:${w}`;
     }
     if (own && cards.includes(`weapon:${own}`)) return `weapon:${own}`;
     // чужу зброю human не бере: картки weapon:<інша> відкидаємо, решта — як meta, але прокачка своєї перед уроном.
     // Без своєї зброї «чужа» — усе, крім HUMAN_WEAPONS (їх уже взяли б вище, якби запропонували)
-    const mine = (w) => (own ? w === own : HUMAN_WEAPONS.includes(w));
+    const mine = (w) => (own ? w === own : weapons.includes(w));
     const rest = cards.filter((c) => !weaponOf(c) || mine(weaponOf(c)));
     if (rest.length) cards = rest; // лише чужа зброя у вікні — брати доведеться її
     const skill = Object.keys(META_SKILLS).find((c) => cards.includes(c) && (picks[c] ?? 0) < META_SKILLS[c]);

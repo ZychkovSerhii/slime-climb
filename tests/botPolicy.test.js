@@ -121,3 +121,9 @@ test('human з блискавкою: швидкість атаки теж важ
   expect(pickCard(['attackSpeed', 'damage', 'upgrade:lightning'], 'human', Math.random, null, picks)).toBe('damage');
   expect(pickCard(['upgrade:lightning', 'slow'], 'human', Math.random, null, picks)).toBe('upgrade:lightning');
 });
+
+test('human:chakra чекає лише чакру: блискавку не бере, чакру веде як human', () => {
+  expect(pickCard(['weapon:lightning', 'damage', 'slow'], 'human:chakra', Math.random)).toBe('damage');
+  expect(pickCard(['weapon:lightning', 'weapon:chakra', 'damage'], 'human:chakra', Math.random)).toBe('weapon:chakra');
+  expect(pickCard(['damage', 'upgrade:chakra'], 'human:chakra', Math.random, null, { 'weapon:chakra': 1 })).toBe('upgrade:chakra');
+});

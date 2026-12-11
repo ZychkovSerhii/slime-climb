@@ -115,6 +115,8 @@ for (const [i, rep] of results.entries()) {
   if (rep.relics) console.log(`  relics: ${rep.relics.join(', ')}`);
   console.log(`  зима: ричань по гравцю ${rep.winter.roars}, подарунків ${rep.winter.gifts}, Санта ${rep.winter.santa}`);
   console.log(`  boss start ${rep.bossStart ?? '-'}, boss killed ${rep.bossKilled ?? '-'}, Шкодько killed ${rep.shkodkoKilled ?? '-'}, Коля killed ${rep.kolyaKilled ?? '-'}, ведмідь killed ${rep.bearKilled ?? "-"}, Казан killed ${rep.kazanKilled ?? "-"}, Мрець killed ${rep.zombieKilled ?? "-"}, Плаксій killed ${rep.plaksiyKilled ?? "-"}, phases: ${rep.boss.join(' ') || '-'}`);
+  if (rep.biomes) console.log(`  біоми (коло:біом@с): ${rep.biomes.map((b) => `${b.at}@${b.t}`).join(' → ')}`);
+  console.log(`  боси (поява/смерть): ${Object.entries(rep.bosses ?? {}).map(([k, b]) => `${k} ${b.reachedT ?? '-'}/${b.killedT ?? '-'}`).join(', ') || '-'}`);
   console.log(`  picks: ${rep.picks.join(', ')}`, 'decisions', JSON.stringify(rep.decisions), 'panicBy', JSON.stringify(rep.panicBy));
   console.log(`  розвороти в польоті: ${JSON.stringify(rep.reverses ?? {})}, panic з виходом через розворот: ${JSON.stringify(rep.panicRescue ?? {})}`);
   if (rep.hitCtx) console.log('  hitCtx:', JSON.stringify(rep.hitCtx));
