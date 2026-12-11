@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { mulberry32, overrideRand } from '../src/systems/Rng.js';
 import {
-  addLeg, advanceHead, atLowestRow, createPath, createSnake, divesClear, extendPath, nextLeg, pathLength, pointAt, snakeLayout,
+  addLeg, advanceHead, atLowestRow, createPath, createSnake, divesClear, extendPath, headTimeTo, nextLeg, pathLength, pointAt, snakeLayout,
   upcomingDive,
 } from '../src/systems/Snake.js';
 
@@ -218,6 +218,13 @@ describe('фідбек-17: +20% швидкості на пірнанні', () =>
     expect(advanceHead(dive.startD - before, [dive], V, t)).toBeCloseTo(dive.startD + (t - before / V) * V * 1.2);
     const tail = 50;
     expect(advanceHead(dive.endD - tail, [dive], V, t)).toBeCloseTo(dive.endD + (t - tail / (V * 1.2)) * V);
+  });
+  test('headTimeTo — обернена до advanceHead (час, за який паровоз дійде до відстані)', () => {
+    for (const [from, t] of [[0, 1], [900, 0.7], [1100, 2], [2100, 3], [500, 10]]) {
+      const to = advanceHead(from, [dive], V, t);
+      expect(headTimeTo(from, to, [dive], V)).toBeCloseTo(t, 6);
+    }
+    expect(headTimeTo(1500, 1500 - V, [dive], V)).toBeCloseTo(-1); // уже позаду — від'ємний час
   });
   test('множник гравця (сповільнення) — у base', () => {
     expect(advanceHead(1100, [dive], V * 0.5, 0.5)).toBeCloseTo(1100 + V * 0.5 * 1.2 * 0.5);

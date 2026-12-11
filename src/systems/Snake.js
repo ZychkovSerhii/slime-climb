@@ -170,6 +170,24 @@ export function advanceHead(headD, dives, base, dtSec, mul = BALANCE.shkodko.tra
   return d;
 }
 
+/**
+ * Фідбек-17: обернена до advanceHead — за скільки секунд паровоз з headD дійде до target (з прискоренням на
+ * ділянках пірнання). target позаду — від'ємний час на base (для бота: «небезпечно вже»).
+ */
+export function headTimeTo(headD, target, dives, base, mul = BALANCE.shkodko.train.diveSpeedMul) {
+  if (target <= headD) return (target - headD) / base;
+  let d = headD;
+  let t = 0;
+  while (d < target) {
+    const cur = dives.find((dv) => d >= dv.startD && d < dv.endD);
+    const nextStart = Math.min(Infinity, ...dives.filter((dv) => dv.startD > d).map((dv) => dv.startD));
+    const edge = Math.min(target, cur ? cur.endD : nextStart);
+    t += (edge - d) / (cur ? base * mul : base);
+    d = edge;
+  }
+  return t;
+}
+
 /** Пірнання, про яке треба попереджати зараз: паровоз ще не дійшов до низу, але вже ближче за warnPx до початку. */
 export function upcomingDive(dives, headD, warnPx = BALANCE.shkodko.train.snake.warnPx) {
   return dives.find((d) => headD < d.bottomD && headD > d.startD - warnPx) ?? null;
