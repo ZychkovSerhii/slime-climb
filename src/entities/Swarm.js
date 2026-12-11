@@ -89,7 +89,7 @@ export default class Swarm {
     this.spiders = this.spiders.filter((sp) => sp.active);
     if (this.spiders.length > 0) return;
 
-    this.nextSize = nextSwarmSize(this.survivors);
+    this.nextSize = nextSwarmSize(this.survivors, scene.loop ?? 0); // фідбек-17: з 2-го кола стеля +2
     if (this.nextSize === 0) {
       this.state = 'done';
       this.onDone();

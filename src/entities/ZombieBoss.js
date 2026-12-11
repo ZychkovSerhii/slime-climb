@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
-import { bossHp } from '../systems/Cycle.js';
+import { bossPartHp } from '../systems/Cycle.js';
 import { henDodgeX, strikeEveryMs, strikeHits, strikeZone, summonWave, swaySpeed, zombieHpFloor, zombiePhase } from '../systems/ZombiePlanner.js';
 import { sfx } from '../systems/Audio.js';
 import { animKey, frameOf } from '../art/sprites/index.js';
@@ -38,7 +38,7 @@ export default class ZombieBoss extends Enemy {
     this.scrollsWithWorld = false;
     this.maxHp = this.hp;
     this.events = { summoned: false, mounted: false, henDead: false };
-    this.henMax = bossHp(Z.hen.hp, scene.loop ?? 0, 'zombie');
+    this.henMax = bossPartHp(Z.hen.hp, scene.loop ?? 0, Z.hp, 'zombie', 'zombie'); // фідбек-17: частка від Мерця, як на 1-му колі
     this.henHp = this.henMax;
     this.act = 'enter';
     this.dir = 1;
