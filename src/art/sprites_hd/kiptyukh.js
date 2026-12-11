@@ -1,9 +1,56 @@
-// HD-kiptyukh (контент-18): сітка зі старого спрайта ×2 (cell 2). key, w, h, анімації — зі старого файлу.
+// HD-Кіптюх (біом 6, контент-18): клубок сажі з кількох димових кульок (кожна зі своїм бліком і тінню), розмиті клапті по краях,
+// очі-жаринки з червоною заграю і жарка усмішка. fly1/fly2 — дим «махає» клаптями й хвостиком, вилітає іскра.
+// Намальовано вручну (задача 8 контент-18). key, w, h, анімації — зі звичайного спрайта.
 import base from '../sprites/kiptyukh.js';
-import { upscale2 } from '../grid.js';
 
 export default {
   ...base,
   cell: 2,
-  frames: Object.fromEntries(Object.entries(base.frames).map(([name, rows]) => [name, upscale2(rows)])),
+  palette: { k: 0x120a0a, D: 0x1e1618, d: 0x2e2628, g: 0x4a3e3c, G: 0x6e625e, H: 0x968a84, r: 0x8a2a14, e: 0xff7a1a, y: 0xffe08a, s: 0xffb040 },
+  frames: {
+    fly1: [
+      '....................',
+      '........kkkk........',
+      '.......kGGggk.......',
+      '......kGgggggk...s..',
+      '..k.kkGGGGGggGkk....',
+      '.kgkGgGGGGggggggkk..',
+      '..kGgGGGGggggggggk..',
+      '.kGggGGgggggggdgddk.',
+      '.kggGGrrggggrrddddk.',
+      '.kggGreyrggreyrddDk.',
+      '..kdGreergdreergDk..',
+      '...kGGrrggGGrrggk...',
+      '...kGgggddGggggdk...',
+      '...kgggdrdgrggddk...',
+      '...kggdddrrGdddDk...',
+      '....kddDkGgggdDk.kk.',
+      '...s.kkk.kggdkk.kdk.',
+      '.........kddk....k..',
+      '.........kkkkkk.....',
+      '.............k......',
+    ],
+    fly2: [
+      '.........kk.........',
+      '.......kkGgkk.......',
+      '..s...kGGggggk...k..',
+      '......kGggggdk..kgk.',
+      '......kGGGGggGkkkk..',
+      '...kkkGGGGgggggggk..',
+      '..kGGGGGGggggggggdk.',
+      '.kGggGGgggggggdgddk.',
+      '.kggGGrrggggrrddddk.',
+      '.kggGreyrggreyrdDk..',
+      '..kgGreergdreerDDk..',
+      '..kGGgrrgddGrrggk...',
+      '...kggggddGGggggk.s.',
+      '...kggddrDGrgggdk...',
+      '.kkkgddGGrrggdddk...',
+      '.kdkkkGGggggdddDk...',
+      '..k...kggddkkdkk....',
+      '......kgddk..k......',
+      '......kkkk..........',
+      '.....kk.............',
+    ],
+  },
 };
