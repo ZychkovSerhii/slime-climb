@@ -11,13 +11,14 @@
 | Зима: стіна `wallIce`, бурулька `icicle` (той самий розмір, що `wall`/`spike`), `elf` (на крильцях, кадри `fly1/fly2`), `candy`, `bear` (кадр `rear` — ричить), `penguin`, `santa`, `gift`, `snowflake` | `sprites/<key>.js` |
 | Етап 10: `traitStar` (з етапу 11 — лише текстура-заглушка для `BearAura`; посилених ворогів позначає контур — копія спрайта, див. `systems/Outline.js`); сокира `axe` — кадри `hold`, `tier1…tier4` (вигляд за прокачками 0/3/6/9/12+); сердечко на стіні — той самий `heart`, що в HUD; ведмідь-міні-бос — той самий `bear` ×3 | `sprites/<key>.js` |
 | Готові PNG замість намальованого | `png/<key>.png` |
-| Зброя на слизакові: `axe`, `shotgun`, вени чакри `chakraVeins` | `sprites/<key>.js`; розмах сокири малює `entities/WeaponView.js` |
+| Зброя на слизакові: `axe`, `shotgun`, вени чакри `chakraVeins`, `staffAcid` (посох «Кислотного плювача», контент-18), його снаряд `acidBlob` і калюжа `acidPuddle` | `sprites/<key>.js`; розмах сокири малює `entities/WeaponView.js` |
 | Солом'яна шляпа `hat`, кірка льоду `frost` (поверх замороженого ворога, масштабується під його розмір) | `sprites/<key>.js` |
 | Бос 2: `shkodko` (кадри `dance1/dance2/laugh/stun`), подарунок-бомба `giftBomb`, потяг `loco` і `wagon` (`sprites/train.js`; паровоз дивиться ліворуч) | `sprites/<key>.js` |
 | Бамбук (етап 9): стіна `wallBamboo`, кілок `stake` (той самий розмір, що `wall`/`spike`), `ninja` (`idle/throw`), дим `smoke`, `shuriken`, `lantern` (`glow1/glow2/blink`) | `sprites/<key>.js` |
 | Бос 3 «Слимак Коля»: `kolya` (`crawl1/crawl2/squeeze/breathe/eat`), малі слимаки `slug` (`biter1/2`, `spitter1/2`), крапля `slimeSpit`; трофеї `larva`, скін `slimeKolya` (як `slime`) | `sprites/<key>.js` |
 | Скіни магазину: `skinAssassin`, `skinCommander`, `skinRaccoon`, `skinMurzik`, `skinBee`, `skinKozak`, `skinAstronaut` (той самий розмір і кадри `idle1/idle2/jump`, що в `slime`; ціни й назви — `BALANCE.meta.skins`) | `sprites/<key>.js` |
-| Біом 5 «Трав'яні пагорби»: стіна `wallGrass`, колючий кущ `thornBush` (розмір як `wall`/`spike`), `hairySpider` (Волохань, згори, мордою праворуч), `archer` (`idle`/`draw`), `arrow`, `puffball` (`idle`/`swell`), `norytsia` (кріт: `dig`/`up1`/`up2`, контент-18), пекло: `kiptyukh` (дим: `fly1`/`fly2`, контент-18), бос `zombie` (`walk1/walk2/raise`; малі мерці — той самий спрайт ×0,45), `hen`, гнила плоть `flesh`, тимчасове серце `heartRot` (розмір як `heart`), `sun`, `moon`; фон `bgGrass` (`backgrounds/grassHills.js`) | `sprites/<key>.js` |
+| Біом 5 «Трав'яні пагорби»: стіна `wallGrass`, колючий кущ `thornBush` (розмір як `wall`/`spike`), `hairySpider` (Волохань, згори, мордою праворуч), `archer` (`idle`/`draw`), `arrow`, `puffball` (`idle`/`swell`), `norytsia` (кріт: `dig`/`up1`/`up2`, контент-18), бос `zombie` (`walk1/walk2/raise`; малі мерці — той самий спрайт ×0,45), `hen`, гнила плоть `flesh`, тимчасове серце `heartRot` (розмір як `heart`), `sun`, `moon`; фон `bgGrass` (`backgrounds/grassHills.js`) | `sprites/<key>.js` |
+| Пекло (біом 6): `kiptyukh` (Кіптюх, дим: `fly1`/`fly2`, контент-18) | `sprites/<key>.js` |
 | HD-версії (апскейл ×2, `cell: 2`): спрайти й фони з тим самим `key`, перемикач «Графіка» в меню або `?hd=1` | `sprites_hd/`, `backgrounds_hd/`, логіка `artMode.js`; план — `docs/art-upscale/PLAN.md` |
 | Генерація текстур і анімацій у Phaser | `textures.js` (зазвичай не чіпати) |
 
