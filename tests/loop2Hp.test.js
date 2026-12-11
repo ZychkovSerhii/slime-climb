@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { bossHp, enemyHp } from '../src/systems/Cycle.js';
+import { bossHp, bossPartHp, enemyHp } from '../src/systems/Cycle.js';
 import { defaultTuning, setTuning } from '../src/systems/Tuning.js';
 
 const T = BALANCE.loop2Hp;
@@ -19,10 +19,10 @@ const NOT_ENEMY = ['riderSpider'];
 // вороги, яких немає в таблиці (свідомо лишаються на формулі ×1,15^біом / ×2^коло):
 const NO_TABLE = {
   santa: 'Санта — бонусна ціль з подарунками, не бій',
-  bearAura: 'аура ведмедя — щит, а не ворог; таблиця дала ведмедю ×7,5, аура росте за формулою',
+  bearAura: 'аура ведмедя (білого й вулканічного) — росте разом з ведмедем: Cycle.bossPartHp, частка 1-го кола',
   bomb: 'бомба Шкодька (GiftBomb) — не ціль',
   kolyaPart: 'уламок Колі — HP задає сам бос при поділі',
-  zombieHen: 'курка Мерця — у таблиці її немає',
+  zombieHen: 'курка Мерця — росте разом з Мерцем: Cycle.bossPartHp, частка 1-го кола',
 };
 
 describe('таблиця HP 2-го кола', () => {
@@ -55,9 +55,27 @@ describe('таблиця HP 2-го кола', () => {
 
   test('без ключа або ключ поза таблицею — формула', () => {
     expect(enemyHp(4, 6)).toBe(Math.round(4 * 1.15 ** 6));
-    expect(enemyHp(48, 7, 'bearAura')).toBe(Math.round(48 * 1.15 ** 7));
-    expect(bossHp(BALANCE.zombie.hen.hp, 1, 'zombie', 'zombieHen')).toBe(BALANCE.zombie.hen.hp * 2);
     expect(enemyHp(4, 6, 'constructor')).toBe(Math.round(4 * 1.15 ** 6)); // не ключ прототипу
+  });
+
+  test('помічники боса (аура ведмедів, курка Мерця) тримають частку 1-го кола; коло 0 без змін', () => {
+    const BB = BALANCE.bearBoss;
+    const LB = BALANCE.lavaBear;
+    const Z = BALANCE.zombie;
+    // коло 0 — як було: аура enemyHp(aura.hp, біом), курка bossHp(hen.hp, 0, 'zombie')
+    expect(bossPartHp(BB.aura.hp * 1.15, 0, BB.hp, 'bear')).toBe(enemyHp(BB.aura.hp, 1));
+    expect(bossPartHp(LB.aura.hp * 1.15 ** 3, 0, LB.hp, 'lavaBear')).toBe(enemyHp(LB.aura.hp, 3));
+    expect(bossPartHp(Z.hen.hp, 0, Z.hp, 'zombie', 'zombie')).toBe(bossHp(Z.hen.hp, 0, 'zombie'));
+    for (const L of [1, 2]) {
+      const pairs = [
+        [bossPartHp(BB.aura.hp * 1.15, L, BB.hp, 'bear'), bossHp(BB.hp, L, 'bear'), (BB.aura.hp * 1.15) / BB.hp],
+        [bossPartHp(LB.aura.hp * 1.15 ** 3, L, LB.hp, 'lavaBear'), bossHp(LB.hp, L, 'lavaBear'), (LB.aura.hp * 1.15 ** 3) / LB.hp],
+        [bossPartHp(Z.hen.hp, L, Z.hp, 'zombie', 'zombie'), bossHp(Z.hp, L, 'zombie'), Z.hen.hp / Z.hp],
+      ];
+      // та сама частка від боса, що й на колі 0 (частка до округлення: 55,2 / 140, а не 55 / 140 — інакше похибка ×15; ±1 HP)
+      for (const [part, boss, s0] of pairs) expect(Math.abs(part - s0 * boss), `коло ${L}`).toBeLessThanOrEqual(1);
+    }
+    expect(bossPartHp(Z.hen.hp, 1, Z.hp, 'zombie', 'zombie')).toBe(Math.round((Z.hen.hp * 3800) / Z.hp));
   });
 
   test('«Складність» множить і таблицю', () => {
@@ -104,7 +122,10 @@ describe('таблиця HP 2-го кола', () => {
     }
     expect(read('game/SpawnDirector.js')).toMatch(/baseHp: b\.hp, hpKey:/);
     // курка Мерця — не Мрець: без свого ключа взяла б 3800 з таблиці
-    expect(read('entities/ZombieBoss.js')).toMatch(/bossHp\(Z\.hen\.hp, [^)]*'zombieHen'\)/);
+    // курка Мерця й аура ведмедя — частка від свого боса (Cycle.bossPartHp), не від Мерця й не за формулою ворога
+    expect(read('entities/ZombieBoss.js')).toMatch(/bossPartHp\(Z\.hen\.hp, [^;]*'zombie'/);
+    expect(read('entities/BearAura.js')).toMatch(/bossPartHp\(/);
+
   });
 
   test('кожен виклик enemyHp/bossHp у сутностях передає ключ або тип', () => {

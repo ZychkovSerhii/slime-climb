@@ -1,9 +1,10 @@
 import { BALANCE } from '../config/balance.js';
 import Enemy from './Enemy.js';
+import { biomeInLoop, bossPartHp } from '../systems/Cycle.js';
 
 
 /**
- * Аура ричання білого ведмедя (етап 10, §10.2): коло з власним HP (aura.hp × множник біому) довкола ведмедя.
+ * Аура ричання білого ведмедя (етап 10, §10.2): коло з власним HP (aura.hp × множник біому; з 2-го кола — частка ведмедя) довкола ведмедя.
  * Поки ціла, ведмідь невразливий — кулі б'ють у неї. Дотик сповільнює гравця (onTouch → GameScene.roarPlayer), не шкодить.
  * Зникає, коли розбита або через aura.ms. Тіло — коло radiusPx; спрайт-носій невидимий, коло малює Graphics.
  */
@@ -13,7 +14,8 @@ export default class BearAura extends Enemy {
     this.bear = bear;
     const A = bear.cfg?.aura ?? BALANCE.bearBoss.aura; // фідбек-13: у Вулканічного ведмедя своя аура
     this.A = A;
-    this.setBaseHp(A.hp);
+    // фідбек-17: HP аури — та сама частка від ведмедя, що й на 1-му колі (ведмідь з 2-го кола — за таблицею)
+    this.hp = bossPartHp(A.hp * BALANCE.scaling.biomeHpMul ** biomeInLoop(this.biomeIdx), scene.loop ?? 0, bear.cfg?.hp ?? BALANCE.bearBoss.hp, bear.type);
     this.maxHp = this.hp;
     this.scrollsWithWorld = false;
     this.harmless = true;
