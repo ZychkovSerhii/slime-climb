@@ -29,6 +29,12 @@ import skinAssassin from './skinAssassin.js';
 import skinCommander from './skinCommander.js';
 import skinRaccoon from './skinRaccoon.js';
 import skinMurzik from './skinMurzik.js';
+import skinBee from './skinBee.js';
+import skinKozak from './skinKozak.js';
+import skinAstronaut from './skinAstronaut.js';
+import shotBee from './shotBee.js';
+import shotKozak from './shotKozak.js';
+import shotAstronaut from './shotAstronaut.js';
 import shotAssassin from './shotAssassin.js';
 import shotCommander from './shotCommander.js';
 import shotRaccoon from './shotRaccoon.js';
@@ -112,7 +118,8 @@ import plaksiy from './plaksiy.js'; // бос 6, генератор — docs/art
 import stalactite from './stalactite.js';
 import lavaBear from './lavaBear.js'; // фідбек-13
 
-export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog,
+export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
+  skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
   wallIce, icicle, elf, candy, bear, penguin, santa, gift, snowflake,
   shkodko, giftBomb, giftBamboo, giftLava, giftGrass, giftHell, wagon, loco,
   slimeShkodko, sack,

@@ -82,6 +82,12 @@ import skinAssassin from './skinAssassin.js';
 import skinCommander from './skinCommander.js';
 import skinRaccoon from './skinRaccoon.js';
 import skinMurzik from './skinMurzik.js';
+import skinBee from './skinBee.js';
+import skinKozak from './skinKozak.js';
+import skinAstronaut from './skinAstronaut.js';
+import shotBee from './shotBee.js';
+import shotKozak from './shotKozak.js';
+import shotAstronaut from './shotAstronaut.js';
 import skinDog from './skinDog.js';
 import shotAssassin from './shotAssassin.js';
 import shotCommander from './shotCommander.js';
@@ -100,5 +106,6 @@ export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArm
   wallBamboo, stake, ninja, smoke, lantern, kolya, slug, larva, slimeKolya, batBamboo, lionBamboo,
   wallLava, basalt, puddle, lavaDrop, beam, spark, batLava, salamander, kazan, lid, bubble, ladle, slimeKazan, hotSpring,
   wallGrass, thornBush, hairySpider, archer, puffball, zombie, hen, flesh, heartRot, sun, moon,
-  skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog,
+  skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
+  skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
   staffFire, staffBolt, fireball, axeWave, webBall, lavaBear];
