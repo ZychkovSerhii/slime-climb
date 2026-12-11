@@ -1,6 +1,7 @@
 // Довідник: пекло (біом 6) — лава, портал, сталактити, бос Плаксій і сам біом (винесено з Codex.js — стеля 650 рядків). Числа — з BALANCE.
 // Свинорил і вогняний дух — у CodexEnemies.js (як решта ворогів). Записи без обгортки entry() — її додає Codex.js.
 import { BALANCE } from '../config/balance.js';
+import { auraHp } from './Cycle.js';
 
 const H = BALANCE.hell;
 const PL = BALANCE.plaksiy;
@@ -36,7 +37,7 @@ export const HELL_HAZARDS = [
   },
 ];
 
-/** Бос Плаксій (без обгортки entry() — її додає Codex.js). cycleFact — спільний рядок про коло. */
+/** Бос Плаксій (без обгортки entry() — її додає Codex.js). cycleFact — рядок про HP 2-го кола й швидкість. */
 export function plaksiyBoss(cycleFact) {
   return {
     id: 'boss:plaksiy',
@@ -93,7 +94,7 @@ export function lavaBearBoss(cycleFact) {
     facts: [
       `Приходить через ${L.afterSec} с після перемоги над «${BALANCE.kolya.name}»; через ${L.kazanGapSec} с після нього — «${BALANCE.kazan.name}»`,
       `Перед стрибком присідає на ${sec(BB.jump.warnMs)} с і показує стрілку — стрибай на іншу стіну`,
-      `Ричить: аура з ${L.aura.hp} HP захищає його ${sec(L.aura.ms)} с або поки її не розбили; дотик до аури сповільнює`,
+      `Ричить: аура з ${auraHp(L.aura, 3, 0)} HP (на 2-му колі — ${auraHp(L.aura, 3, 1)}) захищає його ${sec(L.aura.ms)} с або поки її не розбили; дотик до аури сповільнює`,
       `На ${Math.round(BB.batsAt * 100)}% HP прилітають ${BB.bats} «${BALANCE.lava.bat.name}»`,
       `Нагорода: ${BALANCE.meta.stepsPerKill.lavaBear} Шагів, без трофея`,
       cycleFact,
