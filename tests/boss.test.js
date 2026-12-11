@@ -8,6 +8,7 @@ import {
   hazardsSuppressed,
   isRage,
   nextSwarmSize,
+  swarmStart,
   pickRageAt,
   pickStrikeX,
   shouldStartSwarm,
@@ -122,6 +123,16 @@ describe('nextSwarmSize', () => {
     expect(nextSwarmSize(17)).toBe(18);
   });
   test('all killed → swarm is over', () => expect(nextSwarmSize(0)).toBe(0));
+  test('фідбек-17: з 2-го кола рій на +2 (старт 14, стеля 20); 1-ше коло без змін', () => {
+    expect(B.swarm.loopExtra).toBe(2);
+    expect(swarmStart(0)).toBe(12);
+    expect(swarmStart(1)).toBe(14);
+    expect(swarmStart(3)).toBe(14);
+    expect(nextSwarmSize(18, 0)).toBe(18);
+    expect(nextSwarmSize(18, 1)).toBe(19);
+    expect(nextSwarmSize(20, 1)).toBe(20);
+    expect(nextSwarmSize(0, 1)).toBe(0);
+  });
   test('killing 2 per pass always ends the swarm (no endless swarm)', () => {
     let n = B.swarm.start;
     for (let pass = 0; pass < 100 && n > 0; pass++) n = nextSwarmSize(Math.max(n - 2, 0));

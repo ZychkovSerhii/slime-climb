@@ -211,7 +211,8 @@ export const BALANCE = deepFreeze({
     swarmFlailMs: 700,
     // Фаза 2 — рій: на swarmAt частці HP павучиха стає по центру, невразлива, і випускає рій
     swarmAt: 0.75,
-    swarm: { start: 12, growth: 1, max: 18, pauseMs: 1200, speed: 370, homingStopPx: 260, spreadPx: 70 },
+    // loopExtra — фідбек-17: з 2-го кола павучків на стільки більше (старт і стеля; було 12/18 на всіх колах); HP павучка — loop2Hp.smallSpider
+    swarm: { start: 12, growth: 1, max: 18, loopExtra: 2, pauseMs: 1200, speed: 370, homingStopPx: 260, spreadPx: 70 },
     poison: { durationMs: 10000, speedMul: 0.85 }, // дотик павучка рою: слизак повільніший
     // Лють: поріг випадковий у [rageMin, rageMax] частки HP; атаки швидші в rageSpeedMul раз
     rageMin: 0.42, // фідбек-14: рівно 42% (було 35–40%)

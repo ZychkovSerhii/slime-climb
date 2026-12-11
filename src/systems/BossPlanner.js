@@ -72,10 +72,20 @@ export function attackTimings(rage) {
   };
 }
 
-/** Скільки павучків у наступному заході рою: ті, що вижили, +growth (до max). 0 — рій знищено. */
-export function nextSwarmSize(survivors) {
+/** Фідбек-17: з 2-го кола (loop ≥ 1) у рою на loopExtra павучків більше — і на старті, і в стелі. */
+function swarmExtra(loop) {
+  return loop >= 1 ? B.swarm.loopExtra : 0;
+}
+
+/** Скільки павучків у першому заході рою на колі loop (з 0). */
+export function swarmStart(loop = 0) {
+  return B.swarm.start + swarmExtra(loop);
+}
+
+/** Скільки павучків у наступному заході рою: ті, що вижили, +growth (до max, з 2-го кола — max + loopExtra). 0 — рій знищено. */
+export function nextSwarmSize(survivors, loop = 0) {
   if (survivors <= 0) return 0;
-  return Math.min(survivors + B.swarm.growth, B.swarm.max);
+  return Math.min(survivors + B.swarm.growth, B.swarm.max + swarmExtra(loop));
 }
 
 /** Чи наступна атака — плювок (кожна spit.every-та, у люті — кожна rageEvery-та), а не удар. attackNo рахується з 1. */
