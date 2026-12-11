@@ -27,6 +27,17 @@ test('nothing from BALANCE is forgotten', () => {
   expect(ids.has('biome:bamboo') && ids.has('biome:lava') && ids.has('biome:grass') && ids.has('boss:zombie')).toBe(true);
 });
 
+test('фідбек-17: боси — HP з 2-го кола за таблицею (не менше формули), не «×2 за коло» від бази', () => {
+  const bosses = all.filter((e) => e.category === 'boss');
+  expect(bosses.length).toBeGreaterThan(5);
+  for (const b of bosses) {
+    expect(b.facts.join(' '), b.id).toMatch(/з 2-го кола HP — за таблицею \(не менше формули\)/i);
+    expect(b.facts.join(' '), b.id).not.toMatch(/Кожне наступне коло: HP ×/);
+  }
+  const spider = bosses.find((e) => e.id === 'boss:spider');
+  expect(spider.facts.join(' ')).toContain(`+${BALANCE.boss.swarm.loopExtra} павучки`);
+});
+
 test('ids are unique, every entry has a name, a description and a known sprite', () => {
   expect(ids.size).toBe(all.length);
   const keys = new Set(SPRITES.map((s) => s.key));

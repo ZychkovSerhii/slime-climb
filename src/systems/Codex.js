@@ -386,7 +386,9 @@ function bosses() {
   const B = BALANCE.boss;
   const S = BALANCE.shkodko;
   const c = BALANCE.cycle;
-  const cycleFact = `Кожне наступне коло: HP ×${num(BALANCE.scaling.bossHpMul)}, швидкість ×${num(c.speedMul)}; з 2-го кола — додаткова атака`;
+  // фідбек-17: з 2-го кола HP — таблиця BALANCE.loop2Hp (не менше формули ×bossHpMul^коло), далі ×bossHpMul за коло
+  const m = num(BALANCE.scaling.bossHpMul);
+  const cycleFact = `З 2-го кола HP — за таблицею (не менше формули), далі ×${m} за коло; швидкість ×${num(c.speedMul)} за коло; з 2-го кола — додаткова атака`;
   return [
     entry({
       id: 'boss:spider',
@@ -401,6 +403,7 @@ function bosses() {
         `Приходить на ${Math.floor(B.atSec / 60)}:${String(B.atSec % 60).padStart(2, '0')} гри`,
         `З 2-го рівня її звуть «${B.nameLater}»`,
         `На ${pct(B.swarmAt)}% HP — рій: поки він живий, павучиха невразлива`,
+        `З 2-го кола в рою +${B.swarm.loopExtra} павучки, і кожен міцніший`, // фідбек-17
         `На ${B.rageMin === B.rageMax ? pct(B.rageMin) : `${pct(B.rageMin)}–${pct(B.rageMax)}`}% HP — лють: атаки в ${num(B.rageSpeedMul)} раза швидші`,
         `Нагорода: ${BALANCE.meta.stepsPerKill.boss} Шагів і трофей`,
         cycleFact,
