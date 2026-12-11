@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
-import { applyDot, rootMsFor, stepDot } from '../systems/Skills.js';
+import { applyBurn, applyDot, rootMsFor, stepDot } from '../systems/Skills.js';
 import { wrapAxis } from '../systems/Biome.js';
 import { bossHp, enemyHp, enhanced, loopMul } from '../systems/Cycle.js';
 import { outlineAlpha, outlineColor } from '../systems/Outline.js';
@@ -253,7 +253,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (fx?.dot) this.dot = applyDot(this.dot, fx.dot, nowMs);
     if (fx?.poison) this.poisonUntil = nowMs + fx.poison.durationMs;
     if (fx?.burn) {
-      this.burn = applyDot(this.burn, fx.burn, nowMs);
+      this.burn = applyBurn(this.burn, fx.burn, nowMs, this.isBoss); // контент-18: стаки й ×bossMul на босі
       this.burnFx = fx.burn;
     }
     const rootMs = fx?.root && nowMs >= this.rootUntil ? rootMsFor(fx.root, { isBoss: this.isBoss, rootedAt: this.rootedAt, nowMs }) : 0;

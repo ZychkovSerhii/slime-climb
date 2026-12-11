@@ -193,3 +193,14 @@ export function stepDot(state, nowMs) {
 export function applyDot(state, dot, nowMs) {
   return { dps: dot.dps, until: nowMs + dot.durationMs, nextTickAt: state ? state.nextTickAt : nowMs + 1000 };
 }
+
+/**
+ * Контент-18: горіння з стаками. state { dps (сумарний), per, count, until, nextTickAt } — stepDot бере dps.
+ * Повторне влучання при burn.stacks > 1 додає стак (до stacks), інакше лише оновлює тривалість. bossMul — множник
+ * для боса (ставить Enemy).
+ */
+export function applyBurn(state, burn, nowMs, isBoss = false) {
+  const per = burn.dps * (isBoss ? (burn.bossMul ?? 1) : 1);
+  const count = state ? Math.min(Math.max(state.count ?? 1, 1) + (burn.stacks > 1 ? 1 : 0), Math.max(burn.stacks ?? 1, 1)) : 1;
+  return { dps: per * count, per, count, until: nowMs + burn.durationMs, nextTickAt: state ? state.nextTickAt : nowMs + 1000 };
+}

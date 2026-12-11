@@ -12,7 +12,7 @@ const SCALE = 2.2; // на телефоні 1,5 ледве видно (скри�
  * step(dt) повертає false, коли бумеранг зник.
  */
 export default class Boomerang extends Phaser.GameObjects.Image {
-  constructor(scene, { angle, rangePx, damage, fx, shield, owner = scene.player, target = null, src = 'boomerang' }) {
+  constructor(scene, { angle, rangePx, damage, fx, shield, shieldMs = BALANCE.weaponUpgrades.boomerang.shieldMs, backMul = 1, owner = scene.player, target = null, src = 'boomerang' }) {
     const p = owner; // фідбек-8: кидає й ловить той, хто кинув (слизак чи клон «Я КОЛЯ»)
     super(scene, p.x, p.y, 'boomerang');
     scene.add.existing(this);
@@ -23,6 +23,8 @@ export default class Boomerang extends Phaser.GameObjects.Image {
     this.fx = fx;
     this.src = src; // статистика шкоди: boomerang або clones
     this.shield = shield;
+    this.shieldMs = shieldMs; // контент-18: з longShieldAt довше
+    this.backMul = backMul; // контент-18: шкода зворотного шляху
     this.owner = owner;
     this.target = target; // фідбек-11: туди доворачує на неї, доки не влучив
     this.hitOut = new Set();
@@ -55,12 +57,12 @@ export default class Boomerang extends Phaser.GameObjects.Image {
     const hit = this.state.back ? this.hitBack : this.hitOut;
     for (const t of this.touching(targets)) {
       if (hit.has(t)) continue;
-      t.takeHit(pierceDamage(this.damage, hit.size), this.fx, now, this.src); // правка 2026-11-18: перший ×1, решта слабше
+      t.takeHit(pierceDamage(this.damage, hit.size) * (this.state.back ? this.backMul : 1), this.fx, now, this.src); // правка 2026-11-18: перший ×1, решта слабше
       hit.add(t);
     }
     if (this.state.done) {
       if (!this.shield) return this.gone();
-      this.shieldUntil = now + A.shieldMs;
+      this.shieldUntil = now + this.shieldMs;
     }
     return true;
   }

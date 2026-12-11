@@ -274,7 +274,7 @@ describe('етап 14: нова зброя', async () => {
   });
 
   test('бумеранг: дальність до стелі, два з twinAt, щит з shieldAt', () => {
-    expect(W.boomerangStats(0)).toEqual({ rangePx: B.weapons.boomerang.rangePx, count: 1, shield: false });
+    expect(W.boomerangStats(0)).toEqual({ rangePx: B.weapons.boomerang.rangePx, count: 1, shield: false, shieldMs: 1500, backMul: 1 });
     expect(W.boomerangStats(999).rangePx).toBe(U.boomerang.rangeMaxPx);
     expect(W.boomerangStats(U.boomerang.twinAt).count).toBe(2);
     expect(W.boomerangStats(U.boomerang.shieldAt).shield).toBe(true);

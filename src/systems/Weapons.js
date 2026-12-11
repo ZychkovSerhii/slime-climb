@@ -179,16 +179,28 @@ export function chainDamage(damage, i) {
   return damage * BALANCE.weapons.lightning.falloff ** i;
 }
 
-/** Горіння вогняного жезла від удару damage: { dps, durationMs } + що відкрито (spread, explode). */
-export function burnStats(damage, upgrades = 0) {
+/**
+ * Горіння вогняного жезла від удару damage: { dps, durationMs, stacks } + що відкрито (spread, explode).
+ * Контент-18: stacks — 1 або stackMax з stackAt; dps ×bossBurnMul на босі з bossBurnAt (bossMul — для Enemy, що не знає
+ * про прокачку; isBoss — коли відомо одразу).
+ */
+export function burnStats(damage, upgrades = 0, isBoss = false) {
   const F = BALANCE.weapons.fire;
   const A = U.fire;
+  const bossMul = upgrades >= A.bossBurnAt ? A.bossBurnMul : 1;
   return {
-    dps: damage * F.burnMul * (1 + A.burnStep * upgrades),
+    dps: damage * F.burnMul * (1 + A.burnStep * upgrades) * (isBoss ? bossMul : 1),
     durationMs: F.burnMs + A.burnMsStep * upgrades,
     spread: upgrades >= A.spreadAt,
     explode: upgrades >= A.explodeAt,
+    stacks: upgrades >= A.stackAt ? A.stackMax : 1,
+    bossMul,
   };
+}
+
+/** Контент-18: чи n-й постріл (з 1) вогняного жезла — куля, що вибухає. */
+export function fireBall(upgrades, n) {
+  return upgrades >= U.fire.ballAt && n % U.fire.ballEvery === 0;
 }
 
 /** Горіння, перекинуте на сусіда: слабше в spreadMul раз (правка 2026-11-18 — додаткові цілі слабші за основну). */
@@ -207,8 +219,11 @@ export function boomerangStats(upgrades = 0) {
   const A = U.boomerang;
   return {
     rangePx: Math.min(B.rangePx * A.rangeStep ** upgrades, A.rangeMaxPx),
-    count: upgrades >= A.twinAt ? 2 : 1,
+    count: upgrades >= A.tripleAt ? 3 : upgrades >= A.twinAt ? 2 : 1,
     shield: upgrades >= A.shieldAt,
+    // контент-18: тривалість щита й множник шкоди зворотного шляху
+    shieldMs: upgrades >= A.longShieldAt ? A.shieldMs * A.longShieldMul : A.shieldMs,
+    backMul: upgrades >= A.backAt ? A.backMul : 1,
   };
 }
 

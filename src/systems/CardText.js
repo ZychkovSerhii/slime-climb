@@ -58,8 +58,20 @@ export function weaponPerks(weaponId) {
       [a.overloadAt, `перевантаження: кожен ${a.overloadEvery}-й розряд ×${num(a.overloadMul)} шкоди`],
       [a.blastAt, `вибух у кінці ланцюга (×${num(a.blastMul)} шкоди)`],
     ],
-    fire: () => [[a.spreadAt, `вогонь перекидається на сусіда (×${num(a.spreadMul)})`], [a.explodeAt, 'згорілі вороги вибухають']],
-    boomerang: () => [[a.twinAt, 'два бумеранги'], [a.shieldAt, 'повернувшись, крутиться щитом над слизаком']],
+    fire: () => [
+      [a.spreadAt, `вогонь перекидається на сусіда (×${num(a.spreadMul)})`],
+      [a.stackAt, `горіння стакується до ${a.stackMax} разів`],
+      [a.explodeAt, 'згорілі вороги вибухають'],
+      [a.ballAt, `кожен ${a.ballEvery}-й постріл — куля, що вибухає при влучанні (${a.ballPx} px)`],
+      [a.bossBurnAt, `горіння на босах ×${num(a.bossBurnMul)}`],
+    ],
+    boomerang: () => [
+      [a.twinAt, 'два бумеранги'],
+      [a.backAt, `на зворотному шляху б'є ×${num(a.backMul)}`],
+      [a.shieldAt, 'повернувшись, крутиться щитом над слизаком'],
+      [a.tripleAt, 'три бумеранги'],
+      [a.longShieldAt, `щит крутиться вдвічі довше`],
+    ],
     chakra: () => [[a.homingAt, 'кулі черги самонаводяться на ціль']],
   }[weaponId];
   return (list ? list() : []).map(([at, text]) => ({ at, text })).sort((x, y) => x.at - y.at);

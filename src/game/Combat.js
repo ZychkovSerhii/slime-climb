@@ -1,7 +1,7 @@
 import { BALANCE } from '../config/balance.js';
 import { fireIntervalMul } from '../systems/Status.js';
 import {
-  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, chainDamage, chainTargets, chakraHoming,
+  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, fireBall, chainDamage, chainTargets, chakraHoming,
   axeHeavy, createFireState, inRadius, isOverload, lightningInRange, lightningStats, miniAxeCount, shotgunAngles, shotgunCloseMul, shotgunDouble, shotgunIgnites, shotgunRicochet, stepBloodlust,
   stepFire,
 } from '../systems/Weapons.js';
@@ -41,6 +41,7 @@ export default class Combat {
     this.miniAxes = []; // контент-18: до двох міні-сокир
     this.pellets = 0; // контент-18: лічильники куль і пострілів дробовика (підпал, дуплет)
     this.shots = 0;
+    this.fireShots = 0; // контент-18: лічильник пострілів вогняного жезла (куля-вибух)
     this.ring = new ShurikenRing(scene); // фідбек-6 п.8
     this.boomerangs = []; // етап 14
     // фідбек-10: лічильники розрядів блискавки (перевантаження) і розмахів сокири (хвиля), «Кровожерність»
@@ -73,6 +74,7 @@ export default class Combat {
       const c = proj.close;
       const mul = c ? shotgunCloseMul(c.upgrades, Math.hypot(enemy.x - c.shooter.x, enemy.y - c.shooter.y)) : 1;
       enemy.takeHit(proj.damage * mul, proj.fx, scene.nowMs, proj.src);
+      if (proj.ball) this.ballBlast(proj, enemy);
       proj.destroy();
       if (enemy.active) sfx('hit');
     });
@@ -106,6 +108,17 @@ export default class Combat {
     scene.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
     sfx('boom');
     for (const t of inRadius({ x, y }, this.visibleEnemies(), A.explodePx)) t.takeHit(dps * A.explodeMul, null, scene.nowMs, 'fire');
+  }
+
+  /** Контент-18: куля-вибух вогняного жезла — шкода ×ballMul удару всім живим у ballPx (крім влученого). */
+  ballBlast(proj, hit) {
+    const scene = this.scene;
+    const A = BALANCE.weaponUpgrades.fire;
+    const g = scene.add.graphics().setDepth(30);
+    g.fillStyle(0xf06a1e, 0.35).fillCircle(proj.x, proj.y, A.ballPx).lineStyle(3, 0xffd25a, 0.9).strokeCircle(proj.x, proj.y, A.ballPx);
+    scene.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
+    sfx('boom');
+    for (const t of inRadius(proj, this.visibleEnemies(), A.ballPx)) if (t !== hit) t.takeHit(proj.damage * A.ballMul, null, scene.nowMs, proj.src);
   }
 
   /** Вороги, видимі на екрані й живі — кандидати в цілі. */
@@ -239,12 +252,17 @@ export default class Combat {
     const hm = main === 'chakra' ? chakraHoming(upgrades) : null;
     const homing = hm ? { ...hm, target } : null;
     const shotgun = main === 'shotgun';
+    const ball = fire && fireBall(upgrades, ++this.fireShots); // контент-18: куля, що вибухає
     for (const a of angles) {
       // контент-18: кожна igniteEvery-та дробина підпалює (горіння слабше, без перекидання й вибуху)
       const ignite = shotgun && shotgunIgnites(upgrades, ++this.pellets);
       const fxPellet = ignite ? { ...fx, burn: burnStats(damage * BALANCE.weaponUpgrades.shotgun.igniteMul) } : shotFx;
       const close = shotgun ? { shooter: origin, upgrades } : null;
       const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: fxPellet, bounceMul, homing, close, src: view ? main ?? 'start' : 'clones' });
+      if (ball) {
+        proj.ball = true;
+        proj.setScale(2.2).setTint(0xffb040);
+      }
       if (ignite) proj.setTint(0xff9a3a);
       if (relics.includes('venom') && !fire) proj.setTint(VENOM_SHOT_TINT);
       if (fire) proj.setScale(1.6); // вогняна куля помітніша за грудочку слизу
@@ -290,9 +308,10 @@ export default class Combat {
   throwBoomerang(angle, damage, upgrades, fx, owner = this.scene.player, target = null) {
     const st = boomerangStats(upgrades);
     const d = (BALANCE.weaponUpgrades.boomerang.twinDeg * Math.PI) / 180;
-    const angles = st.count > 1 ? [angle - d, angle + d] : [angle];
+    // контент-18: 2 — під ±twinDeg, 3 — ще й по центру
+    const angles = st.count === 3 ? [angle - d, angle, angle + d] : st.count === 2 ? [angle - d, angle + d] : [angle];
     const src = owner === this.scene.player ? 'boomerang' : 'clones';
-    for (const a of angles) this.boomerangs.push(new Boomerang(this.scene, { angle: a, rangePx: st.rangePx, damage, fx, shield: owner === this.scene.player && st.shield, owner, target, src }));
+    for (const a of angles) this.boomerangs.push(new Boomerang(this.scene, { angle: a, rangePx: st.rangePx, damage, fx, shield: owner === this.scene.player && st.shield, shieldMs: st.shieldMs, backMul: st.backMul, owner, target, src }));
     sfx('whoosh');
   }
 

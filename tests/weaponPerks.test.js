@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { PERKS_PER_WEAPON, weaponPerks } from '../src/systems/CardText.js';
-import { axeHeavy, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
+import { applyBurn } from '../src/systems/Skills.js';
+import { axeHeavy, boomerangStats, burnStats, fireBall, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
 
 // контент-18: у кожної зброї рівно 5 здібностей. Зброя, якій ще не додали нові, — у PENDING (задачі 2–4 скорочують, задача 4 видаляє).
-const PENDING = ['fire', 'boomerang', 'chakra', 'lightning', 'acid'];
+const PENDING = ['chakra', 'lightning', 'acid'];
 
 describe('контент-18: сторож «5 здібностей»', () => {
   test('PERKS_PER_WEAPON = 5', () => expect(PERKS_PER_WEAPON).toBe(5));
@@ -59,5 +60,58 @@ describe('контент-18: дробовик', () => {
     expect(shotgunDouble(13, 5)).toBe(false);
     expect(shotgunDouble(14, 5)).toBe(true);
     expect(shotgunDouble(14, 4)).toBe(false);
+  });
+});
+
+describe('контент-18: вогонь', () => {
+  test('перки 4/6/8/11/14', () => expect(weaponPerks('fire').map((p) => p.at)).toEqual([4, 6, 8, 11, 14]));
+  test('стаки горіння з 6-ї', () => {
+    expect(burnStats(1, 5).stacks).toBe(1);
+    expect(burnStats(1, 6).stacks).toBe(2);
+  });
+  test('горіння на босі ×1,5 з 14-ї', () => {
+    expect(burnStats(1, 14, true).dps).toBe(burnStats(1, 14).dps * 1.5);
+    expect(burnStats(1, 13, true).dps).toBe(burnStats(1, 13).dps);
+  });
+  test('повторне влучання додає другий стак (до 2×dps), третє не росте', () => {
+    const b = burnStats(1, 6);
+    const one = applyBurn(null, b, 0);
+    const two = applyBurn(one, b, 500);
+    const three = applyBurn(two, b, 900);
+    expect(one.dps).toBeCloseTo(b.dps, 9);
+    expect(two.dps).toBeCloseTo(2 * b.dps, 9);
+    expect(three.dps).toBeCloseTo(2 * b.dps, 9);
+    expect(two.nextTickAt).toBe(one.nextTickAt);
+  });
+  test('без стаків повторне влучання лише оновлює', () => {
+    const b = burnStats(1, 5);
+    expect(applyBurn(applyBurn(null, b, 0), b, 500).dps).toBeCloseTo(b.dps, 9);
+  });
+  test('бос: applyBurn множить на bossMul', () => {
+    const b = burnStats(1, 14);
+    expect(applyBurn(null, b, 0, true).dps).toBeCloseTo(b.dps * 1.5, 9);
+    expect(applyBurn(null, b, 0, false).dps).toBeCloseTo(b.dps, 9);
+  });
+  test('куля-вибух кожен 4-й з 11-ї', () => {
+    expect(fireBall(10, 4)).toBe(false);
+    expect(fireBall(11, 4)).toBe(true);
+    expect(fireBall(11, 3)).toBe(false);
+  });
+});
+
+describe('контент-18: бумеранг', () => {
+  test('перки 4/6/8/11/14', () => expect(weaponPerks('boomerang').map((p) => p.at)).toEqual([4, 6, 8, 11, 14]));
+  test('кількість 1/2/3', () => {
+    expect(boomerangStats(3).count).toBe(1);
+    expect(boomerangStats(10).count).toBe(2);
+    expect(boomerangStats(11).count).toBe(3);
+  });
+  test('щит довшає з 14-ї', () => {
+    expect(boomerangStats(13).shieldMs).toBe(1500);
+    expect(boomerangStats(14).shieldMs).toBe(3000);
+  });
+  test('зворотний шлях ×1,3 з 6-ї', () => {
+    expect(boomerangStats(5).backMul).toBe(1);
+    expect(boomerangStats(6).backMul).toBe(1.3);
   });
 });
