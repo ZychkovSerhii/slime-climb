@@ -27,6 +27,20 @@ test('nothing from BALANCE is forgotten', () => {
   expect(ids.has('biome:bamboo') && ids.has('biome:lava') && ids.has('biome:grass') && ids.has('boss:zombie')).toBe(true);
 });
 
+test('фідбек-17: боси — конкретне HP 2-го кола (з таблиці), а не загальний текст', () => {
+  const bosses = all.filter((e) => e.category === 'boss');
+  expect(bosses.length).toBeGreaterThan(5);
+  for (const b of bosses) {
+    expect(b.facts.join(' '), b.id).toMatch(/На 2-му колі: \d+ HP/);
+    expect(b.facts.join(' '), b.id).not.toMatch(/за таблицею|Кожне наступне коло: HP ×/);
+  }
+  const text = (id) => all.find((e) => e.id === id).facts.join(' ');
+  expect(text('boss:spider')).toContain('На 2-му колі: 2100 HP');
+  expect(text('boss:zombie')).toContain('На 2-му колі: 3800 HP');
+  const spider = bosses.find((e) => e.id === 'boss:spider');
+  expect(spider.facts.join(' ')).toContain(`+${BALANCE.boss.swarm.loopExtra} павучки`);
+});
+
 test('ids are unique, every entry has a name, a description and a known sprite', () => {
   expect(ids.size).toBe(all.length);
   const keys = new Set(SPRITES.map((s) => s.key));
@@ -110,4 +124,29 @@ test('фідбек-14 4б: кожен бос має рядок про нову �
     expect(BOSS_LOOP_TEXT[b.id], b.id).toBeTypeOf('function');
     expect(b.facts.at(-1)).toMatch(/^З 2-го кола — /);
   }
+});
+
+test('фідбек-17: звичайні вороги — HP на 2-му колі з таблиці (левиця 75), Санта без нього', () => {
+  const text = (id) => all.find((e) => e.id === id).facts.join(' ');
+  expect(text('enemy:lion')).toContain('На 2-му колі: 75 HP');
+  expect(text('enemy:bambooLion')).toContain('На 2-му колі: 90 HP');
+  expect(text('enemy:winterBat')).toContain('На 2-му колі: 68 HP');
+  expect(text('enemy:lavaBall')).toContain('На 2-му колі: 300 HP');
+  expect(text('enemy:santa')).not.toContain('На 2-му колі');
+  for (const e of all.filter((x) => x.category === 'enemy' && x.id !== 'enemy:santa' && x.hp != null)) expect(e.facts.join(' '), e.id).toMatch(/На 2-му колі: \d+ HP/);
+});
+
+test('фідбек-17: аура ведмедів — правдиві числа кола 0 і 2-го кола', () => {
+  const text = (id) => all.find((e) => e.id === id).facts.join(' ');
+  expect(text('boss:bear')).toContain('аура з 55 HP (на 2-му колі — 166)');
+  expect(text('boss:lavaBear')).toContain('аура з 137 HP (на 2-му колі — 171)');
+});
+
+test('фідбек-17: «Відкривається за N карток» — правильна відміна, чакра окремим фактом про чергу', () => {
+  const chakra = all.find((e) => e.id === 'weapon:chakra').facts.join(' | ');
+  expect(chakra).toContain('Відкривається за 3 картки');
+  expect(chakra).not.toContain('3 карток');
+  expect(chakra).toContain(`Черга: +1 постріл на кожній ${BALANCE.weaponUpgrades.chakra.burstEvery}-й прокачці, до ${BALANCE.weaponUpgrades.chakra.burstMax}`);
+  expect(chakra).not.toMatch(/Кожна прокачка[^|]*постріл/);
+  for (const e of all.filter((x) => x.category === 'weapon')) expect(e.facts.join(' '), e.id).not.toMatch(/за [2-4] карток|за 1 карток/);
 });

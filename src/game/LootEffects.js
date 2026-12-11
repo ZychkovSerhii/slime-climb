@@ -3,7 +3,7 @@ import { animKey } from '../art/sprites/index.js';
 import { sfx } from '../systems/Audio.js';
 import { familiarDamage } from '../systems/Cycle.js';
 import { createArmor } from '../systems/Skills.js';
-import { bombTargets, formSkin, friendlyBombDamage, rollSack, sackSkillCard, stepTicker } from '../systems/ShkodkoLoot.js';
+import { bombTargets, formSkin, friendlyBombDamage, rollSack, sackSkillCard, sackSkillText, stepTicker } from '../systems/ShkodkoLoot.js';
 import { hasForm } from '../systems/Forms.js';
 import { cardText } from '../systems/CardText.js';
 import { larvaDamage } from '../systems/KolyaLoot.js';
@@ -106,11 +106,12 @@ export default class LootEffects {
     if (kind === 'skill') {
       const card = sackSkillCard(s.progression, rand);
       if (card) {
-        // фідбек-9: писати, що саме посилилось («Сюрикени 3: …»), а не «навичка +1» — текст картки ДО взяття (наступний рівень)
-        const { title, desc, perk } = cardText(card, s.progression.picks, s.progression.arsenal);
+        // фідбек-9: писати, що саме посилилось («Сюрикени 3: …»), а не «навичка +1» — з картки беремо назву (sackSkillText прибирає з неї номер наступної прокачки), а номер — picks після applyPicked
+        const { title } = cardText(card, s.progression.picks, s.progression.arsenal);
         s.applyPicked(card);
         sfx('levelUp');
-        s.events.emit('hud:banner', { text: `Мішок Шкодька посилив:\n${title}\n${desc}${perk ? `\n${perk}` : ''}`, ms: 2600 });
+        // фідбек-17: було банер на весь екран (назва, опис, перк, 2,6 с) — тепер короткий напис над слизаком
+        s.floatText(sackSkillText(title, s.progression.picks[card] ?? 1), '#7fd3ff');
       } else kind = 'xp';
     }
     if (kind === 'xp') {

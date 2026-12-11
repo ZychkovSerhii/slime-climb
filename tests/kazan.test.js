@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { kazanHpFloor, kazanPhase, lidLaunchSide, lidPath, otherWallFree, planPour, pourBusyTo, pourFree, wallsBusy } from '../src/systems/KazanPlanner.js';
+import { kazanHpFloor, kazanPhase, lidLaunchSide, lidPath, otherWallFree, planPour, pourBusyTo, pourFree, pourRectX, lavaHitsX, wallsBusy } from '../src/systems/KazanPlanner.js';
 
 const K = BALANCE.kazan;
 
@@ -123,5 +123,42 @@ describe('Кришка не з\'являється на гравці (фінал
     expect(lidLaunchSide('left', false)).toBe('right');
     expect(lidLaunchSide('right', false)).toBe('left');
     expect(lidLaunchSide('left', true)).toBe(null);
+  });
+});
+
+describe('Казан: ширина струменя (фідбек-17)', () => {
+  test('струмінь лави 66 px у конфігу (було 44)', () => {
+    expect(K.pour.widthPx).toBe(66);
+  });
+  test('зона струменя має ширину з конфігу й притиснута до внутрішнього краю стіни гравця', () => {
+    const W = 540, wall = BALANCE.wallWidth;
+    const left = pourRectX('left', W, wall, K.pour.widthPx);
+    const right = pourRectX('right', W, wall, K.pour.widthPx);
+    expect(left).toEqual({ x: wall, w: 66 });
+    expect(right.w).toBe(66);
+    expect(right.x + right.w).toBe(W - wall);
+  });
+});
+
+describe('Казан: небезпечна ширина струменя (фідбек-17, раунд 1)', () => {
+  const W = 540, wall = BALANCE.wallWidth, wp = K.pour.widthPx, half = BALANCE.playerSize / 2;
+  const hit = (x, side) => lavaHitsX(x - half, x + half, side, W, wall, wp);
+  test('ліва стіна: повністю в смузі, частково, поза нею', () => {
+    expect(hit(wall + half, 'left')).toBe(true); // слизак на стіні
+    expect(hit(wall + wp + half - 1, 'left')).toBe(true); // ще зачіпає край смуги
+    expect(hit(wall + wp + half + 1, 'left')).toBe(false); // вийшов
+    expect(hit(W / 2, 'left')).toBe(false);
+  });
+  test('права стіна: дзеркально', () => {
+    const edge = W - wall - wp; // лівий край смуги
+    expect(hit(W - wall - half, 'right')).toBe(true);
+    expect(hit(edge - half + 1, 'right')).toBe(true);
+    expect(hit(edge - half - 1, 'right')).toBe(false);
+    expect(hit(W / 2, 'right')).toBe(false);
+  });
+  test('смуга 66 зачіпає слизака, якого 44 уже не зачепила б', () => {
+    const x = wall + 44 + half + 10; // лівий край слизака за межею 44, але в межах 66
+    expect(lavaHitsX(x - half, x + half, 'left', W, wall, 66)).toBe(true);
+    expect(lavaHitsX(x - half, x + half, 'left', W, wall, 44)).toBe(false);
   });
 });

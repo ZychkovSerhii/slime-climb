@@ -26,8 +26,8 @@ export default class Bat extends Enemy {
     const cfg = BALANCE[biome]?.bat;
     this.winterMul = cfg?.speedMul ?? 1;
     this.baseSpeed = cfg?.speed ?? CFG.speed; // фідбек-9: бамбук і лава задають швидкість числом
-    if (cfg) this.setBaseHp(cfg.hp);
     this.variant = { winter: 'winterBat', bamboo: 'bambooBat', lava: 'lavaBat' }[biome] ?? 'bat';
+    if (cfg) this.setBaseHp(cfg.hp, this.variant); // фідбек-17: варіант — свій ключ таблиці HP 2-го кола
     if (biome === 'winter' && !this.trait) this.setBaseTint(WINTER_TINT);
     this.dive = null; // { hoverUntil, vx, vy } — пікірування посиленого
     // різний стартовий кадр — зграя не махає крилами синхронно

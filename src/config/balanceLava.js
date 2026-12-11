@@ -32,7 +32,7 @@ export const KAZAN = {
   swayPx: 70,
   swayMs: 3200,
   phases: { boil: 0.7, rage: 0.35 },
-  pour: { warnMs: 800, pourMs: 1500, puddleMs: 2000 }, // калюжа — лише з кола enhancedFromLoop (+1 атака)
+  pour: { warnMs: 800, pourMs: 1500, puddleMs: 2000, widthPx: 66 /* фідбек-17: було 44 (+50%) */ }, // калюжа — лише з кола enhancedFromLoop (+1 атака)
   p1: { pourEveryMs: 4500, spitEveryMs: 1800, fan: 1 },
   boil: { bubbles: 4, idleMs: 6000 },
   p2: { pourEveryMs: 4000, spitEveryMs: 1500, fan: 3, lidEveryMs: 5000 }, // між виливаннями ~1,7 с на магму й кришку

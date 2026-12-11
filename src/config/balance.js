@@ -5,6 +5,7 @@ import { GRASS, GRASS_ENEMIES, ZOMBIE, ZOMBIE_LOOT } from './balanceGrass.js';
 import { HELL, HELL_ENEMIES, PLAKSIY, PLAKSIY_ACHIEVEMENTS, PORTAL } from './balanceHell.js';
 import { BOSS_LOOP } from './balanceBossLoop.js'; // фідбек-14 етап 4б: нові атаки босів з 2-го кола
 import { LAVA_BEAR } from './balanceLavaBear.js'; // фідбек-13: міні-бос лави
+import { LOOP2_HP } from './balanceLoop2.js'; // фідбек-17: HP 2-го кола за таблицею
 import { KAZAN, KAZAN_LOOT, LAVA } from './balanceLava.js'; // біом 4 і Пан Казан
 import { SKILLS } from './balanceSkills.js';
 
@@ -154,7 +155,7 @@ export const BALANCE = deepFreeze({
     gift: {
       everyMs: 9000, jitter: 0.35, xp: 4, firstMs: 4000,
       weights: { xp: 45, steps: 30, shield: 20, life: 5 },
-      xpShare: 0.2, /* фідбек-16: було 0,35 — подарунки давали 35–42% досвіду забігу */ stepsMin: 4, stepsMax: 10, /* фідбек-14: було рівно 4 */ shieldMs: 5000, // фідбек-6: щит удвічі довший (було 2,5 с)
+      xpShare: 0.1, /* фідбек-17: було 0,2; фідбек-16: було 0,35 — подарунки давали 35–42% досвіду забігу */ stepsMin: 4, stepsMax: 10, /* фідбек-14: було рівно 4 */ shieldMs: 5000, // фідбек-6: щит удвічі довший (було 2,5 с)
     },
     // сніг: мало, повільно, низький контраст; вимикається в меню
     snow: { count: 26, alpha: 0.32, minSpeed: 22, maxSpeed: 55, drift: 14 },
@@ -210,7 +211,8 @@ export const BALANCE = deepFreeze({
     swarmFlailMs: 700,
     // Фаза 2 — рій: на swarmAt частці HP павучиха стає по центру, невразлива, і випускає рій
     swarmAt: 0.75,
-    swarm: { start: 12, growth: 1, max: 18, pauseMs: 1200, speed: 370, homingStopPx: 260, spreadPx: 70 },
+    // loopExtra — фідбек-17: з 2-го кола павучків на стільки більше (старт і стеля; було 12/18 на всіх колах); HP павучка — loop2Hp.smallSpider
+    swarm: { start: 12, growth: 1, max: 18, loopExtra: 2, pauseMs: 1200, speed: 370, homingStopPx: 260, spreadPx: 70 },
     poison: { durationMs: 10000, speedMul: 0.85 }, // дотик павучка рою: слизак повільніший
     // Лють: поріг випадковий у [rageMin, rageMax] частки HP; атаки швидші в rageSpeedMul раз
     rageMin: 0.42, // фідбек-14: рівно 42% (було 35–40%)
@@ -261,8 +263,11 @@ export const BALANCE = deepFreeze({
       wagons: 15,
       carScale: 3,
       speed: 390, // px/s уздовж шляху (фідбек-7: +30%, було 300)
-      snake: { rowTop: 200, rowBottomGap: 280, rowGap: 150, laneGapPx: 24, gapPx: 14, warnPx: 975, lookaheadPx: 400,
-        firstDiveMs: 4000, diveEveryMs: 7000, diveClearPx: 200 },
+      // фідбек-17: було без прискорення — поки паровоз на ділянці пірнання (dive.startD…endD), увесь потяг їде speed × 1,2
+      diveSpeedMul: 1.2,
+      snake: { rowTop: 200, rowBottomGap: 280, rowGap: 150, laneGapPx: 24, gapPx: 14,
+        warnPx: 780, // фідбек-17: було 975 (стрілка й свисток пізніше на 20%)
+        lookaheadPx: 400, firstDiveMs: 4000, diveEveryMs: 7000, diveClearPx: 200 },
       peekEveryMs: 3500, peekMs: 1200, // Шкодько визирає з паровоза — тоді вразливий
       peekFloor: 0.15, // нижче цієї частки HP визирання не збиває
     },
@@ -296,7 +301,7 @@ export const BALANCE = deepFreeze({
     // Ричання: раз на rearEveryMs стає на задні лапи (rearWarnMs) і ричить — довкола аура з власним HP.
     // Поки аура ціла, ведмідь невразливий (кулі б'ють у неї). Зникає, коли розбита або через ms. Дотик — сповільнення (roar).
     rearFirstMs: 2500, rearEveryMs: 9000, rearWarnMs: 800,
-    aura: { hp: 48, ms: 6000, radiusPx: 150 }, // фідбек-6: +300% (було 8)
+    aura: { hp: 48, ms: 6000, radiusPx: 150, loopMul: 3 }, // фідбек-6: +300% (було 8). фідбек-17: loopMul — аура ×3 за коло (було ріст із таблицею боса: 828 HP на 6 с); аура має розбиватися за ~3 с збіркою 2-го кола
     // Сповільнення від аури (як колишнє ричання). Інваріант (тест): durationMs < rearEveryMs.
     roar: { durationMs: 2500, speedMul: 0.6, fireMul: 0.85 },
     batsAt: 0.2, bats: 2, // на 20% HP раз прилітають 2 зимові летючі миші
@@ -337,6 +342,7 @@ export const BALANCE = deepFreeze({
   // Властивості (traits) і +1 атака босів — з кола enhancedFromLoop.
   scaling: { biomeHpMul: 1.15, bossHpMul: 2, // фідбек-8: було 1,5
      enhancedFromLoop: 1 },
+  loop2Hp: LOOP2_HP, // фідбек-17: з 2-го кола HP = max(таблиця × правило кола, формула) — config/balanceLoop2.js, Cycle.enemyHp/bossHp
   // Властивості посилених ворогів (коло ≥ 1), по одній на ворога (§10.1). tint — холодний відтінок, позначка — контур (outline, етап 11).
   traits: {
     tint: 0xbfd8ff,
@@ -427,8 +433,8 @@ export const BALANCE = deepFreeze({
     // етап 10: сокира відкривається за 1 прокачку (було 2)
     axe: { name: 'Сокира Рагнара', short: 'Сокира', steps: 1, damageMul: 4, radiusFrac: 1 / 3, triggerFrac: 0.55, intervalMul: 1.5, swingMs: 240 },
     // черга з burst пострілів через burstGapMs, потім перезарядка ×reloadMul; стрибки швидші
-    chakra: { name: 'Ворота чакри', short: 'Чакра', steps: 2, // фідбек-8: було 3
-      burst: 5 /* фідбек-12: було 8; +burstStep за прокачку до burstMax */, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.3 }, // фідбек-10: стрибки +30% (було +50%)
+    chakra: { name: 'Ворота чакри', short: 'Чакра', steps: 3, // фідбек-8: було 3; фідбек-17: було 2 — знову 3
+      burst: 5 /* фідбек-12: було 8; +1 за кожні burstEvery прокачок до burstMax */, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.3 }, // фідбек-10: стрибки +30% (було +50%)
     // 3 кулі: у ціль і дві під ±spreadDeg від неї
     // фідбек-6: «занадто імбовий» — кожна куля ×1 (було ×1,25)
     shotgun: { name: 'Дробовик Хулігана', short: 'Дробовик', steps: 2, damageMul: 1, spreadDeg: 25 },
@@ -487,9 +493,9 @@ export const BALANCE = deepFreeze({
     // крутиться над слизаком shieldMs радіусом shieldPx і б'є кожного не частіше shieldCdMs
     boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25
       rangeStep: 1.04, rangeMaxPx: 700 /* фідбек-11: було 560 */, twinAt: 4, twinDeg: 14, shieldAt: 8, shieldMs: 1500, shieldPx: 64, shieldCdMs: 400 },
-    // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +burstStep постріл у черзі (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
+    // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
     // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
-    chakra: { speedStep: 1.04, burstStep: 1, burstMax: 15, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
+    chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
   },
 
   // Етап 14: два слоти зброї. newWeaponChance — частка вікон, де 3-тя картка нова зброя, а не прокачка зброї в слоті;

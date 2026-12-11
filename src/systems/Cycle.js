@@ -110,19 +110,68 @@ export function loopMul(loop) {
   return { speed: BALANCE.cycle.speedMul ** loop * tuning().enemySpeed };
 }
 
-/** HP звичайного ворога: ×biomeHpMul^biome (і множник режиму налаштувань), округлено, не менше 1. */
-export function enemyHp(baseHp, biome) {
-  return Math.max(1, Math.round(baseHp * SC.biomeHpMul ** biome * tuning().enemyHp));
+/**
+ * Фідбек-17: HP з таблиці 2-го кола (BALANCE.loop2Hp) для кола loop ≥ 1: таблиця × mul^(loop−1); 0 — коло 0 або ключа немає.
+ */
+function tableHp(key, loop, mul) {
+  if (loop < 1 || key == null || !Object.hasOwn(BALANCE.loop2Hp, key)) return 0;
+  return BALANCE.loop2Hp[key] * mul ** (loop - 1);
 }
 
-/** Шкода помічника (Оксанка): база + бонус «Урону», ×biomeHpMul^biome — щоб не відставала від HP ворогів. */
+/**
+ * HP звичайного ворога: ×biomeHpMul^biome (і множник режиму налаштувань), округлено, не менше 1.
+ * Фідбек-17: з 2-го кола — не менше таблиці BALANCE.loop2Hp[key] (×biomeHpMul^6 за кожне наступне коло).
+ * key — тип ворога (Enemy.type) або біомний варіант (winterBat, bambooLion, lavaBall…); без ключа — лише формула.
+ */
+export function enemyHp(baseHp, biome, key = null) {
+  const formula = baseHp * SC.biomeHpMul ** biome;
+  const table = tableHp(key, Math.floor(biome / BIOMES_PER_LOOP), SC.biomeHpMul ** BIOMES_PER_LOOP);
+  return Math.max(1, Math.round(Math.max(table, formula) * tuning().enemyHp));
+}
+
+/** Шкода помічника (Оксанка): база + бонус «Урону», ×biomeHpMul^biome — росте разом з біомом (не з таблицею HP 2-го кола: у печері/зимі 2-го кола ворог міцніший за неї). */
 export function familiarDamage(base, weaponDamage, biome) {
   return (base + (weaponDamage - BALANCE.projectileDamage)) * SC.biomeHpMul ** biome;
 }
 
-/** HP боса (і ведмедя-міні-боса): ×bossHpMul^loop і множник режиму налаштувань для type ('boss', 'bear'…). */
-export function bossHp(baseHp, loop, type = null) {
-  return Math.max(1, Math.round(baseHp * SC.bossHpMul ** loop * bossHpTuning(type)));
+/**
+ * HP боса (і ведмедя-міні-боса): ×bossHpMul^loop і множник режиму налаштувань для type ('boss', 'bear'…).
+ * Фідбек-17: з 2-го кола — не менше таблиці BALANCE.loop2Hp[key] (×bossHpMul за кожне наступне коло).
+ * key — ключ таблиці, за замовчуванням type (курка Мерця передає свій, щоб не взяти HP Мерця).
+ */
+export function bossHp(baseHp, loop, type = null, key = type) {
+  const formula = baseHp * SC.bossHpMul ** loop;
+  return Math.max(1, Math.round(Math.max(tableHp(key, loop, SC.bossHpMul), formula) * bossHpTuning(type)));
+}
+
+/**
+ * Фідбек-17 (рішення координатора): HP помічника боса, що росте разом з босом, — зараз лише курка Мерця.
+ * Частка від боса, задумана на 1-му колі, тримається й далі (інакше на 2-му колі курка — дрібниця проти таблиці боса).
+ * baseHp — HP помічника на колі 0 до «Складності»; далі ×bossHpMul^loop і × (HP боса за таблицею / HP боса за формулою)
+ * на тому самому колі, якщо таблиця більша.
+ * type — тип боса для множника «Складності» (курка — 'zombie'); null — множник «HP ворогів».
+ * Аури ведмедів тут не рахуються: див. auraHp (аура — таймбокс, ріст із таблицею боса робив її нерозбивною).
+ */
+export function bossPartHp(baseHp, loop, bossBaseHp, bossKey, type = null) {
+  const bossFormula = bossBaseHp * SC.bossHpMul ** loop;
+  const lift = Math.max(1, tableHp(bossKey, loop, SC.bossHpMul) / bossFormula);
+  const mul = type ? bossHpTuning(type) : tuning().enemyHp;
+  return Math.max(1, Math.round(baseHp * SC.bossHpMul ** loop * lift * mul));
+}
+
+/**
+ * Фідбек-17: HP аури ведмедя (білого й Вулканічного) на колі loop: HP на колі 0 (aura.hp × biomeHpMul^біом_у_колі,
+ * множник «HP ворогів») × aura.loopMul^loop. Аура живе фіксовані aura.ms, тож росте повільно й не за таблицею боса.
+ * aura — BALANCE.bearBoss.aura або BALANCE.lavaBear.aura; inLoopBiome — biomeInLoop біому ведмедя.
+ */
+export function auraHp(aura, inLoopBiome, loop) {
+  const base = aura.hp * SC.biomeHpMul ** inLoopBiome * tuning().enemyHp;
+  return Math.max(1, Math.round(base * (aura.loopMul ?? 1) ** loop));
+}
+
+/** Номер біому всередині кола (0 — печера … 5 — пекло) з наскрізного biomeIndex. */
+export function biomeInLoop(biome) {
+  return biome % BIOMES_PER_LOOP;
 }
 
 /** З якого кола вороги мають властивості, а боси — +1 атаку. */

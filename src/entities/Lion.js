@@ -13,14 +13,14 @@ const CFG = BALANCE.enemies.lion;
  * Промахнулась — летить далі за екран і returns разів (фідбек-2) повертається знизу на стіні, де гравця немає.
  */
 export default class Lion extends Enemy {
-  /** skin — текстура з тими ж кадрами (фідбек-11: 'lionBamboo' у бамбуку); baseHp — свій базовий HP або null. */
-  constructor(scene, side, { skin = 'lion', baseHp = null } = {}) {
+  /** skin — текстура з тими ж кадрами (фідбек-11: 'lionBamboo' у бамбуку); baseHp — свій базовий HP або null; hpKey — ключ таблиці HP 2-го кола (фідбек-17). */
+  constructor(scene, side, { skin = 'lion', baseHp = null, hpKey = 'lion' } = {}) {
     const { width, height } = scene.scale;
     const tex = scene.textures.getFrame(skin);
     const x = side === 'left' ? BALANCE.wallWidth + tex.height / 2 : width - BALANCE.wallWidth - tex.height / 2;
     super(scene, x, height + tex.width / 2, skin, 'lion');
     this.skin = skin;
-    if (baseHp !== null) this.setBaseHp(baseHp);
+    if (baseHp !== null) this.setBaseHp(baseHp, hpKey);
     this.side = side;
     this.scrollsWithWorld = false;
     this.lunging = false;

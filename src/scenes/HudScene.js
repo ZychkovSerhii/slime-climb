@@ -3,7 +3,7 @@ import { BALANCE } from '../config/balance.js';
 import { formatTime } from '../systems/Format.js';
 import { isDefault, presetName, tuning } from '../systems/Tuning.js';
 import { PAUSE_BUTTON_SIZE, formButton, invisButton, parseCssPx, pauseButton, safeTopGamePx, switchButton } from '../systems/Layout.js';
-import { bossLabel } from '../systems/BossIntro.js';
+import { bossLabel, fitScale } from '../systems/BossIntro.js';
 
 // Розкладка HUD (px базової роздільності) — це верстка, не баланс
 const PAD = 24;
@@ -149,8 +149,10 @@ export default class HudScene extends Phaser.Scene {
   /** Плашка посеред екрана на ms мс (поява боса). Тапи не ловить. */
   showBanner({ text, ms }) {
     this.tweens.killTweensOf(this.banner);
-    this.banner.setText(text).setAlpha(0).setScale(0.8);
-    this.tweens.add({ targets: this.banner, alpha: 1, scale: 1, duration: BANNER_FADE_MS, ease: 'Back.Out' });
+    this.banner.setText(text);
+    const fit = fitScale(this.banner.width, this.scale.width * 0.96); // фідбек-17: «МІНІ-БОС: Вулканічний ведмідь» ширше за екран
+    this.banner.setAlpha(0).setScale(0.8 * fit);
+    this.tweens.add({ targets: this.banner, alpha: 1, scale: fit, duration: BANNER_FADE_MS, ease: 'Back.Out' });
     this.tweens.add({ targets: this.banner, alpha: 0, delay: ms - BANNER_FADE_MS, duration: BANNER_FADE_MS });
   }
 
