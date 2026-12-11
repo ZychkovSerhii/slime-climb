@@ -2,6 +2,7 @@
 // Ряди від стіни до стіни у верхній частині екрана (гравця не зачіпають); на кінці ряду інколи — «пірнання»:
 // вниз уздовж стіни до висоти гравця і назад угору сусідньою смугою. Від пірнання рятує стрибок на іншу стіну.
 import { BALANCE } from '../config/balance.js';
+import { rand } from './Rng.js';
 
 /** Шлях: точки й накопичені довжини. */
 export function createPath(points) {
@@ -66,6 +67,7 @@ export function createSnake(layout, cars, spacing) {
     row: 0,
     rowStep: 1,
     dives: [], // { side, startD, bottomD, endD }
+    diveSide: null, // фідбек-17: обрана rand() стіна відкладеного пірнання (nextLeg)
     headD: cars * spacing, // хвіст — у першій точці, паровоз — ще за краєм
   };
 }
@@ -122,6 +124,19 @@ export function atLowestRow(snake, layout) {
 export function divesClear(dives, startD, snakeLen) {
   const last = dives[dives.length - 1];
   return !last || startD - snakeLen - BALANCE.shkodko.train.snake.diveClearPx > last.endD;
+}
+
+/**
+ * Фідбек-17: наступний відрізок шляху з випадковою стіною пірнання. want — чи час пірнати (за часом або atLowestRow).
+ * Коли пірнати можна (divesClear), стіну обирає rand() 50/50 — раз, і вона чекає в snake.diveSide. Якщо ряд
+ * закінчується біля іншої стіни, паровоз доїжджає його, розвертається на сусідній ряд і пірнає вже на потрібній
+ * (пірнання відкладається на один ряд). На найнижчому ряду пірнання вимушене — на стіні, де паровоз (фідбек-9).
+ */
+export function nextLeg(snake, layout, want, snakeLen) {
+  if (!want || !divesClear(snake.dives, pathLength(snake.path), snakeLen)) return addLeg(snake, layout, false);
+  const side = atLowestRow(snake, layout) ? snake.side : (snake.diveSide ?? (rand() < 0.5 ? 'left' : 'right'));
+  if (side !== snake.side) return { ...addLeg(snake, layout, false), diveSide: side };
+  return { ...addLeg(snake, layout, true), diveSide: null };
 }
 
 /** Пірнання, про яке треба попереджати зараз: паровоз ще не дійшов до низу, але вже ближче за warnPx до початку. */

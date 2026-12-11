@@ -1,7 +1,9 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
+import { mulberry32, overrideRand } from '../src/systems/Rng.js';
 import {
-  addLeg, atLowestRow, createPath, createSnake, divesClear, extendPath, pathLength, pointAt, snakeLayout, upcomingDive,
+  addLeg, atLowestRow, createPath, createSnake, divesClear, extendPath, nextLeg, pathLength, pointAt, snakeLayout,
+  upcomingDive,
 } from '../src/systems/Snake.js';
 
 const T = BALANCE.shkodko.train;
@@ -90,6 +92,76 @@ describe('фідбек-9: змійка не відбивається від ни
     s = addLeg(s, L, divesClear(s.dives, pathLength(s.path), 16 * CAR_W));
     expect(s.dives.length).toBe(1);
     expect(pointAt(s.path, s.dives[0].bottomD).y).toBe(PLAYER_Y);
+  });
+});
+
+describe('фідбек-17: стіна пірнання випадкова', () => {
+  const L = snakeLayout(W, PLAYER_Y, CAR_W, CAR_H);
+  const LEN = 16 * CAR_W;
+  afterEach(() => overrideRand(null));
+
+  test('сторона першого пірнання на 1000 seed — ліва в 40–60%', () => {
+    let left = 0;
+    for (let seed = 1; seed <= 1000; seed++) {
+      overrideRand(mulberry32(seed));
+      let s = createSnake(L, 16, CAR_W);
+      for (let i = 0; i < 3 && !s.dives.length; i++) s = nextLeg(s, L, true, LEN);
+      expect(s.dives.length).toBe(1);
+      if (s.dives[0].side === 'left') left++;
+    }
+    expect(left).toBeGreaterThanOrEqual(400);
+    expect(left).toBeLessThanOrEqual(600);
+  });
+
+  test('не та стіна — паровоз доїжджає ряд, розвертається і пірнає на потрібній', () => {
+    overrideRand(() => 0.1); // ліва
+    let s = createSnake(L, 16, CAR_W); // ряд закінчується біля правої стіни
+    s = nextLeg(s, L, true, LEN);
+    expect(s.dives.length).toBe(0);
+    expect(s.side).toBe('left');
+    overrideRand(() => 0.9); // сторона вже обрана — рандом її не міняє
+    s = nextLeg(s, L, true, LEN);
+    expect(s.dives.length).toBe(1);
+    expect(s.dives[0].side).toBe('left');
+  });
+
+  test('та сама стіна — пірнає одразу', () => {
+    overrideRand(() => 0.9); // права
+    const s = nextLeg(createSnake(L, 16, CAR_W), L, true, LEN);
+    expect(s.dives.map((d) => d.side)).toEqual(['right']);
+  });
+
+  test('без бажання пірнати рандом не береться і пірнання немає', () => {
+    let calls = 0;
+    overrideRand(() => { calls++; return 0.5; });
+    const s = nextLeg(createSnake(L, 16, CAR_W), L, false, LEN);
+    expect(s.dives.length).toBe(0);
+    expect(calls).toBe(0);
+  });
+
+  test('на найнижчому ряду (вимушено) — стіна, де паровоз', () => {
+    overrideRand(() => 0.0); // ліва, але паровоз деінде
+    let s = createSnake(L, 16, CAR_W);
+    while (!atLowestRow(s, L)) s = addLeg(s, L, false);
+    const side = s.side;
+    s = nextLeg(s, L, true, LEN);
+    expect(s.dives.map((d) => d.side)).toEqual([side]);
+  });
+
+  test('два пірнання поспіль на одну стіну бувають, але кожне — лише після підйому хвоста попереднього', () => {
+    let sameWall = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      overrideRand(mulberry32(seed));
+      let s = createSnake(L, 16, CAR_W);
+      for (let i = 0; i < 60; i++) s = nextLeg(s, L, true, LEN);
+      expect(s.dives.length).toBeGreaterThan(3);
+      for (let i = 1; i < s.dives.length; i++) {
+        const prev = s.dives[i - 1];
+        expect(s.dives[i].startD - LEN - T.snake.diveClearPx).toBeGreaterThan(prev.endD);
+        if (s.dives[i].side === prev.side) sameWall++;
+      }
+    }
+    expect(sameWall).toBeGreaterThan(0);
   });
 });
 
