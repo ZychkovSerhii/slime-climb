@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
-import { kazanHpFloor, kazanPhase, lidLaunchSide, planPour, pourFree, pourBusyTo, pourRectX, wallsBusy } from '../systems/KazanPlanner.js';
+import { kazanHpFloor, kazanPhase, lidLaunchSide, planPour, pourFree, pourBusyTo, pourRectX, lavaHitsX, wallsBusy } from '../systems/KazanPlanner.js';
 import { fanAngles } from '../systems/KolyaPlanner.js';
 import { otherSide } from '../systems/WallWalkers.js';
 import { sfx } from '../systems/Audio.js';
@@ -219,12 +219,30 @@ export default class KazanBoss extends Enemy {
     if (this.lidWarn && now >= this.lidWarn.at) this.throwLid();
   }
 
-  /** Лава на стіні б'є слизака, що на ній стоїть (у стрибку — ні). */
+  /**
+   * Лава на стіні б'є слизака, що на ній стоїть. Фідбек-17: у стрибку б'є, поки x-відрізок слизака
+   * перетинає смугу струменя (ширина з конфігу) на стіні, звідки він відштовхнувся або куди летить;
+   * не більше одного удару за виливання. Стрибок рятує, лише коли слизак уже вийшов зі смуги.
+   */
   hurtOnLava(now) {
     const scene = this.scene;
     const p = scene.player;
-    if (scene.dead || p.isJumping) return;
-    if (wallsBusy(this.pours, now)[p.side]) scene.hurtPlayer(1, 'kazanPour');
+    if (scene.dead) return;
+    if (!p.isJumping) {
+      if (wallsBusy(this.pours, now)[p.side]) scene.hurtPlayer(1, 'kazanPour');
+      return;
+    }
+    const { width } = scene.scale;
+    const half = BALANCE.playerSize / 2;
+    const sides = [p.jumpState.from, p.jumpState.to];
+    for (const pour of this.pours) {
+      if (pour.jumpHit || !sides.includes(pour.side) || !wallsBusy([pour], now)[pour.side]) continue;
+      if (lavaHitsX(p.x - half, p.x + half, pour.side, width, BALANCE.wallWidth, K.pour.widthPx)) {
+        pour.jumpHit = true;
+        scene.hurtPlayer(1, 'kazanPour');
+        return;
+      }
+    }
   }
 
   spit(now) {
