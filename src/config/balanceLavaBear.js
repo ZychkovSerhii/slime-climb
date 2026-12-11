@@ -7,6 +7,6 @@ export const LAVA_BEAR = {
   hp: 550, // фідбек-14: було 500; × scaling.bossHpMul^коло
   xp: 60, // [Claude]: білий — 40
   points: 2500, // [Claude]: білий — 1500
-  aura: { hp: 90, ms: 8000, color: 0xff8a3a }, // білий — 48 HP і 6 с
+  aura: { hp: 90, ms: 8000, color: 0xff8a3a, loopMul: 3 }, // білий — 48 HP і 6 с. фідбек-17: loopMul ×3 за коло — аура має розбиватися за ~3 с збіркою 2-го кола; ріст із таблицею боса давав 672–773 HP
   debugAtSec: 6, // ?lavabear=1
 };
