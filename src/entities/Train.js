@@ -1,5 +1,5 @@
 import { BALANCE } from '../config/balance.js';
-import { addLeg, atLowestRow, createSnake, divesClear, pathLength, pointAt, snakeLayout, upcomingDive } from '../systems/Snake.js';
+import { advanceHead, atLowestRow, createSnake, nextLeg, pathLength, pointAt, snakeLayout, upcomingDive } from '../systems/Snake.js';
 import { sfx } from '../systems/Audio.js';
 import Enemy from './Enemy.js';
 
@@ -28,7 +28,7 @@ class Car extends Enemy {
 /**
  * Потяг Шкодька (фідбек-6 п.18): паровоз + wagons вагонів (×carScale) їдуть змійкою (systems/Snake.js) — рядами від
  * стіни до стіни у верхній частині екрана, вагони точно слідом за паровозом. Раз на diveEveryMs паровоз на кінці ряду
- * пірнає вздовж стіни до висоти гравця: за warnPx до того — свисток і блимаюча стрілка на тій стіні. Нове пірнання —
+ * (фідбек-17: біля випадкової стіни) пірнає вздовж стіни до висоти гравця: за warnPx до того — свисток і блимаюча стрілка на тій стіні. Нове пірнання —
  * лише коли хвіст попереднього піднявся (одна стіна завжди вільна). Розбиті вагони зникають, лишаючи дірку.
  * onDone() — коли всі вагони розбиті. Стан на часі гри (scene.nowMs).
  */
@@ -67,7 +67,9 @@ export default class Train {
     }
     const dt = Math.min(now - this.lastNow, 100);
     this.lastNow = now;
-    this.snake = { ...this.snake, headD: this.snake.headD + (T.speed * this.loco.speedMul(now) * dt) / 1000 };
+    // фідбек-17: на ділянці пірнання паровоз (а з ним і вагони) — × diveSpeedMul
+    const headD = advanceHead(this.snake.headD, this.snake.dives, T.speed * this.loco.speedMul(now), dt / 1000);
+    this.snake = { ...this.snake, headD };
     this.grow(now);
     this.place();
     this.warn(now);
@@ -77,12 +79,12 @@ export default class Train {
   /** Шлях наперед: доки до кінця ближче за lookahead, дописуємо ряди; пірнання — за часом і якщо стіна звільнилась. */
   grow(now) {
     while (pathLength(this.snake.path) - this.snake.headD < N.warnPx + N.lookaheadPx) {
-      const startD = pathLength(this.snake.path);
       // фідбек-9: дійшов до нижнього ряду — пірнає на гравця (раніше відбивався й їхав рядами назад угору)
       const want = now >= this.nextDiveAt || atLowestRow(this.snake, this.layout);
-      const dive = want && divesClear(this.snake.dives, startD, this.length);
-      if (dive) this.nextDiveAt = now + N.diveEveryMs;
-      this.snake = addLeg(this.snake, this.layout, dive);
+      // фідбек-17: стіна пірнання випадкова; якщо не та — пірнання на ряд пізніше (nextLeg)
+      const before = this.snake.dives.length;
+      this.snake = nextLeg(this.snake, this.layout, want, this.length);
+      if (this.snake.dives.length > before) this.nextDiveAt = now + N.diveEveryMs;
     }
   }
 
