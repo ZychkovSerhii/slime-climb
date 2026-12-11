@@ -106,7 +106,7 @@ export default class LootEffects {
     if (kind === 'skill') {
       const card = sackSkillCard(s.progression, rand);
       if (card) {
-        // фідбек-9: писати, що саме посилилось («Сюрикени 3: …»), а не «навичка +1» — текст картки ДО взяття (наступний рівень)
+        // фідбек-9: писати, що саме посилилось («Сюрикени 3: …»), а не «навичка +1» — з картки беремо назву (sackSkillText прибирає з неї номер наступної прокачки), а номер — picks після applyPicked
         const { title } = cardText(card, s.progression.picks, s.progression.arsenal);
         s.applyPicked(card);
         sfx('levelUp');

@@ -129,7 +129,7 @@ export function enemyHp(baseHp, biome, key = null) {
   return Math.max(1, Math.round(Math.max(table, formula) * tuning().enemyHp));
 }
 
-/** Шкода помічника (Оксанка): база + бонус «Урону», ×biomeHpMul^biome — щоб не відставала від HP ворогів. */
+/** Шкода помічника (Оксанка): база + бонус «Урону», ×biomeHpMul^biome — росте разом з біомом (не з таблицею HP 2-го кола: у печері/зимі 2-го кола ворог міцніший за неї). */
 export function familiarDamage(base, weaponDamage, biome) {
   return (base + (weaponDamage - BALANCE.projectileDamage)) * SC.biomeHpMul ** biome;
 }
@@ -145,17 +145,28 @@ export function bossHp(baseHp, loop, type = null, key = type) {
 }
 
 /**
- * Фідбек-17 (рішення координатора): HP помічника боса — аури ведмедів, курки Мерця. Росте разом з босом, тож частка
- * від боса, задумана на 1-му колі, тримається й далі (інакше на 2-му колі аура/курка — дрібниця проти таблиці боса).
- * baseHp — HP помічника на колі 0 до «Складності» (аура: aura.hp × biomeHpMul^біом_у_колі — biomeInLoop);
- * далі ×bossHpMul^loop і × (HP боса за таблицею / HP боса за формулою) на тому самому колі, якщо таблиця більша.
- * type — тип боса для множника «Складності» (курка — 'zombie'); null — множник «HP ворогів» (аура, як була).
+ * Фідбек-17 (рішення координатора): HP помічника боса, що росте разом з босом, — зараз лише курка Мерця.
+ * Частка від боса, задумана на 1-му колі, тримається й далі (інакше на 2-му колі курка — дрібниця проти таблиці боса).
+ * baseHp — HP помічника на колі 0 до «Складності»; далі ×bossHpMul^loop і × (HP боса за таблицею / HP боса за формулою)
+ * на тому самому колі, якщо таблиця більша.
+ * type — тип боса для множника «Складності» (курка — 'zombie'); null — множник «HP ворогів».
+ * Аури ведмедів тут не рахуються: див. auraHp (аура — таймбокс, ріст із таблицею боса робив її нерозбивною).
  */
 export function bossPartHp(baseHp, loop, bossBaseHp, bossKey, type = null) {
   const bossFormula = bossBaseHp * SC.bossHpMul ** loop;
   const lift = Math.max(1, tableHp(bossKey, loop, SC.bossHpMul) / bossFormula);
   const mul = type ? bossHpTuning(type) : tuning().enemyHp;
   return Math.max(1, Math.round(baseHp * SC.bossHpMul ** loop * lift * mul));
+}
+
+/**
+ * Фідбек-17: HP аури ведмедя (білого й Вулканічного) на колі loop: HP на колі 0 (aura.hp × biomeHpMul^біом_у_колі,
+ * множник «HP ворогів») × aura.loopMul^loop. Аура живе фіксовані aura.ms, тож росте повільно й не за таблицею боса.
+ * aura — BALANCE.bearBoss.aura або BALANCE.lavaBear.aura; inLoopBiome — biomeInLoop біому ведмедя.
+ */
+export function auraHp(aura, inLoopBiome, loop) {
+  const base = aura.hp * SC.biomeHpMul ** inLoopBiome * tuning().enemyHp;
+  return Math.max(1, Math.round(base * (aura.loopMul ?? 1) ** loop));
 }
 
 /** Номер біому всередині кола (0 — печера … 5 — пекло) з наскрізного biomeIndex. */

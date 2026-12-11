@@ -4,13 +4,14 @@ import { trainDiveWindows } from '../scripts/bot/trainDive.js';
 
 // пірнання: униз до bottomD (висота гравця), вбік horiz px, угору паралельною смугою; потяг length px, швидкість v.
 // Фідбек-17: поки паровоз на ділянці [startD, endD), увесь потяг їде v × diveSpeedMul.
+const WARN = BALANCE.shkodko.train.snake.warnPx;
 const dive = { side: 'right', startD: 1000, bottomD: 1600, endD: 2300 };
-const base = { dives: [dive], horiz: 100, length: 1500, speed: 300, near: 80, warnPx: 975 };
+const base = { dives: [dive], horiz: 100, length: 1500, speed: 300, near: 80, warnPx: WARN };
 const V = 300;
 const VD = V * BALANCE.shkodko.train.diveSpeedMul;
 
 test('стрілки ще немає (паровоз далі за warnPx до пірнання) — вікна немає', () => {
-  expect(trainDiveWindows({ ...base, headD: 1000 - 975 - 1 })).toEqual([]);
+  expect(trainDiveWindows({ ...base, headD: 1000 - WARN - 1 })).toEqual([]);
 });
 
 test('стрілка є — стіна небезпечна від приходу паровоза на висоту гравця до проходу хвоста', () => {
