@@ -146,6 +146,13 @@ export const ENEMIES = {
     desc: `Сердитий гриб-дощовик. Біжить згори по твоїй стіні, за ${E.puffball.fusePx} px робить «пш-ш» ${sec(E.puffball.fuseMs)} с і вибухає.`,
     facts: [`Вибух впритул — мінус ${E.puffball.contactDamage} життя, поруч (${E.puffball.radiusPx} px) — мінус 1`, 'Рятує стрибок на іншу стіну', 'Збив до вибуху — вибуху немає', 'Сам дотик не шкодить'],
   }),
+  norytsia: () => ({
+    name: 'Нориця',
+    biome: 'grass',
+    speed: null, // стоїть на місці
+    desc: `Кріт. Земля на твоїй стіні тремтить ${sec(E.norytsia.warnMs)} с, а тоді нориця виринає вище за тебе (на ${E.norytsia.aboveMinPx}–${E.norytsia.aboveMaxPx} px) і кусає ${sec(E.norytsia.upMs)} с.`,
+    facts: ['Шкодить лише виринувши, на твоїй стіні; тремтяча земля не шкодить', 'Рятує стрибок на іншу стіну', `Не більше ${E.norytsia.maxAlive} на екрані`],
+  }),
   zombieMini: () => ({
     name: 'Малий мрець',
     biome: 'grass',
@@ -167,6 +174,13 @@ export const ENEMIES = {
     speed: E.fireSpirit.speed,
     desc: `Жаровня з вугільним обличчям. Злітає вгору проходу, спалахує й скрегоче, стоїть ${sec(E.fireSpirit.standMs)} с і пускає ${E.fireSpirit.volley} вогняні кулі туди, де ти. Потім перелітає.`,
     facts: ['Куля — мінус 1 життя і підпал (лише вигляд)', 'Від куль рятує стрибок', `Не більше ${E.fireSpirit.maxAlive} на екрані`],
+  }),
+  kiptyukh: () => ({
+    name: 'Кіптюх',
+    biome: 'hell',
+    speed: E.kiptyukh.speed,
+    desc: `Клубок диму з жаринками-очима. Летить згори вниз зигзагом (±${E.kiptyukh.zigzagPx} px), не стріляє.`,
+    facts: [`Не більше ${E.kiptyukh.maxAlive} на екрані`, 'Зникає під екраном'],
   }),
   wagon: () => ({
     name: 'Вагон потяга',

@@ -217,7 +217,7 @@ function enemies() {
     const i = info();
     const facts = [...(i.facts ?? [])];
     if (TRAIT_TEXT[id]) facts.push(`З 2-го кола посилений (контур): ${TRAIT_TEXT[id]()}`);
-    if (id !== 'santa' && id !== 'puffball' && id !== 'pigZombie') facts.unshift('Дотик — мінус 1 життя');
+    if (id !== 'santa' && id !== 'puffball' && id !== 'pigZombie' && id !== 'norytsia') facts.unshift('Дотик — мінус 1 життя');
     facts.push(`Досвід: ${E[id].xp}, Шаги: ${BALANCE.meta.stepsPerKill[id] ?? 0}`);
     if (id !== 'santa') facts.push(enemyLoop2Fact(E[id].hp, i.biome, id)); // фідбек-17: Санта — не бій
     const sprite = { wagon: 'wagon', slugBiter: 'slug', slugSpitter: 'slug', rider: 'hairySpider', zombieMini: 'zombie' }[id] ?? id;
@@ -583,7 +583,7 @@ function biomes() {
       biome: 'grass',
       desc: `Настає після перемоги над «${BALANCE.kazan.name}». Тут чекає бос «${BALANCE.zombie.name}».`,
       facts: [
-        `Вороги: ${names(['hairySpider', 'archer', 'rider', 'puffball'])}`,
+        `Вороги: ${names(['hairySpider', 'archer', 'rider', 'puffball', 'norytsia'])}`,
         'Пастки: колючі кущі',
         biomeGiftFact('grass'),
         `Сонце йде над пагорбами ${Math.round(BALANCE.grass.night.dayMs / 1000)} с, далі ніч до кінця біому (вороги видно)`,

@@ -59,3 +59,11 @@ export function validateSprite(sprite) {
   }
   return errs;
 }
+
+/** Подвоїти сітку по обох осях (кожна клітинка → 2×2): HD-версія (cell вдвічі менший) з тим самим виглядом. */
+export function upscale2(rows) {
+  return rows.flatMap((r) => {
+    const wide = [...r].map((ch) => ch + ch).join('');
+    return [wide, wide];
+  });
+}

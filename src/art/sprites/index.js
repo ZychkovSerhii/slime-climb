@@ -94,6 +94,8 @@ import hairySpider from './hairySpider.js';
 import archer from './archer.js';
 import arrow from './arrow.js';
 import puffball from './puffball.js';
+import norytsia from './norytsia.js'; // контент-18
+import kiptyukh from './kiptyukh.js'; // контент-18
 import zombie from './zombie.js';
 import hen from './hen.js';
 import flesh from './flesh.js';
@@ -122,7 +124,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   orbitShuriken, snowball, lionBamboo, lavaBall,
   staffFire, staffBolt, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
-  wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear];
+  wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;

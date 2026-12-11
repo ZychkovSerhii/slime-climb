@@ -17,6 +17,9 @@ export const GRASS_ENEMIES = {
   // Ближче contactPx (тіла майже торкаються) — мінус contactDamage життів, у radiusPx — мінус 1. Убитий до вибуху — без вибуху.
   puffball: { hp: 60, // фідбек-17: було 40 (фідбек-10: 20)
     xp: 3, points: 30, speed: 550, /* фідбек-14: було 420 */ fusePx: 150, fuseMs: 900, creepSpeed: 110, radiusPx: 110, contactPx: 56, contactDamage: 3 },
+  // Нориця (контент-18, низька загроза) [Claude]: кріт норить на стіні гравця, ВИЩЕ за нього на aboveMinPx…aboveMaxPx.
+  // warnMs — тремтить земля (купка землі, не шкодить), upMs — виринає й кусає дотиком (лише на цій стадії), далі ховається. Один на екрані.
+  norytsia: { hp: 22, xp: 4, points: 40, warnMs: 600, upMs: 1200, aboveMinPx: 120, aboveMaxPx: 320, maxAlive: 1, biteReachPx: 70 }, // [Claude] контент-18
   // Малий мрець (Мрець-Велетень на 65%): згори на гравця; ближче homingStopPx перестає доворачувати
   zombieMini: { hp: 45, // фідбек-10: було 20
     xp: 2, points: 20, speed: 200, homingStopPx: 170 },
@@ -26,8 +29,8 @@ export const GRASS_ENEMIES = {
 // day/night [Claude]: сонце йде зліва направо dayMs, далі місяць і ніч до кінця біому (без світанку); ніч — темний шар alpha
 // над фоном і стінами, але ПІД ворогами, кулями й кущами (загрози видно). fadeMs — перехід у ніч.
 export const GRASS = {
-  from: { hairySpider: 3, archer: 8, puffball: 12, rider: 30 }, // вершник — з 30-ї с (ТЗ)
-  spawnBaseMs: { hairySpider: 7070, archer: 10020, puffball: 11000, rider: 14000 },
+  from: { hairySpider: 3, archer: 8, puffball: 12, rider: 30, norytsia: 20 }, // [Claude] контент-18: нориця з 20-ї с; вершник вершник — з 30-ї с (ТЗ)
+  spawnBaseMs: { hairySpider: 7070, archer: 10020, puffball: 11000, rider: 14000, norytsia: 13000 }, // [Claude] контент-18
   night: { dayMs: 90000, fadeMs: 5000, alpha: 0.35, color: 0x0a1030 },
   transitionMs: 1500,
 };

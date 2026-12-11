@@ -365,6 +365,8 @@ export const BALANCE = deepFreeze({
     hairySpider: { returns: 2, windupMs: 300 }, // повертається двічі (було раз), блимає коротше (було 400)
     pigZombie: { groupMax: 5, sharedRage: true }, // група до 5 (було 4); лють одного — лють усієї групи
     fireSpirit: { fan: 3, spreadDeg: 12 }, // замість черги — віяло з 3 куль разом
+    kiptyukh: { zigzagMul: 1.5 }, // [Claude] контент-18: зигзаг ширший у 1,5 раза
+    norytsia: { emerges: 2 }, // [Claude] контент-18: виринає двічі (нова нора на тій самій стіні)
   },
 
   // Ходоки по стінах (фідбек-3): ведмідь і пінгвіни. Інваріант «безпечна стіна»: поки ходок на стіні A,
@@ -578,7 +580,8 @@ export const BALANCE = deepFreeze({
     stepsPerKill: { lion: 1, bat: 0, plant: 1, smallSpider: 0, boss: 20, elf: 1, penguin: 1, snowball: 1, bear: 10, lavaBear: 10, santa: 15, shkodko: 25, wagon: 0,
       ninja: 1, lantern: 1, slugBiter: 1, slugSpitter: 1, kolya: 30, kolyaPart: 0, bearAura: 0,
       salamander: 1, spark: 1, sparkling: 0, bubble: 0, kazan: 35,
-      hairySpider: 1, archer: 1, rider: 2, puffball: 1, zombieMini: 0, zombie: 40, pigZombie: 1, fireSpirit: 1, plaksiy: 50 },
+      hairySpider: 1, archer: 1, rider: 2, puffball: 1, zombieMini: 0, zombie: 40, pigZombie: 1, fireSpirit: 1, plaksiy: 50,
+      kiptyukh: 1, norytsia: 1 }, // [Claude] контент-18
     // Було (до фідбеку-14): lion 2, bat 1, plant 2, boss 60, snowball 2, bear 30, lavaBear 50, santa 40, shkodko 100, ninja 2, kolya 120,
     // salamander 2, kazan 150, hairySpider 2, archer 2, rider 3, puffball 2, zombie 180, pigZombie 2, fireSpirit 2, plaksiy 220.
     // Скіни лише візуальні. sprite — ключ спрайта в src/art/sprites (однаковий розмір полотна → хітбокс той самий)
@@ -624,6 +627,9 @@ export const BALANCE = deepFreeze({
       { id: 'puffball50', stat: 'puffball', count: 50, reward: 50, title: '50 Пшикачів', caption: 'Пш-ш-ш... і тиша.' },
       { id: 'zombie1', stat: 'zombie', count: 1, reward: 300, title: 'Вбивство Мерця', caption: 'Удруге не встане. Мабуть.' },
       { id: 'zombie5', stat: 'zombie', count: 5, reward: 700, title: '5 разів вбити Мерця', caption: 'Курка теж не пробачить.' },
+      // контент-18
+      { id: 'kiptyukh50', stat: 'kiptyukh', count: 50, reward: 50, title: '50 кіптюхів', caption: 'Пекло стало чистішим.' },
+      { id: 'norytsia50', stat: 'norytsia', count: 50, reward: 50, title: '50 нориць', caption: 'Пагорби знову рівні.' },
       ...PLAKSIY_ACHIEVEMENTS,
     ],
     toastMs: 2500,

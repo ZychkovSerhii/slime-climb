@@ -37,6 +37,8 @@ import { fleshDrops, fleshEffect } from '../systems/Grass.js';
 import LavaPulse from '../entities/LavaPulse.js';
 import PigZombie from '../entities/PigZombie.js';
 import FireSpirit from '../entities/FireSpirit.js';
+import Kiptyukh from '../entities/Kiptyukh.js'; // контент-18
+import Norytsia from '../entities/Norytsia.js'; // контент-18
 import { pigGroupSize, spiritHoverPoint } from '../systems/Hell.js';
 import { rand } from '../systems/Rng.js';
 
@@ -139,7 +141,7 @@ export default class SpawnDirector {
       else if (type === 'elf') scene.spawnEnemy(new Elf(scene));
       else if (type === 'penguin') this.spawnPenguins();
       else if (type === 'snowball') this.spawnSnowball();
-      else if (type === 'pigZombie' || type === 'fireSpirit') this.spawnHell(type);
+      else if (type === 'pigZombie' || type === 'fireSpirit' || type === 'kiptyukh') this.spawnHell(type);
       else this.spawnGrass(type);
     }
     this.stepWalkers();
@@ -220,6 +222,7 @@ export default class SpawnDirector {
     else if (type === 'archer') scene.spawnEnemy(new Archer(scene, away));
     else if (type === 'puffball' && !alive('puffball')) scene.spawnEnemy(new Puffball(scene, scene.player.side));
     else if (type === 'rider' && !alive('rider')) scene.spawnEnemy(new Rider(scene, away));
+    else if (type === 'norytsia' && scene.enemies.getChildren().filter((e) => e.active && e.norytsia).length < BALANCE.enemies.norytsia.maxAlive) scene.spawnEnemy(new Norytsia(scene)); // контент-18
   }
 
   /**
@@ -239,6 +242,10 @@ export default class SpawnDirector {
         pack.push(pig);
         scene.spawnEnemy(pig);
       }
+      return;
+    }
+    if (type === 'kiptyukh') { // контент-18: клубок диму, не більше maxAlive
+      if (scene.enemies.getChildren().filter((e) => e.active && e.kiptyukh).length < BALANCE.enemies.kiptyukh.maxAlive) scene.spawnEnemy(new Kiptyukh(scene));
       return;
     }
     const alive = scene.enemies.getChildren().filter((e) => e.active && e.spirit).length;

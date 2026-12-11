@@ -37,6 +37,16 @@ export function spiritHoverPoint(rng, width, height, margin = 50) {
   return { x: w + rng() * (width - 2 * w), y: height * (S.minYFrac + rng() * (S.maxYFrac - S.minYFrac)) };
 }
 
+/**
+ * Кіптюх (контент-18): x за час t життя (мс) — трикутна хвиля ±S.zigzagPx навколо baseX з періодом S.zigzagMs;
+ * на t = 0 стоїть у baseX (не стрибає від точки появи). S — BALANCE.enemies.kiptyukh (посилений: zigzagPx × traits.kiptyukh.zigzagMul).
+ */
+export function kiptyukhX(t, baseX, S) {
+  const phase = (((t / S.zigzagMs) % 1) + 1) % 1;
+  const tri = phase < 0.25 ? phase * 4 : phase < 0.75 ? 2 - phase * 4 : phase * 4 - 4; // 0 → 1 → −1 → 0
+  return baseX + S.zigzagPx * tri;
+}
+
 /** Дух стріляє, лише коли вище за гравця щонайменше на minAbovePx (як лучник: від кулі рятує стрибок). */
 export function spiritMayFire(spiritY, playerY) {
   return playerY - spiritY >= E.fireSpirit.minAbovePx;

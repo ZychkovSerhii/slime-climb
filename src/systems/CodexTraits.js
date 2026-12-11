@@ -22,4 +22,6 @@ export const TRAIT_TEXT = {
   hairySpider: () => `повертається ${T.hairySpider.returns} рази, блимає ${sec(T.hairySpider.windupMs)} с`,
   pigZombie: () => `групою до ${T.pigZombie.groupMax}; поранив одного — лютує вся група`,
   fireSpirit: () => `віяло з ${T.fireSpirit.fan} куль замість черги`,
+  kiptyukh: () => `зигзаг ×${num(T.kiptyukh.zigzagMul)} ширший`,
+  norytsia: () => `виринає ${T.norytsia.emerges} рази поспіль`,
 };

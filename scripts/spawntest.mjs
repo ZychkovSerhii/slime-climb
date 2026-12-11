@@ -64,6 +64,9 @@ const SCENARIOS = {
       sp.spawnGrass('puffball');
       sp.spawnGrass('rider');
       if (count('Puffball') !== 1 || count('Rider') !== 1) bad.push('другий Пшикач/вершник при живому першому');
+      sp.spawnGrass('norytsia'); // контент-18: не більше maxAlive (1)
+      sp.spawnGrass('norytsia');
+      if (count('Norytsia') !== 1) bad.push(`Нориця: ${count('Norytsia')} замість 1`);
       if (scene.hazards.getChildren().some((h) => h.active && h.texture.key !== 'thornBush')) bad.push('шипи трави — не колючі кущі');
       // вершник: після spiderHp шкоди — лучник з рештою HP
       const rider = scene.enemies.getChildren().find((e) => e.active && e.rider);
@@ -395,6 +398,10 @@ const SCENARIOS = {
         const calm = group.filter((p) => p.active && !p.raging).length;
         if (calm) bad.push(`поранили одного — спокійних лишилось ${calm} з ${group.length}`);
       }
+      wipe();
+      for (let i = 0; i < 4; i++) sp.spawnHell('kiptyukh'); // контент-18: не більше maxAlive (2)
+      const smoke = scene.enemies.getChildren().filter((e) => e.active && e.kiptyukh).length;
+      if (smoke !== 2) bad.push(`Кіптюх: ${smoke} замість maxAlive 2`); // = BALANCE.enemies.kiptyukh.maxAlive
       wipe();
       sp.spawnHell('fireSpirit');
       const spirit = scene.enemies.getChildren().find((e) => e.active && e.spirit);
