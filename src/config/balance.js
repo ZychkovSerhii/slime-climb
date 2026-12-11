@@ -596,10 +596,14 @@ export const BALANCE = deepFreeze({
       { id: 'slime', name: 'Слизак', price: 0, sprite: 'slime', shot: 'projectile' },
       { id: 'assassin', name: 'Асасин', price: 300, sprite: 'skinAssassin', shot: 'shotAssassin' },
       { id: 'commander', name: 'Жінка Главнокомандувач', price: 300, sprite: 'skinCommander', shot: 'shotCommander' },
+      // контент-18: три нові скіни зі своїми пострілами // [Claude] контент-18 (ціни за брифом)
+      { id: 'bee', name: 'Бджілка', price: 300, sprite: 'skinBee', shot: 'shotBee' },
       { id: 'raccoon', name: 'Єнот', price: 500, sprite: 'skinRaccoon', shot: 'shotRaccoon' },
+      { id: 'kozak', name: 'Козак', price: 500, sprite: 'skinKozak', shot: 'shotKozak' },
       // фідбек-8: власний пес у синьо-жовтій хустці (не реальний пес-знаменитість — правило «без чужих персонажів»)
       { id: 'dog', name: 'Пес-патріот', price: 500, sprite: 'skinDog', shot: 'shotDog' },
       { id: 'murzik', name: 'Мурзик', price: 1000, sprite: 'skinMurzik', shot: 'shotMurzik' },
+      { id: 'astronaut', name: 'Космонавт', price: 1000, sprite: 'skinAstronaut', shot: 'shotAstronaut' },
     ],
     // Досягнення: поки не отримане — «???». stat — тип ворога ('boss' — павучиха), count — скільки вбити.
     // Нагорода в Шагах [рішення: у специфікації сум немає] забирається в меню досягнень.

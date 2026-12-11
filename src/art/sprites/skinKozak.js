@@ -1,0 +1,58 @@
+// Скін «Козак» (контент-18): власний малюнок — чуб-оселедець, довгі вуса, червоні шаровари й пояс. Без чужих персонажів і символіки. Розмір і кадри — як у slime.
+import { C } from '../palette.js';
+
+export default {
+  key: 'skinKozak',
+  w: 48,
+  h: 48,
+  cell: 4,
+  palette: { k: C.outline, S: 0xf0c090, H: 0x23232e, M: 0x5a3a20, W: 0xcdbf9f, B: 0xd9a53a, R: 0xc8202a, r: 0x8a1420 },
+  frames: {
+    idle1: [
+      '.....kkkk...',
+      '..kkkkHHkkk.',
+      '.kSSSSSSSHHk',
+      'kSSSSSSSSSHk',
+      'kSSkSSSSkSHk',
+      'kSSMMMMMMSHk',
+      'kSMMSkkSMMSk',
+      'kWWWWWWWWWWk',
+      'kBBBBBBBBBBk',
+      'kRRRRRRRRRRk',
+      'kRrRRRRRRrRk',
+      '.kkkkkkkkkk.',
+    ],
+    idle2: [
+      '............',
+      '.....kkkk...',
+      '..kkkkHHkkk.',
+      '.kSSSSSSSHHk',
+      'kSSkSSSSkSHk',
+      'kSSMMMMMMSHk',
+      'kSMMSkkSMMSk',
+      'kWWWWWWWWWWk',
+      'kBBBBBBBBBBk',
+      'kRRRRRRRRRRk',
+      'kRrRRRRRRrRk',
+      '.kkkkkkkkkk.',
+    ],
+    jump: [
+      '....kHHHk...',
+      '..kkkkHHkkk.',
+      '.kSSSSSSSHHk',
+      'kSSSSSSSSSHk',
+      'kSSkSSSSkSHk',
+      'kSSMMMMMMSHk',
+      'kSMMkkkkMMSk',
+      'kWWWWWWWWWWk',
+      'kBBBBBBBBBBk',
+      '.kRRRRRRRRk.',
+      '.kRrRRRRrRk.',
+      '..kkkkkkkk..',
+    ],
+  },
+  anims: {
+    idle: { frames: ['idle1', 'idle2'], fps: 2.5, repeat: -1 },
+    jump: { frames: ['jump'], fps: 1 },
+  },
+};

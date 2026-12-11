@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { SPRITES } from '../src/art/sprites/index.js';
+import { HD_SPRITES } from '../src/art/sprites_hd/index.js';
 import {
   achievementList,
   buySkin,
@@ -167,7 +168,7 @@ describe('магазин', () => {
 
   test('ціни зі специфікації', () => {
     const price = Object.fromEntries(BALANCE.meta.skins.map((s) => [s.id, s.price]));
-    expect(price).toEqual({ slime: 0, assassin: 300, commander: 300, raccoon: 500, dog: 500, murzik: 1000 });
+    expect(price).toEqual({ slime: 0, assassin: 300, commander: 300, bee: 300, kozak: 500, raccoon: 500, dog: 500, astronaut: 1000, murzik: 1000 });
   });
 });
 
@@ -217,6 +218,29 @@ describe('постріл за скіном (фідбек-7)', () => {
       expect(skin.shot, skin.id).toBeTruthy();
       expect(SPRITES.some((sp) => sp.key === skin.shot), skin.id).toBe(true);
     }
+  });
+  // контент-18: кожен скін і постріл — того ж розміру/кадрів, що slime / shotMurzik, і в звичайному, і в HD
+  test('every skin sprite matches slime canvas and frames (normal + HD)', () => {
+    for (const list of [SPRITES, HD_SPRITES]) {
+      const base = list.find((sp) => sp.key === 'slime');
+      for (const skin of BALANCE.meta.skins.filter((x) => x.id !== 'slime')) {
+        const sp = list.find((x) => x.key === skin.sprite);
+        expect(sp, skin.sprite).toBeTruthy();
+        expect([sp.w, sp.h, sp.cell], skin.sprite).toEqual([base.w, base.h, base.cell]);
+        expect(Object.keys(sp.frames), skin.sprite).toEqual(['idle1', 'idle2', 'jump']);
+        const shot = list.find((x) => x.key === skin.shot);
+        const ref = list.find((x) => x.key === 'shotMurzik');
+        expect([shot.w, shot.h, shot.cell], skin.shot).toEqual([ref.w, ref.h, ref.cell]);
+      }
+    }
+  });
+  test('контент-18: нові скіни — Бджілка 300, Козак 500, Космонавт 1000, у порядку цін', () => {
+    const skins = BALANCE.meta.skins;
+    expect(skins.find((s) => s.id === 'bee')).toMatchObject({ name: 'Бджілка', price: 300, sprite: 'skinBee', shot: 'shotBee' });
+    expect(skins.find((s) => s.id === 'kozak')).toMatchObject({ name: 'Козак', price: 500, sprite: 'skinKozak', shot: 'shotKozak' });
+    expect(skins.find((s) => s.id === 'astronaut')).toMatchObject({ name: 'Космонавт', price: 1000, sprite: 'skinAstronaut', shot: 'shotAstronaut' });
+    const prices = skins.map((s) => s.price);
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
   });
   test('shotSprite: стандартний слиз — projectile, Мурзик — shotMurzik', () => {
     expect(shotSprite(emptyMeta())).toBe('projectile');

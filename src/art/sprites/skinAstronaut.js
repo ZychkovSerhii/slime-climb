@@ -1,0 +1,58 @@
+// Скін «Космонавт» (контент-18): власний малюнок — білий скафандр і скляний шолом із відблиском. Без чужих персонажів і символіки. Розмір і кадри — як у slime.
+import { C } from '../palette.js';
+
+export default {
+  key: 'skinAstronaut',
+  w: 48,
+  h: 48,
+  cell: 4,
+  palette: { k: C.outline, W: 0xf2f4f8, g: 0xb8c0cc, G: 0x2b4a7a, h: 0xaad8ff, w: C.white, e: 0x8ef06a, O: 0xf08a2a },
+  frames: {
+    idle1: [
+      '...kkkkkk...',
+      '..kWWWWWWk..',
+      '.kWkkkkkkWk.',
+      'kWkGGGGGGkWk',
+      'kWkGhwGGGkWk',
+      'kWkGeGGeGkWk',
+      'kWkGGGGGGkWk',
+      '.kWkkkkkkWk.',
+      'kWWWOWWOWWWk',
+      'kWWgggggggWk',
+      'kWWWWWWWWWWk',
+      '.kkkkkkkkkk.',
+    ],
+    idle2: [
+      '............',
+      '...kkkkkk...',
+      '..kWWWWWWk..',
+      '.kWkkkkkkWk.',
+      'kWkGGGGGGkWk',
+      'kWkGhwGGGkWk',
+      'kWkGeGGeGkWk',
+      'kWkGGGGGGkWk',
+      '.kWkkkkkkWk.',
+      'kWWWOWWOWWWk',
+      'kWWWWWWWWWWk',
+      '.kkkkkkkkkk.',
+    ],
+    jump: [
+      '...kkkkkk...',
+      '..kWWWWWWk..',
+      '.kWkkkkkkWk.',
+      'kWkGGGGGGkWk',
+      'kWkGhwGGGkWk',
+      'kWkGeGGeGkWk',
+      'kWkGGGGGGkWk',
+      '.kWkkkkkkWk.',
+      'kWWWOWWOWWWk',
+      '.kWgggggggk.',
+      '.kWWWWWWWWk.',
+      '..kkkkkkkk..',
+    ],
+  },
+  anims: {
+    idle: { frames: ['idle1', 'idle2'], fps: 2.5, repeat: -1 },
+    jump: { frames: ['jump'], fps: 1 },
+  },
+};
