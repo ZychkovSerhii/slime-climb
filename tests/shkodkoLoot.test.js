@@ -86,3 +86,12 @@ describe('свої бомби', () => {
     expect(blastVictims({ x: 0, y: 0 }, [{ x: r, y: 0 }, { x: r + 1, y: 0 }])).toEqual([{ x: r, y: 0 }]);
   });
 });
+
+describe('фідбек-17: напис мішка', () => {
+  test('назва і скільки разів взято картку', async () => {
+    const { sackSkillText } = await import('../src/systems/ShkodkoLoot.js');
+    expect(sackSkillText('Сюрикени', 3)).toBe('Мішок: Сюрикени 3');
+    expect(sackSkillText('Сюрикени 3', 3)).toBe('Мішок: Сюрикени 3');
+    expect(sackSkillText('Сокира +2 ★', 2)).toBe('Мішок: Сокира 2');
+  });
+});
