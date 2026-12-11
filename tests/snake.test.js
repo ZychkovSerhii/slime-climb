@@ -139,13 +139,37 @@ describe('фідбек-17: стіна пірнання випадкова', () =
     expect(calls).toBe(0);
   });
 
-  test('на найнижчому ряду (вимушено) — стіна, де паровоз', () => {
-    overrideRand(() => 0.0); // ліва, але паровоз деінде
+  const toLowest = () => {
     let s = createSnake(L, 16, CAR_W);
     while (!atLowestRow(s, L)) s = addLeg(s, L, false);
-    const side = s.side;
+    return s;
+  };
+
+  test('вимушене пірнання (нижній ряд) на 1000 seed — кожна стіна ≥ 40%', () => {
+    const want = (sn) => atLowestRow(sn, L); // лише вимушене: за часом не пірнає
+    let left = 0;
+    for (let seed = 1; seed <= 1000; seed++) {
+      overrideRand(mulberry32(seed));
+      let s = toLowest();
+      for (let i = 0; i < 3 && !s.dives.length; i++) s = nextLeg(s, L, want(s), LEN);
+      expect(s.dives.length).toBe(1);
+      if (s.dives[0].side === 'left') left++;
+    }
+    expect(left).toBeGreaterThanOrEqual(400);
+    expect(1000 - left).toBeGreaterThanOrEqual(400);
+  });
+
+  test('вимушене на іншій стіні: розворот угору й пірнання на ряд пізніше, навіть коли час ще не настав', () => {
+    let s = toLowest();
+    const other = s.side === 'left' ? 'right' : 'left';
+    overrideRand(() => (other === 'left' ? 0.1 : 0.9));
     s = nextLeg(s, L, true, LEN);
-    expect(s.dives.map((d) => d.side)).toEqual([side]);
+    expect(s.dives.length).toBe(0);
+    expect(s.side).toBe(other);
+    expect(atLowestRow(s, L)).toBe(L.rows.length === 1);
+    s = nextLeg(s, L, false, LEN); // обрана стіна = зобов'язання пірнути, хоч want уже хибне
+    expect(s.dives.map((d) => d.side)).toEqual([other]);
+    expect(pointAt(s.path, s.dives[0].bottomD).y).toBe(PLAYER_Y);
   });
 
   test('два пірнання поспіль на одну стіну бувають, але кожне — лише після підйому хвоста попереднього', () => {

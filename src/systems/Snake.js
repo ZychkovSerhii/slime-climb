@@ -130,11 +130,17 @@ export function divesClear(dives, startD, snakeLen) {
  * Фідбек-17: наступний відрізок шляху з випадковою стіною пірнання. want — чи час пірнати (за часом або atLowestRow).
  * Коли пірнати можна (divesClear), стіну обирає rand() 50/50 — раз, і вона чекає в snake.diveSide. Якщо ряд
  * закінчується біля іншої стіни, паровоз доїжджає його, розвертається на сусідній ряд і пірнає вже на потрібній
- * (пірнання відкладається на один ряд). На найнижчому ряду пірнання вимушене — на стіні, де паровоз (фідбек-9).
+ * (пірнання відкладається на один ряд). Вимушене пірнання на найнижчому ряду (фідбек-9) — так само випадкове
+ * (раунд 1): нижній ряд уже закінчився біля стіни паровоза, тож при іншій стіні nextRow відбиває його на ряд вище,
+ * і пірнання йде звідти. Обрана стіна — зобов'язання: наступний відрізок пірнає, навіть якщо want уже хибне
+ * (інакше вимушене пірнання губилося б, коли час diveEveryMs ще не настав). Застрягти ніде: шлях завжди триває.
  */
 export function nextLeg(snake, layout, want, snakeLen) {
-  if (!want || !divesClear(snake.dives, pathLength(snake.path), snakeLen)) return addLeg(snake, layout, false);
-  const side = atLowestRow(snake, layout) ? snake.side : (snake.diveSide ?? (rand() < 0.5 ? 'left' : 'right'));
+  const pending = snake.diveSide;
+  if (!(want || pending) || !divesClear(snake.dives, pathLength(snake.path), snakeLen)) {
+    return addLeg(snake, layout, false);
+  }
+  const side = pending ?? (rand() < 0.5 ? 'left' : 'right');
   if (side !== snake.side) return { ...addLeg(snake, layout, false), diveSide: side };
   return { ...addLeg(snake, layout, true), diveSide: null };
 }
