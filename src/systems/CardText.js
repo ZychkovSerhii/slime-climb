@@ -51,7 +51,7 @@ export function weaponPerks(weaponId) {
       [a.closeAt, `упритул (ближче ${a.closePx} px) ×${num(a.closeMul)} шкоди`],
       [a.extraAt, 'ще 2 кулі ширшим віялом'],
       [a.ricochetAt, `рикошет від стін (×${num(a.ricochetMul)} шкоди)`],
-      [a.igniteAt, `кожна ${a.igniteEvery}-та дробина підпалює (горіння ×${num(a.igniteMul)} шкоди)`],
+      [a.igniteAt, `кожна ${a.igniteEvery}-та дробина підпалює (горіння вдвічі слабше за вогняне)`],
       [a.doubleAt, `кожен ${a.doubleEvery}-й постріл — дуплет (другий через ${a.doubleGapMs} мс)`],
     ],
     lightning: () => [
