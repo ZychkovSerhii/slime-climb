@@ -15,7 +15,7 @@ export const GRASS_ENEMIES = {
   rider: { hp: 60, spiderHp: 30, xp: 8, points: 80 },
   // Пшикач (вибуховик): згори по стіні гравця до нього; за fusePx «пш-ш» fuseMs (повзе далі на creepSpeed) і вибух.
   // Ближче contactPx (тіла майже торкаються) — мінус contactDamage життів, у radiusPx — мінус 1. Убитий до вибуху — без вибуху.
-  puffball: { hp: 40, // фідбек-10: було 20
+  puffball: { hp: 60, // фідбек-17: було 40 (фідбек-10: 20)
     xp: 3, points: 30, speed: 550, /* фідбек-14: було 420 */ fusePx: 150, fuseMs: 900, creepSpeed: 110, radiusPx: 110, contactPx: 56, contactDamage: 3 },
   // Малий мрець (Мрець-Велетень на 65%): згори на гравця; ближче homingStopPx перестає доворачувати
   zombieMini: { hp: 45, // фідбек-10: було 20

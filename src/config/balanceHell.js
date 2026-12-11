@@ -7,7 +7,7 @@ export const HELL_ENEMIES = {
   // Будь-яка шкода → лють: вереск і ривок rageSpeed (ТЗ «+500» = 200 + 500 [Claude]) до висоти гравця й далі за екран
   // (не паркується навпроти — інакше та стіна була б зайнята, а на своїй ідуть лавові пульси).
   // Меч [Claude]: коли гравець на ТІЙ САМІЙ стіні й ближче reachPx по висоті — замах windupMs (блимає), удар, якщо ще поруч.
-  pigZombie: { hp: 30, xp: 4, points: 40, speed: 200, rageSpeed: 700, groupMin: 1, groupMax: 4, gapPx: 70,
+  pigZombie: { hp: 45, /* фідбек-17: було 30 */ xp: 4, points: 40, speed: 200, rageSpeed: 700, groupMin: 1, groupMax: 4, gapPx: 70,
     reachPx: 95, windupMs: 380, cdMs: 1100, gruntMs: 2600 },
   // Вогняний дух: летить згори (speed, ТЗ 500) у точку у верхній частині екрана, спалахує flareMs, стоїть standMs (ТЗ 1 с)
   // і випускає volley куль (ТЗ 3) з паузою volleyGapMs у точку гравця; далі reloadMs летить у нову точку. За lifeMs іде вгору.
