@@ -571,7 +571,7 @@ export default class GameScene extends Phaser.Scene {
     this.combat.autoFire(dt);
     this.combat.stepHelpers(dt); // шляпи, сюрикени
     this.loot.oksana?.step(dt);
-    this.combat.miniAxe?.step(dt);
+    this.combat.stepMiniAxes(dt);
     this.loot.step();
     this.stepShield();
     this.emitHud();

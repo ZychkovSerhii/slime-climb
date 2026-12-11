@@ -2,7 +2,7 @@ import { BALANCE } from '../config/balance.js';
 import { fireIntervalMul } from '../systems/Status.js';
 import {
   attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, chainDamage, chainTargets, chakraHoming,
-  createFireState, hasMiniAxe, inRadius, isOverload, lightningInRange, lightningStats, shotgunAngles, shotgunRicochet, stepBloodlust,
+  axeHeavy, createFireState, inRadius, isOverload, lightningInRange, lightningStats, miniAxeCount, shotgunAngles, shotgunCloseMul, shotgunDouble, shotgunIgnites, shotgunRicochet, stepBloodlust,
   stepFire,
 } from '../systems/Weapons.js';
 import { heal } from '../systems/Health.js';
@@ -27,7 +27,7 @@ const HAT_STACK = 12;
 /**
  * Бій гравця (scene.combat): автоатака основної зброї (постріл, сокира, чакра, дробовик), вигляд зброї,
  * влучання снарядів гравця, шляпи, кільце сюрикенів і міні-сокира-помічниця.
- * Тут живуть fireState, weaponView, hats, ring, miniAxe. Поле weapon лишилось у сцені (його читає LootEffects),
+ * Тут живуть fireState, weaponView, hats, ring, miniAxes. Поле weapon лишилось у сцені (його читає LootEffects),
  * а visibleEnemies — делегатом у сцені (кличуть Familiar і LootEffects).
  * Від сцени бере: player, progression, weapon, status, nowMs, paused, currentScroll, групи enemies і
  * playerProjectiles, а також scale, physics, events.
@@ -38,7 +38,9 @@ export default class Combat {
     this.scene = scene;
     this.fireState = createFireState();
     this.hats = [];
-    this.miniAxe = null;
+    this.miniAxes = []; // контент-18: до двох міні-сокир
+    this.pellets = 0; // контент-18: лічильники куль і пострілів дробовика (підпал, дуплет)
+    this.shots = 0;
     this.ring = new ShurikenRing(scene); // фідбек-6 п.8
     this.boomerangs = []; // етап 14
     // фідбек-10: лічильники розрядів блискавки (перевантаження) і розмахів сокири (хвиля), «Кровожерність»
@@ -46,6 +48,11 @@ export default class Combat {
     this.swings = 0;
     this.blood = { kills: 0, lastAt: null };
     this.weaponView = new WeaponView(scene, scene.player);
+  }
+
+  /** Крок міні-сокир-помічниць (кличе GameScene.update). */
+  stepMiniAxes(dt) {
+    for (const m of this.miniAxes) m.step(dt);
   }
 
   /** Снаряди гравця б'ють ворогів (викликати в create, де й решта зіткнень). */
@@ -62,7 +69,10 @@ export default class Combat {
         if (enemy.active) sfx('hit');
         return;
       }
-      enemy.takeHit(proj.damage, proj.fx, scene.nowMs, proj.src);
+      // контент-18: дробовик упритул — за відстанню від стрільця до цілі в момент влучання
+      const c = proj.close;
+      const mul = c ? shotgunCloseMul(c.upgrades, Math.hypot(enemy.x - c.shooter.x, enemy.y - c.shooter.y)) : 1;
+      enemy.takeHit(proj.damage * mul, proj.fx, scene.nowMs, proj.src);
       proj.destroy();
       if (enemy.active) sfx('hit');
     });
@@ -127,20 +137,26 @@ export default class Combat {
     const perk = perkAt(weaponId, n); // фідбек-10: нова здібність — у плашці
     scene.events.emit('hud:banner', { text: `${BALANCE.weapons[weaponId].name}\n+${n}${perk ? `\n★ ${perk.text}` : ''}`, ms: perk ? 2400 : 1200 });
     if (weaponId === 'axe') this.weaponView.setTier(axeTier(n));
-    if (hasMiniAxe(weaponId, n) && !this.miniAxe) {
-      const M = BALANCE.weaponUpgrades.axe.miniAxe;
-      this.miniAxe = new Familiar(scene, {
-        texture: 'axe',
-        offset: { x: 34, y: -6 },
-        speed: M.speed,
-        restMs: M.restMs,
-        spin: true,
-        scale: 0.6,
-        // фідбек-13: +perLevel за кожну прокачку сокири після miniAxeAt
-        src: 'axe',
-        damage: () => M.damage + M.perLevel * Math.max(weaponUpgrades(scene.progression, 'axe') - BALANCE.weaponUpgrades.axe.miniAxeAt, 0),
-      });
-    }
+    for (let i = this.miniAxes.length; i < miniAxeCount(weaponId, n); i++) this.addMiniAxe(i);
+  }
+
+  /** Міні-сокира-помічниця номер i (друга — вище й із запізненням, щоб не бити в унісон). */
+  addMiniAxe(i) {
+    const scene = this.scene;
+    const M = BALANCE.weaponUpgrades.axe.miniAxe;
+    const m = new Familiar(scene, {
+      texture: 'axe',
+      offset: i === 0 ? { x: 34, y: -6 } : { x: 34, y: -40 }, // [Claude] контент-18
+      speed: M.speed,
+      restMs: M.restMs,
+      spin: true,
+      scale: 0.6,
+      // фідбек-13: +perLevel за кожну прокачку сокири після miniAxeAt
+      src: 'axe',
+      damage: () => M.damage + M.perLevel * Math.max(weaponUpgrades(scene.progression, 'axe') - BALANCE.weaponUpgrades.axe.miniAxeAt, 0),
+    });
+    if (i > 0) m.readyAt = scene.nowMs + M.restMs / 2; // [Claude] контент-18: старт зі зсувом
+    this.miniAxes.push(m);
   }
 
   /** Атака основної зброї: стартовий постріл, сокира, черга чакри або дробовик (логіка — systems/Weapons.js). */
@@ -170,9 +186,12 @@ export default class Combat {
     if (!r.fire) return;
     const damage = attackDamage(main, scene.weapon.damage, upgrades);
     const overload = main === 'lightning' && isOverload(upgrades, ++this.zaps);
-    const shot = { main, upgrades, damage, targets, radius, size, overload };
+    // контент-18: кожен heavyEvery-й розмах сокири важчий (лічильник swings рахує afterSwing)
+    const heavy = main === 'axe' && axeHeavy(upgrades, this.swings + 1);
+    const swingDamage = heavy ? damage * BALANCE.weaponUpgrades.axe.heavyMul : damage;
+    const shot = { main, upgrades, damage: swingDamage, targets, radius, size, overload, shotN: main === 'shotgun' ? ++this.shots : 0 };
     if (inZone) {
-      this.swingAxe(inZone, damage, radius);
+      this.swingAxe(inZone, swingDamage, radius);
       this.afterSwing(inZone, targets, damage, upgrades);
     }
     else this.attackFrom(scene.player, shot, true);
@@ -181,7 +200,7 @@ export default class Combat {
   }
 
   /** Одна атака основною зброєю від origin (слизак чи клон). view — повертати зброю слизака і грати звук. */
-  attackFrom(origin, { main, upgrades, damage, targets, radius, size, overload = false }, view) {
+  attackFrom(origin, { main, upgrades, damage, targets, radius, size, overload = false, shotN = 0, repeat = false }, view) {
     const scene = this.scene;
     if (main === 'axe') {
       const zone = inRadius(origin, targets, radius, size);
@@ -219,16 +238,29 @@ export default class Combat {
     // фідбек-10: кулі чакри з homingAt доворачують на ціль
     const hm = main === 'chakra' ? chakraHoming(upgrades) : null;
     const homing = hm ? { ...hm, target } : null;
+    const shotgun = main === 'shotgun';
     for (const a of angles) {
-      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: shotFx, bounceMul, homing, src: view ? main ?? 'start' : 'clones' });
+      // контент-18: кожна igniteEvery-та дробина підпалює (горіння слабше, без перекидання й вибуху)
+      const ignite = shotgun && shotgunIgnites(upgrades, ++this.pellets);
+      const fxPellet = ignite ? { ...fx, burn: burnStats(damage * BALANCE.weaponUpgrades.shotgun.igniteMul) } : shotFx;
+      const close = shotgun ? { shooter: origin, upgrades } : null;
+      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: fxPellet, bounceMul, homing, close, src: view ? main ?? 'start' : 'clones' });
+      if (ignite) proj.setTint(0xff9a3a);
       if (relics.includes('venom') && !fire) proj.setTint(VENOM_SHOT_TINT);
       if (fire) proj.setScale(1.6); // вогняна куля помітніша за грудочку слизу
       scene.playerProjectiles.add(proj);
       proj.launch(origin.x + Math.cos(a) * 100, origin.y + Math.sin(a) * 100, BALANCE.projectileSpeed, BALANCE.projectileHitboxMul);
     }
+    // контент-18: дуплет — повтор пострілу; цілі збираємо заново (мертвих і невидимих відкинуто)
+    if (shotgun && !repeat && shotgunDouble(upgrades, shotN)) {
+      scene.time.delayedCall(BALANCE.weaponUpgrades.shotgun.doubleGapMs, () => {
+        if (scene.paused || origin.active === false || !scene.player.active) return;
+        this.attackFrom(origin, { main, upgrades, damage, targets: this.visibleEnemies(), radius, size, shotN, repeat: true }, view);
+      });
+    }
     if (!view) return;
     this.weaponView.aim(angle);
-    sfx(main === 'shotgun' ? 'shotgun' : fire ? 'fireball' : 'shoot');
+    sfx(shotgun ? 'shotgun' : fire ? 'fireball' : 'shoot');
   }
 
   /**

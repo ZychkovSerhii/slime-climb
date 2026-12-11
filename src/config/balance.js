@@ -473,13 +473,18 @@ export const BALANCE = deepFreeze({
       // фідбек-10 (вибір користувача): з waveAt кожен waveEvery-й розмах пускає хвилю в найближчого ворога поза радіусом
       // (шкода ×waveMul розмаху, летить waveSpeed, пробиває всіх на лінії); з bloodAt кожні bloodKills вбивств сокирою — +1 життя,
       // не частіше bloodCdMs (з повними життями лічильник чекає)
-      waveAt: 9, waveEvery: 3, waveMul: 0.5, waveSpeed: 900, bloodAt: 12, bloodKills: 10, bloodCdMs: 60000 },
+      waveAt: 9, waveEvery: 3, waveMul: 0.5, waveSpeed: 900, bloodAt: 12, bloodKills: 10, bloodCdMs: 60000,
+      // контент-18: з heavyAt кожен heavyEvery-й розмах важкий (×heavyMul); з twinMiniAt — друга міні-сокира
+      heavyAt: 3, heavyEvery: 4, heavyMul: 1.5, twinMiniAt: 15 }, // [Claude] контент-18
     // дробовик: +5% швидкості атаки; на extraAt — ще 2 кулі під ±extraDeg («нижче» від бічних).
     // фідбек-6 (нерф): своя damageAdd на кулю (куль 3–5, тож спільні +0,35 давали до +1,75 за прокачку),
     // швидкість +5% (було +8%), додаткові кулі з 6-ї прокачки (було з 3-ї)
     // етап 14: з ricochetAt дробинки раз відскакують від стіни, рикошет — ×ricochetMul шкоди (менше за пряме влучання)
     shotgun: { speedStep: 1.05, extraAt: 5, extraDeg: 50, damageAdd: 0.3, // фідбек-13: +0,3 (було 0,2), кулі з 5-ї (було 6), рикошет з 8-ї (було 10)
-      ricochetAt: 8, ricochetMul: 0.5 },
+      ricochetAt: 8, ricochetMul: 0.5,
+      // контент-18: упритул (ближче closePx) ×closeMul; з igniteAt кожна igniteEvery-та дробина підпалює (горіння ×igniteMul);
+      // з doubleAt кожен doubleEvery-й постріл — дуплет (повтор через doubleGapMs)
+      closeAt: 3, closePx: 160, closeMul: 1.3, igniteAt: 11, igniteEvery: 3, igniteMul: 0.5, doubleAt: 14, doubleEvery: 5, doubleGapMs: 120 }, // [Claude] контент-18
     // етап 14 (припущення): блискавка +1 перескок на moreAt; з stunAt вражені застигають на stunMs (боси — ні);
     // з blastAt у кінці ланцюга вибух радіусом blastPx на ×blastMul шкоди
     // фідбек-10: «вражені застигають» з 5-ї прокачки прибрано (вороги не долітали — імба); замість — «Перевантаження»

@@ -11,11 +11,13 @@ export default class Projectile extends Phaser.Physics.Arcade.Image {
   /** bounceMul (етап 14, рикошет дробовика) — раз відскочити від стіни з шкодою ×bounceMul; null — без рикошету. */
   /** homing (фідбек-10, чакра) — { target, degPerSec, stopPx }: доворачує на живу ціль, ближче stopPx — по прямій. */
   /** pierce (фідбек-10, хвиля сокири) — не зникає від влучання, кожного ворога б'є раз (hitSet). */
+  /** close (контент-18, дробовик) — { shooter, upgrades }: множник шкоди за відстанню від стрільця в момент влучання. */
   /** spin — повертати текстуру за напрямком польоту. src — хто стріляв (статистика шкоди, Enemy.takeHit). */
-  constructor(scene, x, y, texture, { damage = 0, fx = null, bounceMul = null, homing = null, pierce = false, spin = false, src = null } = {}) {
+  constructor(scene, x, y, texture, { damage = 0, fx = null, bounceMul = null, homing = null, pierce = false, spin = false, close = null, src = null } = {}) {
     super(scene, x, y, texture);
     scene.add.existing(this);
     this.src = src;
+    this.close = close; // контент-18: { shooter, upgrades } — дробовик упритул
     this.damage = damage;
     this.fx = fx;
     this.bounceMul = bounceMul;

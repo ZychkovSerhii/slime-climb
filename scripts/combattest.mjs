@@ -91,7 +91,7 @@ for (const weapon of WEAPONS) {
         return swing(...x);
       };
       // шляпи й міні-сокира кличуть damage() при кожному ударі (fx = null буває й у тику отрути — тому не за ним)
-      for (const f of [...s.combat.hats, s.combat.miniAxe].filter(Boolean)) {
+      for (const f of [...s.combat.hats, ...s.combat.miniAxes].filter(Boolean)) {
         const d = f.o.damage;
         f.o.damage = () => {
           a.familiarHits++;
@@ -137,7 +137,7 @@ for (const weapon of WEAPONS) {
         ...a,
         hats: s.combat.hats.length,
         blades: s.combat.ring.blades.length,
-        miniAxe: Boolean(s.combat.miniAxe),
+        miniAxe: s.combat.miniAxes.length > 0,
         main: s.progression.arsenal.main ?? 'start',
         view: s.combat.weaponView.main ?? null,
         frames: window.game.loop.frame - f0,

@@ -47,6 +47,32 @@ export function hasMiniAxe(main, upgrades) {
   return main === 'axe' && upgrades >= U.axe.miniAxeAt;
 }
 
+/** Контент-18: кількість міні-сокир (0, 1 з miniAxeAt, 2 з twinMiniAt). */
+export function miniAxeCount(main, upgrades) {
+  if (main !== 'axe') return 0;
+  return (upgrades >= U.axe.miniAxeAt ? 1 : 0) + (upgrades >= U.axe.twinMiniAt ? 1 : 0);
+}
+
+/** Контент-18: чи n-й розмах (з 1) важкий. */
+export function axeHeavy(upgrades, n) {
+  return upgrades >= U.axe.heavyAt && n % U.axe.heavyEvery === 0;
+}
+
+/** Контент-18: множник шкоди дробовика впритул (distPx — від стрільця до цілі). */
+export function shotgunCloseMul(upgrades, distPx) {
+  return upgrades >= U.shotgun.closeAt && distPx <= U.shotgun.closePx ? U.shotgun.closeMul : 1;
+}
+
+/** Контент-18: чи підпалює n-та куля (з 1). */
+export function shotgunIgnites(upgrades, n) {
+  return upgrades >= U.shotgun.igniteAt && n % U.shotgun.igniteEvery === 0;
+}
+
+/** Контент-18: чи n-й постріл (з 1) — дуплет. */
+export function shotgunDouble(upgrades, n) {
+  return upgrades >= U.shotgun.doubleAt && n % U.shotgun.doubleEvery === 0;
+}
+
 /** Розмір черги чакри з урахуванням прокачки. */
 export function chakraBurst(upgrades = 0) {
   return Math.min(BALANCE.weapons.chakra.burst + Math.floor(upgrades / U.chakra.burstEvery), U.chakra.burstMax);

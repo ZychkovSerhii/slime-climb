@@ -28,6 +28,9 @@ function weaponText(weaponId, arsenal) {
 const pct = (x) => Math.round(x * 100);
 const num = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 
+/** Контент-18: скільки здібностей має кожна зброя (сторож — tests/weaponPerks.test.js). */
+export const PERKS_PER_WEAPON = 5;
+
 /**
  * Фідбек-10: нові здібності зброї за рівнем прокачки — одне джерело для карток і довідника.
  * Повертає [{ at, text }] за зростанням at.
@@ -37,11 +40,19 @@ export function weaponPerks(weaponId) {
   const a = U[weaponId];
   const list = {
     axe: () => [
+      [a.heavyAt, `кожен ${a.heavyEvery}-й розмах — важкий (×${num(a.heavyMul)} шкоди)`],
       [a.miniAxeAt, `міні-сокира-помічниця (${num(a.miniAxe.damage)} шкоди, +${num(a.miniAxe.perLevel)} за прокачку)`],
+      [a.twinMiniAt, 'друга міні-сокира-помічниця'],
       [a.waveAt, `кожен ${a.waveEvery}-й розмах — ударна хвиля вдалину (×${num(a.waveMul)} шкоди розмаху, пробиває)`],
       [a.bloodAt, `кровожерність: ${a.bloodKills} вбивств сокирою — +1 життя (не частіше ${a.bloodCdMs / 1000} с)`],
     ],
-    shotgun: () => [[a.extraAt, 'ще 2 кулі ширшим віялом'], [a.ricochetAt, `рикошет від стін (×${num(a.ricochetMul)} шкоди)`]],
+    shotgun: () => [
+      [a.closeAt, `упритул (ближче ${a.closePx} px) ×${num(a.closeMul)} шкоди`],
+      [a.extraAt, 'ще 2 кулі ширшим віялом'],
+      [a.ricochetAt, `рикошет від стін (×${num(a.ricochetMul)} шкоди)`],
+      [a.igniteAt, `кожна ${a.igniteEvery}-та дробина підпалює (горіння ×${num(a.igniteMul)} шкоди)`],
+      [a.doubleAt, `кожен ${a.doubleEvery}-й постріл — дуплет (другий через ${a.doubleGapMs} мс)`],
+    ],
     lightning: () => [
       ...a.moreAt.map((at) => [at, 'ще один перескок']),
       [a.overloadAt, `перевантаження: кожен ${a.overloadEvery}-й розряд ×${num(a.overloadMul)} шкоди`],

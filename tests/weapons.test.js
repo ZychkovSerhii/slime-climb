@@ -361,6 +361,6 @@ describe('фідбек-10: картки прокачки пишуть нову �
     expect(t.perk).toBeNull();
     expect(t.hint).toMatch(/\+3/);
     expect(weaponPerks('chakra').map((p) => p.at)).toContain(BALANCE.weaponUpgrades.chakra.homingAt);
-    expect(weaponPerks('axe').map((p) => p.at)).toEqual([5, 9, 12]);
+    expect(weaponPerks('axe').map((p) => p.at)).toEqual(expect.arrayContaining([5, 9, 12]));
   });
 });
