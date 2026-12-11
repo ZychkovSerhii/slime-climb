@@ -35,8 +35,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     this.type = type;
     this.isBoss = type in BOSS_CFG;
-    // посилення (етап 10, §10.1): звичайні — HP ×1,15 за кожен пройдений біом (scene.biomeIdx), боси — ×1,5 за коло;
-    // швидкість руху ×1,08 за коло (scene.loop — номер кола з 0)
+    // посилення: HP — Cycle.enemyHp / bossHp (звичайні ×1,15 за пройдений біом scene.biomeIdx, боси ×2 за коло;
+    // з 2-го кола — не менше таблиці BALANCE.loop2Hp, фідбек-17); швидкість руху ×1,08 за коло (scene.loop — номер кола з 0)
     const loop = scene.loop ?? 0;
     this.biomeIdx = scene.biomeIdx ?? 0;
     this.hpKey = type; // фідбек-17: ключ таблиці HP 2-го кола (BALANCE.loop2Hp); біомні варіанти міняють через setBaseHp
