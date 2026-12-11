@@ -42,3 +42,8 @@ export function introCanSkip(elapsedMs) {
 export function introDone(elapsedMs) {
   return elapsedMs >= I.autoCloseMs;
 }
+
+/** Фідбек-17: масштаб тексту, щоб він влазив у maxWidth (≤ 1; вужчий текст не чіпаємо). */
+export function fitScale(textWidth, maxWidth) {
+  return textWidth > maxWidth && textWidth > 0 ? maxWidth / textWidth : 1;
+}
