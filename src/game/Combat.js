@@ -307,9 +307,11 @@ export default class Combat {
   /** Етап 14: бумеранг (з twinAt — два під ±twinDeg). */
   throwBoomerang(angle, damage, upgrades, fx, owner = this.scene.player, target = null) {
     const st = boomerangStats(upgrades);
-    const d = (BALANCE.weaponUpgrades.boomerang.twinDeg * Math.PI) / 180;
-    // контент-18: 2 — під ±twinDeg, 3 — ще й по центру
-    const angles = st.count === 3 ? [angle - d, angle, angle + d] : st.count === 2 ? [angle - d, angle + d] : [angle];
+    const B = BALANCE.weaponUpgrades.boomerang;
+    const d = (B.twinDeg * Math.PI) / 180;
+    const d3 = (B.tripleDeg * Math.PI) / 180;
+    // контент-18: 2 — під ±twinDeg, 3 — по центру й під ±tripleDeg
+    const angles = st.count === 3 ? [angle - d3, angle, angle + d3] : st.count === 2 ? [angle - d, angle + d] : [angle];
     const src = owner === this.scene.player ? 'boomerang' : 'clones';
     for (const a of angles) this.boomerangs.push(new Boomerang(this.scene, { angle: a, rangePx: st.rangePx, damage, fx, shield: owner === this.scene.player && st.shield, shieldMs: st.shieldMs, backMul: st.backMul, owner, target, src }));
     sfx('whoosh');

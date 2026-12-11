@@ -70,7 +70,7 @@ export function weaponPerks(weaponId) {
       [a.backAt, `на зворотному шляху б'є ×${num(a.backMul)}`],
       [a.shieldAt, 'повернувшись, крутиться щитом над слизаком'],
       [a.tripleAt, 'три бумеранги'],
-      [a.longShieldAt, `щит крутиться вдвічі довше`],
+      [a.longShieldAt, `щит крутиться ×${num(a.longShieldMul)} довше`],
     ],
     chakra: () => [[a.homingAt, 'кулі черги самонаводяться на ціль']],
   }[weaponId];

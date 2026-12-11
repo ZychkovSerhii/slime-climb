@@ -79,7 +79,7 @@ export const WEAPON_UPGRADES = {
   boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25
     rangeStep: 1.04, rangeMaxPx: 700 /* фідбек-11: було 560 */, twinAt: 4, twinDeg: 14, shieldAt: 8, shieldMs: 1500, shieldPx: 64, shieldCdMs: 400,
     // контент-18: зворотний шлях б'є ×backMul з backAt; з tripleAt — третій (0° і ±twinDeg); з longShieldAt щит триває ×longShieldMul
-    backAt: 6, backMul: 1.3, tripleAt: 11, longShieldAt: 14, longShieldMul: 2 }, // [Claude] контент-18
+    backAt: 6, backMul: 1.3, tripleAt: 11, tripleDeg: 14, longShieldAt: 14, longShieldMul: 2 }, // [Claude] контент-18
   // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
   // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
   chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
