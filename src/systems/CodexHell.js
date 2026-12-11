@@ -70,7 +70,7 @@ export function hellBiome(names, giftFact) {
     biome: 'hell',
     desc: `Сюди веде портал після «${BALANCE.zombie.name}». Брудно-червоний пористий камінь, лава замість шипів.`,
     facts: [
-      `Вороги: ${names(['pigZombie', 'fireSpirit'])}`,
+      `Вороги: ${names(['pigZombie', 'fireSpirit', 'kiptyukh'])}`,
       'Пастки: лава, що пульсує (підпалює); у бою з босом — сталактити',
       giftFact,
       `Бос: «${PL.name}». Після нього — знову печера, але важча (наступне коло)`,

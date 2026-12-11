@@ -71,6 +71,8 @@ import thornBush from './thornBush.js';
 import hairySpider from './hairySpider.js';
 import archer from './archer.js';
 import puffball from './puffball.js';
+import norytsia from './norytsia.js'; // контент-18
+import kiptyukh from './kiptyukh.js'; // контент-18
 import zombie from './zombie.js';
 import hen from './hen.js';
 import flesh from './flesh.js';
@@ -108,4 +110,4 @@ export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArm
   wallGrass, thornBush, hairySpider, archer, puffball, zombie, hen, flesh, heartRot, sun, moon,
   skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
   skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
-  staffFire, staffBolt, fireball, axeWave, webBall, lavaBear];
+  staffFire, staffBolt, fireball, axeWave, webBall, lavaBear, norytsia, kiptyukh];

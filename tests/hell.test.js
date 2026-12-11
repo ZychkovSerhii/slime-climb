@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { lavaPulse, pigGroupSize, pigRageDir, pigShouldSwing, portalDue, spiritHoverPoint, spiritMayFire } from '../src/systems/Hell.js';
+import { kiptyukhX, lavaPulse, pigGroupSize, pigRageDir, pigShouldSwing, portalDue, spiritHoverPoint, spiritMayFire } from '../src/systems/Hell.js';
 import { BIOME_TYPES, createSpawnState } from '../src/systems/Spawner.js';
 
 const E = BALANCE.enemies;
@@ -18,9 +18,9 @@ describe('пекло: числа ТЗ', () => {
   });
 
   test('розклад пекла: лише свинорил і дух', () => {
-    expect(BIOME_TYPES.hell).toEqual(['pigZombie', 'fireSpirit']);
+    expect(BIOME_TYPES.hell).toEqual(['pigZombie', 'fireSpirit', 'kiptyukh']); // контент-18: + Кіптюх
     const s = createSpawnState('hell', 100);
-    expect(s.nextAt).toEqual({ pigZombie: 100 + BALANCE.hell.from.pigZombie, fireSpirit: 100 + BALANCE.hell.from.fireSpirit });
+    expect(s.nextAt).toEqual({ pigZombie: 100 + BALANCE.hell.from.pigZombie, fireSpirit: 100 + BALANCE.hell.from.fireSpirit, kiptyukh: 100 + BALANCE.hell.from.kiptyukh });
   });
 });
 
@@ -85,5 +85,34 @@ describe('портал і кінець пекла', () => {
     expect(portalDue(seg, 110, { alive: false, goneAtSec: 109 })).toBe(false);
     expect(portalDue(seg, 109 + BALANCE.portal.againSec, { alive: false, goneAtSec: 109 })).toBe(true);
     expect(portalDue({ biome: 'grass', boss: 'zombie' }, 1e6, { alive: false })).toBe(false);
+  });
+});
+
+describe('контент-18: Кіптюх', () => {
+  test('числа з брифу', () => {
+    expect(E.kiptyukh).toMatchObject({ hp: 18, xp: 4, points: 40, speed: 260, zigzagPx: 90, zigzagMs: 900, maxAlive: 2, scale: 1.2 });
+    expect(BALANCE.hell.spawnBaseMs.kiptyukh).toBe(12000);
+    expect(BALANCE.hell.from.kiptyukh).toBe(15);
+    expect(BALANCE.traits.kiptyukh.zigzagMul).toBe(1.5);
+    expect(BALANCE.meta.stepsPerKill.kiptyukh).toBe(1);
+    expect(BALANCE.meta.achievements.find((a) => a.id === 'kiptyukh50')).toMatchObject({ stat: 'kiptyukh', count: 50, reward: 50, title: '50 кіптюхів' });
+  });
+
+  test('зигзаг лишається в межах baseX ± zigzagPx і справді хитається', () => {
+    const xs = [];
+    for (let t = 0; t <= 3600; t += 25) xs.push(kiptyukhX(t, 300, E.kiptyukh));
+    for (const x of xs) {
+      expect(x).toBeGreaterThanOrEqual(300 - E.kiptyukh.zigzagPx - 1e-9);
+      expect(x).toBeLessThanOrEqual(300 + E.kiptyukh.zigzagPx + 1e-9);
+    }
+    expect(Math.max(...xs)).toBeCloseTo(390, 5);
+    expect(Math.min(...xs)).toBeCloseTo(210, 5);
+    expect(kiptyukhX(0, 300, E.kiptyukh)).toBeCloseTo(300, 5); // старт посередині — не стрибає від точки появи
+    expect(kiptyukhX(E.kiptyukh.zigzagMs, 300, E.kiptyukh)).toBeCloseTo(300, 5); // період
+  });
+
+  test('посилений: амплітуда ×1,5', () => {
+    const S = { ...E.kiptyukh, zigzagPx: E.kiptyukh.zigzagPx * BALANCE.traits.kiptyukh.zigzagMul };
+    expect(kiptyukhX(S.zigzagMs / 4, 300, S)).toBeCloseTo(300 + 135, 5);
   });
 });
