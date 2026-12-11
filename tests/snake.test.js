@@ -92,3 +92,9 @@ describe('фідбек-9: змійка не відбивається від ни
     expect(pointAt(s.path, s.dives[0].bottomD).y).toBe(PLAYER_Y);
   });
 });
+
+describe('фідбек-17: стрілка пізніше на 20%', () => {
+  test('warnPx 975 → 780', () => {
+    expect(T.snake.warnPx).toBe(780);
+  });
+});

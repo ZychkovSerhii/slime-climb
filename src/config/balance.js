@@ -261,8 +261,9 @@ export const BALANCE = deepFreeze({
       wagons: 15,
       carScale: 3,
       speed: 390, // px/s уздовж шляху (фідбек-7: +30%, було 300)
-      snake: { rowTop: 200, rowBottomGap: 280, rowGap: 150, laneGapPx: 24, gapPx: 14, warnPx: 975, lookaheadPx: 400,
-        firstDiveMs: 4000, diveEveryMs: 7000, diveClearPx: 200 },
+      snake: { rowTop: 200, rowBottomGap: 280, rowGap: 150, laneGapPx: 24, gapPx: 14,
+        warnPx: 780, // фідбек-17: було 975 (стрілка й свисток пізніше на 20%)
+        lookaheadPx: 400, firstDiveMs: 4000, diveEveryMs: 7000, diveClearPx: 200 },
       peekEveryMs: 3500, peekMs: 1200, // Шкодько визирає з паровоза — тоді вразливий
       peekFloor: 0.15, // нижче цієї частки HP визирання не збиває
     },
