@@ -77,6 +77,11 @@ for (const weapon of WEAPONS) {
       };
       const shotAdd = s.playerProjectiles.add.bind(s.playerProjectiles);
       s.playerProjectiles.add = (p, ...rest) => {
+        // контент-18: уламки «Розколу» чакри (child.skip) — без вигляду отрути/павутини й самонаведення, не рахуємо
+        if (p.skip) {
+          a.splitShots = (a.splitShots ?? 0) + 1;
+          return shotAdd(p, ...rest);
+        }
         a.shots++;
         if (p.texture?.key === 'webShot') a.webShots++;
         if (p.tintTopLeft === 0x9cff3a) a.venomTint++;
@@ -172,6 +177,7 @@ for (const weapon of WEAPONS) {
       if (r.venomTint !== r.shots) bad.push(`кислотних пострілів ${r.venomTint} з ${r.shots}`);
       if (r.webShots !== r.shots) bad.push(`павутинних пострілів ${r.webShots} з ${r.shots}`);
       if (weapon === 'chakra' && r.homingShots !== r.shots) bad.push(`самонавідних куль чакри ${r.homingShots} з ${r.shots}`);
+      if (weapon === 'chakra' && !r.splitShots) bad.push('немає уламків «Розколу» (splitAt)'); // контент-18
     }
     if (weapon !== 'axe' && r.miniAxe) bad.push('міні-сокира без сокири');
     if (r.hitsFx < 2) bad.push(`влучань основною зброєю з ефектом павутини ${r.hitsFx}`);
