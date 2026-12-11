@@ -25,6 +25,7 @@ export async function installBot(opts = {}) {
   const report = { deaths: [], hits: [], bossStart: null, bossKilled: null, picks: [], maxLevel: 1, bosses: {}, result: null };
   window.__report = report;
   const BOSS_OF = { boss: 'spider' }; // тип у enemy:killed → id боса; решта збігаються (shkodko, kolya, bear, kazan, zombie)
+  const bossNow = {}; // id боса → ключ у report.bosses, під яким його бачили востаннє
   const bossKey = (id) => (s.loop > 0 ? `${id}#${s.loop + 1}` : id); // боси 2-го кола — окремі записи (spider#2)
 
   // безсмертя з чесним підрахунком: справжня логіка шкоди, але життя відновлюються
@@ -470,9 +471,11 @@ export async function installBot(opts = {}) {
     if (s.paused || s.dead) return;
     // хронологія біомів і кіл: де забіг був і коли (щоб бачити, на чому зупинився повний прохід)
     const where = `${s.loop}:${s.biome}`;
-    if ((report.biomes ??= []).at(-1)?.at !== where) report.biomes.push({ at: where, t: +s.elapsedSec.toFixed(1) });
+    if ((report.biomes ??= []).at(-1)?.at !== where) report.biomes.push({ at: where, t: +s.elapsedSec.toFixed(1), lvl: s.progression.level });
     if (s.bossActive && s.seg.boss) {
-      const b = (report.bosses[bossKey(s.seg.boss)] ??= { reachedT: null, killedT: null });
+      // ключ запам'ятовуємо на появі: смерть Плаксія гра обробляє раніше за бота й уже перемикає коло (scene.loop)
+      bossNow[s.seg.boss] = bossKey(s.seg.boss);
+      const b = (report.bosses[bossNow[s.seg.boss]] ??= { reachedT: null, killedT: null });
       b.reachedT ??= +s.elapsedSec.toFixed(1);
     }
     // подарунки дощу людина бачить, щойно вони вилітають зі Шкодька, — годинник реакції стартує й під час стрибка
@@ -557,7 +560,8 @@ export async function installBot(opts = {}) {
     if (e.type === 'zombie') report.zombieKilled = +s.elapsedSec.toFixed(1);
     if (e.type === 'plaksiy') report.plaksiyKilled = +s.elapsedSec.toFixed(1);
     const bossId = BOSS_OF[e.type] ?? e.type;
-    if (report.bosses[bossKey(bossId)]) report.bosses[bossKey(bossId)].killedT ??= +s.elapsedSec.toFixed(1);
+    const bk = bossNow[bossId] ?? bossKey(bossId);
+    if (report.bosses[bk]) report.bosses[bk].killedT ??= +s.elapsedSec.toFixed(1);
     report.kills = report.kills || {};
     report.kills[e.type] = (report.kills[e.type] || 0) + 1;
   });
