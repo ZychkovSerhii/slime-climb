@@ -56,6 +56,12 @@ export function sackSkillCard(p, rng) {
   return pool[Math.min(Math.floor(rng() * pool.length), pool.length - 1)];
 }
 
+/** Фідбек-17: короткий напис над слизаком — «Мішок: Сюрикени 3» (count — скільки разів картку взято вже з цим разом). */
+export function sackSkillText(title, count) {
+  const base = String(title).replace(/\s*\+?\d+(\s*★)?\s*$/u, '').trim(); // у назві картки вже може бути номер наступної прокачки
+  return `Мішок: ${base} ${count}`;
+}
+
 /** До n різних найближчих до гравця цілей для своїх бомб (targets — [{x, y}]). */
 export function bombTargets(player, targets, n) {
   const d = (t) => Math.hypot(t.x - player.x, t.y - player.y);
