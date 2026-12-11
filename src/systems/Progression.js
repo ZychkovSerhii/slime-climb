@@ -210,7 +210,7 @@ function applyWeaponCard(p, weaponId, cardId) {
 
 /**
  * Досвід за вбивство ворога типу type ('boss' — павучиха, 'shkodko', 'kolya', 'bear').
- * Етап 10 (§10.1): ×biomeHpMul^biome — разом з HP ворогів, плавно по біомах (biome — Cycle.biomeIndex).
+ * Етап 10 (§10.1): ×biomeHpMul^biome, плавно по біомах (biome — Cycle.biomeIndex). Фідбек-17: з 2-го кола HP ворогів береться з таблиці й росте швидше за досвід — досвід від таблиці не залежить.
  */
 export function killXp(type, { biome = 0 } = {}) {
   const BOSS_XP = { boss: BALANCE.boss.xp, shkodko: BALANCE.shkodko.xp, kolya: BALANCE.kolya.xp, bear: BALANCE.bearBoss?.xp, lavaBear: BALANCE.lavaBear?.xp, kazan: BALANCE.kazan.xp, zombie: BALANCE.zombie.xp, plaksiy: BALANCE.plaksiy.xp };
