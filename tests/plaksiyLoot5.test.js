@@ -1,0 +1,75 @@
+import { describe, expect, test } from 'vitest';
+import { BALANCE } from '../src/config/balance.js';
+import { crownAngles, hankyActive, mercyFinishes, tearTargets, PLAKSIY_LOOT_IDS } from '../src/systems/PlaksiyLoot.js';
+import { cardText } from '../src/systems/CardText.js';
+
+const K = BALANCE.plaksiyLoot;
+const foe = (x, hp = 10, extra = {}) => ({ x, y: 100, hp, maxHp: 10, active: true, ...extra });
+
+describe('трофеї-5: Плаксій', () => {
+  test('п\'ять карток, числа в BALANCE', () => {
+    expect(PLAKSIY_LOOT_IDS).toEqual(['tearfall', 'crown', 'mercy', 'pity', 'hanky']);
+    expect(K.tearfall.count).toBe(5);
+    expect(K.crown.count).toBe(8);
+  });
+
+  test('сльозопад: бос першою ціллю, решта за rand, без мертвих; цілей менше за count — по колу', () => {
+    const boss = foe(50, 10, { isBoss: true });
+    const a = foe(10);
+    const b = foe(20);
+    const dead = foe(30, 0);
+    const t = tearTargets([a, dead, b, boss], 4, () => 0);
+    expect(t).toHaveLength(4);
+    expect(t[0]).toBe(boss);
+    expect(t).not.toContain(dead);
+    expect(new Set(t.slice(0, 3)).size).toBe(3); // спершу кожен різний
+    expect(t[3]).toBe(boss); // далі по колу
+  });
+
+  test('сльозопад: без цілей — порожньо; rand вибирає різне', () => {
+    expect(tearTargets([], 5, () => 0)).toEqual([]);
+    const xs = [foe(1), foe(2), foe(3)];
+    expect(tearTargets(xs, 1, () => 0)[0]).toBe(xs[0]);
+    expect(tearTargets(xs, 1, () => 0.99)[0]).toBe(xs[2]);
+  });
+
+  test('корона: кути рівномірно по колу', () => {
+    const a = crownAngles(8);
+    expect(a).toHaveLength(8);
+    expect(a[1] - a[0]).toBeCloseTo(Math.PI / 4);
+    expect(a[0]).toBe(0);
+    expect(crownAngles(4, 0.5)[0]).toBe(0.5);
+  });
+
+  test('милосердя: звичайний < 15%, бос < 4%; мертві й без maxHp — ні', () => {
+    expect(mercyFinishes(foe(0, 1), K.mercy)).toBe(true); // 10%
+    expect(mercyFinishes(foe(0, 1.5), K.mercy)).toBe(false); // рівно 15%
+    expect(mercyFinishes(foe(0, 5), K.mercy)).toBe(false);
+    expect(mercyFinishes(foe(0, 0.3, { isBoss: true }), K.mercy)).toBe(true); // 3%
+    expect(mercyFinishes(foe(0, 1, { isBoss: true }), K.mercy)).toBe(false); // 10% для боса — рано
+    expect(mercyFinishes(foe(0, 0), K.mercy)).toBe(false);
+    expect(mercyFinishes({ hp: 1, active: true }, K.mercy)).toBe(false);
+    expect(mercyFinishes(foe(0, 1, { active: false }), K.mercy)).toBe(false);
+    expect(mercyFinishes(foe(0, 1, { invulnerable: true }), K.mercy)).toBe(false);
+  });
+
+  test('хусточка: лише рівно одне життя й без кожуха', () => {
+    expect(hankyActive(1, false)).toBe(true);
+    expect(hankyActive(1, true)).toBe(false);
+    expect(hankyActive(2, false)).toBe(false);
+    expect(hankyActive(0, false)).toBe(false);
+  });
+
+  test('вдячність: xpMul з балансу', () => {
+    expect(K.pity.xpMul).toBe(1.15);
+    expect(K.hanky.damageMul).toBe(1.25);
+  });
+
+  test('тексти карток є й вкладаються в рядки', () => {
+    for (const id of PLAKSIY_LOOT_IDS) {
+      const t = cardText(`loot:${id}`);
+      expect(t?.title).toBeTruthy();
+      for (const line of t.desc.split('\n')) expect(line.length).toBeLessThanOrEqual(42);
+    }
+  });
+});
