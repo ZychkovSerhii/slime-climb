@@ -44,6 +44,8 @@ export default class KolyaLootFx extends LootPart {
     const s = this.scene;
     if (!shellReady(this.shellState, s.nowMs)) return false;
     this.shellState = shellAbsorb(this.shellState, s.nowMs, BALANCE.kolyaLoot.shell.rechargeMs);
+    // залп: інші снаряди того ж кадру не знімають життя одразу після поглинання
+    s.health = { ...s.health, invulnerableUntil: Math.max(s.health.invulnerableUntil, s.nowMs + BALANCE.kolyaLoot.shell.shellInvulnMs) };
     // снаряд уже знищено в overlap (GameScene); лишається спалах і напис
     const p = s.player;
     const flash = s.add.circle(p.x, p.y, 30, 0xf7e3c2, 0.5).setStrokeStyle(3, 0xd98fa0, 0.9).setDepth(p.depth + 1);
