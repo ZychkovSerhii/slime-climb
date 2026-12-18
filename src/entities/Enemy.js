@@ -42,6 +42,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.biomeIdx = scene.biomeIdx ?? 0;
     this.hpKey = type; // фідбек-17: ключ таблиці HP 2-го кола (BALANCE.loop2Hp); біомні варіанти міняють через setBaseHp
     this.hp = this.isBoss ? bossHp(BOSS_CFG[type].hp, loop, type) : enemyHp(BALANCE.enemies[type]?.hp ?? 1, this.biomeIdx, this.hpKey);
+    this.maxHp = this.hp; // трофеї-5: «Милосердя» читає частку HP (боси й частини перевизначають своє)
     this.loopSpeed = loopMul(loop).speed;
     // властивість посиленого ворога (з кола 1): холодний відтінок і контур (етап 11); боси — +1 атака (кожен сам читає this.enhanced)
     this.enhanced = enhanced(loop);
@@ -90,6 +91,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
   setBaseHp(baseHp, hpKey = this.hpKey) {
     this.hpKey = hpKey;
     this.hp = this.isBoss ? bossHp(baseHp, this.scene.loop ?? 0, this.type, hpKey) : enemyHp(baseHp, this.biomeIdx, hpKey);
+    this.maxHp = this.hp; // трофеї-5
   }
 
   /**
