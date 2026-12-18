@@ -1,14 +1,17 @@
 // Трофеї-5: ефекти нових карток Колі (shell, spear, hatch). Хуки — game/loot/LootPart.js; числа — config/balanceLootKolya.js.
 import LootPart from './LootPart.js';
 import { BALANCE } from '../../config/balance.js';
-import { isEnemyShot, shellAbsorb, shellReady } from '../../systems/KolyaLoot.js';
+import { stepTicker } from '../../systems/ShkodkoLoot.js';
+import { isEnemyShot, shellAbsorb, shellReady, spearVictims } from '../../systems/KolyaLoot.js';
 
+const SPEAR_COLOR = 0x9ccf4a;
 
 export default class KolyaLootFx extends LootPart {
   constructor(scene) {
     super(scene);
     this.shellState = null; // null — заряджена; { readyAt } — перезаряджається
     this.shellRing = null;
+    this.spearTick = null;
   }
 
   onLoot(id) {
@@ -17,6 +20,7 @@ export default class KolyaLootFx extends LootPart {
 
   step() {
     this.stepShell();
+    this.stepSpear();
   }
 
   // ---------- «Мушля Колі» ----------
@@ -44,5 +48,24 @@ export default class KolyaLootFx extends LootPart {
     s.tweens.add({ targets: flash, alpha: 0, scale: 1.6, duration: 350, onComplete: () => flash.destroy() });
     s.floatText('Мушля!', '#f7c8d4');
     return true;
+  }
+
+  // ---------- «Бамбуковий спис» ----------
+
+  stepSpear() {
+    if (!this.has('spear')) return;
+    const s = this.scene;
+    const C = BALANCE.kolyaLoot.spear;
+    const r = stepTicker(this.spearTick, s.nowMs, C.everyMs);
+    this.spearTick = r.state;
+    if (!r.count) return;
+    const p = s.player;
+    // миттєвий проліт: усі живі вороги вище в смузі отримують удар, кожен раз
+    for (const e of spearVictims(p, s.visibleEnemies(), C.widthPx)) {
+      if (e.active && e.hp > 0) e.takeHit(C.damage, null, s.nowMs, 'spear');
+    }
+    // візуальний спис летить угору зі speed
+    const spear = s.add.rectangle(p.x, p.y - 40, 8, 90, SPEAR_COLOR).setStrokeStyle(2, 0x4d7a1e).setDepth(p.depth + 1);
+    s.tweens.add({ targets: spear, y: -60, duration: ((p.y + 100) / C.speed) * 1000, onComplete: () => spear.destroy() });
   }
 }

@@ -1,9 +1,10 @@
 // Трофеї-5: чиста логіка нових карток Колі (shell, spear, hatch).
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { isEnemyShot, shellAbsorb, shellReady } from '../src/systems/KolyaLoot.js';
+import { isEnemyShot, shellAbsorb, shellReady, spearVictims } from '../src/systems/KolyaLoot.js';
 
 const K = BALANCE.kolyaLoot;
+const en = (x, y, extra = {}) => ({ x, y, active: true, hp: 5, ...extra });
 
 describe('Мушля Колі', () => {
   test('снаряд — лише об\'єкт з позначкою ворожого снаряда', () => {
@@ -20,5 +21,25 @@ describe('Мушля Колі', () => {
     expect(shellReady(s1, 1000)).toBe(false);
     expect(shellReady(s1, 1000 + K.shell.rechargeMs - 1)).toBe(false);
     expect(shellReady(s1, 1000 + K.shell.rechargeMs)).toBe(true);
+  });
+});
+
+describe('Бамбуковий спис', () => {
+  const p = { x: 200, y: 600 };
+  test('б\'є лише вище за гравця й у смузі widthPx', () => {
+    const half = K.spear.widthPx / 2;
+    const inLane = en(200 + half, 300);
+    const outLane = en(200 + half + 1, 300);
+    const below = en(200, 700);
+    const v = spearVictims(p, [inLane, outLane, below, en(180, 100)], K.spear.widthPx);
+    expect(v).toHaveLength(2);
+    expect(v).toContain(inLane);
+    expect(v).not.toContain(outLane);
+    expect(v).not.toContain(below);
+  });
+  test('мертвих і неактивних пропускає, кожного ворога один раз', () => {
+    const a = en(200, 300);
+    const v = spearVictims(p, [a, a, en(200, 200, { hp: 0 }), en(200, 100, { active: false })], K.spear.widthPx);
+    expect(v).toEqual([a]);
   });
 });

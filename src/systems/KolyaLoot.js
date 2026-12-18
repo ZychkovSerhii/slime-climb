@@ -33,3 +33,18 @@ export function shellReady(state, nowMs) {
 export function shellAbsorb(_state, nowMs, rechargeMs) {
   return { readyAt: nowMs + rechargeMs };
 }
+
+/** Кого пробиває спис: живі видимі вороги ВИЩЕ за гравця, чий центр у смузі widthPx (повна ширина) навколо його x. Кожен один раз. */
+export function spearVictims(player, enemies, widthPx) {
+  const half = widthPx / 2;
+  const seen = new Set();
+  const out = [];
+  for (const e of enemies) {
+    if (seen.has(e) || !e.active || e.hp <= 0) continue;
+    if (e.y < player.y && Math.abs(e.x - player.x) <= half) {
+      seen.add(e);
+      out.push(e);
+    }
+  }
+  return out;
+}
