@@ -48,3 +48,28 @@ export function spearVictims(player, enemies, widthPx) {
   }
   return out;
 }
+
+/** Чи вилуплюється личинка з цієї смерті: не бос і випав шанс (rng — rand). */
+export function hatchRolls(ev, rng, chance) {
+  return !ev.isBoss && rng() < chance;
+}
+
+/** Ліміт: живих личинок виводку має бути менше за maxAlive — так ланцюг смертей не вибухає. */
+export function hatchAllowed(alive, maxAlive) {
+  return alive < maxAlive;
+}
+
+/** Найближчий живий ворог до точки смерті (сам загиблий — exclude — не береться); null, якщо нікого. */
+export function hatchTarget(from, enemies, exclude) {
+  let best = null;
+  let bestD = Infinity;
+  for (const e of enemies) {
+    if (e === exclude || !e.active || e.hp <= 0) continue;
+    const d = Math.hypot(e.x - from.x, e.y - from.y);
+    if (d < bestD) {
+      bestD = d;
+      best = e;
+    }
+  }
+  return best;
+}

@@ -2,9 +2,11 @@
 import LootPart from './LootPart.js';
 import { BALANCE } from '../../config/balance.js';
 import { stepTicker } from '../../systems/ShkodkoLoot.js';
-import { isEnemyShot, shellAbsorb, shellReady, spearVictims } from '../../systems/KolyaLoot.js';
+import { hatchAllowed, hatchRolls, hatchTarget, isEnemyShot, shellAbsorb, shellReady, spearVictims } from '../../systems/KolyaLoot.js';
+import { rand } from '../../systems/Rng.js';
 
 const SPEAR_COLOR = 0x9ccf4a;
+const HATCH_TINT = 0xd9e87a;
 
 export default class KolyaLootFx extends LootPart {
   constructor(scene) {
@@ -67,5 +69,24 @@ export default class KolyaLootFx extends LootPart {
     // візуальний спис летить угору зі speed
     const spear = s.add.rectangle(p.x, p.y - 40, 8, 90, SPEAR_COLOR).setStrokeStyle(2, 0x4d7a1e).setDepth(p.depth + 1);
     s.tweens.add({ targets: spear, y: -60, duration: ((p.y + 100) / C.speed) * 1000, onComplete: () => spear.destroy() });
+  }
+
+  // ---------- «Виводок» ----------
+
+  /** Живі личинки виводку: снаряди гравця з src 'hatch'. */
+  hatchAlive() {
+    return this.scene.playerProjectiles.getChildren().filter((o) => o.active && o.src === 'hatch').length;
+  }
+
+  onEnemyKilled(ev) {
+    if (!this.has('hatch')) return;
+    const H = BALANCE.kolyaLoot.hatch;
+    // прислужників окремо не відсікаємо: ліміт живих личинок тримає ланцюг (рішення Claude)
+    if (!hatchRolls(ev, rand, H.chance) || !hatchAllowed(this.hatchAlive(), H.maxAlive)) return;
+    const s = this.scene;
+    const target = hatchTarget(ev, s.visibleEnemies(), ev.obj);
+    if (!target) return;
+    const larva = s.loot.lootShot({ x: ev.x, y: ev.y }, H.damage, H.speed, 'larva', { src: 'hatch', tint: HATCH_TINT, target });
+    if (larva) larva.setScale(0.5);
   }
 }

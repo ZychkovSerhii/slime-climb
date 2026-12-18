@@ -1,7 +1,7 @@
 // Трофеї-5: чиста логіка нових карток Колі (shell, spear, hatch).
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { isEnemyShot, shellAbsorb, shellReady, spearVictims } from '../src/systems/KolyaLoot.js';
+import { hatchAllowed, hatchRolls, hatchTarget, isEnemyShot, shellAbsorb, shellReady, spearVictims } from '../src/systems/KolyaLoot.js';
 
 const K = BALANCE.kolyaLoot;
 const en = (x, y, extra = {}) => ({ x, y, active: true, hp: 5, ...extra });
@@ -41,5 +41,36 @@ describe('Бамбуковий спис', () => {
     const a = en(200, 300);
     const v = spearVictims(p, [a, a, en(200, 200, { hp: 0 }), en(200, 100, { active: false })], K.spear.widthPx);
     expect(v).toEqual([a]);
+  });
+});
+
+describe('Виводок', () => {
+  test('шанс лише для звичайних ворогів', () => {
+    expect(hatchRolls({ isBoss: true }, () => 0, 0.25)).toBe(false);
+    expect(hatchRolls({ isBoss: false }, () => 0.24, 0.25)).toBe(true);
+    expect(hatchRolls({ isBoss: false }, () => 0.25, 0.25)).toBe(false);
+  });
+  test('ліміт живих личинок тримає ланцюг', () => {
+    expect(hatchAllowed(0, K.hatch.maxAlive)).toBe(true);
+    expect(hatchAllowed(K.hatch.maxAlive - 1, K.hatch.maxAlive)).toBe(true);
+    expect(hatchAllowed(K.hatch.maxAlive, K.hatch.maxAlive)).toBe(false);
+  });
+  test('ланцюг: навіть коли кожна смерть вилуплює, живих ≤ maxAlive', () => {
+    let alive = 0;
+    let peak = 0;
+    for (let i = 0; i < 100; i++) {
+      if (hatchRolls({ isBoss: false }, () => 0, 1) && hatchAllowed(alive, K.hatch.maxAlive)) alive += 1;
+      peak = Math.max(peak, alive);
+      if (i % 5 === 4) alive -= 1; // личинка влучила
+    }
+    expect(peak).toBeLessThanOrEqual(K.hatch.maxAlive);
+  });
+  test('ціль — найближчий живий, крім того, що щойно помер', () => {
+    const dead = en(100, 100);
+    const near = en(130, 100);
+    const far = en(400, 100);
+    expect(hatchTarget({ x: 100, y: 100 }, [dead, far, near], dead)).toBe(near);
+    expect(hatchTarget({ x: 100, y: 100 }, [dead], dead)).toBe(null);
+    expect(hatchTarget({ x: 100, y: 100 }, [en(110, 100, { hp: 0 }), far], null)).toBe(far);
   });
 });
