@@ -2,7 +2,7 @@
 import { BALANCE } from '../../config/balance.js';
 import { borschtHeal, emberShouldSplash, emberVictims, steamVictims } from '../../systems/KazanLoot.js';
 import { heal } from '../../systems/Health.js';
-import { stepTicker } from '../../systems/ShkodkoLoot.js';
+import { stepTicker } from '../../systems/Ticker.js';
 import { fxRand } from '../../systems/Rng.js';
 import LootPart from './LootPart.js';
 
@@ -76,7 +76,7 @@ export default class KazanLootFx extends LootPart {
     const depth = scene.player.depth + 1;
     const ring = scene.add.circle(x, y, radius, 0xf06a1e, 0.35).setStrokeStyle(3, 0xffd25a, 0.9).setDepth(depth);
     scene.tweens.add({ targets: ring, alpha: 0, scale: 1.15, duration: 350, onComplete: () => ring.destroy() });
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 3; i++) { // 3 іскри: масове вбивство не штампує десятки об'єктів і твінів
       const a = fxRand() * Math.PI * 2;
       const spark = scene.add.circle(x, y, 3 + fxRand() * 2, 0xff9a3a, 1).setDepth(depth);
       scene.tweens.add({

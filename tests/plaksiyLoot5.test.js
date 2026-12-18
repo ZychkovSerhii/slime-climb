@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { crownAngles, hankyActive, mercyFinishes, tearTargets, PLAKSIY_LOOT_IDS } from '../src/systems/PlaksiyLoot.js';
+import { crownAngles, hankyActive, mercyFinishes, mercyMul, tearTargets, PLAKSIY_LOOT_IDS } from '../src/systems/PlaksiyLoot.js';
 import { cardText } from '../src/systems/CardText.js';
 
 const K = BALANCE.plaksiyLoot;
@@ -51,6 +51,26 @@ describe('трофеї-5: Плаксій', () => {
     expect(mercyFinishes({ hp: 1, active: true }, K.mercy)).toBe(false);
     expect(mercyFinishes(foe(0, 1, { active: false }), K.mercy)).toBe(false);
     expect(mercyFinishes(foe(0, 1, { invulnerable: true }), K.mercy)).toBe(false);
+  });
+
+  test('милосердя: множник гарантовано вбиває, коли лишилось би менше порога; інакше baseMul', () => {
+    const kills = (e, dmg, m) => e.hp - dmg * m <= 0;
+    const e = foe(0, 10); // maxHp 10, поріг 1,5 HP
+    expect(mercyMul(e, 9, 1, K.mercy)).toBeGreaterThan(1); // лишилось би 1 (10%)
+    expect(kills(e, 9, mercyMul(e, 9, 1, K.mercy))).toBe(true);
+    expect(mercyMul(e, 5, 1, K.mercy)).toBe(1); // лишилось би 5
+    expect(mercyMul(e, 8.5, 1, K.mercy)).toBe(1); // рівно 15% — ще не добиваємо
+    expect(kills(e, 8, mercyMul(e, 8, 1.25, K.mercy))).toBe(true); // хусточка вже знімає 10 — baseMul лишається
+    expect(mercyMul(e, 8, 1.25, K.mercy)).toBe(1.25);
+    expect(mercyMul(e, 0, 1, K.mercy)).toBe(1);
+    const boss = foe(0, 10, { isBoss: true }); // поріг бою 0,4 HP
+    expect(mercyMul(boss, 9.7, 1, K.mercy)).toBeGreaterThan(1);
+    expect(mercyMul(boss, 9, 1, K.mercy)).toBe(1); // лишилось 10% — для боса рано
+    // бос на «підлозі» фази: damage вже обрізано до hp - підлога, тож лишок ≥ 30% — поріг 4% фазу не проскакує
+    const phased = { x: 0, y: 0, hp: 10, maxHp: 10, active: true, isBoss: true };
+    const allowed = phased.hp - 0.3 * phased.maxHp;
+    expect(mercyMul(phased, allowed, 1, K.mercy)).toBe(1);
+    expect(mercyMul(foe(0, 1, { invulnerable: true }), 0.5, 1, K.mercy)).toBe(1);
   });
 
   test('хусточка: лише рівно одне життя й без кожуха', () => {

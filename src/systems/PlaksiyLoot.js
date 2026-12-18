@@ -24,10 +24,21 @@ export function crownAngles(count, offset = 0) {
   return Array.from({ length: count }, (_, i) => offset + (i * 2 * Math.PI) / count);
 }
 
-/** «Милосердя»: чи добити ворога після влучання. K — BALANCE.plaksiyLoot.mercy; без maxHp (деякі частини боса) — ні. */
-export function mercyFinishes(enemy, K) {
-  if (!enemy || enemy.active === false || enemy.invulnerable || !(enemy.hp > 0) || !(enemy.maxHp > 0)) return false;
-  return enemy.hp / enemy.maxHp < (enemy.isBoss ? K.bossHpFrac : K.hpFrac);
+/** «Милосердя»: чи добити ворога, якщо після влучання у нього лишиться hpAfter HP. K — BALANCE.plaksiyLoot.mercy; без maxHp (деякі частини боса) — ні. */
+export function mercyFinishes(enemy, K, hpAfter = enemy?.hp) {
+  if (!enemy || enemy.active === false || enemy.invulnerable || !(enemy.hp > 0) || !(enemy.maxHp > 0) || !(hpAfter > 0)) return false;
+  return hpAfter / enemy.maxHp < (enemy.isBoss ? K.bossHpFrac : K.hpFrac);
+}
+
+/**
+ * Множник шкоди з «Милосердям». damage — уже обрізана «підлогою» фази боса (бос обрізає ДО super.takeHit), baseMul — інші
+ * множники цієї картки (хусточка). Якщо після удару лишилось би менше порога — повертає множник, з яким удар гарантовано
+ * вбиває (у тому самому takeHit, без повторного входу); інакше baseMul. Бос на «підлозі» фази має ≥ 30% HP, тож поріг 4% фазу не проскакує.
+ * Інші множники (гниль) лише збільшують шкоду, тож добивання лишається добиванням.
+ */
+export function mercyMul(enemy, damage, baseMul, K) {
+  if (!(damage > 0) || !mercyFinishes(enemy, K, enemy.hp - damage * baseMul)) return baseMul;
+  return Math.max(baseMul, (enemy.hp + 1e-6) / damage); // 1e-6: щоб похибка float не лишила ворога з hp ~ 1e-15
 }
 
 /** «Хусточка»: діє на останньому житті; чорний кожух — це ще одне життя, тоді вона спить. */

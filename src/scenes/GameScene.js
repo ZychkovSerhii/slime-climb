@@ -221,7 +221,8 @@ export default class GameScene extends Phaser.Scene {
   /** Досвід (вбивства, подарунки): нові рівні лікують і відкривають вікно карток. from — звідки, для статистики. */
   gainXp(amount, bossKill = false, from = 'kill') {
     const before = this.progression.level;
-    const gained = Math.max(1, Math.round(amount * tuning().xp * this.loot.xpMul(from))); // режим налаштувань; трофеї-5
+    const mul = from === 'santa' ? 1 : tuning().xp * this.loot.xpMul(from); // Санта — рівно до рівня, без множників; режим налаштувань; трофеї-5
+    const gained = Math.max(1, Math.round(amount * mul));
     const r = addXp(this.progression, gained);
     this.events.emit('run:xp', gained, from);
     this.progression = r.progression;

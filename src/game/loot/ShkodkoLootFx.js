@@ -1,7 +1,8 @@
 // Трофеї-5: ефекти нових карток шкодька (elfHelper, ribbon, bell). Хуки — game/loot/LootPart.js; числа — config/balanceLootShkodko.js.
 import { BALANCE } from '../../config/balance.js';
 import { animKey } from '../../art/sprites/index.js';
-import { elfBounceTarget, ribbonReady, stepTicker } from '../../systems/ShkodkoLoot.js';
+import { elfBounceTarget, ribbonReady } from '../../systems/ShkodkoLoot.js';
+import { stepTicker } from '../../systems/Ticker.js';
 import LootPart from './LootPart.js';
 
 const ELF_TINT = 0x9be86a; // друг, а не ворог: зелений ельф, менший за ворожого
@@ -43,8 +44,11 @@ export default class ShkodkoLootFx extends LootPart {
     const next = elfBounceTarget(enemy, this.scene.visibleEnemies(), E.bouncePx);
     if (!next) return;
     this.elfBouncing = true;
-    next.takeHit(E.damage * E.bounceMul, null, nowMs, 'elf'); // миттєвий удар по сусіду
-    this.elfBouncing = false;
+    try {
+      next.takeHit(E.damage * E.bounceMul, null, nowMs, 'elf'); // миттєвий удар по сусіду
+    } finally {
+      this.elfBouncing = false; // виняток у takeHit не вимикає відскок назавжди
+    }
     this.flash(enemy, next);
   }
 

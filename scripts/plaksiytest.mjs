@@ -146,7 +146,14 @@ async function fight() {
   if (scene.seg.biome !== 'cave' || scene.seg.loop !== 1) bad.push(`після Плаксія ${scene.seg.biome}, коло ${scene.seg.loop}`);
   await wait(900);
   if (scene.enemyProjectiles.getChildren().some((p) => p.active && p.plaksiyStone)) bad.push('каміння лишилось після смерті');
-  if (!(await until(() => scene.biome === 'cave', 6000))) bad.push(`біом ${scene.biome}`);
+  // трофеї-5: за Плаксія тепер вікна рівня й трофеїв — закриваємо їх першою карткою, інакше гра стоїть на паузі
+  const lu = window.game.scene.getScene('LevelUp');
+  const closed = await until(() => {
+    if (!scene.levelUpOpen && !scene.lootCards && scene.levelUpQueue === 0) return scene.biome === 'cave';
+    if (lu.sys.isActive()) lu.children.list.find((o) => o.type === 'Rectangle' && o.input && o.width < window.game.scale.width)?.emit('pointerdown');
+    return false;
+  }, 15000);
+  if (!closed) bad.push(`біом ${scene.biome}, вікно карток не закрилось`);
   return bad;
 }
 

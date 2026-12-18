@@ -156,7 +156,8 @@ function sanitizeRun(r) {
     t: r.t, steps: intOrNull(r.steps), distancePx: r.distancePx, biome: str(r.biome), stage: str(r.stage), loop: intOrNull(r.loop),
     killer: outcome === 'dead' ? str(r.killer) : null, maxLevel: intOrNull(r.maxLevel), cards, bosses, hits, slots, fps: intOrNull(r.fps),
     jumps: count(r.jumps), charged: count(r.charged), pauses: count(r.pauses), pauseFrom: counts(r.pauseFrom, 5), pauseSec: count(r.pauseSec),
-    offered: counts(r.offered, 120), dmg: counts(r.dmg, 30, 1_000_000_000), dmgBoss: counts(r.dmgBoss, 30, 1_000_000_000), runNo: count(r.runNo), dev: sanitizeDev(r.dev),
+    offered: counts(r.offered, 120), dmg: counts(r.dmg, 45, 1_000_000_000), dmgBoss: counts(r.dmgBoss, 45, 1_000_000_000), // трофеї-5: +9 джерел шкоди (стеля була 30)
+    runNo: count(r.runNo), dev: sanitizeDev(r.dev),
     v: intOrNull(r.v), biomes, stepsFrom: counts(r.stepsFrom, 10, 1_000_000), xpFrom: counts(r.xpFrom, 10, 10_000_000),
     forms: counts(r.forms, 10), invis: count(r.invis), oneHp,
   };

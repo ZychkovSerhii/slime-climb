@@ -47,8 +47,8 @@ export function stenchTargets(enemies, x, y, radius) {
 
 /** «Сморід»: шкода за тік (бос — × bossMul). */
 export function stenchDamage(isBoss) {
-  const s = NK().stench;
-  return isBoss ? s.damage * s.bossMul : s.damage;
+  const cfg = NK().stench;
+  return isBoss ? cfg.damage * cfg.bossMul : cfg.damage;
 }
 
 /** «Кістяний панцир»: бонус до максимуму життів понад стелю «Додаткового життя». */

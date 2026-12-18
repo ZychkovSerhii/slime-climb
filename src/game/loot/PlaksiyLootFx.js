@@ -2,9 +2,9 @@
 import { BALANCE } from '../../config/balance.js';
 import Projectile from '../../entities/Projectile.js';
 import { sfx } from '../../systems/Audio.js';
-import { crownAngles, hankyActive, mercyFinishes, tearTargets } from '../../systems/PlaksiyLoot.js';
+import { crownAngles, hankyActive, mercyMul, tearTargets } from '../../systems/PlaksiyLoot.js';
 import { fxRand, rand } from '../../systems/Rng.js';
-import { stepTicker } from '../../systems/ShkodkoLoot.js';
+import { stepTicker } from '../../systems/Ticker.js';
 import LootPart from './LootPart.js';
 
 const TEAR_TINT = 0x7ec8ff; // дружні сльози — блакитні (ворожі кулі Плаксія — вогняні)
@@ -17,7 +17,6 @@ export default class PlaksiyLootFx extends LootPart {
     this.tearTick = null;
     this.crownTick = null;
     this.crownCasts = 0;
-    this.mercyBusy = false; // добивання не викликає саме себе
   }
 
   step() {
@@ -50,29 +49,17 @@ export default class PlaksiyLootFx extends LootPart {
 
   /** «Корона Плаксія»: кільце вогняних куль від слизака; щоразу кільце повернуте на півкроку, щоб не бити в ті самі щілини. */
   crown() {
-    const s = this.scene;
+    const scene = this.scene;
     const K = BALANCE.plaksiyLoot.crown;
-    const p = s.player;
+    const p = scene.player;
     const offset = (this.crownCasts % 2) * (Math.PI / K.count);
     this.crownCasts += 1;
     for (const a of crownAngles(K.count, offset)) {
-      const shot = new Projectile(s, p.x, p.y, 'hellBall', { damage: K.damage, fx: null, src: 'crown' }).setScale(0.7).setTint(CROWN_TINT);
-      s.playerProjectiles.add(shot);
+      const shot = new Projectile(scene, p.x, p.y, 'hellBall', { damage: K.damage, fx: null, src: 'crown' }).setScale(0.7).setTint(CROWN_TINT);
+      scene.playerProjectiles.add(shot);
       shot.launch(p.x + Math.cos(a), p.y + Math.sin(a), K.speed);
     }
     sfx('fireball');
-  }
-
-  /** «Милосердя»: влучання лишило ворогові мало HP — добиваємо (src 'mercy' сам не запускає добивання). */
-  onEnemyHit(enemy, src, nowMs) {
-    if (!this.has('mercy') || src === 'mercy' || this.mercyBusy) return;
-    if (!mercyFinishes(enemy, BALANCE.plaksiyLoot.mercy)) return;
-    this.mercyBusy = true;
-    try {
-      enemy.takeHit(enemy.hp, null, nowMs, 'mercy');
-    } finally {
-      this.mercyBusy = false;
-    }
   }
 
   /** «Плаксива вдячність»: увесь досвід × xpMul. */
@@ -80,9 +67,12 @@ export default class PlaksiyLootFx extends LootPart {
     return this.has('pity') ? BALANCE.plaksiyLoot.pity.xpMul : 1;
   }
 
-  /** «Хусточка»: на останньому житті (без кожуха) уся шкода гравця × damageMul. */
-  damageMul(_enemy, _damage, _src) {
-    if (!this.has('hanky')) return 1;
-    return hankyActive(this.scene.health.lives, this.scene.armor?.on) ? BALANCE.plaksiyLoot.hanky.damageMul : 1;
+  /**
+   * «Хусточка»: на останньому житті (без кожуха) уся шкода гравця × damageMul. «Милосердя»: удар, після якого лишилось би
+   * менше порога, множиться так, щоб убити (без повторного takeHit). Статистика: такий удар зараховується зброї, що вдарила.
+   */
+  damageMul(enemy, damage, _src) {
+    const hanky = this.has('hanky') && hankyActive(this.scene.health.lives, this.scene.armor?.on) ? BALANCE.plaksiyLoot.hanky.damageMul : 1;
+    return this.has('mercy') ? mercyMul(enemy, damage, hanky, BALANCE.plaksiyLoot.mercy) : hanky;
   }
 }
