@@ -84,9 +84,9 @@ export function orbitDamage(damage, biomeMul, isBoss) {
   return damage * biomeMul * (isBoss ? S.shuriken.bossMul : 1);
 }
 
-/** Максимум життів з урахуванням карток «Додаткове життя». */
-export function maxLivesFor(extraLifePicks) {
-  return Math.min(BALANCE.maxLives + (extraLifePicks ?? 0), S.extraLife.maxLives);
+/** Максимум життів з урахуванням карток «Додаткове життя»; bonus — понад стелю («Кістяний панцир», трофеї-5). */
+export function maxLivesFor(extraLifePicks, bonus = 0) {
+  return Math.min(BALANCE.maxLives + (extraLifePicks ?? 0), S.extraLife.maxLives) + bonus;
 }
 
 // ---------- Унікальні картки павучихи ----------
