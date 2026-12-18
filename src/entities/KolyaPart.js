@@ -9,6 +9,7 @@ export default class KolyaPart extends KolyaBody {
     super(scene, x, y, 'kolyaPart', boss.partScale, offset);
     this.boss = boss;
     this.hp = hp;
+    this.maxHp = hp; // трофеї-5: «Милосердя» рахує частку від HP уламка, а не від усього Колі
     this.setBaseTint(boss.baseTint);
   }
 

@@ -153,7 +153,7 @@ export default class GameScene extends Phaser.Scene {
 
     const onKilled = ({ type, x, y, obj, src }) => {
       if (this.dead) return;
-      this.loot.onEnemyKilled({ type, x, y, obj, src, isBoss: Boolean(BOSS_OF_KILL[type]) }); // трофеї-5
+      this.loot.onEnemyKilled({ type, x, y, obj, src, isBoss: Boolean(BOSS_OF_KILL[type] || obj?.isBoss) }); // трофеї-5: і частини боса (уламки Колі)
       if (type === 'spark') this.spawner.splitSpark(x, y);
       sfx('kill');
       this.killScore += killPoints(type);

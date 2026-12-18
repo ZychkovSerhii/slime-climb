@@ -42,7 +42,8 @@ export default class PlaksiyLootFx extends LootPart {
     if (!targets.length) return;
     targets.forEach((t, i) => {
       const from = { x: t.x + (fxRand() - 0.5) * 16, y: -TEAR_SKY_PX - i * 12 }; // косметика: розкид і «черга» падіння
-      this.scene.loot.lootShot(from, K.damage, K.speed, 'slimeSpit', { src: 'tears', tint: TEAR_TINT, target: t });
+      const tear = this.scene.loot.lootShot(from, K.damage, K.speed, 'slimeSpit', { src: 'tears', tint: TEAR_TINT, target: t });
+      if (tear) tear.homing = { target: t, degPerSec: 540, stopPx: 24 }; // рецензія: рухома ціль інакше часто ухиляється
     });
     sfx('spit');
   }
