@@ -3,7 +3,7 @@ import { BALANCE } from '../../config/balance.js';
 import LootPart from './LootPart.js';
 import { heal } from '../../systems/Health.js';
 import { maxLivesFor } from '../../systems/Skills.js';
-import { stepTicker } from '../../systems/ShkodkoLoot.js';
+import { stepTicker } from '../../systems/Ticker.js';
 import { boneArmorBonus, canRevive, reviveHealth, rotMul, rotUntilFor, stenchDamage, stenchTargets } from '../../systems/ZombieLoot.js';
 
 export default class ZombieLootFx extends LootPart {

@@ -1,7 +1,8 @@
 // Трофеї-5: ефекти нових карток шкодька (elfHelper, ribbon, bell). Хуки — game/loot/LootPart.js; числа — config/balanceLootShkodko.js.
 import { BALANCE } from '../../config/balance.js';
 import { animKey } from '../../art/sprites/index.js';
-import { elfBounceTarget, ribbonReady, stepTicker } from '../../systems/ShkodkoLoot.js';
+import { elfBounceTarget, ribbonReady } from '../../systems/ShkodkoLoot.js';
+import { stepTicker } from '../../systems/Ticker.js';
 import LootPart from './LootPart.js';
 
 const ELF_TINT = 0x9be86a; // друг, а не ворог: зелений ельф, менший за ворожого

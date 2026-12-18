@@ -22,20 +22,7 @@ export function formSkin(relics) {
   return { form: 'slimeSpider', iam: 'slimeShkodko', iamkolya: 'slimeKolya', iamkazan: 'slimeKazan' }[f] ?? null;
 }
 
-/**
- * Скільки разів спрацював таймер на кроці: state { nextAt } (null — ще не стартував).
- * Перший раз — через everyMs від старту. Повертає { state, count }.
- */
-export function stepTicker(state, nowMs, everyMs) {
-  if (!state) return { state: { nextAt: nowMs + everyMs }, count: 0 };
-  let { nextAt } = state;
-  let count = 0;
-  while (nowMs >= nextAt) {
-    nextAt += everyMs;
-    count += 1;
-  }
-  return { state: count ? { nextAt } : state, count };
-}
+export { stepTicker } from './Ticker.js'; // перенесено в нейтральний модуль (рецензія M7); ре-експорт для старих імпортів
 
 /** Що випало з мішка: 'bombs' | 'xp' | 'steps' | 'skill' (за вагами K.sack.weights). */
 export function rollSack(rng, weights = K.sack.weights) {

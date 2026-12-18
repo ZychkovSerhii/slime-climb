@@ -2,7 +2,7 @@
 import { BALANCE } from '../../config/balance.js';
 import { borschtHeal, emberShouldSplash, emberVictims, steamVictims } from '../../systems/KazanLoot.js';
 import { heal } from '../../systems/Health.js';
-import { stepTicker } from '../../systems/ShkodkoLoot.js';
+import { stepTicker } from '../../systems/Ticker.js';
 import { fxRand } from '../../systems/Rng.js';
 import LootPart from './LootPart.js';
 

@@ -1,7 +1,7 @@
 // Трофеї-5: ефекти нових карток Колі (shell, spear, hatch). Хуки — game/loot/LootPart.js; числа — config/balanceLootKolya.js.
 import LootPart from './LootPart.js';
 import { BALANCE } from '../../config/balance.js';
-import { stepTicker } from '../../systems/ShkodkoLoot.js';
+import { stepTicker } from '../../systems/Ticker.js';
 import { hatchAllowed, hatchRolls, hatchTarget, isEnemyShot, shellAbsorb, shellReady, spearVictims } from '../../systems/KolyaLoot.js';
 import { rand } from '../../systems/Rng.js';
 

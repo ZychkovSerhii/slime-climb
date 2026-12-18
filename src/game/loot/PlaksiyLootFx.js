@@ -4,7 +4,7 @@ import Projectile from '../../entities/Projectile.js';
 import { sfx } from '../../systems/Audio.js';
 import { crownAngles, hankyActive, mercyMul, tearTargets } from '../../systems/PlaksiyLoot.js';
 import { fxRand, rand } from '../../systems/Rng.js';
-import { stepTicker } from '../../systems/ShkodkoLoot.js';
+import { stepTicker } from '../../systems/Ticker.js';
 import LootPart from './LootPart.js';
 
 const TEAR_TINT = 0x7ec8ff; // дружні сльози — блакитні (ворожі кулі Плаксія — вогняні)
