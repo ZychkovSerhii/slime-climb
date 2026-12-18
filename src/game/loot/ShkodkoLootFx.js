@@ -43,8 +43,11 @@ export default class ShkodkoLootFx extends LootPart {
     const next = elfBounceTarget(enemy, this.scene.visibleEnemies(), E.bouncePx);
     if (!next) return;
     this.elfBouncing = true;
-    next.takeHit(E.damage * E.bounceMul, null, nowMs, 'elf'); // миттєвий удар по сусіду
-    this.elfBouncing = false;
+    try {
+      next.takeHit(E.damage * E.bounceMul, null, nowMs, 'elf'); // миттєвий удар по сусіду
+    } finally {
+      this.elfBouncing = false; // виняток у takeHit не вимикає відскок назавжди
+    }
     this.flash(enemy, next);
   }
 
