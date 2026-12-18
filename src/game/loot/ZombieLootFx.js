@@ -1,8 +1,10 @@
 // Трофеї-5: ефекти нових карток Мерця-Велетня (secondHeart, rot, stench, boneArmor). Хуки — game/loot/LootPart.js; числа — config/balanceLootZombie.js.
 import { BALANCE } from '../../config/balance.js';
 import LootPart from './LootPart.js';
+import { heal } from '../../systems/Health.js';
+import { maxLivesFor } from '../../systems/Skills.js';
 import { stepTicker } from '../../systems/ShkodkoLoot.js';
-import { canRevive, reviveHealth, rotMul, rotUntilFor, stenchDamage, stenchTargets } from '../../systems/ZombieLoot.js';
+import { boneArmorBonus, canRevive, reviveHealth, rotMul, rotUntilFor, stenchDamage, stenchTargets } from '../../systems/ZombieLoot.js';
 
 export default class ZombieLootFx extends LootPart {
   constructor(scene) {
@@ -10,6 +12,14 @@ export default class ZombieLootFx extends LootPart {
     this.heartUsed = false; // «Друге серце» — раз за забіг
     this.stenchTick = null; // «Сморід»: таймер (stepTicker)
     this.stenchAura = null; // «Сморід»: коло довкола слизака
+  }
+
+  /** «Кістяний панцир»: нове серце понад стелю і одразу +heal. Далі GameScene.applyPicked враховує бонус через boneArmorBonus. */
+  onLoot(id) {
+    if (id !== 'boneArmor') return;
+    const s = this.scene;
+    s.maxLives = maxLivesFor(s.progression.picks.extraLife, boneArmorBonus(s.progression.relics));
+    s.health = heal(s.health, BALANCE.zombieLoot.boneArmor.heal, s.maxLives);
   }
 
   /** «Друге серце»: смертельний удар лишає 1 життя і невразливість (sfx/блимання робить hurtPlayer далі). */
