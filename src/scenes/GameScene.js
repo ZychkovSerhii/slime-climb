@@ -142,6 +142,7 @@ export default class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.pickups, (player, gift) => this.collectGift(gift));
     this.physics.add.overlap(this.player, this.enemyProjectiles, (player, bullet) => {
       if (this.paused || !bullet.active) return;
+      bullet.isEnemyShot = true; // трофеї-5: «Мушля Колі» відрізняє снаряд від дотику (снаряд знищується до hurtPlayer)
       bullet.destroy();
       if (bullet.sticks) return this.stickPlayer(); // сітка павучихи (фідбек-14 4б): не б'є, лише тримає
       if (this.hurtPlayer(1, bullet) && bullet.burns) this.hell.burn(); // вогняна куля пекла підпалює (вигляд)
