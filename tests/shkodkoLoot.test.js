@@ -9,10 +9,11 @@ import { BALANCE } from '../src/config/balance.js';
 const K = BALANCE.shkodkoLoot;
 
 describe('трофеї Шкодька', () => {
-  test('пропонуються обидві, взята більше не пропонується', () => {
-    expect(rollLoot([], () => 0, SHKODKO_LOOT_IDS, K.offer).sort()).toEqual([lootCard('iam'), lootCard('sack')]);
-    expect(rollLoot(['sack'], () => 0, SHKODKO_LOOT_IDS, K.offer)).toEqual([lootCard('iam')]);
-    expect(rollLoot(['sack', 'iam'], () => 0, SHKODKO_LOOT_IDS, K.offer)).toEqual([]);
+  test('трофеї-5: вибір 2 з 5, взята більше не пропонується', () => {
+    expect(rollLoot([], () => 0, SHKODKO_LOOT_IDS, K.offer)).toEqual([lootCard('sack'), lootCard('iam')]);
+    expect(rollLoot(['sack'], () => 0, SHKODKO_LOOT_IDS, K.offer)).toEqual([lootCard('iam'), lootCard('elfHelper')]);
+    expect(rollLoot(SHKODKO_LOOT_IDS.slice(1), () => 0, SHKODKO_LOOT_IDS, K.offer)).toEqual([lootCard('sack')]);
+    expect(rollLoot(SHKODKO_LOOT_IDS, () => 0, SHKODKO_LOOT_IDS, K.offer)).toEqual([]);
   });
   test('трофеї павучихи не змішуються з трофеями Шкодька', () => {
     for (const c of rollLoot([], Math.random)) expect(SHKODKO_LOOT_IDS.map(lootCard)).not.toContain(c);

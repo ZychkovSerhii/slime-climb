@@ -150,8 +150,9 @@ export default class GameScene extends Phaser.Scene {
     this.combat.bindHits();
     this.recorder = new RunRecorder(this); // статистика забігів (вимкнена під ботом і з параметрами URL)
 
-    const onKilled = ({ type, x, y, obj }) => {
+    const onKilled = ({ type, x, y, obj, src }) => {
       if (this.dead) return;
+      this.loot.onEnemyKilled({ type, x, y, obj, src, isBoss: Boolean(BOSS_OF_KILL[type]) }); // трофеї-5
       if (type === 'spark') this.spawner.splitSpark(x, y);
       sfx('kill');
       this.killScore += killPoints(type);
@@ -218,7 +219,7 @@ export default class GameScene extends Phaser.Scene {
   /** Досвід (вбивства, подарунки): нові рівні лікують і відкривають вікно карток. from — звідки, для статистики. */
   gainXp(amount, bossKill = false, from = 'kill') {
     const before = this.progression.level;
-    const gained = Math.max(1, Math.round(amount * tuning().xp)); // множник режиму налаштувань
+    const gained = Math.max(1, Math.round(amount * tuning().xp * this.loot.xpMul(from))); // режим налаштувань; трофеї-5
     const r = addXp(this.progression, gained);
     this.events.emit('run:xp', gained, from);
     this.progression = r.progression;
@@ -338,6 +339,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.dead || this.paused) return false;
     this.lastHurtSrc = hitName(src) ?? hitSource(this); // статистика й бот: джерело останнього удару
     if (isInvisible(this.invis, this.nowMs)) return false;
+    if (this.nowMs >= this.health.invulnerableUntil && this.loot.blockHit(src)) return false; // трофеї-5: «Мушля Колі»…
     // «Кожух з павучихи»: першим знімається чорне життя-броня (з тією ж невразливістю)
     if (this.armor?.on && this.nowMs >= this.health.invulnerableUntil) {
       this.armor = breakArmor(this.armor, this.nowMs);
@@ -345,6 +347,7 @@ export default class GameScene extends Phaser.Scene {
       this.events.emit('player:hurt', 1, this.lastHurtSrc); // як у бота: броня — теж удар
       sfx('hurt');
       this.blink();
+      this.loot.onHurt(src);
       return true;
     }
     // «Я КАЗАН» (етап 11): раз за рівень замість втрати життя — щит і кільце лави
@@ -357,12 +360,13 @@ export default class GameScene extends Phaser.Scene {
     this.health = r.health;
     if (!r.tookDamage) return false;
     this.events.emit('player:hurt', amount, this.lastHurtSrc); // статистика забігу: і удар, що вбив
-    if (r.died) {
+    if (r.died && !this.loot.revive()) { // трофеї-5: «Друге серце»
       endRun(this);
       return true;
     }
     sfx('hurt');
     this.blink();
+    this.loot.onHurt(src);
     return true;
   }
 

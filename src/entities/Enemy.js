@@ -253,6 +253,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
    */
   takeHit(damage, fx, nowMs, src = null) {
     if (!this.active || this.hp <= 0 || this.invulnerable) return;
+    const mine = damage > 0 && src && src !== 'none'; // трофеї-5: шкода гравця (будь-яке підписане джерело)
+    if (mine) damage *= this.scene.loot?.damageMul?.(this, damage, src) ?? 1;
     const dealt = Math.min(Math.max(damage, 0), this.hp);
     if (dealt > 0 && src !== 'none') this.scene.events.emit('enemy:damaged', src ?? '?', dealt, this.isBoss);
     this.hp -= damage;
@@ -276,10 +278,11 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       // фідбек-8: павутина шкодить, поки ворог приклеєний — перший тик одразу, далі раз на tickMs
       if (fx.root.damage) this.webDot = { damage: fx.root.damage, tickMs: fx.root.tickMs, nextAt: nowMs };
     }
-    if (this.hp <= 0) {
+    if (mine) this.scene.loot?.onEnemyHit?.(this, src, nowMs);
+    if (this.hp <= 0 && this.active) {
       // етап 14: згорів з прокачаним вогнем — вибух (шкоду рахує Combat)
       if (this.burn && this.burnFx?.explode) this.scene.events.emit('burn:explode', { x: this.x, y: this.y, dps: this.burn.dps });
-      this.scene.events.emit('enemy:killed', { type: this.type, x: this.x, y: this.y, obj: this }); // obj — вигляд для смерті боса
+      this.scene.events.emit('enemy:killed', { type: this.type, x: this.x, y: this.y, obj: this, src }); // obj — вигляд для смерті боса; src — чим добили (трофеї-5)
       this.destroy();
     }
   }

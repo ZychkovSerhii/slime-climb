@@ -3,7 +3,8 @@ import { BALANCE } from '../config/balance.js';
 
 const A = BALANCE.zombieLoot.army;
 
-export const ZOMBIE_LOOT_IDS = ['necro'];
+// Трофеї-5: нові — config/balanceLootZombie.js, game/loot/ZombieLootFx.js, systems/loot/zombie.js
+export const ZOMBIE_LOOT_IDS = ['necro', 'secondHeart', 'rot', 'stench', 'boneArmor'];
 
 /** Скільки ударів забирає атака: бос (і його частини) — усі одразу, решта — 1. */
 export function armyHitCost(attacker) {

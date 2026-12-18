@@ -3,6 +3,7 @@ import { BALANCE } from '../config/balance.js';
 import { cardUpgrade, cardWeapon, damageCardBonus, iceStats } from './Progression.js';
 import { LOOT_SKIP, cardLoot, hatStats, invisStats, maxLivesFor, shurikenStats } from './Skills.js';
 import { KEEP_SLOTS, cardSlot, slotName } from './Arsenal.js';
+import { NEW_LOOT_TEXT } from './loot/index.js'; // трофеї-5: нові картки босів
 
 export const WEAPON_DESC = {
   axe: (w) => `розмах навколо: ×${w.damageMul} шкоди всім поруч,\nзокрема босу; лише ближній бій`,
@@ -184,6 +185,7 @@ export const LOOT_TEXT = {
       desc: `скін казанчика. Перший удар по тобі на кожному\nрівні досвіду не знімає життя: ${num(I.invulnMs / 1000)} с щит\nі вибух лави довкола (${I.damage} шкоди ворогам)`,
     };
   },
+  ...NEW_LOOT_TEXT, // трофеї-5: systems/loot/<бос>.js
 };
 
 /** Етап 14: картки вікна «Куди поставити?» — заміна слота або «Не брати». */

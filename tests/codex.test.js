@@ -1,12 +1,9 @@
 import { TRAIT_TEXT } from '../src/systems/CodexTraits.js';
-import { KAZAN_LOOT_IDS } from '../src/systems/KazanLoot.js';
+import { BOSS_LOOT_IDS } from '../src/systems/BossLoot.js';
 import { expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { buildCodex, CATEGORIES, queryCodex, SORTS } from '../src/systems/Codex.js';
 import { CARD_IDS } from '../src/systems/Progression.js';
-import { LOOT_IDS } from '../src/systems/Skills.js';
-import { SHKODKO_LOOT_IDS } from '../src/systems/ShkodkoLoot.js';
-import { KOLYA_LOOT_IDS } from '../src/systems/KolyaLoot.js';
 import { SPRITES } from '../src/art/sprites/index.js';
 
 const all = buildCodex();
@@ -20,7 +17,7 @@ test('every category from the spec has entries', () => {
 test('nothing from BALANCE is forgotten', () => {
   for (const id of Object.keys(BALANCE.weapons)) expect(ids.has(`weapon:${id}`), id).toBe(true);
   for (const id of CARD_IDS) expect(ids.has(id), id).toBe(true);
-  for (const id of [...LOOT_IDS, ...SHKODKO_LOOT_IDS, ...KOLYA_LOOT_IDS, ...KAZAN_LOOT_IDS]) expect(ids.has(`loot:${id}`), id).toBe(true);
+  for (const id of Object.values(BOSS_LOOT_IDS).flat()) expect(ids.has(`loot:${id}`), id).toBe(true); // трофеї-5
   for (const id of Object.keys(BALANCE.enemies)) expect(ids.has(`enemy:${id}`), id).toBe(true);
   for (const s of BALANCE.meta.skins) expect(ids.has(`skin:${s.id}`), s.id).toBe(true);
   expect(ids.has('boss:spider') && ids.has('boss:shkodko') && ids.has('boss:kolya') && ids.has('boss:kazan')).toBe(true);

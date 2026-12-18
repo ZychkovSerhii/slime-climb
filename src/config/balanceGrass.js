@@ -61,6 +61,6 @@ export const ZOMBIE = {
 // Гинуть від hits ударів будь-чого (дотик ворога раз на retaliateMs, ворожа куля); боси — з одного удару.
 // Загиблий мрець лишає гнилу плоть (як малі мерці боса). Решта — [Claude].
 export const ZOMBIE_LOOT = {
-  offer: 1,
+  offer: 2, // трофеї-5: 5 карток, вибір 2 (було 1 з 1)
   army: { count: 5, hits: 2, damage: 10, hitMs: 700, retaliateMs: 1000, speed: 300, hitPx: 22, scale: 0.3, lifeMs: 60000 },
 };

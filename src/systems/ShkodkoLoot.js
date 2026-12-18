@@ -6,7 +6,8 @@ import { availableCards, CARD_IDS } from './Progression.js';
 
 const K = BALANCE.shkodkoLoot;
 
-export const SHKODKO_LOOT_IDS = ['sack', 'iam'];
+// Трофеї-5: по 5 карток на боса (нові — config/balanceLootShkodko.js, game/loot/ShkodkoLootFx.js, systems/loot/shkodko.js)
+export const SHKODKO_LOOT_IDS = ['sack', 'iam', 'elfHelper', 'ribbon', 'bell'];
 
 /** Трансформації: діє остання взята ('form' — павук, 'iam' — Шкодько, 'iamkolya' — Коля, 'iamkazan' — Казан) або null. */
 export const FORM_IDS = ['form', 'iam', 'iamkolya', 'iamkazan'];

@@ -9,6 +9,12 @@ import { LOOP2_HP } from './balanceLoop2.js'; // фідбек-17: HP 2-го ко
 import { KAZAN, KAZAN_LOOT, LAVA } from './balanceLava.js'; // біом 4 і Пан Казан
 import { SKILLS } from './balanceSkills.js';
 import { WEAPONS, WEAPON_UPGRADES } from './balanceWeapons.js';
+// Трофеї-5: нові картки босів — кожен бос у своєму файлі
+import { SHKODKO_LOOT_NEW } from './balanceLootShkodko.js';
+import { KOLYA_LOOT_NEW } from './balanceLootKolya.js';
+import { KAZAN_LOOT_NEW } from './balanceLootKazan.js';
+import { ZOMBIE_LOOT_NEW } from './balanceLootZombie.js';
+import { PLAKSIY_LOOT } from './balanceLootPlaksiy.js';
 
 function deepFreeze(obj) {
   for (const v of Object.values(obj)) if (v && typeof v === 'object') deepFreeze(v);
@@ -174,8 +180,8 @@ export const BALANCE = deepFreeze({
     bat: { name: 'Бамбукова летюча миша', sprite: 'batBamboo', hp: 12, speed: 480 },
     transitionMs: 1500,
   },
-  lava: LAVA, kazan: KAZAN, kazanLoot: KAZAN_LOOT, // біом 4 і Пан Казан — config/balanceLava.js
-  grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, zombieLoot: ZOMBIE_LOOT, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
+  lava: LAVA, kazan: KAZAN, kazanLoot: { ...KAZAN_LOOT, ...KAZAN_LOOT_NEW }, // біом 4 і Пан Казан — config/balanceLava.js
+  grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, zombieLoot: { ...ZOMBIE_LOOT, ...ZOMBIE_LOOT_NEW }, plaksiyLoot: PLAKSIY_LOOT, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
 
   boss: {
     name: 'Велетенський павучара', // фідбек-14: на 1-му колі (було «Твоя мамаша» завжди)
@@ -451,6 +457,7 @@ export const BALANCE = deepFreeze({
   // Усі числа — оцінка без плейтесту на людині.
   shkodkoLoot: {
     offer: 2,
+    ...SHKODKO_LOOT_NEW, // трофеї-5: elfHelper, ribbon, bell
     // «Мішок Шкодька»: раз на everyMs випадає одне з weights (сума не обов'язково 100).
     // skill — +1 до випадкової вже взятої картки-навички (не зброї); якщо такої нема, випадає досвід.
     sack: { everyMs: 7000, weights: { bombs: 40, xp: 30, steps: 25, skill: 5 }, bombs: 2, xp: 4, steps: 1 /* фідбек-14: було 3 */ },
@@ -475,6 +482,7 @@ export const BALANCE = deepFreeze({
   // Унікальні картки Колі (етап 9, специфікація §9.4). Вибір 1 з 2, як у Шкодька.
   kolyaLoot: {
     offer: 2,
+    ...KOLYA_LOOT_NEW, // трофеї-5: shell, spear, hatch
     // «Личинка-помічник»: раз на everyMs плює в найближчого ворога на damage (фідбек-14: стала, без росту від «Урону»)
     larva: { everyMs: 1500, // фідбек-14: було 1000 (фідбек-8: 1200)
       damage: 7, /* фідбек-14: було 1 + «Урон» */ speed: 700 },

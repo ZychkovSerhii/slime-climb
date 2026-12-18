@@ -1,0 +1,10 @@
+// Трофеї-5: нові картки Казана (до ladle й iam у balanceLava.js). Частина BALANCE.kazanLoot — читай через BALANCE.
+// Усі числа — [Claude].
+export const KAZAN_LOOT_NEW = {
+  // «Пара з казана»: раз на everyMs хмара пари довкола тебе, radiusPx, damage кожному (і босу)
+  steam: { everyMs: 7000, radiusPx: 110, damage: 6 },
+  // «Жаринки»: звичайний ворог гине — бризки магми radiusPx на damage сусідам. Смерть від самих жаринок бризок не дає
+  ember: { radiusPx: 70, damage: 4 },
+  // «Борщ з казана»: +heal життя одразу і після кожного вбитого боса (і міні-боса), не понад максимум
+  borscht: { heal: 1 },
+};

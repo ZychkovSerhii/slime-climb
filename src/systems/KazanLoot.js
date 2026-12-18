@@ -3,7 +3,8 @@ import { BALANCE } from '../config/balance.js';
 
 const L = BALANCE.kazanLoot;
 
-export const KAZAN_LOOT_IDS = ['ladle', 'iamkazan'];
+// Трофеї-5: нові — config/balanceLootKazan.js, game/loot/KazanLootFx.js, systems/loot/kazan.js
+export const KAZAN_LOOT_IDS = ['ladle', 'iamkazan', 'steam', 'ember', 'borscht'];
 
 /** «Я КАЗАН»: кільце лави замість втрати життя — раз за рівень. state { usedAtLevel } або null. */
 export function canBoil(state, level) {

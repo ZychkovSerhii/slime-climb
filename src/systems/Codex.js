@@ -8,11 +8,9 @@ import { auraHp, bossHp } from './Cycle.js';
 import { enemyLoop2Fact, plural } from './CodexFacts.js';
 import { cardText, LOOT_TEXT, UPGRADE_BASE, WEAPON_DESC, weaponPerks } from './CardText.js';
 import { CARD_IDS, weaponCard } from './Progression.js';
-import { invisStats, LOOT_IDS, lootCard } from './Skills.js';
-import { SHKODKO_LOOT_IDS } from './ShkodkoLoot.js';
-import { KOLYA_LOOT_IDS } from './KolyaLoot.js';
-import { KAZAN_LOOT_IDS } from './KazanLoot.js';
-import { ZOMBIE_LOOT_IDS } from './ZombieLoot.js'; // фідбек-13
+import { invisStats, lootCard } from './Skills.js';
+import { BOSS_LOOT_IDS, lootBossName, lootOffer } from './BossLoot.js'; // трофеї-5
+import { NEW_LOOT_CODEX } from './loot/index.js';
 import { ENEMIES } from './CodexEnemies.js';
 import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
 import { WALL_ITEMS } from './CodexItems.js';
@@ -191,22 +189,22 @@ function loot() {
     if (id === 'ladle') damage = BALANCE.kazanLoot.ladle.damage;
     if (id === 'iamkazan') damage = BALANCE.kazanLoot.iam.damage;
     if (id === 'necro') damage = BALANCE.zombieLoot.army.damage;
+    const extra = NEW_LOOT_CODEX[id]; // трофеї-5: шкода й спрайт нових карток — systems/loot/<бос>.js
+    if (extra?.damage) damage = extra.damage();
     return entry({
       id: lootCard(id),
       category: 'loot',
       name: t.title,
-      sprite: LOOT_SPRITES[id] ?? null,
+      sprite: extra?.sprite ?? LOOT_SPRITES[id] ?? null,
       damage,
       desc: oneLine(t.desc),
       facts: [from],
     });
   };
   return [
-    ...LOOT_IDS.map((id) => make(id, `Трофей з «${BALANCE.boss.name}»: ${BALANCE.bossLoot.offer} картки на вибір, кожна раз за забіг`)),
-    ...SHKODKO_LOOT_IDS.map((id) => make(id, `Трофей з «${BALANCE.shkodko.name}»: 1 з ${BALANCE.shkodkoLoot.offer}, невзята лишається на наступне коло`)),
-    ...KOLYA_LOOT_IDS.map((id) => make(id, `Трофей з «${BALANCE.kolya.name}»: 1 з ${BALANCE.kolyaLoot.offer}, невзята лишається на наступне коло`)),
-    ...KAZAN_LOOT_IDS.map((id) => make(id, `Трофей з «${BALANCE.kazan.name}»: 1 з ${BALANCE.kazanLoot.offer}, невзята лишається на наступне коло`)),
-    ...ZOMBIE_LOOT_IDS.map((id) => make(id, `Трофей з «${BALANCE.zombie.name}»: невзятий лишається на наступне коло`)), // фідбек-13
+    // трофеї-5: у кожного боса 5 карток, вибір 1 з offer; невзяті пропонують на наступному колі
+    ...Object.entries(BOSS_LOOT_IDS).flatMap(([boss, ids]) => ids.map((id) => make(id,
+      `Трофей з «${lootBossName(boss)}»: 1 з ${lootOffer(boss)} (усього ${ids.length}), кожна раз за забіг; невзяті — на наступному колі`))),
   ];
 }
 
