@@ -103,7 +103,7 @@ const SCENARIOS = {
   'Вулканічний ведмідь (без трофеїв) → Казан': { query: '?lavabear=1', args: { boss: 'lavaBear', next: { boss: 'kazan', biome: 'lava' }, loot: false } },
   'Казан → трава з Мерцем': { query: '?kazan=1', args: { boss: 'kazan', next: { boss: 'zombie', biome: 'grass' }, loot: true } },
   'Мрець (трофей «Армія мерців») → трава з порталом (біом 6)': { query: '?zombie=1', args: { boss: 'zombie', next: { boss: null, biome: 'grass' }, loot: true } },
-  'Плаксій (без трофеїв) → печера наступного кола': { query: '?plaksiy=1', args: { boss: 'plaksiy', next: { boss: 'spider', biome: 'cave', loop: 1 }, loot: false } },
+  'Плаксій (5 трофеїв) → печера наступного кола': { query: '?plaksiy=1', args: { boss: 'plaksiy', next: { boss: 'spider', biome: 'cave', loop: 1 }, loot: true } },
   'павучиха, «Не брати» трофей → зима': { query: '?boss=1', args: { boss: 'spider', next: { boss: 'bear', biome: 'winter' }, loot: true, skip: true } },
   'павучиха, усі трофеї вже взяті → +Шаги': {
     query: '?boss=1&cards=loot:armor,loot:venom,loot:oksana,loot:web,loot:form',
