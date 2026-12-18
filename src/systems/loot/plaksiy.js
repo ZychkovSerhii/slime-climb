@@ -13,6 +13,6 @@ export const TEXT = {
 };
 export const NAMES = { tearfall: 'Сльозопад', crown: 'Корона Плаксія', mercy: 'Милосердя', pity: 'Плаксива вдячність', hanky: 'Хусточка' };
 export const CODEX = {
-  tearfall: { damage: () => K().tearfall.damage, sprite: null }, crown: { damage: () => K().crown.damage, sprite: null },
+  tearfall: { damage: () => K().tearfall.damage, sprite: 'slimeSpit' }, crown: { damage: () => K().crown.damage, sprite: 'hellBall' },
   mercy: { damage: null, sprite: null }, pity: { damage: null, sprite: null }, hanky: { damage: null, sprite: null },
 };
