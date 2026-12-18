@@ -2,7 +2,7 @@
 import { BALANCE } from '../../config/balance.js';
 import Projectile from '../../entities/Projectile.js';
 import { sfx } from '../../systems/Audio.js';
-import { crownAngles, hankyActive, mercyFinishes, tearTargets } from '../../systems/PlaksiyLoot.js';
+import { crownAngles, hankyActive, mercyMul, tearTargets } from '../../systems/PlaksiyLoot.js';
 import { fxRand, rand } from '../../systems/Rng.js';
 import { stepTicker } from '../../systems/ShkodkoLoot.js';
 import LootPart from './LootPart.js';
@@ -17,7 +17,6 @@ export default class PlaksiyLootFx extends LootPart {
     this.tearTick = null;
     this.crownTick = null;
     this.crownCasts = 0;
-    this.mercyBusy = false; // добивання не викликає саме себе
   }
 
   step() {
@@ -63,26 +62,17 @@ export default class PlaksiyLootFx extends LootPart {
     sfx('fireball');
   }
 
-  /** «Милосердя»: влучання лишило ворогові мало HP — добиваємо (src 'mercy' сам не запускає добивання). */
-  onEnemyHit(enemy, src, nowMs) {
-    if (!this.has('mercy') || src === 'mercy' || this.mercyBusy) return;
-    if (!mercyFinishes(enemy, BALANCE.plaksiyLoot.mercy)) return;
-    this.mercyBusy = true;
-    try {
-      enemy.takeHit(enemy.hp, null, nowMs, 'mercy');
-    } finally {
-      this.mercyBusy = false;
-    }
-  }
-
   /** «Плаксива вдячність»: увесь досвід × xpMul. */
   xpMul(_from) {
     return this.has('pity') ? BALANCE.plaksiyLoot.pity.xpMul : 1;
   }
 
-  /** «Хусточка»: на останньому житті (без кожуха) уся шкода гравця × damageMul. */
-  damageMul(_enemy, _damage, _src) {
-    if (!this.has('hanky')) return 1;
-    return hankyActive(this.scene.health.lives, this.scene.armor?.on) ? BALANCE.plaksiyLoot.hanky.damageMul : 1;
+  /**
+   * «Хусточка»: на останньому житті (без кожуха) уся шкода гравця × damageMul. «Милосердя»: удар, після якого лишилось би
+   * менше порога, множиться так, щоб убити (без повторного takeHit). Статистика: такий удар зараховується зброї, що вдарила.
+   */
+  damageMul(enemy, damage, _src) {
+    const hanky = this.has('hanky') && hankyActive(this.scene.health.lives, this.scene.armor?.on) ? BALANCE.plaksiyLoot.hanky.damageMul : 1;
+    return this.has('mercy') ? mercyMul(enemy, damage, hanky, BALANCE.plaksiyLoot.mercy) : hanky;
   }
 }
