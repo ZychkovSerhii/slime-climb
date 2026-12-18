@@ -16,3 +16,60 @@ export function larvaDamage() {
 export function lootStepsBonus(bossSteps, offered) {
   return offered.length ? 0 : Math.round(bossSteps * BALANCE.lootStepsBonus);
 }
+
+// ---------- Трофеї-5: «Мушля Колі», «Бамбуковий спис», «Виводок» ----------
+
+/** Чи це ворожий СНАРЯД (куля, стріла, плювок, лід, цукерка): позначку isEnemyShot ставить GameScene в overlap зі снарядами. Дотик, шипи, лава, рядкові джерела — ні. */
+export function isEnemyShot(src) {
+  return Boolean(src && typeof src === 'object' && src.isEnemyShot);
+}
+
+/** Мушля заряджена? state — null (ще не поглинала) або { readyAt }. */
+export function shellReady(state, nowMs) {
+  return !state || nowMs >= state.readyAt;
+}
+
+/** Мушля поглинула удар: розряджається на rechargeMs. */
+export function shellAbsorb(_state, nowMs, rechargeMs) {
+  return { readyAt: nowMs + rechargeMs };
+}
+
+/** Кого пробиває спис: живі видимі вороги ВИЩЕ за гравця, чий центр у смузі widthPx (повна ширина) навколо його x. Кожен один раз. */
+export function spearVictims(player, enemies, widthPx) {
+  const half = widthPx / 2;
+  const seen = new Set();
+  const out = [];
+  for (const e of enemies) {
+    if (seen.has(e) || !e.active || e.hp <= 0) continue;
+    if (e.y < player.y && Math.abs(e.x - player.x) <= half) {
+      seen.add(e);
+      out.push(e);
+    }
+  }
+  return out;
+}
+
+/** Чи вилуплюється личинка з цієї смерті: не бос і випав шанс (rng — rand). */
+export function hatchRolls(ev, rng, chance) {
+  return !ev.isBoss && rng() < chance;
+}
+
+/** Ліміт: живих личинок виводку має бути менше за maxAlive — так ланцюг смертей не вибухає. */
+export function hatchAllowed(alive, maxAlive) {
+  return alive < maxAlive;
+}
+
+/** Найближчий живий ворог до точки смерті (сам загиблий — exclude — не береться); null, якщо нікого. */
+export function hatchTarget(from, enemies, exclude) {
+  let best = null;
+  let bestD = Infinity;
+  for (const e of enemies) {
+    if (e === exclude || !e.active || e.hp <= 0) continue;
+    const d = Math.hypot(e.x - from.x, e.y - from.y);
+    if (d < bestD) {
+      bestD = d;
+      best = e;
+    }
+  }
+  return best;
+}
