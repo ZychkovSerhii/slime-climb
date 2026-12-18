@@ -16,6 +16,7 @@ import { heightPoints, killPoints } from '../systems/Score.js';
 import { loadMeta, recordKill, saveMeta, skinSprite } from '../systems/Meta.js';
 import { browserStorage } from '../systems/HighScore.js';
 import { sfx, stopMusic } from '../systems/Audio.js';
+import { boneArmorBonus } from '../systems/ZombieLoot.js';
 import Player from '../entities/Player.js';
 import BiomeDirector from '../game/BiomeDirector.js';
 import BossDirector, { BOSS_OF_KILL } from '../game/BossDirector.js';
@@ -264,7 +265,7 @@ export default class GameScene extends Phaser.Scene {
     const main = this.progression.arsenal.main;
     if (main !== mainBefore) this.combat.onMainWeapon(main);
     if (id === 'extraLife') {
-      this.maxLives = maxLivesFor(this.progression.picks.extraLife);
+      this.maxLives = maxLivesFor(this.progression.picks.extraLife, boneArmorBonus(this.progression.relics)); // трофеї-5: панцир не губиться
       this.health = heal(this.health, 2, this.maxLives); // фідбек-7: нове серце одразу активне (+1 макс, +2 життя)
     }
     this.combat.onSkill(id); // шляпи, сюрикени

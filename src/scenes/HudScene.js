@@ -77,7 +77,7 @@ export default class HudScene extends Phaser.Scene {
 
     // серця до максимуму картки «Додаткове життя»; зайві сховані. Останнє місце — чорне серце броні
     this.hearts = [];
-    for (let i = 0; i < BALANCE.skills.extraLife.maxLives; i++) {
+    for (let i = 0; i < BALANCE.skills.extraLife.maxLives + BALANCE.zombieLoot.boneArmor.maxLives; i++) { // + серце «Кістяного панцира» (трофеї-5)
       this.hearts.push(this.add.image(PAD + 16 + i * HEART_STEP, top + 14, 'heart'));
     }
     this.armorHeart = this.add.image(0, top + 14, 'heartArmor').setVisible(false); // помаранчево-коричневе (фідбек-6; було чорне)
