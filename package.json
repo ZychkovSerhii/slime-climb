@@ -27,7 +27,8 @@
     "balance": "node scripts/balance.mjs",
     "sweep": "node scripts/sweep.mjs",
     "helltest": "node scripts/helltest.mjs",
-    "plaksiytest": "node scripts/plaksiytest.mjs"
+    "plaksiytest": "node scripts/plaksiytest.mjs",
+    "loot5test": "node scripts/loot5test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
