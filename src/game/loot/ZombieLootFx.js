@@ -1,11 +1,15 @@
 // Трофеї-5: ефекти нових карток Мерця-Велетня (secondHeart, rot, stench, boneArmor). Хуки — game/loot/LootPart.js; числа — config/balanceLootZombie.js.
+import { BALANCE } from '../../config/balance.js';
 import LootPart from './LootPart.js';
-import { canRevive, reviveHealth, rotMul, rotUntilFor } from '../../systems/ZombieLoot.js';
+import { stepTicker } from '../../systems/ShkodkoLoot.js';
+import { canRevive, reviveHealth, rotMul, rotUntilFor, stenchDamage, stenchTargets } from '../../systems/ZombieLoot.js';
 
 export default class ZombieLootFx extends LootPart {
   constructor(scene) {
     super(scene);
     this.heartUsed = false; // «Друге серце» — раз за забіг
+    this.stenchTick = null; // «Сморід»: таймер (stepTicker)
+    this.stenchAura = null; // «Сморід»: коло довкола слизака
   }
 
   /** «Друге серце»: смертельний удар лишає 1 життя і невразливість (sfx/блимання робить hurtPlayer далі). */
@@ -26,5 +30,23 @@ export default class ZombieLootFx extends LootPart {
   /** «Гниль»: гнилий ворог отримує більше шкоди; один множник, не складається. */
   damageMul(enemy) {
     return this.has('rot') ? rotMul(enemy.rotUntil, this.scene.nowMs, enemy.isBoss) : 1;
+  }
+
+  /** «Сморід»: аура рухається зі слизаком, раз на tickMs б'є всіх живих видимих у радіусі. */
+  step() {
+    if (!this.has('stench')) return;
+    const s = this.scene;
+    const K = BALANCE.zombieLoot.stench;
+    if (!this.stenchAura) {
+      this.stenchAura = s.add.circle(s.player.x, s.player.y, K.radiusPx, 0x6bbf3a, 0.1).setStrokeStyle(2, 0x8bd44a, 0.3);
+      s.tweens.add({ targets: this.stenchAura, alpha: { from: 1, to: 0.55 }, duration: 700, yoyo: true, repeat: -1 });
+    }
+    this.stenchAura.setPosition(s.player.x, s.player.y).setDepth(s.player.depth - 1);
+    const r = stepTicker(this.stenchTick, s.nowMs, K.tickMs);
+    this.stenchTick = r.state;
+    if (!r.count) return;
+    for (const t of stenchTargets(s.visibleEnemies(), s.player.x, s.player.y, K.radiusPx)) {
+      if (t.active && t.hp > 0) t.takeHit(stenchDamage(t.isBoss), null, s.nowMs, 'stench'); // урок 6: перевірка перед кожним ударом
+    }
   }
 }
