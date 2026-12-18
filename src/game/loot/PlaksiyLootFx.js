@@ -49,14 +49,14 @@ export default class PlaksiyLootFx extends LootPart {
 
   /** «Корона Плаксія»: кільце вогняних куль від слизака; щоразу кільце повернуте на півкроку, щоб не бити в ті самі щілини. */
   crown() {
-    const s = this.scene;
+    const scene = this.scene;
     const K = BALANCE.plaksiyLoot.crown;
-    const p = s.player;
+    const p = scene.player;
     const offset = (this.crownCasts % 2) * (Math.PI / K.count);
     this.crownCasts += 1;
     for (const a of crownAngles(K.count, offset)) {
-      const shot = new Projectile(s, p.x, p.y, 'hellBall', { damage: K.damage, fx: null, src: 'crown' }).setScale(0.7).setTint(CROWN_TINT);
-      s.playerProjectiles.add(shot);
+      const shot = new Projectile(scene, p.x, p.y, 'hellBall', { damage: K.damage, fx: null, src: 'crown' }).setScale(0.7).setTint(CROWN_TINT);
+      scene.playerProjectiles.add(shot);
       shot.launch(p.x + Math.cos(a), p.y + Math.sin(a), K.speed);
     }
     sfx('fireball');
