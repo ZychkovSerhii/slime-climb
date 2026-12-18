@@ -10,6 +10,7 @@ export default class KazanLootFx extends LootPart {
   constructor(scene) {
     super(scene);
     this.steamTick = null; // таймер «Пари з казана» (stepTicker)
+    this.splashing = false; // «Жаринки»: бризки йдуть — вкладені смерті не бризкають
   }
 
   step() {
@@ -17,7 +18,7 @@ export default class KazanLootFx extends LootPart {
   }
 
   onEnemyKilled(ev) {
-    if (this.has('ember') && emberShouldSplash(ev)) this.splashEmber(ev);
+    if (this.has('ember') && emberShouldSplash(ev, this.splashing)) this.splashEmber(ev);
   }
 
   onLoot(id) {
@@ -58,9 +59,14 @@ export default class KazanLootFx extends LootPart {
   splashEmber(ev) {
     const scene = this.scene;
     const cfg = BALANCE.kazanLoot.ember;
-    this.burstEmber(ev.x, ev.y, cfg.radiusPx);
-    for (const t of emberVictims(ev, scene.visibleEnemies(), cfg.radiusPx)) {
-      if (t.active && t.hp > 0) t.takeHit(cfg.damage, null, scene.nowMs, 'ember');
+    this.splashing = true;
+    try {
+      this.burstEmber(ev.x, ev.y, cfg.radiusPx);
+      for (const t of emberVictims(ev, scene.visibleEnemies(), cfg.radiusPx, ev.obj)) {
+        if (t.active && t.hp > 0) t.takeHit(cfg.damage, null, scene.nowMs, 'ember');
+      }
+    } finally {
+      this.splashing = false;
     }
   }
 

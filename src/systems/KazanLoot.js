@@ -35,13 +35,13 @@ export function steamVictims(player, targets, radius = BALANCE.kazanLoot.steam.r
 }
 
 /** «Жаринки»: чи бризкає магмою загиблий — лише звичайний ворог і не від самих жаринок (без ланцюга). */
-export function emberShouldSplash(ev) {
-  return !ev.isBoss && ev.src !== 'ember';
+export function emberShouldSplash(ev, busy = false) {
+  return !busy && !ev.isBoss && ev.src !== 'ember'; // busy: бризки вже йдуть — вкладені смерті не бризкають
 }
 
 /** «Жаринки»: живі цілі (і бос) у radiusPx від місця смерті. */
-export function emberVictims(origin, targets, radius = BALANCE.kazanLoot.ember.radiusPx) {
-  return ringVictims(origin, targets.filter(live), radius);
+export function emberVictims(origin, targets, radius = BALANCE.kazanLoot.ember.radiusPx, exclude = null) {
+  return ringVictims(origin, targets.filter((t) => live(t) && t !== exclude), radius);
 }
 
 /** «Борщ з казана»: життя після лікування (не понад max) і скільки справді додано. */

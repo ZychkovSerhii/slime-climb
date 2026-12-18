@@ -32,6 +32,15 @@ describe('Жаринки', () => {
   test('смерть від жаринок бризок не дає (без ланцюга)', () => {
     expect(emberShouldSplash({ isBoss: false, src: 'ember' })).toBe(false);
   });
+  test('поки бризки йдуть, вкладена смерть (навіть без src) не бризкає', () => {
+    expect(emberShouldSplash({ isBoss: false, src: undefined }, true)).toBe(false);
+    expect(emberShouldSplash({ isBoss: false, src: 'axe' }, false)).toBe(true);
+  });
+  test('загиблий obj не жертва власних бризок', () => {
+    const rider = t(100, 100);
+    const a = t(110, 100);
+    expect(emberVictims({ x: 100, y: 100 }, [rider, a], undefined, rider)).toEqual([a]);
+  });
   test('жертви: живі в радіусі, без самого загиблого', () => {
     const R = BALANCE.kazanLoot.ember.radiusPx;
     const dying = t(100, 100, { hp: 0 });
