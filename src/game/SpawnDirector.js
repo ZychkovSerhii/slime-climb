@@ -2,6 +2,7 @@ import { BALANCE } from '../config/balance.js';
 import { scrollSpeed } from '../systems/Difficulty.js';
 import { createSpawnState, dueSpawns, resumeSpawns } from '../systems/Spawner.js';
 import { afterBossSpawnMul, enemiesHeld, hazardsSuppressed } from '../systems/BossPlanner.js';
+import { bellGiftMul } from '../systems/ShkodkoLoot.js';
 import { createGiftState, createSantaState, giftConfig, giftDue, giftX, penguinHp, santaDue } from '../systems/Biome.js';
 import { ninjaInterval, otherSide, spikesBlock } from '../systems/WallWalkers.js';
 import { ninjaDodgeWindow, ninjaY } from '../systems/Bamboo.js';
@@ -437,7 +438,7 @@ export default class SpawnDirector {
     const cfg = this.giftCfg;
     if (!cfg || !this.giftState) return;
     const scene = this.scene;
-    const g = giftDue(this.giftState, scene.nowMs, rand, hazardsSuppressed(scene.stage), cfg);
+    const g = giftDue(this.giftState, scene.nowMs, rand, hazardsSuppressed(scene.stage), { ...cfg, everyMs: cfg.everyMs * bellGiftMul(scene.progression.relics) }); // трофеї-5: «Дзвіночок»
     this.giftState = g.state;
     if (!g.spawn) return;
     const w = BALANCE.wallWidth;
