@@ -8,6 +8,7 @@ import { xpToNext } from '../systems/Progression.js';
 import { rand } from '../systems/Rng.js';
 import { sfx } from '../systems/Audio.js';
 import { stepsWord } from '../systems/Meta.js';
+import { bellExtraSteps } from '../systems/ShkodkoLoot.js';
 
 export function pickUpGift(scene, gift) {
   if (scene.paused || scene.dead || !gift.active) return;
@@ -22,6 +23,9 @@ export function pickUpGift(scene, gift) {
   }
   sfx('gift');
   gift.onCollect?.(); // подарунковий дощ Шкодька рахує зібрані
+  // трофеї-5, «Дзвіночок»: кожен звичайний подарунок (не дощ Шкодька) дає ще кілька Шагів
+  const bell = gift.xp === undefined ? bellExtraSteps(scene.progression.relics) : 0;
+  if (bell) scene.gainSteps(bell, 'gift');
   // подарунковий дощ Шкодька дає фіксований досвід; звичайний зимовий подарунок — випадковий бонус (фідбек-3)
   if (gift.xp !== undefined) {
     scene.gainXp(gift.xp, true, 'rain'); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
