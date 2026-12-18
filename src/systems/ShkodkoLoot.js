@@ -78,3 +78,35 @@ export function friendlyBombDamage(weaponDamage, base = K.bomb.damage) {
 export function blastVictims(bomb, targets, radius = K.bomb.radiusPx) {
   return targets.filter((t) => Math.hypot(t.x - bomb.x, t.y - bomb.y) <= radius);
 }
+
+// ---------- Трофеї-5: чиста логіка нових карток ----------
+
+/** «Ельф-підмайстер»: найближчий ІНШИЙ живий ворог у межах bouncePx від цілі hit; null — відскакувати нікуди. */
+export function elfBounceTarget(hit, enemies, bouncePx = K.elfHelper.bouncePx) {
+  let best = null;
+  let bestD = Infinity;
+  for (const t of enemies) {
+    if (t === hit || !t.active || !(t.hp > 0)) continue;
+    const d = Math.hypot(t.x - hit.x, t.y - hit.y);
+    if (d <= bouncePx && d < bestD) {
+      bestD = d;
+      best = t;
+    }
+  }
+  return best;
+}
+
+/** «Стрічка-пастка»: чи минув кулдаун від останнього спрацювання (lastAt — null, якщо ще не було). */
+export function ribbonReady(lastAt, nowMs, cdMs = K.ribbon.cdMs) {
+  return lastAt === null || nowMs - lastAt >= cdMs;
+}
+
+/** «Дзвіночок»: множник інтервалу подарунків (1 — картки немає). */
+export function bellGiftMul(relics) {
+  return relics.includes('bell') ? K.bell.giftEveryMul : 1;
+}
+
+/** «Дзвіночок»: скільки Шагів додає кожен підібраний подарунок. */
+export function bellExtraSteps(relics) {
+  return relics.includes('bell') ? K.bell.extraSteps : 0;
+}
