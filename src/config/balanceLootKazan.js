@@ -2,7 +2,7 @@
 // Усі числа — [Claude].
 export const KAZAN_LOOT_NEW = {
   // «Пара з казана»: раз на everyMs хмара пари довкола тебе, radiusPx, damage кожному (і босу)
-  steam: { everyMs: 7000, radiusPx: 110, damage: 6 },
+  steam: { everyMs: 5000, radiusPx: 110, damage: 9 },
   // «Жаринки»: звичайний ворог гине — бризки магми radiusPx на damage сусідам. Смерть від самих жаринок бризок не дає
   ember: { radiusPx: 70, damage: 4 },
   // «Борщ з казана»: +heal життя одразу і після кожного вбитого боса (і міні-боса), не понад максимум
