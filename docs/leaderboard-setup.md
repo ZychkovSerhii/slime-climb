@@ -20,7 +20,7 @@
 Далі кожна зміна сервера в `main` розгортається сама.
 
 ## Варіант 2: вручну зі свого комп'ютера
-У `D:\Soft\DEV\slime-climb\server`: `npx wrangler login` (відкриється браузер) → `npx wrangler deploy`.
+У `D:\Claude\slime-climb\server`: `npx wrangler login` (відкриється браузер) → `npx wrangler deploy`.
 Кожну зміну сервера доведеться розгортати так само вручну.
 
 ## Модерація
