@@ -3,7 +3,7 @@
 // старі лишаються тут як історія випусків.
 export const PATCH_NOTES = [
   {
-    // контент-18 + трофеї-5 (ще не в main, тож один випуск). Рядок «Це нова версія…» — додати разом з PROGRESS_VERSION +1 при злитті в main.
+    // контент-18 + трофеї-5 + патч 2026-12-21 — один випуск, злито в main 2026-12-21 з PROGRESS_VERSION 5.
     id: '2026-12-18-content-18-loot5',
     title: 'Трофеї босів, кислота, скіни й вороги',
     items: [
@@ -23,6 +23,7 @@ export const PATCH_NOTES = [
       'Гра тепер є англійською: перемкни мову в налаштуваннях.',
       'Новий магазин: вкладки «Скіни» й «Аксесуари», примірка на великому слизаку. Окуляри: Ботана 300, Модні, Потужні й Вогняні — по 500, вдягаються на будь-який скін. Нові скіни: Санта 500, Ельф 300, Олень 500.',
       'У довіднику — подарунки всіх біомів, і зимовий теж; у картці кожного біому написано, який там подарунок.',
+      'Це нова версія: рекорд, Шаги, скіни й досягнення знову з нуля, таблиця лідерів нова.',
     ],
     // патч 2026-12-21: переклад для англійської мови (той самий порядок і кількість пунктів — tests/i18n.test.js)
     en: {
@@ -43,6 +44,7 @@ export const PATCH_NOTES = [
         'The game is now in English: switch the language in the settings.',
         'New shop: «Skins» and «Accessories» tabs with a big try-on preview. Glasses: Nerd 300, Fashion, Power Shades and Fire — 500 each, worn with any skin. New skins: Santa 500, Elf 300, Reindeer 500.',
         'The codex now lists the gifts of every biome, winter included; each biome card says which gift it has.',
+        'This is a new version: best score, gold, skins and achievements start from zero, and the leaderboard is new.',
       ],
     },
   },
