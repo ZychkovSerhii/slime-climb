@@ -5,6 +5,7 @@ import { stepTicker } from '../../systems/Ticker.js';
 import { hatchAllowed, hatchRolls, hatchTarget, hungryPrey, shellAbsorb, shellReady, spearVictims } from '../../systems/KolyaLoot.js';
 import { sfx } from '../../systems/Audio.js';
 import { rand } from '../../systems/Rng.js';
+import { L } from '../../i18n/index.js';
 
 const SPEAR_COLOR = 0x9ccf4a;
 const HATCH_TINT = 0xd9e87a;
@@ -59,7 +60,7 @@ export default class KolyaLootFx extends LootPart {
     const gulp = scene.add.circle(p.x, p.y, 30, 0xb7e36a, 0.5).setStrokeStyle(3, 0x6f9a2e, 0.9).setDepth(p.depth + 1);
     scene.tweens.add({ targets: gulp, alpha: 0, scale: 0.4, duration: 300, onComplete: () => gulp.destroy() });
     sfx('burp');
-    scene.floatText('Ням! Ик!', '#c8f07a');
+    scene.floatText(L('Ням! Ик!', 'Yum! Burp!'), '#c8f07a');
     return true;
   }
 

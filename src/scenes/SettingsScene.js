@@ -45,7 +45,10 @@ export default class SettingsScene extends Phaser.Scene {
       isDefault(tuning) ? undefined : '#ffd84a');
     row(() => L('Мова: Українська', 'Language: English'), () => {
       setLang(getLang() === 'en' ? 'uk' : 'en');
-      this.scene.restart();
+      // Частина текстів (повідомлення оверлеїв, підписи) збирається при завантаженні модулів —
+      // чесно перемкнути все можна лише перезавантаженням сторінки. Прогрес у localStorage, тож нічого не губиться.
+      if (typeof location !== 'undefined' && location.reload) location.reload();
+      else this.scene.restart();
     });
     // статистика забігів (2026-11-28): анонімний запис кожної смерті для балансу; вимкнення стирає чергу
     row(() => L(`Статистика: ${onOff(statsEnabled(storage))}`, `Statistics: ${onOff(statsEnabled(storage))}`), () => setStatsEnabled(storage, !statsEnabled(storage)));

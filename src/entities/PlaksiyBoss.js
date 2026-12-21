@@ -8,6 +8,7 @@ import Enemy from './Enemy.js';
 import Projectile from './Projectile.js';
 import WallZones from '../game/WallZones.js';
 import { floodZones, loopAttackDue } from '../systems/WallZone.js';
+import { L } from '../i18n/index.js';
 
 const P = BALANCE.plaksiy;
 const FLOOD = BALANCE.bossLoop.flood; // фідбек-14 4б: повінь сліз з 2-го кола
@@ -107,7 +108,7 @@ export default class PlaksiyBoss extends Enemy {
     this.play(animKey('plaksiy', 'scream'));
     this.nextStoneAt = now + 500;
     this.nextWailAt = now;
-    scene.events.emit('hud:banner', { text: 'Крик! Каміння зі стелі!', ms: 1800 });
+    scene.events.emit('hud:banner', { text: L('Крик! Каміння зі стелі!', 'A scream! Rocks from the ceiling!'), ms: 1800 });
     this.emitHud();
   }
 
@@ -121,7 +122,7 @@ export default class PlaksiyBoss extends Enemy {
     this.mode = 'dwell';
     this.modeUntil = scene.nowMs + 400;
     scene.events.emit('boss:rage');
-    scene.events.emit('hud:banner', { text: 'Плаксій лютує', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Плаксій лютує', 'Crybaby rages'), ms: 1300 });
     this.emitHud();
   }
 

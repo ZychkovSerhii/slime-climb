@@ -4,16 +4,17 @@ import { cardUpgrade, cardWeapon, damageCardBonus, iceStats } from './Progressio
 import { LOOT_SKIP, cardLoot, hatStats, invisStats, maxLivesFor, shurikenStats } from './Skills.js';
 import { KEEP_SLOTS, cardSlot, slotName } from './Arsenal.js';
 import { NEW_LOOT_TEXT } from './loot/index.js'; // трофеї-5: нові картки босів
+import { L, isEn, ord, tn } from '../i18n/index.js'; // патч 2026-12-21: мова UK/EN
 
 export const WEAPON_DESC = {
-  axe: (w) => `розмах навколо: ×${w.damageMul} шкоди всім поруч,\nзокрема босу; лише ближній бій`,
-  chakra: (w) => `черга з ${w.burst} пострілів, перезарядка ×${w.reloadMul}\nстрибки на ${Math.round((w.jumpSpeedMul - 1) * 100)}% швидші`,
-  shotgun: (w) => `3 кулі віялом ±${w.spreadDeg}°,\nкожна ×${String(w.damageMul).replace('.', ',')} шкоди`,
+  axe: (w) => L(`розмах навколо: ×${w.damageMul} шкоди всім поруч,\nзокрема босу; лише ближній бій`, `spin around: ×${w.damageMul} damage to everyone close,\nbosses too; melee only`),
+  chakra: (w) => L(`черга з ${w.burst} пострілів, перезарядка ×${w.reloadMul}\nстрибки на ${Math.round((w.jumpSpeedMul - 1) * 100)}% швидші`, `a burst of ${w.burst} shots, reload ×${w.reloadMul}\njumps ${Math.round((w.jumpSpeedMul - 1) * 100)}% faster`),
+  shotgun: (w) => L(`3 кулі віялом ±${w.spreadDeg}°,\nкожна ×${num(w.damageMul)} шкоди`, `3 pellets in a ±${w.spreadDeg}° fan,\neach ×${num(w.damageMul)} damage`),
   // етап 14
-  lightning: (w) => `розряд перескакує на ${w.targets} ворогів,\nкожен перескок слабший — проти натовпу`,
-  fire: (w) => `вогняна куля: ворог горить ${w.burnMs / 1000} с —\nпроти товстих і босів`,
-  boomerang: (w) => `летить і повертається, пробиває\nвсіх на лінії туди й назад`,
-  acid: (w) => `крапля кислоти: бризки ×${num(w.splashMul)} шкоди\nвсім навколо (${w.splashPx} px) — проти натовпу`,
+  lightning: (w) => L(`розряд перескакує на ${w.targets} ворогів,\nкожен перескок слабший — проти натовпу`, `a bolt jumps to ${w.targets} enemies,\neach jump weaker — for crowds`),
+  fire: (w) => L(`вогняна куля: ворог горить ${w.burnMs / 1000} с —\nпроти товстих і босів`, `fireball: the enemy burns for ${w.burnMs / 1000} s —\nfor tanks and bosses`),
+  boomerang: (w) => L(`летить і повертається, пробиває\nвсіх на лінії туди й назад`, `flies out and back, piercing\neveryone in line both ways`),
+  acid: (w) => L(`крапля кислоти: бризки ×${num(w.splashMul)} шкоди\nвсім навколо (${w.splashPx} px) — проти натовпу`, `acid drop: splash ×${num(w.splashMul)} damage\nto everyone around (${w.splashPx} px) — for crowds`),
 };
 
 /** Картка зброї: назва з прогресом, опис і що станеться після взяття. */
@@ -23,12 +24,13 @@ function weaponText(weaponId, arsenal) {
   const next = done + 1;
   const pips = '■'.repeat(next) + '□'.repeat(w.steps - next);
   const full = arsenal?.slots?.every(Boolean);
-  const outcome = next >= w.steps ? (full ? 'готова — обереш, який слот замінити' : 'готова — стане в другий слот') : `${pips} ${next}/${w.steps}`;
-  return { title: `${w.name}  ${done}/${w.steps}`, desc: `${WEAPON_DESC[weaponId](w)}\n${outcome}` };
+  const ready = full ? L('готова — обереш, який слот замінити', 'ready — choose a slot to replace') : L('готова — стане в другий слот', 'ready — goes into the second slot');
+  const outcome = next >= w.steps ? ready : `${pips} ${next}/${w.steps}`;
+  return { title: `${tn(w.name)}  ${done}/${w.steps}`, desc: `${WEAPON_DESC[weaponId](w)}\n${outcome}` };
 }
 
 const pct = (x) => Math.round(x * 100);
-const num = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+const num = (x) => String(Math.round(x * 100) / 100).replace('.', isEn() ? '.' : ',');
 
 /** Контент-18: скільки здібностей має кожна зброя (сторож — tests/weaponPerks.test.js). */
 export const PERKS_PER_WEAPON = 5;
@@ -42,52 +44,52 @@ export function weaponPerks(weaponId) {
   const a = U[weaponId];
   const list = {
     axe: () => [
-      [a.heavyAt, `кожен ${a.heavyEvery}-й розмах — важкий (×${num(a.heavyMul)} шкоди)`],
-      [a.miniAxeAt, `міні-сокира-помічниця (${num(a.miniAxe.damage)} шкоди, +${num(a.miniAxe.perLevel)} за прокачку)`],
-      [a.twinMiniAt, 'друга міні-сокира-помічниця'],
-      [a.waveAt, `кожен ${a.waveEvery}-й розмах — ударна хвиля вдалину (×${num(a.waveMul)} шкоди розмаху, пробиває)`],
-      [a.bloodAt, `кровожерність: ${a.bloodKills} вбивств сокирою — +1 життя (не частіше ${a.bloodCdMs / 1000} с)`],
+      [a.heavyAt, L(`кожен ${a.heavyEvery}-й розмах — важкий (×${num(a.heavyMul)} шкоди)`, `every ${ord(a.heavyEvery)} swing is heavy (×${num(a.heavyMul)} damage)`)],
+      [a.miniAxeAt, L(`міні-сокира-помічниця (${num(a.miniAxe.damage)} шкоди, +${num(a.miniAxe.perLevel)} за прокачку)`, `helper mini-axe (${num(a.miniAxe.damage)} damage, +${num(a.miniAxe.perLevel)} per upgrade)`)],
+      [a.twinMiniAt, L('друга міні-сокира-помічниця', 'a second helper mini-axe')],
+      [a.waveAt, L(`кожен ${a.waveEvery}-й розмах — ударна хвиля вдалину (×${num(a.waveMul)} шкоди розмаху, пробиває)`, `every ${ord(a.waveEvery)} swing sends a shockwave (×${num(a.waveMul)} swing damage, pierces)`)],
+      [a.bloodAt, L(`кровожерність: ${a.bloodKills} вбивств сокирою — +1 життя (не частіше ${a.bloodCdMs / 1000} с)`, `bloodlust: ${a.bloodKills} axe kills — +1 life (at most every ${a.bloodCdMs / 1000} s)`)],
     ],
     shotgun: () => [
-      [a.closeAt, `упритул (ближче ${a.closePx} px) ×${num(a.closeMul)} шкоди`],
-      [a.extraAt, 'ще 2 кулі ширшим віялом'],
-      [a.ricochetAt, `рикошет від стін (×${num(a.ricochetMul)} шкоди)`],
-      [a.igniteAt, `кожна ${a.igniteEvery}-та дробина підпалює (горіння вдвічі слабше за вогняне)`],
-      [a.doubleAt, `кожен ${a.doubleEvery}-й постріл — дуплет (другий через ${a.doubleGapMs} мс)`],
+      [a.closeAt, L(`упритул (ближче ${a.closePx} px) ×${num(a.closeMul)} шкоди`, `point-blank (closer than ${a.closePx} px) ×${num(a.closeMul)} damage`)],
+      [a.extraAt, L('ще 2 кулі ширшим віялом', '2 more pellets in a wider fan')],
+      [a.ricochetAt, L(`рикошет від стін (×${num(a.ricochetMul)} шкоди)`, `ricochet off walls (×${num(a.ricochetMul)} damage)`)],
+      [a.igniteAt, L(`кожна ${a.igniteEvery}-та дробина підпалює (горіння вдвічі слабше за вогняне)`, `every ${ord(a.igniteEvery)} pellet sets on fire (half the Fire Staff's burn)`)],
+      [a.doubleAt, L(`кожен ${a.doubleEvery}-й постріл — дуплет (другий через ${a.doubleGapMs} мс)`, `every ${ord(a.doubleEvery)} shot is a double (second after ${a.doubleGapMs} ms)`)],
     ],
     lightning: () => [
-      ...a.moreAt.map((at) => [at, 'ще один перескок']),
-      [a.overloadAt, `перевантаження: кожен ${a.overloadEvery}-й розряд ×${num(a.overloadMul)} шкоди`],
-      [a.blastAt, `вибух у кінці ланцюга (×${num(a.blastMul)} шкоди)`],
-      [a.rodAt, `громовідвід: проти однієї цілі другий удар (×${num(a.rodMul)})`],
+      ...a.moreAt.map((at) => [at, L('ще один перескок', 'one more jump')]),
+      [a.overloadAt, L(`перевантаження: кожен ${a.overloadEvery}-й розряд ×${num(a.overloadMul)} шкоди`, `overload: every ${ord(a.overloadEvery)} bolt ×${num(a.overloadMul)} damage`)],
+      [a.blastAt, L(`вибух у кінці ланцюга (×${num(a.blastMul)} шкоди)`, `blast at the end of the chain (×${num(a.blastMul)} damage)`)],
+      [a.rodAt, L(`громовідвід: проти однієї цілі другий удар (×${num(a.rodMul)})`, `lightning rod: a lone target is hit twice (×${num(a.rodMul)})`)],
     ],
     fire: () => [
-      [a.spreadAt, `вогонь перекидається на сусіда (×${num(a.spreadMul)})`],
-      [a.stackAt, `горіння стакується до ${a.stackMax} разів`],
-      [a.explodeAt, 'згорілі вороги вибухають'],
-      [a.ballAt, `кожен ${a.ballEvery}-й постріл — куля, що вибухає при влучанні (${a.ballPx} px)`],
-      [a.bossBurnAt, `горіння на босах ×${num(a.bossBurnMul)}`],
+      [a.spreadAt, L(`вогонь перекидається на сусіда (×${num(a.spreadMul)})`, `fire spreads to a neighbour (×${num(a.spreadMul)})`)],
+      [a.stackAt, L(`горіння стакується до ${a.stackMax} разів`, `burning stacks up to ${a.stackMax} times`)],
+      [a.explodeAt, L('згорілі вороги вибухають', 'burned enemies explode')],
+      [a.ballAt, L(`кожен ${a.ballEvery}-й постріл — куля, що вибухає при влучанні (${a.ballPx} px)`, `every ${ord(a.ballEvery)} shot is a ball that explodes on hit (${a.ballPx} px)`)],
+      [a.bossBurnAt, L(`горіння на босах ×${num(a.bossBurnMul)}`, `burning on bosses ×${num(a.bossBurnMul)}`)],
     ],
     boomerang: () => [
-      [a.twinAt, 'два бумеранги'],
-      [a.backAt, `на зворотному шляху б'є ×${num(a.backMul)}`],
-      [a.shieldAt, 'повернувшись, крутиться щитом над слизаком'],
-      [a.tripleAt, 'три бумеранги'],
-      [a.longShieldAt, `щит крутиться ×${num(a.longShieldMul)} довше`],
+      [a.twinAt, L('два бумеранги', 'two boomerangs')],
+      [a.backAt, L(`на зворотному шляху б'є ×${num(a.backMul)}`, `hits ×${num(a.backMul)} on the way back`)],
+      [a.shieldAt, L('повернувшись, крутиться щитом над слизаком', 'after returning, spins as a shield around you')],
+      [a.tripleAt, L('три бумеранги', 'three boomerangs')],
+      [a.longShieldAt, L(`щит крутиться ×${num(a.longShieldMul)} довше`, `the shield spins ×${num(a.longShieldMul)} longer`)],
     ],
     acid: () => [
-      [a.poisonAt, `яд: −${pct(a.poison.slow)}% швидкості, ${num(a.poison.dps)} шкоди/с ${num(a.poison.durationMs / 1000)} с; кожна прокачка −${pct(a.poison.slowStep)}%, +${num(a.poison.dpsStep)}`],
-      [a.puddleAt, `калюжа на стіні ${a.puddleMs / 1000} с: ×${num(a.puddleDpsMul)} шкоди за секунду всім у ${a.puddlePx} px (боси ×${num(a.puddleBossMul)})`],
-      [a.twinAt, 'дві краплі за раз'],
-      [a.stickyAt, `липка калюжа: вороги в ній повільніші на ${pct(1 - a.stickySlow)}% (боси — на ${pct(1 - a.stickyBossSlow)}%)`],
-      [a.bigAt, `кожна ${a.bigEvery}-а крапля — велика (×${num(a.bigMul)} шкоди і бризок)`],
+      [a.poisonAt, L(`яд: −${pct(a.poison.slow)}% швидкості, ${num(a.poison.dps)} шкоди/с ${num(a.poison.durationMs / 1000)} с; кожна прокачка −${pct(a.poison.slowStep)}%, +${num(a.poison.dpsStep)}`, `poison: −${pct(a.poison.slow)}% speed, ${num(a.poison.dps)} damage/s for ${num(a.poison.durationMs / 1000)} s; each upgrade −${pct(a.poison.slowStep)}%, +${num(a.poison.dpsStep)}`)],
+      [a.puddleAt, L(`калюжа на стіні ${a.puddleMs / 1000} с: ×${num(a.puddleDpsMul)} шкоди за секунду всім у ${a.puddlePx} px (боси ×${num(a.puddleBossMul)})`, `a puddle on the wall for ${a.puddleMs / 1000} s: ×${num(a.puddleDpsMul)} damage per second to all within ${a.puddlePx} px (bosses ×${num(a.puddleBossMul)})`)],
+      [a.twinAt, L('дві краплі за раз', 'two drops at once')],
+      [a.stickyAt, L(`липка калюжа: вороги в ній повільніші на ${pct(1 - a.stickySlow)}% (боси — на ${pct(1 - a.stickyBossSlow)}%)`, `sticky puddle: enemies in it are ${pct(1 - a.stickySlow)}% slower (bosses ${pct(1 - a.stickyBossSlow)}%)`)],
+      [a.bigAt, L(`кожна ${a.bigEvery}-а крапля — велика (×${num(a.bigMul)} шкоди і бризок)`, `every ${ord(a.bigEvery)} drop is big (×${num(a.bigMul)} damage and splash)`)],
     ],
     chakra: () => [
-      [a.splitAt, `кожна ${a.splitEvery}-а куля розколюється надвоє (×${num(a.splitMul)} шкоди)`],
-      [a.homingAt, 'кулі черги самонаводяться на ціль'],
-      [a.parryAt, 'кулі збивають ворожі снаряди'],
-      [a.pierceAt, 'остання куля черги пробиває ворогів'],
-      [a.breathAt, `перезарядка черги на ${Math.round((1 - a.breathMul) * 100)}% швидша`],
+      [a.splitAt, L(`кожна ${a.splitEvery}-а куля розколюється надвоє (×${num(a.splitMul)} шкоди)`, `every ${ord(a.splitEvery)} shot splits in two (×${num(a.splitMul)} damage)`)],
+      [a.homingAt, L('кулі черги самонаводяться на ціль', 'burst shots home in on the target')],
+      [a.parryAt, L('кулі збивають ворожі снаряди', 'shots knock down enemy projectiles')],
+      [a.pierceAt, L('остання куля черги пробиває ворогів', 'the last shot of a burst pierces enemies')],
+      [a.breathAt, L(`перезарядка черги на ${Math.round((1 - a.breathMul) * 100)}% швидша`, `burst reload ${Math.round((1 - a.breathMul) * 100)}% faster`)],
     ],
   }[weaponId];
   return (list ? list() : []).map(([at, text]) => ({ at, text })).sort((x, y) => x.at - y.at);
@@ -105,13 +107,13 @@ export function nextPerk(weaponId, n) {
 
 /** Що дасть кожна прокачка зброї (без здібностей) — 2 рядки. Фідбек-10: його ж показує довідник. */
 export const UPGRADE_BASE = {
-  axe: (U) => `+${num(U.axe.damageAdd ?? U.damageAdd)} шкоди, радіус +${pct(U.axe.radiusStep - 1)}%,\nрозмах частіше на ${pct(1 - U.axe.intervalStep)}%`,
-  shotgun: (U) => `+${num(U.shotgun.damageAdd ?? U.damageAdd)} шкоди кожній кулі,\nшвидкість атаки +${pct(U.shotgun.speedStep - 1)}%`,
-  lightning: (U) => `+${num(U.lightning.damageAdd)} шкоди розряду,\nшвидкість атаки +${pct(U.lightning.speedStep - 1)}%`,
-  fire: (U) => `+${num(U.fire.damageAdd)} шкоди, горіння +${pct(U.fire.burnStep)}%\nі на ${num(U.fire.burnMsStep / 1000)} с довше, атака +${pct(U.fire.speedStep - 1)}%`,
-  boomerang: (U) => `+${num(U.boomerang.damageAdd)} шкоди, далі на ${pct(U.boomerang.rangeStep - 1)}%,\nшвидкість атаки +${pct(U.boomerang.speedStep - 1)}%`,
-  acid: (U) => `+${num(U.acid.damageAdd)} шкоди, бризки +${pct(U.acid.splashStep - 1)}% (до ${U.acid.splashMaxPx} px),\nатака +${pct(U.acid.speedStep - 1)}%; після +${U.acid.poisonAt} яд сильніший`,
-  chakra: (U) => `+${num(U.damageAdd)} шкоди, +1 постріл у черзі кожні ${U.chakra.burstEvery} прокачки (до ${U.chakra.burstMax}),\nшвидкість атаки +${pct(U.chakra.speedStep - 1)}%`,
+  axe: (U) => L(`+${num(U.axe.damageAdd ?? U.damageAdd)} шкоди, радіус +${pct(U.axe.radiusStep - 1)}%,\nрозмах частіше на ${pct(1 - U.axe.intervalStep)}%`, `+${num(U.axe.damageAdd ?? U.damageAdd)} damage, radius +${pct(U.axe.radiusStep - 1)}%,\nswings ${pct(1 - U.axe.intervalStep)}% more often`),
+  shotgun: (U) => L(`+${num(U.shotgun.damageAdd ?? U.damageAdd)} шкоди кожній кулі,\nшвидкість атаки +${pct(U.shotgun.speedStep - 1)}%`, `+${num(U.shotgun.damageAdd ?? U.damageAdd)} damage per pellet,\nattack speed +${pct(U.shotgun.speedStep - 1)}%`),
+  lightning: (U) => L(`+${num(U.lightning.damageAdd)} шкоди розряду,\nшвидкість атаки +${pct(U.lightning.speedStep - 1)}%`, `+${num(U.lightning.damageAdd)} bolt damage,\nattack speed +${pct(U.lightning.speedStep - 1)}%`),
+  fire: (U) => L(`+${num(U.fire.damageAdd)} шкоди, горіння +${pct(U.fire.burnStep)}%\nі на ${num(U.fire.burnMsStep / 1000)} с довше, атака +${pct(U.fire.speedStep - 1)}%`, `+${num(U.fire.damageAdd)} damage, burning +${pct(U.fire.burnStep)}%\nand ${num(U.fire.burnMsStep / 1000)} s longer, attack +${pct(U.fire.speedStep - 1)}%`),
+  boomerang: (U) => L(`+${num(U.boomerang.damageAdd)} шкоди, далі на ${pct(U.boomerang.rangeStep - 1)}%,\nшвидкість атаки +${pct(U.boomerang.speedStep - 1)}%`, `+${num(U.boomerang.damageAdd)} damage, ${pct(U.boomerang.rangeStep - 1)}% farther,\nattack speed +${pct(U.boomerang.speedStep - 1)}%`),
+  acid: (U) => L(`+${num(U.acid.damageAdd)} шкоди, бризки +${pct(U.acid.splashStep - 1)}% (до ${U.acid.splashMaxPx} px),\nатака +${pct(U.acid.speedStep - 1)}%; після +${U.acid.poisonAt} яд сильніший`, `+${num(U.acid.damageAdd)} damage, splash +${pct(U.acid.splashStep - 1)}% (up to ${U.acid.splashMaxPx} px),\nattack +${pct(U.acid.speedStep - 1)}%; after +${U.acid.poisonAt} the poison grows`),
+  chakra: (U) => L(`+${num(U.damageAdd)} шкоди, +1 постріл у черзі кожні ${U.chakra.burstEvery} прокачки (до ${U.chakra.burstMax}),\nшвидкість атаки +${pct(U.chakra.speedStep - 1)}%`, `+${num(U.damageAdd)} damage, +1 burst shot every ${U.chakra.burstEvery} upgrades (up to ${U.chakra.burstMax}),\nattack speed +${pct(U.chakra.speedStep - 1)}%`),
 };
 
 /**
@@ -123,79 +125,87 @@ function upgradeText(weaponId, arsenal) {
   const n = (arsenal?.upgrades?.[weaponId] ?? 0) + 1;
   const perk = perkAt(weaponId, n);
   const next = nextPerk(weaponId, n);
-  const looks = weaponId === 'axe' && U.axe.tiers.includes(n) ? 'новий вигляд сокири' : null;
-  let hint = next ? `нова здібність на +${next.at}` : null;
+  const looks = weaponId === 'axe' && U.axe.tiers.includes(n) ? L('новий вигляд сокири', 'new axe look') : null;
+  let hint = next ? L(`нова здібність на +${next.at}`, `new ability at +${next.at}`) : null;
   if (looks) hint = hint ? `${looks}; ${hint}` : looks;
   return {
-    title: `${BALANCE.weapons[weaponId].name} +${n}${perk ? ' ★' : ''}`,
+    title: `${tn(BALANCE.weapons[weaponId].name)} +${n}${perk ? ' ★' : ''}`,
     desc: UPGRADE_BASE[weaponId](U),
-    perk: perk ? `★ Нова здібність: ${perk.text}` : null,
+    perk: perk ? L(`★ Нова здібність: ${perk.text}`, `★ New ability: ${perk.text}`) : null,
     hint: perk ? null : hint,
   };
 }
 
 export const LOOT_TEXT = {
-  armor: () => ({ title: 'Зробити кожух з павучихи', desc: `життя-броня знімається першим,\nвідновлюється через ${BALANCE.bossLoot.armor.regenMs / 1000} с` }),
+  armor: () => ({ title: 'Зробити кожух з павучихи', desc: L(`життя-броня знімається першим,\nвідновлюється через ${BALANCE.bossLoot.armor.regenMs / 1000} с`, `an armor life is lost first,\nrestores after ${BALANCE.bossLoot.armor.regenMs / 1000} s`) }),
   venom: () => {
     const v = BALANCE.bossLoot.venom;
-    return { title: 'Ядовита морда', desc: `влучання: −${Math.round((1 - v.slowFactor) * 100)}% швидкості ворога\nі ${v.dps} шкоди/с протягом ${v.durationMs / 1000} с` };
+    return { title: 'Ядовита морда', desc: L(`влучання: −${Math.round((1 - v.slowFactor) * 100)}% швидкості ворога\nі ${v.dps} шкоди/с протягом ${v.durationMs / 1000} с`, `hits: −${Math.round((1 - v.slowFactor) * 100)}% enemy speed\nand ${v.dps} damage/s for ${v.durationMs / 1000} s`) };
   },
-  oksana: () => ({ title: 'Дитинча павучихи Оксанка', desc: `невмируща помічниця: кидається на ворога\nраз на ${BALANCE.bossLoot.oksana.intervalMs / 1000} с, шкода ${BALANCE.bossLoot.oksana.damage},\nросте з «Уроном» і з кожним біомом` }),
+  oksana: () => ({ title: 'Дитинча павучихи Оксанка', desc: L(`невмируща помічниця: кидається на ворога\nраз на ${BALANCE.bossLoot.oksana.intervalMs / 1000} с, шкода ${BALANCE.bossLoot.oksana.damage},\nросте з «Уроном» і з кожним біомом`, `an undying helper: pounces on an enemy\nevery ${BALANCE.bossLoot.oksana.intervalMs / 1000} s, damage ${BALANCE.bossLoot.oksana.damage},\ngrows with «Damage» and each biome`) }),
   web: () => {
     const w = BALANCE.bossLoot.web;
-    return { title: 'Дупа павучихи', desc: `павутина раз приклеює ворога на ${num(w.rootMs / 1000)} с\n(боса — на ${num(w.bossRootMs / 1000)} с раз на ${num(w.bossCdMs / 1000)} с), ${num(w.damage)} шкоди раз на ${num(w.tickMs / 1000)} с` };
+    return { title: 'Дупа павучихи', desc: L(`павутина раз приклеює ворога на ${num(w.rootMs / 1000)} с\n(боса — на ${num(w.bossRootMs / 1000)} с раз на ${num(w.bossCdMs / 1000)} с), ${num(w.damage)} шкоди раз на ${num(w.tickMs / 1000)} с`, `web glues an enemy once for ${num(w.rootMs / 1000)} s\n(a boss for ${num(w.bossRootMs / 1000)} s every ${num(w.bossCdMs / 1000)} s), ${num(w.damage)} damage every ${num(w.tickMs / 1000)} s`) };
   },
-  form: () => ({ title: 'Ти став павуком', desc: `скін павука, стрибок на ${Math.round((BALANCE.bossLoot.form.jumpSpeedMul - 1) * 100)}% швидший;\nкнопка «Рій»: ${BALANCE.forms.swarm.count} павучків на ворогів, раз на ${BALANCE.forms.cdMs / 1000} с` }),
+  form: () => ({ title: 'Ти став павуком', desc: L(`скін павука, стрибок на ${Math.round((BALANCE.bossLoot.form.jumpSpeedMul - 1) * 100)}% швидший;\nкнопка «Рій»: ${BALANCE.forms.swarm.count} павучків на ворогів, раз на ${BALANCE.forms.cdMs / 1000} с`, `spider skin, jumps ${Math.round((BALANCE.bossLoot.form.jumpSpeedMul - 1) * 100)}% faster;\n«Swarm» button: ${BALANCE.forms.swarm.count} spiderlings attack, every ${BALANCE.forms.cdMs / 1000} s`) }),
   sack: () => ({
     title: 'Мішок Шкодька',
-    desc: `раз на ${BALANCE.shkodkoLoot.sack.everyMs / 1000} с: бомби, досвід чи Шаги;\nзрідка — ще один рівень однієї з твоїх навичок\n(напис покаже, якої саме)`,
+    desc: L(`раз на ${BALANCE.shkodkoLoot.sack.everyMs / 1000} с: бомби, досвід чи Шаги;\nзрідка — ще один рівень однієї з твоїх навичок\n(напис покаже, якої саме)`, `every ${BALANCE.shkodkoLoot.sack.everyMs / 1000} s: bombs, XP or gold;\nrarely — one more level of one of your skills\n(a label will say which)`),
   }),
   iam: () => {
     const I = BALANCE.shkodkoLoot.iam;
     return {
       title: 'Я ШКОДЬКО',
-      desc: `скін Шкодька, бомба на ${I.bombDamage} кожні ${I.bombEveryMs / 1000} с;\nкнопка «Потяг»: ${BALANCE.forms.train.ms / 1000} с невразливий у паровозі`,
+      desc: L(`скін Шкодька, бомба на ${I.bombDamage} кожні ${I.bombEveryMs / 1000} с;\nкнопка «Потяг»: ${BALANCE.forms.train.ms / 1000} с невразливий у паровозі`, `Shkodko skin, a ${I.bombDamage}-damage bomb every ${I.bombEveryMs / 1000} s;\n«Train» button: ${BALANCE.forms.train.ms / 1000} s invulnerable in a locomotive`),
     };
   },
   // етап 9 — трофеї Колі
   larva: () => {
-    const L = BALANCE.kolyaLoot.larva;
-    return { title: 'Личинка-помічник', desc: `сидить на тобі й плює в ворога\nраз на ${num(L.everyMs / 1000)} с на ${L.damage}` };
+    const LV = BALANCE.kolyaLoot.larva;
+    return { title: 'Личинка-помічник', desc: L(`сидить на тобі й плює в ворога\nраз на ${num(LV.everyMs / 1000)} с на ${LV.damage}`, `sits on you and spits at an enemy\nevery ${num(LV.everyMs / 1000)} s for ${LV.damage}`) };
   },
   iamkolya: () => {
     const C = BALANCE.forms.clones;
-    return { title: 'Я КОЛЯ', desc: `скін слимака; кнопка «Клони»: двоє тебе\nна ${C.ms / 1000} с атакують як ти, раз на ${BALANCE.forms.cdMs / 1000} с` };
+    return { title: 'Я КОЛЯ', desc: L(`скін слимака; кнопка «Клони»: двоє тебе\nна ${C.ms / 1000} с атакують як ти, раз на ${BALANCE.forms.cdMs / 1000} с`, `slug skin; «Clones» button: two of you\nfor ${C.ms / 1000} s attack like you, every ${BALANCE.forms.cdMs / 1000} s`) };
   },
   // етап 11 — трофеї Казана
   ladle: () => {
-    const L = BALANCE.kazanLoot.ladle;
-    return { title: 'Черпачок', desc: `кружляє довкола й хлюпає лавою\nраз на ${num(L.everyMs / 1000)} с на ${L.damage}` };
+    const LD = BALANCE.kazanLoot.ladle;
+    return { title: 'Черпачок', desc: L(`кружляє довкола й хлюпає лавою\nраз на ${num(LD.everyMs / 1000)} с на ${LD.damage}`, `circles around you, splashing lava\nevery ${num(LD.everyMs / 1000)} s for ${LD.damage}`) };
   },
   necro: () => {
     const A = BALANCE.zombieLoot.army;
-    return { title: 'Армія мерців', desc: `кнопка «Мерці»: ${A.count} малих мерців раз на ${BALANCE.forms.cdMs / 1000} с,
+    return { title: 'Армія мерців', desc: L(`кнопка «Мерці»: ${A.count} малих мерців раз на ${BALANCE.forms.cdMs / 1000} с,
 б'ють ворогів по ${A.damage}, гинуть від ${A.hits} ударів
-(бос — з одного) і лишають гнилу плоть` };
+(бос — з одного) і лишають гнилу плоть`, `«Dead» button: ${A.count} little zombies every ${BALANCE.forms.cdMs / 1000} s,
+hit enemies for ${A.damage}, die after ${A.hits} hits
+(one from a boss) and leave rotten flesh`) };
   },
   iamkazan: () => {
     const I = BALANCE.kazanLoot.iam;
     return {
       title: 'Я КАЗАН',
       // фідбек-11: «зроби зрозуміліше» — було «Раз за рівень замість мінус життя: щит і кільце лави»
-      desc: `скін казанчика. Перший удар по тобі на кожному\nрівні досвіду не знімає життя: ${num(I.invulnMs / 1000)} с щит\nі вибух лави довкола (${I.damage} шкоди ворогам)`,
+      desc: L(`скін казанчика. Перший удар по тобі на кожному\nрівні досвіду не знімає життя: ${num(I.invulnMs / 1000)} с щит\nі вибух лави довкола (${I.damage} шкоди ворогам)`, `cauldron skin. The first hit on you at each\nlevel takes no life: a ${num(I.invulnMs / 1000)} s shield\nand a lava blast around (${I.damage} damage to enemies)`),
     };
   },
   ...NEW_LOOT_TEXT, // трофеї-5: systems/loot/<бос>.js
 };
 
+/** Патч 2026-12-21: текст картки трофея поточною мовою (LOOT_TEXT тримає українські назви — ключі словника). */
+export function lootText(id) {
+  const t = LOOT_TEXT[id]();
+  return { ...t, title: tn(t.title) };
+}
+
 /** Етап 14: картки вікна «Куди поставити?» — заміна слота або «Не брати». */
 function slotText(slot, arsenal) {
   const w = arsenal?.pending;
-  const name = w ? BALANCE.weapons[w].name : '';
-  if (slot === KEEP_SLOTS) return { title: 'Не брати', desc: `слоти лишаються як є,\n«${name}» можна знайти знову` };
+  const name = w ? tn(BALANCE.weapons[w].name) : '';
+  if (slot === KEEP_SLOTS) return { title: tn('Не брати'), desc: L(`слоти лишаються як є,\n«${name}» можна знайти знову`, `slots stay as they are,\nyou can find «${name}» again`) };
   const old = arsenal?.slots?.[slot];
-  const up = old && arsenal?.upgrades?.[old] ? `\nрівень прокачки +${arsenal.upgrades[old]} збережеться` : '';
-  return { title: `Замість: ${slotName(old)}`, desc: `слот ${slot + 1} → «${name}»${up}` };
+  const up = old && arsenal?.upgrades?.[old] ? L(`\nрівень прокачки +${arsenal.upgrades[old]} збережеться`, `\nupgrade level +${arsenal.upgrades[old]} is kept`) : '';
+  return { title: L(`Замість: ${tn(slotName(old))}`, `Replace: ${tn(slotName(old))}`), desc: L(`слот ${slot + 1} → «${name}»${up}`, `slot ${slot + 1} → «${name}»${up}`) };
 }
 
 export function cardText(id, picks, arsenal) {
@@ -205,42 +215,42 @@ export function cardText(id, picks, arsenal) {
   if (weaponId) return weaponText(weaponId, arsenal);
   const upId = cardUpgrade(id);
   if (upId) return upgradeText(upId, arsenal);
-  if (id === LOOT_SKIP) return { title: 'Не брати', desc: 'жодного трофея зараз,\nїх запропонують на наступному колі' };
+  if (id === LOOT_SKIP) return { title: tn('Не брати'), desc: L('жодного трофея зараз,\nїх запропонують на наступному колі', 'no trophy now,\nthey will be offered next loop') };
   const loot = cardLoot(id);
-  if (loot) return LOOT_TEXT[loot]();
+  if (loot) return lootText(loot);
   const c = BALANCE.cards;
   const n = (picks[id] ?? 0) + 1; // яке це буде взяття
   switch (id) {
     case 'invisibility': {
       const st = invisStats(n);
-      const head = n === 1 ? 'окрема кнопка справа внизу.\n' : '';
-      return { title: `Невидимість${n > 1 ? ` ${n}` : ''}`, desc: `${head}${st.durationMs / 1000} с невидимий і невразливий,\nперезарядка ${st.cooldownMs / 1000} с` };
+      const head = n === 1 ? L('окрема кнопка справа внизу.\n', 'its own button at the bottom right.\n') : '';
+      return { title: `${tn('Невидимість')}${n > 1 ? ` ${n}` : ''}`, desc: `${head}${L(`${st.durationMs / 1000} с невидимий і невразливий,\nперезарядка ${st.cooldownMs / 1000} с`, `${st.durationMs / 1000} s invisible and invulnerable,\ncooldown ${st.cooldownMs / 1000} s`)}` };
     }
     case 'hat': {
       const st = hatStats(n);
-      const two = st.count > hatStats(n - 1).count && n > 1 ? 'друга шляпа!\n' : '';
-      const name = BALANCE.skills.hat.name;
-      return { title: `${name}${n > 1 ? ` ${n}` : ''}`, desc: `${two}злітає на ворога і завжди влучає:\n${st.damage} шкоди за удар` };
+      const two = st.count > hatStats(n - 1).count && n > 1 ? L('друга шляпа!\n', 'a second hat!\n') : '';
+      const name = tn(BALANCE.skills.hat.name);
+      return { title: `${name}${n > 1 ? ` ${n}` : ''}`, desc: `${two}${L(`злітає на ворога і завжди влучає:\n${st.damage} шкоди за удар`, `flies at an enemy and never misses:\n${st.damage} damage per hit`)}` };
     }
     case 'shuriken': {
       const st = shurikenStats(n);
-      const more = n > 1 && st.count > shurikenStats(n - 1).count ? `${st.count}-й сюрикен!\n` : '';
-      return { title: `${BALANCE.skills.shuriken.name}${n > 1 ? ` ${n}` : ''}`, desc: `${more}${st.count} крутяться довкола тебе й ріжуть\nкожного, хто зачепить: ${st.damage} шкоди` };
+      const more = n > 1 && st.count > shurikenStats(n - 1).count ? L(`${st.count}-й сюрикен!\n`, `shuriken #${st.count}!\n`) : '';
+      return { title: `${tn(BALANCE.skills.shuriken.name)}${n > 1 ? ` ${n}` : ''}`, desc: `${more}${L(`${st.count} крутяться довкола тебе й ріжуть\nкожного, хто зачепить: ${st.damage} шкоди`, `${st.count} spin around you and cut\nanyone they touch: ${st.damage} damage`)}` };
     }
     case 'halfblood':
-      return { title: BALANCE.skills.halfblood.name, desc: 'трансформації більше не скасовують\nодна одну: можна бути і павуком, і Шкодьком…' };
+      return { title: tn(BALANCE.skills.halfblood.name), desc: L('трансформації більше не скасовують\nодна одну: можна бути і павуком, і Шкодьком…', 'transformations no longer cancel\neach other: be a spider and Shkodko at once…') };
     case 'extraLife':
-      return { title: 'Додаткове життя', desc: `+1 серце і +2 життя (до ${maxLivesFor(n)} з ${BALANCE.skills.extraLife.maxLives})` };
+      return { title: tn('Додаткове життя'), desc: L(`+1 серце і +2 життя (до ${maxLivesFor(n)} з ${BALANCE.skills.extraLife.maxLives})`, `+1 heart and +2 lives (up to ${maxLivesFor(n)} of ${BALANCE.skills.extraLife.maxLives})`) };
     case 'attackSpeed':
-      return { title: 'Швидкість атаки', desc: `постріл частіше на ${Math.round((1 - c.attackSpeedFactor) * 100)}%` };
+      return { title: tn('Швидкість атаки'), desc: L(`постріл частіше на ${Math.round((1 - c.attackSpeedFactor) * 100)}%`, `shoot ${Math.round((1 - c.attackSpeedFactor) * 100)}% more often`) };
     case 'damage':
-      return { title: 'Урон', desc: `+${damageCardBonus({ picks })} шкоди кожним пострілом` };
+      return { title: tn('Урон'), desc: L(`+${damageCardBonus({ picks })} шкоди кожним пострілом`, `+${damageCardBonus({ picks })} damage per shot`) };
     case 'slow': {
       const st = iceStats(n);
       const I = BALANCE.ice;
       return {
-        title: `Крижана атака${n > 1 ? ` ${n}` : ''}`,
-        desc: `заморожує на ${num(st.durationMs / 1000)} с: −${pct(1 - st.factor)}% швидкості\nі ${num(st.dps)} шкоди/с (боса лише −${pct(1 - st.bossFactor)}%)`,
+        title: `${tn('Крижана атака')}${n > 1 ? ` ${n}` : ''}`,
+        desc: L(`заморожує на ${num(st.durationMs / 1000)} с: −${pct(1 - st.factor)}% швидкості\nі ${num(st.dps)} шкоди/с (боса лише −${pct(1 - st.bossFactor)}%)`, `freezes for ${num(st.durationMs / 1000)} s: −${pct(1 - st.factor)}% speed\nand ${num(st.dps)} damage/s (bosses only −${pct(1 - st.bossFactor)}%)`),
       };
     }
     default:

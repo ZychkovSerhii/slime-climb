@@ -7,6 +7,7 @@ import { AD_MODE, REWARD_STEPS } from '../config/ads.js';
 import { grantReward } from '../systems/Ads.js';
 import { showRewarded } from '../ads/AdService.js';
 import { backButton, button, rebuildOnResize, textStyle } from './ui.js';
+import { L, tn } from '../i18n/index.js';
 
 const ROW_H = 170;
 const ICON_X = 130;
@@ -31,8 +32,8 @@ export default class ShopScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const cx = width / 2;
     const meta = this.meta;
-    this.add.text(cx, height * 0.06, 'Магазин', textStyle(64, '#9cff57')).setOrigin(0.5);
-    this.add.text(cx, height * 0.12, `Шаги: ${meta.steps}`, textStyle(40, '#ffd84a')).setOrigin(0.5);
+    this.add.text(cx, height * 0.06, L('Магазин', 'Shop'), textStyle(64, '#9cff57')).setOrigin(0.5);
+    this.add.text(cx, height * 0.12, L(`Шаги: ${meta.steps}`, `Gold: ${meta.steps}`), textStyle(40, '#ffd84a')).setOrigin(0.5);
 
     // фідбек-8: шостий скін — ряди стискаються, щоб не налазити на кнопку реклами (0,84 висоти) на коротких екранах
     const top = height * 0.17;
@@ -43,17 +44,17 @@ export default class ShopScene extends Phaser.Scene {
       const worn = meta.skin === skin.id;
       this.add.rectangle(cx, y, width - 60, rowH - 16, worn ? 0x2a4a2a : 0x000000, worn ? 0.7 : 0.35);
       this.add.image(ICON_X, y, skin.sprite).setScale(2.2);
-      this.add.text(ICON_X + 80, y - 30, skin.name, { ...textStyle(32), align: 'left', wordWrap: { width: width - 470 } }).setOrigin(0, 0.5);
-      if (!owned) this.add.text(ICON_X + 80, y + 26, `${skin.price} Шагів`, { ...textStyle(28, '#ffd84a'), align: 'left' }).setOrigin(0, 0.5);
+      this.add.text(ICON_X + 80, y - 30, tn(skin.name), { ...textStyle(32), align: 'left', wordWrap: { width: width - 470 } }).setOrigin(0, 0.5);
+      if (!owned) this.add.text(ICON_X + 80, y + 26, L(`${skin.price} Шагів`, `${skin.price} gold`), { ...textStyle(28, '#ffd84a'), align: 'left' }).setOrigin(0, 0.5);
 
       const bx = width - 140;
       if (worn) {
-        this.add.text(bx, y, 'Вдягнено', textStyle(30, '#9cff57')).setOrigin(0.5);
+        this.add.text(bx, y, L('Вдягнено', 'Worn'), textStyle(30, '#9cff57')).setOrigin(0.5);
       } else if (owned) {
-        button(this, bx, y, 'Вдягнути', () => this.update_(equipSkin(this.meta, skin.id)), '#cfe8cf', 30);
+        button(this, bx, y, L('Вдягнути', 'Wear'), () => this.update_(equipSkin(this.meta, skin.id)), '#cfe8cf', 30);
       } else {
         const can = meta.steps >= skin.price;
-        button(this, bx, y, 'Купити', () => this.buy(skin.id), can ? '#ffd84a' : '#6a6a6a', 30);
+        button(this, bx, y, L('Купити', 'Buy'), () => this.buy(skin.id), can ? '#ffd84a' : '#6a6a6a', 30);
       }
     });
     if (AD_MODE !== 'off') this.drawAdButton(cx, height * 0.84);
@@ -62,7 +63,7 @@ export default class ShopScene extends Phaser.Scene {
 
   /** Кнопка «Реклама: +50 Шагів» (фідбек-7). Без ліміту частоти. */
   drawAdButton(x, y) {
-    button(this, x, y, `Реклама: +${REWARD_STEPS} Шагів`, () => this.watchAd(), '#ffd84a', 30);
+    button(this, x, y, L(`Реклама: +${REWARD_STEPS} Шагів`, `Ad: +${REWARD_STEPS} gold`), () => this.watchAd(), '#ffd84a', 30);
   }
 
   watchAd() {

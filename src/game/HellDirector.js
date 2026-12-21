@@ -4,6 +4,7 @@ import { portalDue } from '../systems/Hell.js';
 import { sfx } from '../systems/Audio.js';
 import { animKey } from '../art/sprites/index.js';
 import Portal from '../entities/Portal.js';
+import { L } from '../i18n/index.js';
 
 const P = BALANCE.portal;
 const BURN = BALANCE.hell.burn;
@@ -46,7 +47,7 @@ export default class HellDirector {
     this.portals.add(this.portal);
     this.portal.fitBody();
     sfx('portalHum');
-    scene.events.emit('hud:banner', { text: 'Портал! Стрибай!', ms: 2200 });
+    scene.events.emit('hud:banner', { text: L('Портал! Стрибай!', 'Portal! Jump in!'), ms: 2200 });
   }
 
   /** Слизак торкнувся порталу: білий спалах і пекло (зміну біому зробить BossDirector.step). */

@@ -18,6 +18,7 @@ import ZombieBoss from '../entities/ZombieBoss.js';
 import PlaksiyBoss from '../entities/PlaksiyBoss.js';
 import { rand } from '../systems/Rng.js';
 import { playBossDeath } from './BossDeathFx.js';
+import { L, tn } from '../i18n/index.js';
 
 
 // Боси (етап 9 — третій): тип у події 'enemy:killed' → ключ відрізка, клас, трофеї. Ім'я — bossName (залежить від кола).
@@ -120,8 +121,8 @@ export default class BossDirector {
     const scene = this.scene;
     this.bannerShown = true;
     sfx('bossAppear');
-    const kind = scene.seg.boss === 'bear' || scene.seg.boss === 'lavaBear' ? 'МІНІ-БОС' : 'БОС';
-    scene.events.emit('hud:banner', { text: `${kind}: ${bossName(scene.seg.boss, scene.loop)}`, ms: BALANCE.boss.bannerSec * 1000 });
+    const kind = scene.seg.boss === 'bear' || scene.seg.boss === 'lavaBear' ? L('МІНІ-БОС', 'MINI-BOSS') : L('БОС', 'BOSS');
+    scene.events.emit('hud:banner', { text: `${kind}: ${tn(bossName(scene.seg.boss, scene.loop))}`, ms: BALANCE.boss.bannerSec * 1000 });
   }
 
   startBoss() {
@@ -170,11 +171,11 @@ export default class BossDirector {
     if (boss.loot) {
       const loot = boss.loot(scene.progression.relics);
       scene.lootCards = loot.length ? loot : null;
-      scene.lootTitle = `Трофей: ${name}`;
+      scene.lootTitle = L(`Трофей: ${name}`, `Trophy: ${tn(name)}`);
       const bonus = lootStepsBonus(stepsForKill(type), loot);
       if (bonus) {
         scene.gainSteps(bonus, 'boss');
-        scene.floatText(`+${bonus} Шагів: трофеї вже твої`, '#f2c440');
+        scene.floatText(L(`+${bonus} Шагів: трофеї вже твої`, `+${bonus} gold: you own all trophies`), '#f2c440');
       }
     }
   }

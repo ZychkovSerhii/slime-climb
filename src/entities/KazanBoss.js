@@ -11,6 +11,7 @@ import KazanLid from './KazanLid.js';
 import MagmaDrop from './MagmaDrop.js';
 import WallZones from '../game/WallZones.js';
 import { loopAttackDue } from '../systems/WallZone.js';
+import { L } from '../i18n/index.js';
 
 const K = BALANCE.kazan;
 const GEY = BALANCE.bossLoop.geyser; // фідбек-14 4б: гейзер з 2-го кола
@@ -95,7 +96,7 @@ export default class KazanBoss extends Enemy {
     const scene = this.scene;
     this.events.boiled = true;
     sfx('gulp');
-    scene.events.emit('hud:banner', { text: 'Казан закипає!', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Казан закипає!', 'The Cauldron boils!'), ms: 1300 });
     this.play(animKey('kazan', 'boil'), true);
     for (let i = 0; i < K.boil.bubbles; i++) {
       const dx = (i - (K.boil.bubbles - 1) / 2) * 70;
@@ -113,7 +114,7 @@ export default class KazanBoss extends Enemy {
     this.invulnerable = true;
     this.cancelLid();
     sfx('roar');
-    scene.events.emit('hud:banner', { text: 'Казан у люті!', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Казан у люті!', 'The Cauldron is furious!'), ms: 1300 });
     scene.events.emit('boss:rage');
     this.play(animKey('kazan', 'shake'), true);
     this.setBaseTint(RAGE_TINT);

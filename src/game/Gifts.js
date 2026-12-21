@@ -9,6 +9,7 @@ import { rand } from '../systems/Rng.js';
 import { sfx } from '../systems/Audio.js';
 import { stepsWord } from '../systems/Meta.js';
 import { bellExtraSteps, bellXp } from '../systems/ShkodkoLoot.js';
+import { L } from '../i18n/index.js';
 
 export function pickUpGift(scene, gift) {
   if (scene.paused || scene.dead || !gift.active) return;
@@ -18,7 +19,7 @@ export function pickUpGift(scene, gift) {
   if (gift.kind === 'heart') {
     sfx('levelUp');
     scene.health = heal(scene.health, 1, scene.maxLives);
-    scene.floatText('+1 життя', '#ff7a8a');
+    scene.floatText(L('+1 життя', '+1 life'), '#ff7a8a');
     return;
   }
   sfx('gift');
@@ -47,13 +48,13 @@ function giftBonus(scene, kind, extraXp = 0) {
   } else if (kind === 'shield') {
     scene.health = { ...scene.health, invulnerableUntil: Math.max(scene.health.invulnerableUntil, scene.nowMs + G.shieldMs) };
     scene.showShield(G.shieldMs);
-    scene.floatText('Щит!', '#9fe0ff');
+    scene.floatText(L('Щит!', 'Shield!'), '#9fe0ff');
   } else if (kind === 'life') {
     scene.health = heal(scene.health, 1, scene.maxLives);
-    scene.floatText('+1 життя', '#ff7a8a');
+    scene.floatText(L('+1 життя', '+1 life'), '#ff7a8a');
   } else {
     const xp = giftXp(xpToNext(scene.progression.level)) + extraXp;
-    scene.floatText(`+${xp} досвіду`, '#b4e06a');
+    scene.floatText(L(`+${xp} досвіду`, `+${xp} XP`), '#b4e06a');
     scene.gainXp(xp, false, 'gift'); // після напису: новий рівень ставить гру на паузу
     return;
   }

@@ -4,6 +4,7 @@ import { cardText } from '../systems/CardText.js';
 import { cardUpgrade, cardWeapon } from '../systems/Progression.js';
 import { cardLoot } from '../systems/Skills.js';
 import { fromCanvas } from './ui.js';
+import { L } from '../i18n/index.js';
 
 // Верстка карток (px базової роздільності)
 const CARD = { w: 600, h: 200, gap: 30 };
@@ -19,7 +20,7 @@ export default class LevelUpScene extends Phaser.Scene {
     super('LevelUp');
   }
 
-  create({ cards = [], picks = {}, arsenal = null, title = 'Новий рівень!' } = {}) {
+  create({ cards = [], picks = {}, arsenal = null, title = L('Новий рівень!', 'Level up!') } = {}) {
     // зміна розміру екрана → перебудувати екран
     const onResize = () => this.scene.restart(this.sys.settings.data);
     this.scale.once(Phaser.Scale.Events.RESIZE, onResize);

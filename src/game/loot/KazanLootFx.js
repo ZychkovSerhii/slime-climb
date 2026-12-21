@@ -5,6 +5,7 @@ import { heal } from '../../systems/Health.js';
 import { stepTicker } from '../../systems/Ticker.js';
 import { fxRand } from '../../systems/Rng.js';
 import LootPart from './LootPart.js';
+import { L } from '../../i18n/index.js';
 
 export default class KazanLootFx extends LootPart {
   constructor(scene) {
@@ -96,6 +97,6 @@ export default class KazanLootFx extends LootPart {
     const r = borschtHeal(scene.health.lives, scene.maxLives);
     if (!r.healed) return;
     scene.health = heal(scene.health, r.healed, scene.maxLives);
-    scene.floatText(`+${r.healed} ❤ Борщ`, '#ff7a7a');
+    scene.floatText(L(`+${r.healed} ❤ Борщ`, `+${r.healed} ❤ Borscht`), '#ff7a7a');
   }
 }

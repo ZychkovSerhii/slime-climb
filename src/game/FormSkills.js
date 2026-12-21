@@ -5,8 +5,9 @@ import { sfx } from '../systems/Audio.js';
 import FriendlySpider from '../entities/FriendlySpider.js';
 import RideTrain from '../entities/RideTrain.js';
 import AllyDead from '../entities/AllyDead.js';
+import { L } from '../i18n/index.js';
 
-const LABELS = { swarm: 'РІЙ', train: 'ПОТЯГ', clones: 'КЛОНИ', raise: 'МЕРЦІ' };
+const LABELS = { swarm: ['РІЙ', 'SWARM'], train: ['ПОТЯГ', 'TRAIN'], clones: ['КЛОНИ', 'CLONES'], raise: ['МЕРЦІ', 'DEAD'] };
 const GRACE_MS = 500; // після поїздки — ще трохи невразливості, щоб зорієнтуватись
 
 /**
@@ -44,7 +45,7 @@ export default class FormSkills {
     const list = this.abilities();
     if (!list.length) return null;
     const now = this.scene.nowMs;
-    return list.map((id) => ({ id, label: LABELS[id], charge: abilityCharge(this.cd, id, now), active: this.isActive(id) }));
+    return list.map((id) => ({ id, label: L(...LABELS[id]), charge: abilityCharge(this.cd, id, now), active: this.isActive(id) }));
   }
 
   isActive(id) {
@@ -77,7 +78,7 @@ export default class FormSkills {
       this.spiders.push(new FriendlySpider(s, p.x + Math.cos(a) * 30, p.y + Math.sin(a) * 30, i));
     }
     sfx('swarm');
-    s.floatText('Рій!', '#9cff57');
+    s.floatText(L('Рій!', 'Swarm!'), '#9cff57');
   }
 
   /** Фідбек-13: count малих мерців довкола слизака; попередні (якщо ще живі) розсипаються. */
@@ -92,7 +93,7 @@ export default class FormSkills {
       this.army.push(new AllyDead(s, p.x + Math.cos(a) * 50, p.y + Math.sin(a) * 40, i));
     }
     sfx('swarm');
-    s.floatText('Мерці, вперед!', '#a8ff9a');
+    s.floatText(L('Мерці, вперед!', 'Rise, dead!'), '#a8ff9a');
   }
 
   startRide() {
@@ -101,7 +102,7 @@ export default class FormSkills {
     this.ride = new RideTrain(s, s.player.texture.key);
     s.tweens.killTweensOf(s.player); // блимання після удару інакше перекриває прозорість на час поїздки
     s.health = { ...s.health, invulnerableUntil: Math.max(s.health.invulnerableUntil, s.nowMs + BALANCE.forms.train.ms + GRACE_MS) };
-    s.floatText('Чух-чух!', '#ffd84a');
+    s.floatText(L('Чух-чух!', 'Choo-choo!'), '#ffd84a');
   }
 
   startClones() {
@@ -116,7 +117,7 @@ export default class FormSkills {
     });
     this.clones = { until: s.nowMs + C.ms, startAt: s.nowMs, sprites };
     sfx('squelch');
-    s.floatText('Я КОЛЯ: клони!', '#ffb0c8');
+    s.floatText(L('Я КОЛЯ: клони!', 'I AM KOLYA: clones!'), '#ffb0c8');
   }
 
   clearClones() {

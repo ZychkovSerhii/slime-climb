@@ -1,4 +1,5 @@
 import { PATCH_NOTES } from '../config/patchNotes.js';
+import { isEn } from '../i18n/index.js';
 
 const KEY = 'slime-climb.patchNotesSeen';
 
@@ -9,7 +10,8 @@ export function latestId(notes = PATCH_NOTES) {
 
 /** Що показати у вікні: лише останнє оновлення (рішення користувача 2026-12-06), не всю історію. */
 export function notesToShow(notes = PATCH_NOTES) {
-  return notes.slice(0, 1);
+  // патч 2026-12-21: англійською — переклад із поля en (є лише у свіжих випусках; старі показуються як є)
+  return notes.slice(0, 1).map((n) => (isEn() && n.en ? { ...n, title: n.en.title, items: n.en.items } : n));
 }
 
 /** Показати вікно? Так, якщо найновіший запис ще не бачили на цьому пристрої (і при першій установці теж). */

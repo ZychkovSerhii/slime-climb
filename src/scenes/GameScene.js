@@ -36,6 +36,7 @@ import { canBoil, useBoil } from '../systems/KazanLoot.js';
 import { parseSeed, rand, seedRun } from '../systems/Rng.js';
 import { hitName, hitSource } from '../game/hitSource.js';
 import { pickUpGift } from '../game/Gifts.js';
+import { L, tn } from '../i18n/index.js';
 
 const POISON_TINT = 0xb0d040; // слизак і так зелений — під отрутою він темніший, болотний
 const ROAR_TINT = 0x9fb4c8; // приголомшений ричанням — сірувато-блакитний
@@ -250,7 +251,7 @@ export default class GameScene extends Phaser.Scene {
       return;
     }
     if (this.lootCards) {
-      this.scene.launch('LevelUp', { cards: [...this.lootCards, LOOT_SKIP], title: this.lootTitle ?? `Трофей: ${BALANCE.boss.name}` });
+      this.scene.launch('LevelUp', { cards: [...this.lootCards, LOOT_SKIP], title: this.lootTitle ?? L(`Трофей: ${BALANCE.boss.name}`, `Trophy: ${tn(BALANCE.boss.name)}`) });
       return;
     }
     const r = rollLevelUp(this.progression, rand);

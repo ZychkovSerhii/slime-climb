@@ -19,6 +19,7 @@ import ShurikenRing from '../entities/ShurikenRing.js';
 import Boomerang from '../entities/Boomerang.js';
 import LightningBolt from '../entities/LightningBolt.js';
 import AcidWeapon from './AcidWeapon.js';
+import { L, tn } from '../i18n/index.js';
 
 const VENOM_SHOT_TINT = 0x9cff3a; // постріли з «Ядовитою мордою» — кислотні
 // шляпа на голові слизака: центр шляпи відносно центру слизака і зсув другої шляпи
@@ -165,7 +166,7 @@ export default class Combat {
     this.weaponView.setMain(main);
     this.fireState = createFireState();
     sfx('weaponReady');
-    this.scene.events.emit('hud:banner', { text: `Нова зброя:\n${BALANCE.weapons[main].name}`, ms: 1800 });
+    this.scene.events.emit('hud:banner', { text: L(`Нова зброя:\n${BALANCE.weapons[main].name}`, `New weapon:\n${tn(BALANCE.weapons[main].name)}`), ms: 1800 });
   }
 
   /** Етап 14: перемкнули слот — вигляд зброї, коротка затримка пострілу (перемиканням не скинути перезарядку). */
@@ -173,7 +174,7 @@ export default class Combat {
     this.weaponView.setMain(main);
     this.fireState = { ...createFireState(), cooldownMs: Math.max(this.fireState.cooldownMs, delayMs) };
     sfx('reverse');
-    this.scene.floatText(main ? BALANCE.weapons[main].name : 'Стандартна атака', '#ffd84a');
+    this.scene.floatText(tn(main ? BALANCE.weapons[main].name : 'Стандартна атака'), '#ffd84a');
   }
 
   /** Прокачка основної зброї: банер; на miniAxeAt у сокири — міні-сокира-помічниця. */
@@ -182,7 +183,7 @@ export default class Combat {
     const n = weaponUpgrades(scene.progression, weaponId);
     sfx('weaponReady');
     const perk = perkAt(weaponId, n); // фідбек-10: нова здібність — у плашці
-    scene.events.emit('hud:banner', { text: `${BALANCE.weapons[weaponId].name}\n+${n}${perk ? `\n★ ${perk.text}` : ''}`, ms: perk ? 2400 : 1200 });
+    scene.events.emit('hud:banner', { text: `${tn(BALANCE.weapons[weaponId].name)}\n+${n}${perk ? `\n★ ${perk.text}` : ''}`, ms: perk ? 2400 : 1200 });
     if (weaponId === 'axe') this.weaponView.setTier(axeTier(n));
     for (let i = this.miniAxes.length; i < miniAxeCount(weaponId, n); i++) this.addMiniAxe(i);
   }
@@ -400,7 +401,7 @@ export default class Combat {
     if (r.heal) {
       scene.health = heal(scene.health, 1, scene.maxLives);
       sfx('levelUp');
-      scene.floatText('Кровожерність: +1 життя', '#ff7a8a');
+      scene.floatText(L('Кровожерність: +1 життя', 'Bloodlust: +1 life'), '#ff7a8a');
     }
   }
 

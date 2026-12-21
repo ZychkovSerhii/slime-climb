@@ -1,6 +1,7 @@
 // Вікно «Що нового» (фідбек-8): HTML-шар поверх меню, як довідник і «Лідери» — довгий список зручно гортати пальцем.
 import { PATCH_NOTES } from '../config/patchNotes.js';
 import { notesToShow } from '../systems/PatchNotes.js';
+import { L } from '../i18n/index.js';
 
 const CSS = `
 .pn{position:fixed;inset:0;z-index:21;display:flex;align-items:center;justify-content:center;background:rgba(5,10,7,.82);
@@ -31,7 +32,7 @@ export function createPatchNotes(parent = document.body, notes = PATCH_NOTES) {
   document.head.append(style);
   const root = el('section', 'pn');
   root.hidden = true;
-  root.setAttribute('aria-label', 'Що нового');
+  root.setAttribute('aria-label', L('Що нового', "What's new"));
   const box = el('div', 'pn-box');
   const list = el('div', 'pn-list');
   for (const n of notesToShow(notes)) {
@@ -40,8 +41,8 @@ export function createPatchNotes(parent = document.body, notes = PATCH_NOTES) {
     for (const item of n.items) ul.append(el('li', null, item));
     list.append(ul);
   }
-  const ok = el('button', null, 'Зрозуміло');
-  box.append(el('h1', null, 'Що нового'), list, ok);
+  const ok = el('button', null, L('Зрозуміло', 'Got it'));
+  box.append(el('h1', null, L('Що нового', "What's new")), list, ok);
   root.append(box);
   parent.append(root);
   // тап по шару не має «протікати» в Phaser (старт гри)

@@ -1,15 +1,15 @@
 // Трофеї-5: тексти карток Плаксія (TEXT, NAMES, CODEX — як у loot/shkodko.js).
 import { BALANCE } from '../../config/balance.js';
-import { num, pct } from './format.js';
+import { L, num, pct } from './format.js';
 
 const K = () => BALANCE.plaksiyLoot;
 
 export const TEXT = {
-  tearfall: () => ({ title: 'Сльозопад', desc: `раз на ${num(K().tearfall.everyMs / 1000)} с ${K().tearfall.count} сліз падають\nна ворогів, по ${K().tearfall.damage} кожна` }),
-  crown: () => ({ title: 'Корона Плаксія', desc: `раз на ${num(K().crown.everyMs / 1000)} с кільце з ${K().crown.count}\nвогняних куль на ${K().crown.damage}` }),
-  mercy: () => ({ title: 'Милосердя', desc: `добиває ворога, якому лишилось\n< ${pct(K().mercy.hpFrac)}% HP (боса — < ${pct(K().mercy.bossHpFrac)}%)` }),
-  pity: () => ({ title: 'Плаксива вдячність', desc: `+${pct(K().pity.xpMul - 1)}% досвіду з усього;\nна скіні — сльоза біля ока` }),
-  hanky: () => ({ title: 'Хусточка', desc: `на останніх ${K().hanky.lastLives} життях\nтвоя шкода +${pct(K().hanky.damageMul - 1)}%` }),
+  tearfall: () => ({ title: 'Сльозопад', desc: L(`раз на ${num(K().tearfall.everyMs / 1000)} с ${K().tearfall.count} сліз падають\nна ворогів, по ${K().tearfall.damage} кожна`, `every ${num(K().tearfall.everyMs / 1000)} s ${K().tearfall.count} tears fall\non enemies, ${K().tearfall.damage} each`) }),
+  crown: () => ({ title: 'Корона Плаксія', desc: L(`раз на ${num(K().crown.everyMs / 1000)} с кільце з ${K().crown.count}\nвогняних куль на ${K().crown.damage}`, `every ${num(K().crown.everyMs / 1000)} s a ring of ${K().crown.count}\nfireballs for ${K().crown.damage}`) }),
+  mercy: () => ({ title: 'Милосердя', desc: L(`добиває ворога, якому лишилось\n< ${pct(K().mercy.hpFrac)}% HP (боса — < ${pct(K().mercy.bossHpFrac)}%)`, `finishes off an enemy with\n< ${pct(K().mercy.hpFrac)}% HP left (a boss < ${pct(K().mercy.bossHpFrac)}%)`) }),
+  pity: () => ({ title: 'Плаксива вдячність', desc: L(`+${pct(K().pity.xpMul - 1)}% досвіду з усього;\nна скіні — сльоза біля ока`, `+${pct(K().pity.xpMul - 1)}% XP from everything;\na tear by your eye on the skin`) }),
+  hanky: () => ({ title: 'Хусточка', desc: L(`на останніх ${K().hanky.lastLives} життях\nтвоя шкода +${pct(K().hanky.damageMul - 1)}%`, `on your last ${K().hanky.lastLives} lives\nyour damage is +${pct(K().hanky.damageMul - 1)}%`) }),
 };
 export const NAMES = { tearfall: 'Сльозопад', crown: 'Корона Плаксія', mercy: 'Милосердя', pity: 'Плаксива вдячність', hanky: 'Хусточка' };
 export const CODEX = {

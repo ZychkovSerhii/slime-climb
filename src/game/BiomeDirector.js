@@ -5,6 +5,7 @@ import Embers from '../entities/Embers.js';
 import DayNight from '../entities/DayNight.js';
 import { playMusic } from '../systems/Audio.js';
 import { biomeMusic } from '../systems/Music.js';
+import { L, tn } from '../i18n/index.js';
 
 const BG_DEPTH = -3;
 const WALL_DEPTH = -1;
@@ -76,7 +77,7 @@ export default class BiomeDirector {
       this.dayNight = null;
     }
     this.swapTiles(TEX[biome], instant ? 0 : BALANCE.winter.transitionMs);
-    if (!instant) scene.events.emit('hud:banner', { text: BIOME_BANNER[biome] ?? `Коло ${scene.loop + 1}`, ms: 1800 });
+    if (!instant) scene.events.emit('hud:banner', { text: BIOME_BANNER[biome] ? tn(BIOME_BANNER[biome]) : L(`Коло ${scene.loop + 1}`, `Loop ${scene.loop + 1}`), ms: 1800 });
   }
 
   /** Нові фон і стіни проявляються поверх старих за ms, старі потім знищуються. */

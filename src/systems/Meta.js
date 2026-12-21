@@ -1,6 +1,7 @@
 // Мета-прогрес між забігами (етап 5): Шаги, куплені скіни, лічильники вбивств, досягнення.
 // Чисті функції: стан — звичайний об'єкт, сховище передається ззовні (localStorage або підробка в тестах).
 import { BALANCE } from '../config/balance.js';
+import { isEn } from '../i18n/index.js';
 
 const KEY = 'slime-climb.meta';
 const M = BALANCE.meta;
@@ -55,6 +56,7 @@ export function saveMeta(storage, meta) {
 /** Скільки Шагів дає вбивство ворога типу type. */
 /** «Шаг / Шаги / Шагів» за числом n (фідбек-14: подарунок 4–10, мішок 1). */
 export function stepsWord(n) {
+  if (isEn()) return 'gold'; // патч 2026-12-21: англійською Шаги = gold, без відмінків
   const d = n % 10;
   if (n % 100 >= 11 && n % 100 <= 14) return 'Шагів';
   if (d === 1) return 'Шаг';

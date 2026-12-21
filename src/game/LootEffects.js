@@ -20,6 +20,7 @@ import KolyaLootFx from './loot/KolyaLootFx.js';
 import KazanLootFx from './loot/KazanLootFx.js';
 import ZombieLootFx from './loot/ZombieLootFx.js';
 import PlaksiyLootFx from './loot/PlaksiyLootFx.js';
+import { L, tn } from '../i18n/index.js';
 
 const OKSANA_TINT = 0xffa8d8; // Оксанка — рожевувата, щоб не плутати з ворожими павучками
 const LARVA_SHOT_TINT = 0xb4ff8a; // плювок «Личинки-помічника» — зелений, як постріли слизака, а не рожевий ворожий
@@ -108,7 +109,7 @@ export default class LootEffects {
       ...NEW_LOOT_NAMES, // трофеї-5
     };
     for (const p of this.parts) p.onLoot(id);
-    s.events.emit('hud:banner', { text: names[id], ms: 1500 });
+    s.events.emit('hud:banner', { text: tn(names[id]), ms: 1500 });
   }
 
   // ---------- Картки Шкодька (етап 6c) ----------
@@ -153,7 +154,7 @@ export default class LootEffects {
     }
     if (kind === 'xp') {
       s.gainXp(K.xp, false, 'loot');
-      s.floatText(`+${K.xp} досвіду`, '#b4e06a');
+      s.floatText(L(`+${K.xp} досвіду`, `+${K.xp} XP`), '#b4e06a');
     }
     if (kind === 'steps') {
       s.gainSteps(K.steps, 'loot');
@@ -216,7 +217,7 @@ export default class LootEffects {
     const ring = s.add.circle(p.x, p.y, I.radiusPx, 0xf06a1e, 0.35).setStrokeStyle(4, 0xffd25a, 0.9).setDepth(40);
     s.tweens.add({ targets: ring, alpha: 0, scale: 1.1, duration: 400, onComplete: () => ring.destroy() });
     for (const e of ringVictims(p, s.visibleEnemies())) e.takeHit(I.damage, null, now, 'iam');
-    s.events.emit('hud:banner', { text: 'Кришка!', ms: 900 });
+    s.events.emit('hud:banner', { text: L('Кришка!', 'Lid!'), ms: 900 });
   }
 
   /**

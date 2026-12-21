@@ -2,6 +2,7 @@
 // (node_modules/phaser/src/dom/RequestAnimationFrame.js), тож будь-який виняток у кадрі зупиняє гру назавжди:
 // на екрані лишається останній кадр, тапи й «Назад» нічого не роблять. Тут: ловимо помилку, перевіряємо, що кадри
 // справді стали, і показуємо текст помилки з кнопкою перезапуску. Чисті функції — з тестами.
+import { L } from '../i18n/index.js';
 
 const LAST_KEY = 'slime-climb.lastError';
 const MAX_STACK_LINES = 6;
@@ -58,15 +59,15 @@ export function installCrashGuard({ frame, version = '', win = globalThis.window
       'background:#120808ee;color:#ffe6e6;font:16px/1.35 sans-serif;padding:24px;text-align:center';
     const h = doc.createElement('div');
     h.style.cssText = 'font-size:26px;color:#ff8a8a;font-weight:bold';
-    h.textContent = 'Гра зламалась';
+    h.textContent = L('Гра зламалась', 'The game crashed');
     const note = doc.createElement('div');
-    note.textContent = 'Зроби скриншот цього екрана — за ним знайдемо причину. Рекорд і Шаги збережені.';
+    note.textContent = L('Зроби скриншот цього екрана — за ним знайдемо причину. Рекорд і Шаги збережені.', 'Take a screenshot of this screen — it helps us find the cause. Your record and gold are saved.');
     const pre = doc.createElement('pre');
     pre.style.cssText = 'max-width:100%;max-height:45vh;overflow:auto;text-align:left;font:12px/1.3 monospace;background:#000a;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:0';
     pre.textContent = `${version}\n${text}`.trim();
     const btn = doc.createElement('button');
     btn.style.cssText = 'font:inherit;font-size:20px;color:#fff;background:#2f5a37;border:2px solid #9cff57;border-radius:10px;padding:12px 28px';
-    btn.textContent = 'Перезапустити';
+    btn.textContent = L('Перезапустити', 'Restart');
     btn.addEventListener('click', () => reload());
     root.append(h, note, pre, btn);
     doc.body.append(root);

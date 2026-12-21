@@ -1,5 +1,6 @@
 import { AD_MODE } from '../config/ads.js';
 import { adBannerRect } from '../systems/Layout.js';
+import { L } from '../i18n/index.js';
 
 // Єдина точка реклами (фідбек-7). Зараз — заглушка; реальний SDK (AdMob) замінить лише цей файл.
 // Режим 'off' (config/ads.js) вимикає все: нічого не малюється, нагороди немає.
@@ -13,7 +14,7 @@ export function showBanner(scene) {
   const r = adBannerRect(scene.scale.width, scene.scale.height, AD_MODE);
   if (!r) return null;
   const box = scene.add.rectangle(r.x, r.y, r.w, r.h, 0x444444, 0.9).setDepth(DEPTH).setScrollFactor(0);
-  const label = scene.add.text(r.x, r.y, 'РЕКЛАМА (заглушка банера)', textStyle(28, '#cccccc')).setOrigin(0.5).setDepth(DEPTH).setScrollFactor(0);
+  const label = scene.add.text(r.x, r.y, L('РЕКЛАМА (заглушка банера)', 'AD (banner placeholder)'), textStyle(28, '#cccccc')).setOrigin(0.5).setDepth(DEPTH).setScrollFactor(0);
   return { destroy: () => { box.destroy(); label.destroy(); } };
 }
 
@@ -28,7 +29,7 @@ export function showRewarded(scene) {
     const cx = width / 2;
     const parts = [];
     const dim = scene.add.rectangle(cx, height / 2, width, height, 0x000000, 0.9).setDepth(DEPTH + 1).setInteractive();
-    const title = scene.add.text(cx, height * 0.4, 'РЕКЛАМА (заглушка)', textStyle(48)).setOrigin(0.5).setDepth(DEPTH + 2);
+    const title = scene.add.text(cx, height * 0.4, L('РЕКЛАМА (заглушка)', 'AD (placeholder)'), textStyle(48)).setOrigin(0.5).setDepth(DEPTH + 2);
     const info = scene.add.text(cx, height * 0.5, '', textStyle(36, '#ffd84a')).setOrigin(0.5).setDepth(DEPTH + 2);
     parts.push(dim, title, info);
     let left = STUB_COUNTDOWN_S;
@@ -43,13 +44,13 @@ export function showRewarded(scene) {
     const tick = () => {
       if (done) return;
       if (left > 0) {
-        info.setText(`Ролик іде… ${left} с`);
+        info.setText(L(`Ролик іде… ${left} с`, `Video playing… ${left} s`));
         left -= 1;
         return;
       }
-      info.setText('Готово!');
+      info.setText(L('Готово!', 'Done!'));
       const close = scene.add
-        .text(cx, height * 0.62, 'Закрити', { ...textStyle(40, '#9cff57'), backgroundColor: '#ffffff22', padding: { x: 32, y: 14 } })
+        .text(cx, height * 0.62, L('Закрити', 'Close'), { ...textStyle(40, '#9cff57'), backgroundColor: '#ffffff22', padding: { x: 32, y: 14 } })
         .setOrigin(0.5).setDepth(DEPTH + 2).setInteractive({ useHandCursor: true });
       parts.push(close);
       close.once('pointerdown', () => finish(true));

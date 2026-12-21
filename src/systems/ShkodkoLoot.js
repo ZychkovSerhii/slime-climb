@@ -1,5 +1,6 @@
 import { BALANCE } from '../config/balance.js';
 import { availableCards, CARD_IDS } from './Progression.js';
+import { L } from '../i18n/index.js';
 
 // Чиста логіка унікальних карток Шкодька (етап 6c). Без Phaser.
 // Картки — ті самі 'loot:<id>', що в павучихи, і лежать у progression.relics.
@@ -47,7 +48,7 @@ export function sackSkillCard(p, rng) {
 /** Фідбек-17: короткий напис над слизаком — «Мішок: Сюрикени 3» (count — скільки разів картку взято вже з цим разом). */
 export function sackSkillText(title, count) {
   const base = String(title).replace(/\s*\+?\d+(\s*★)?\s*$/u, '').trim(); // у назві картки вже може бути номер наступної прокачки
-  return `Мішок: ${base} ${count}`;
+  return L(`Мішок: ${base} ${count}`, `Sack: ${base} ${count}`);
 }
 
 /** До n різних найближчих до гравця цілей для своїх бомб (targets — [{x, y}]). */

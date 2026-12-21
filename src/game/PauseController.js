@@ -8,9 +8,10 @@ import { LEADERBOARD_URL } from '../config/leaderboard.js';
 import { leaderboardEntry } from './endRun.js';
 import { bugReport } from '../bugreport/index.js';
 import BugJournal from './BugJournal.js';
+import { L } from '../i18n/index.js';
 
-const MENU_LABEL = 'У меню';
-const MENU_CONFIRM = 'Точно вийти?';
+const MENU_LABEL = () => L('У меню', 'To menu');
+const MENU_CONFIRM = () => L('Точно вийти?', 'Really quit?');
 const MENU_DY = 150; // кнопка «У меню» нижче «Продовжити»
 const BUG_DY = 270; // «Баг?» (фідбек-14, етап 0б) — ще нижче й дрібніше: щоб не тиснули замість «Продовжити»
 
@@ -26,7 +27,7 @@ export default class PauseController {
     const { width, height } = scene.scale;
     // «У меню» (відгук після етапу 10): закінчити забіг з паузи. Перший тап перепитує — щоб випадковий не губив забіг.
     this.menuBtn = scene.add
-      .text(width / 2, height / 2 + MENU_DY, MENU_LABEL, {
+      .text(width / 2, height / 2 + MENU_DY, MENU_LABEL(), {
         fontFamily: 'sans-serif',
         fontSize: '44px',
         color: '#cfe8cf',
@@ -39,8 +40,8 @@ export default class PauseController {
       .setInteractive({ useHandCursor: true });
     this.menuBtn.on('pointerdown', (pointer, x, y, event) => {
       event?.stopPropagation?.();
-      if (this.menuBtn.text === MENU_LABEL) {
-        this.menuBtn.setText(MENU_CONFIRM).setColor('#ffd84a');
+      if (this.menuBtn.text === MENU_LABEL()) {
+        this.menuBtn.setText(MENU_CONFIRM()).setColor('#ffd84a');
         return;
       }
       this.quitToMenu();
@@ -48,7 +49,7 @@ export default class PauseController {
     // «Баг?»: журнал останніх 30 с пишеться завжди (лише в пам'яті), звіт іде, лише коли гравець надішле форму
     this.journal = new BugJournal(scene);
     this.bugBtn = scene.add
-      .text(width / 2, height / 2 + BUG_DY, 'Баг?', {
+      .text(width / 2, height / 2 + BUG_DY, L('Баг?', 'Bug?'), {
         fontFamily: 'sans-serif',
         fontSize: '32px',
         color: '#ffb0a0',
@@ -64,7 +65,7 @@ export default class PauseController {
       this.openBugReport();
     });
     this.overlay = scene.add
-      .text(width / 2, height / 2, 'Продовжити', {
+      .text(width / 2, height / 2, L('Продовжити', 'Continue'), {
         fontFamily: 'sans-serif',
         fontSize: '64px',
         color: '#ffffff',
@@ -111,7 +112,7 @@ export default class PauseController {
     this.set(true);
     suspendAudio();
     this.overlay.setVisible(true);
-    this.menuBtn.setVisible(true).setText(MENU_LABEL).setColor('#cfe8cf');
+    this.menuBtn.setVisible(true).setText(MENU_LABEL()).setColor('#cfe8cf');
     this.bugBtn.setVisible(true);
     this.hideAd();
     this.banner = showBanner(this.scene);

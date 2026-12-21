@@ -5,6 +5,7 @@ import { heal } from '../../systems/Health.js';
 import { maxLivesFor } from '../../systems/Skills.js';
 import { stepTicker } from '../../systems/Ticker.js';
 import { boneArmorBonus, canRevive, reviveHealth, rotMul, rotUntilFor, stenchDamage, stenchTargets } from '../../systems/ZombieLoot.js';
+import { L } from '../../i18n/index.js';
 
 export default class ZombieLootFx extends LootPart {
   constructor(scene) {
@@ -29,7 +30,7 @@ export default class ZombieLootFx extends LootPart {
     this.heartBiome = sc.biomeIdx;
     sc.health = reviveHealth(sc.health, sc.nowMs);
     sc.showShield?.(BALANCE.zombieLoot.secondHeart.invulnMs);
-    sc.events.emit('hud:banner', { text: 'Останній шанс!', ms: 1300 });
+    sc.events.emit('hud:banner', { text: L('Останній шанс!', 'Last chance!'), ms: 1300 });
     return true;
   }
 

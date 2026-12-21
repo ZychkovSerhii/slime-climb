@@ -42,6 +42,7 @@ import Kiptyukh from '../entities/Kiptyukh.js'; // контент-18
 import Norytsia from '../entities/Norytsia.js'; // контент-18
 import { pigGroupSize, spiritHoverPoint } from '../systems/Hell.js';
 import { rand } from '../systems/Rng.js';
+import { L } from '../i18n/index.js';
 
 /**
  * Що й коли з'являється: шипи, звичайні вороги за розкладом, черга «ходоків» (ніндзя, саламандра, лавова крапля),
@@ -208,7 +209,7 @@ export default class SpawnDirector {
     spring.dry();
     sfx('levelUp');
     scene.health = heal(scene.health, add, scene.maxLives);
-    scene.floatText(`Гаряче джерело: +${add} ${add === 1 ? 'життя' : 'життів'}`, '#7fe8ff');
+    scene.floatText(L(`Гаряче джерело: +${add} ${add === 1 ? 'життя' : 'життів'}`, `Hot spring: +${add} ${add === 1 ? 'life' : 'lives'}`), '#7fe8ff');
   }
 
   /**
@@ -271,12 +272,12 @@ export default class SpawnDirector {
     sfx('chomp');
     if (kind === 'life') {
       scene.health = heal(scene.health, 1, scene.maxLives);
-      scene.floatText('Гнила плоть: +1 життя', '#ff7a8a');
+      scene.floatText(L('Гнила плоть: +1 життя', 'Rotten flesh: +1 life'), '#ff7a8a');
       return;
     }
     const ms = BALANCE.zombie.flesh.tempMs;
     scene.health = giveTempHeart(scene.health, scene.nowMs, ms);
-    scene.floatText(`Гнила плоть: тимчасове серце ${ms / 1000} с`, '#9ad85a');
+    scene.floatText(L(`Гнила плоть: тимчасове серце ${ms / 1000} с`, `Rotten flesh: temporary heart ${ms / 1000} s`), '#9ad85a');
   }
 
   /**
@@ -429,7 +430,7 @@ export default class SpawnDirector {
       scene.spawnEnemy(new Santa(scene));
       sfx('jingle');
       sfx('hohoho'); // фідбек-8: Санта з'явився — «йо-хо-хо»
-      scene.events.emit('hud:banner', { text: 'Санта!', ms: 1200 });
+      scene.events.emit('hud:banner', { text: L('Санта!', 'Santa!'), ms: 1200 });
     }
   }
 

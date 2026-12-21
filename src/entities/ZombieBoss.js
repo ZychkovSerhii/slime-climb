@@ -8,6 +8,7 @@ import Enemy from './Enemy.js';
 import ZombieMini from './ZombieMini.js';
 import { randFloat } from '../systems/Rng.js';
 import { loopAttackDue } from '../systems/WallZone.js';
+import { L, tn } from '../i18n/index.js';
 
 const Z = BALANCE.zombie;
 const RAISE = BALANCE.bossLoop.raise; // фідбек-14 4б: мінізомбі з могил з 2-го кола
@@ -88,7 +89,7 @@ export default class ZombieBoss extends Enemy {
     const riding = this.riding;
     this.scene.events.emit('hud:boss', {
       hp: riding ? this.henHp : this.hp, maxHp: riding ? this.henMax : this.maxHp,
-      name: riding ? `Курка (${Z.name})` : Z.name, invulnerable: this.invulnerable,
+      name: riding ? L(`Курка (${Z.name})`, `Hen (${tn(Z.name)})`) : Z.name, invulnerable: this.invulnerable,
     });
   }
 
@@ -117,7 +118,7 @@ export default class ZombieBoss extends Enemy {
     const scene = this.scene;
     this.events.summoned = true;
     sfx('groan');
-    scene.events.emit('hud:banner', { text: 'Мрець кличе своїх!', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Мрець кличе своїх!', 'The Giant calls his kin!'), ms: 1300 });
     const { width } = scene.scale;
     const m = BALANCE.wallWidth + 40;
     for (let i = 0; ; i++) {
@@ -137,7 +138,7 @@ export default class ZombieBoss extends Enemy {
     this.events.mounted = true;
     sfx('cluck');
     sfx('groan');
-    scene.events.emit('hud:banner', { text: 'Мрець сідає на курку!', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Мрець сідає на курку!', 'The Giant mounts the hen!'), ms: 1300 });
     // курка ПОПЕРЕДУ ніг мерця (він сидить верхи): інакше її майже не видно за ним
     this.hen = scene.add.sprite(this.x, this.y, 'hen').setScale(Z.scale).setDepth(this.depth + 0.1);
     this.hen.play(animKey('hen', 'run'));
@@ -149,7 +150,7 @@ export default class ZombieBoss extends Enemy {
     this.henHp = 0;
     sfx('cluck');
     sfx('roar');
-    scene.events.emit('hud:banner', { text: 'Курку збито! Мрець лютує', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Курку збито! Мрець лютує', 'The hen is down! The Giant rages'), ms: 1300 });
     scene.events.emit('boss:rage');
     this.setBaseTint(RAGE_TINT);
     const hen = this.hen;

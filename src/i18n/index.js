@@ -59,3 +59,10 @@ export function tn(uk) {
   if (!isEn() || uk == null) return uk;
   return EN_NAMES[uk] ?? uk;
 }
+
+/** Англійський порядковий: 1st, 2nd, 3rd, 4th, 11th, 22nd… («кожен 3-й» → «every 3rd»). */
+export function ord(n) {
+  const t = n % 100;
+  if (t >= 11 && t <= 13) return `${n}th`;
+  return `${n}${{ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'}`;
+}
