@@ -17,8 +17,8 @@ describe('трофеї Колі', () => {
     expect(formSkin(['iam', 'iamkolya'])).toBe('slimeKolya');
   });
 
-  test("фідбек-14: личинка б'є на 7 раз на 1,5 с, без росту від «Урону»", () => {
-    expect(larvaDamage()).toBe(7);
+  test("патч 2026-12-21: личинка б'є на 9 (було 7) раз на 1,5 с, без росту від «Урону»", () => {
+    expect(larvaDamage()).toBe(9);
     expect(BALANCE.kolyaLoot.larva.everyMs).toBe(1500);
   });
 });

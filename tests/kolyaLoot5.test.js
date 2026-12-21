@@ -1,7 +1,7 @@
 // Трофеї-5: чиста логіка нових карток Колі (shell, spear, hatch).
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { hatchAllowed, hatchRolls, hatchTarget, isEnemyShot, shellAbsorb, shellReady, spearVictims } from '../src/systems/KolyaLoot.js';
+import { hatchAllowed, hatchRolls, hatchTarget, hungryPrey, isEnemyShot, shellAbsorb, shellReady, spearVictims } from '../src/systems/KolyaLoot.js';
 
 const K = BALANCE.kolyaLoot;
 const en = (x, y, extra = {}) => ({ x, y, active: true, hp: 5, ...extra });
@@ -72,5 +72,24 @@ describe('Виводок', () => {
     expect(hatchTarget({ x: 100, y: 100 }, [dead, far, near], dead)).toBe(near);
     expect(hatchTarget({ x: 100, y: 100 }, [dead], dead)).toBe(null);
     expect(hatchTarget({ x: 100, y: 100 }, [en(110, 100, { hp: 0 }), far], null)).toBe(far);
+  });
+});
+
+describe('патч 2026-12-21: «Голодний Коля»', () => {
+  const mob = (extra = {}) => ({ type: 'lion', isBoss: false, active: true, hp: 5, takeHit() {}, ...extra });
+  test('кд 30 с', () => expect(K.shell.rechargeMs).toBe(30000));
+  test('їсть снаряд і звичайного моба', () => {
+    expect(hungryPrey({ isEnemyShot: true })).toBe('shot');
+    expect(hungryPrey(mob())).toBe('mob');
+  });
+  test('не їсть боса, частини атак босів, мертвих, шипи й лаву', () => {
+    expect(hungryPrey(mob({ isBoss: true }))).toBe(null);
+    expect(hungryPrey(mob({ type: 'wagon' }))).toBe(null);
+    expect(hungryPrey(mob({ type: 'bearAura' }))).toBe(null);
+    expect(hungryPrey(mob({ hp: 0 }))).toBe(null);
+    expect(hungryPrey(mob({ active: false }))).toBe(null);
+    expect(hungryPrey(null)).toBe(null);
+    expect(hungryPrey('spike')).toBe(null);
+    expect(hungryPrey({ burns: true })).toBe(null); // лава: без takeHit
   });
 });

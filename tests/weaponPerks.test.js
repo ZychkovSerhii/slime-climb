@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { PERKS_PER_WEAPON, weaponPerks } from '../src/systems/CardText.js';
 import { applyBurn } from '../src/systems/Skills.js';
-import { acidBig, acidStats, chakraCanParry, slowMul, splashDamage, axeHeavy, boomerangStats, burnStats, chakraParry, chakraPierceLast, chakraReloadMul, chakraSplit, fireBall, lightningRodHits, stepFire, upgradeIntervalMul, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
+import { acidBig, acidPoison, acidStats, withAcidPoison, chakraCanParry, slowMul, splashDamage, axeHeavy, boomerangStats, burnStats, chakraParry, chakraPierceLast, chakraReloadMul, chakraSplit, fireBall, lightningRodHits, stepFire, upgradeIntervalMul, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
 
 // контент-18: у кожної зброї рівно 5 здібностей.
 
@@ -154,10 +154,11 @@ describe('контент-18: блискавка', () => {
 describe('контент-18: кислотний плювач', () => {
   const W = BALANCE.weapons.acid;
   const A = BALANCE.weaponUpgrades.acid;
-  test('перки 3/5/8/11/14', () => expect(weaponPerks('acid').map((p) => p.at)).toEqual([3, 5, 8, 11, 14]));
-  test('радіус бризок: база, ×1,04^n, ×1,3 з 3-ї, стеля 120', () => {
+  // патч 2026-12-21: «бризки ширші» (3) замінив яд (2)
+  test('перки 2/5/8/11/14', () => expect(weaponPerks('acid').map((p) => p.at)).toEqual([2, 5, 8, 11, 14]));
+  test('радіус бризок: база, ×1,04^n, стеля 120 (без ×1,3 — патч 2026-12-21)', () => {
     expect(acidStats(0).splashPx).toBe(70);
-    expect(acidStats(3).splashPx).toBeCloseTo(Math.min(70 * 1.04 ** 3 * 1.3, 120), 6);
+    expect(acidStats(3).splashPx).toBeCloseTo(70 * 1.04 ** 3, 6);
     expect(acidStats(2).splashPx).toBeCloseTo(70 * 1.04 ** 2, 6);
     expect(acidStats(20).splashPx).toBe(120);
   });
@@ -176,9 +177,34 @@ describe('контент-18: кислотний плювач', () => {
     expect(acidBig(14, 8)).toBe(true);
   });
   test('бризки — половина шкоди', () => expect(splashDamage(10)).toBe(10 * W.splashMul));
-  test('числа з брифу', () => {
-    expect(W.intervalMul).toBe(1.3);
+  test('числа з брифу; патч 2026-12-21: атака як у стандартної', () => {
+    expect(W.intervalMul).toBe(1);
+    expect(W.speed).toBe(BALANCE.projectileSpeed);
     expect(A.puddleBossMul).toBe(0.5);
+  });
+  test('патч 2026-12-21: яд з +2 — −15% і 1 шкоди/с на 2 с, далі −1% і +0,25 за прокачку', () => {
+    expect(acidPoison(0)).toBe(null);
+    expect(acidPoison(1)).toBe(null);
+    expect(acidPoison(2)).toEqual({ slow: 0.15, dps: 1, durationMs: 2000 });
+    const p6 = acidPoison(6);
+    expect(p6.slow).toBeCloseTo(0.19, 9);
+    expect(p6.dps).toBeCloseTo(2, 9);
+    expect(acidPoison(100).slow).toBe(A.poison.slowMax);
+  });
+  test('патч 2026-12-21: яд складається з ефектами влучання', () => {
+    const p = acidPoison(2);
+    expect(withAcidPoison(null, null)).toBe(null);
+    const alone = withAcidPoison(null, p);
+    expect(alone.slow.factor).toBeCloseTo(0.85, 9);
+    expect(alone.dot).toEqual({ dps: 1, durationMs: 2000 });
+    expect(alone.poison).toEqual({ durationMs: 2000 });
+    const ice = { slow: { factor: 0.8, bossFactor: 0.95, durationMs: 1500, ice: true }, dot: { dps: 2, durationMs: 1500 }, poison: null };
+    const both = withAcidPoison(ice, p);
+    expect(both.slow.factor).toBeCloseTo(0.68, 9);
+    expect(both.slow.bossFactor).toBeCloseTo(0.8075, 9);
+    expect(both.slow.ice).toBe(true);
+    expect(both.slow.durationMs).toBe(2000);
+    expect(both.dot.dps).toBe(3);
   });
 });
 

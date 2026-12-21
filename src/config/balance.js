@@ -21,6 +21,9 @@ function deepFreeze(obj) {
   return Object.freeze(obj);
 }
 
+// Патч 2026-12-21: у Туманному бамбуку ворогів на 5% менше — інтервали спавну ÷ BAMBOO_FEWER.
+const BAMBOO_FEWER = 0.95;
+
 export const BALANCE = deepFreeze({
   // Прокрутка світу (px/s)
   scrollBase: 120,
@@ -172,8 +175,9 @@ export const BALANCE = deepFreeze({
   // ліхтарик — як ельф, ніндзя — як пінгвін, кажан — як зимовий. from — секунди від початку бамбука.
   bamboo: {
     from: { lantern: 3, bat: 8, ninja: 10, lion: 6 },
-    spawnBaseMs: { lantern: Math.round(9700 * 0.9), bat: Math.round(8750 * 0.9), ninja: Math.round(13750 * 0.9),
-      lion: Math.round(6300 * 0.9 * 1.5) }, // фідбек-11: левиця з печери ×0,9 — [Claude]; фідбек-12: ×1,5 рідше (на підлозі ×0,5 — раз на ~4,3 с, було ~2,3 с) — [Claude]
+    // патч 2026-12-21: ворогів −5% — кожен інтервал ÷0,95 (BAMBOO_FEWER)
+    spawnBaseMs: { lantern: Math.round((9700 * 0.9) / BAMBOO_FEWER), bat: Math.round((8750 * 0.9) / BAMBOO_FEWER), ninja: Math.round((13750 * 0.9) / BAMBOO_FEWER),
+      lion: Math.round((6300 * 0.9 * 1.5) / BAMBOO_FEWER) }, // фідбек-11: левиця з печери ×0,9 — [Claude]; фідбек-12: ×1,5 рідше (на підлозі ×0,5 — раз на ~4,3 с, було ~2,3 с) — [Claude]
     // фідбек-11: своя левиця — та сама поведінка, свій колір (спрайт lionBamboo), HP 18 (× біом, як усім)
     lion: { name: 'Туманна левиця', sprite: 'lionBamboo', hp: 18 },
     // фідбек-9: своя миша (спрайт batBamboo), швидкість 480 числом (було 359 × 1,15 ≈ 413), HP 12 (було 4)
@@ -485,7 +489,7 @@ export const BALANCE = deepFreeze({
     ...KOLYA_LOOT_NEW, // трофеї-5: shell, spear, hatch
     // «Личинка-помічник»: раз на everyMs плює в найближчого ворога на damage (фідбек-14: стала, без росту від «Урону»)
     larva: { everyMs: 1500, // фідбек-14: було 1000 (фідбек-8: 1200)
-      damage: 7, /* фідбек-14: було 1 + «Урон» */ speed: 700 },
+      damage: 9, /* патч 2026-12-21: було 7 (фідбек-14: було 1 + «Урон») */ speed: 700 },
     // «Я КОЛЯ» — фідбек-8: замість поділу при ударі тепер кнопка клонів (forms.clones)
   },
   // Фідбек-8: кнопки трансформацій (одна перезарядка cdMs на кожну). «Полукровка» (skills.halfblood) — трансформації
@@ -499,7 +503,9 @@ export const BALANCE = deepFreeze({
     // дрібних ворогів ваншотить, босу — bossDamage за дотик не частіше bossHitCdMs
     train: { ms: 10000, speed: 620, cars: 4, carScale: 2, top: 200, rowGap: 150, bossDamage: 7, bossHitCdMs: 600 },
     // «Я КОЛЯ»: 2 клони на ms над і під тобою (±dyPx), атакують як ти, невразливі, на 30% прозоріші
-    clones: { ms: 8000, dyPx: 90, alpha: 0.7 },
+    // патч 2026-12-21: клони не висять копією слизака, а самі стрибають між стінами: restMs на стіні, jumpMs у польоті
+    // (дуга arcPx угору); другий клон — зі зсувом на пів циклу, щоб стрибали по черзі [Claude: числа]
+    clones: { ms: 8000, dyPx: 90, alpha: 0.7, restMs: 420, jumpMs: 380, arcPx: 46 },
   },
 
   // §0: якщо всі унікальні картки боса вже взяті — бос дає +lootStepsBonus до своїх Шагів
@@ -554,7 +560,7 @@ export const BALANCE = deepFreeze({
       // етап 9 — бамбук і Коля
       { id: 'ninja50', stat: 'ninja', count: 50, reward: 50, title: '50 ніндзя', caption: 'Тихо стало в бамбуку.' },
       { id: 'lantern50', stat: 'lantern', count: 50, reward: 50, title: '50 ліхтариків', caption: 'Хто тепер освітить туман?' },
-      { id: 'kolya1', stat: 'kolya', count: 1, reward: 200, title: 'Вбивство Колі', caption: 'Він просто хотів повзати...' },
+      { id: 'kolya1', stat: 'kolya', count: 1, reward: 200, title: 'ДЕ МОЯ ЛОПАТА', caption: 'Він просто хотів повзати...' }, // патч 2026-12-21: було «Вбивство Колі»
       { id: 'kolya5', stat: 'kolya', count: 5, reward: 500, title: '5 разів вбити Колю', caption: 'Слимаки тебе не пробачать.' },
       // етап 11: лава і Пан Казан
       { id: 'salamander50', stat: 'salamander', count: 50, reward: 50, title: '50 саламандр', caption: 'Тріщини охололи.' },

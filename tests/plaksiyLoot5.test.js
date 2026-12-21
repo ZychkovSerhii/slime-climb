@@ -73,10 +73,13 @@ describe('трофеї-5: Плаксій', () => {
     expect(mercyMul(foe(0, 1, { invulnerable: true }), 0.5, 1, K.mercy)).toBe(1);
   });
 
-  test('хусточка: лише рівно одне життя й без кожуха', () => {
+  test('патч 2026-12-21: хусточка на останніх двох життях; кожух — ще одне життя', () => {
+    expect(K.hanky.lastLives).toBe(2);
     expect(hankyActive(1, false)).toBe(true);
-    expect(hankyActive(1, true)).toBe(false);
-    expect(hankyActive(2, false)).toBe(false);
+    expect(hankyActive(2, false)).toBe(true);
+    expect(hankyActive(1, true)).toBe(true);
+    expect(hankyActive(2, true)).toBe(false);
+    expect(hankyActive(3, false)).toBe(false);
     expect(hankyActive(0, false)).toBe(false);
   });
 

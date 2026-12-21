@@ -27,6 +27,23 @@ export function formAbilities(p) {
   return activeForms(p.relics, hasHalfblood(p)).map((f) => FORM_ABILITY[f]).filter(Boolean);
 }
 
+/**
+ * Патч 2026-12-21: де клон «Я КОЛЯ» через tMs від появи. i — номер клона (0 стартує з лівої стіни, 1 — з правої,
+ * зі зсувом на пів циклу). Цикл: restMs на стіні, далі jumpMs стрибок на іншу. Повертає
+ * { frac — 0 ліва стіна … 1 права, lift — 0…1 висота дуги, side — стіна, на якій сидить або куди летить }.
+ */
+export function cloneHop(tMs, i, C = BALANCE.forms.clones) {
+  const period = C.restMs + C.jumpMs;
+  const t = Math.max(0, tMs + (i % 2) * (period / 2));
+  const k = Math.floor(t / period);
+  const inCycle = t - k * period;
+  const startLeft = (i % 2 === 0) === (k % 2 === 0); // з якої стіни цей цикл
+  const from = startLeft ? 0 : 1;
+  if (inCycle < C.restMs) return { frac: from, lift: 0, side: startLeft ? 'left' : 'right' };
+  const f = (inCycle - C.restMs) / C.jumpMs;
+  return { frac: from + (1 - 2 * from) * f, lift: Math.sin(Math.PI * f), side: startLeft ? 'right' : 'left' };
+}
+
 /** Чи можна взяти «Полукровку»: ще не взята і є хоч одна трансформація. */
 export function canOfferHalfblood(p) {
   return !hasHalfblood(p) && p.relics.some((r) => FORM_IDS.includes(r));

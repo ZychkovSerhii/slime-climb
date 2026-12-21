@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { bellExtraSteps, bellGiftMul, elfBounceTarget, ribbonReady } from '../src/systems/ShkodkoLoot.js';
+import { bellExtraSteps, bellGiftMul, bellXp, elfBounceTarget, ribbonReady } from '../src/systems/ShkodkoLoot.js';
 import { BALANCE } from '../src/config/balance.js';
 
 const K = BALANCE.shkodkoLoot;
@@ -57,5 +57,14 @@ describe('«Дзвіночок»', () => {
   test('з карткою — інтервал × giftEveryMul і +extraSteps', () => {
     expect(bellGiftMul(['bell'])).toBe(K.bell.giftEveryMul);
     expect(bellExtraSteps(['sack', 'bell'])).toBe(K.bell.extraSteps);
+  });
+});
+
+describe('патч 2026-12-21: «Дзвіночок» дає ще 10% рівня досвіду за подарунок', () => {
+  test('без картки — 0, з карткою — 10% рівня, не менше 1', () => {
+    expect(K.bell.xpShare).toBe(0.1);
+    expect(bellXp([], 200)).toBe(0);
+    expect(bellXp(['bell'], 200)).toBe(20);
+    expect(bellXp(['bell'], 3)).toBe(1);
   });
 });

@@ -8,10 +8,12 @@ import { heal } from '../src/systems/Health.js';
 const K = BALANCE.zombieLoot;
 
 describe('«Друге серце»', () => {
-  test('оживає раз за забіг і лише з карткою', () => {
-    expect(canRevive(true, false)).toBe(true);
-    expect(canRevive(true, true)).toBe(false);
-    expect(canRevive(false, false)).toBe(false);
+  test('патч 2026-12-21: «Останній шанс» — раз за біом і лише з карткою', () => {
+    expect(canRevive(true, null, 0)).toBe(true);
+    expect(canRevive(true, 2, 2)).toBe(false);
+    expect(canRevive(true, 2, 3)).toBe(true);
+    expect(canRevive(false, null, 0)).toBe(false);
+    expect(K.secondHeart.invulnMs).toBe(8000);
   });
   test('1 життя і невразливість від nowMs', () => {
     const h = reviveHealth({ lives: 0, invulnerableUntil: 100 }, 5000);

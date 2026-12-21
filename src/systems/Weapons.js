@@ -121,13 +121,40 @@ export function upgradeIntervalMul(main, upgrades = 0) {
 /** Кислота на рівні upgrades: радіус бризок (зі стелею), крапель за раз, чи є калюжа й липкість. */
 export function acidStats(upgrades = 0) {
   const A = U.acid;
-  const wider = upgrades >= A.widerAt ? A.widerMul : 1;
   return {
-    splashPx: Math.min(BALANCE.weapons.acid.splashPx * A.splashStep ** upgrades * wider, A.splashMaxPx),
+    splashPx: Math.min(BALANCE.weapons.acid.splashPx * A.splashStep ** upgrades, A.splashMaxPx),
     count: upgrades >= A.twinAt ? 2 : 1,
     puddle: upgrades >= A.puddleAt,
     sticky: upgrades >= A.stickyAt,
   };
+}
+
+/**
+ * Патч 2026-12-21: яд кислоти на прокачці upgrades — null до poisonAt, далі { slow, dps, durationMs };
+ * кожна прокачка після poisonAt — ще −slowStep швидкості (до slowMax) і +dpsStep шкоди/с.
+ */
+export function acidPoison(upgrades = 0) {
+  const A = U.acid;
+  if (upgrades < A.poisonAt) return null;
+  const P = A.poison;
+  const extra = upgrades - A.poisonAt;
+  return { slow: Math.min(P.slow + P.slowStep * extra, P.slowMax), dps: P.dps + P.dpsStep * extra, durationMs: P.durationMs };
+}
+
+/**
+ * Ефекти влучання (hitEffects) з ядом кислоти: сповільнення множиться з наявним (як отрута «Ядовитої морди»),
+ * шкода за секунду складається, тривалість — довша. poison null — fx без змін.
+ */
+export function withAcidPoison(fx, poison) {
+  if (!poison) return fx;
+  const f = 1 - poison.slow;
+  const s = fx?.slow;
+  const slow = s
+    ? { ...s, factor: s.factor * f, bossFactor: (s.bossFactor ?? s.factor) * f, durationMs: Math.max(s.durationMs, poison.durationMs) }
+    : { factor: f, bossFactor: f, durationMs: poison.durationMs, ice: false };
+  const dot = { dps: (fx?.dot?.dps ?? 0) + poison.dps, durationMs: Math.max(fx?.dot?.durationMs ?? 0, poison.durationMs) };
+  const pois = { durationMs: Math.max(fx?.poison?.durationMs ?? 0, poison.durationMs) };
+  return { ...fx, slow, dot, poison: pois };
 }
 
 /** Чи n-й постріл (з 1) — велика крапля (×bigMul шкоди). */

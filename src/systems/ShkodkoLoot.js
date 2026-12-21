@@ -97,3 +97,8 @@ export function bellGiftMul(relics) {
 export function bellExtraSteps(relics) {
   return relics.includes('bell') ? K.bell.extraSteps : 0;
 }
+
+/** Патч 2026-12-21, «Дзвіночок»: досвід, що додає кожен підібраний подарунок — xpShare рівня (need — досвід до рівня). */
+export function bellXp(relics, need) {
+  return relics.includes('bell') ? Math.max(1, Math.round(need * K.bell.xpShare)) : 0;
+}

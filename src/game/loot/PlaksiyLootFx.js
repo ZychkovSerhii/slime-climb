@@ -17,6 +17,7 @@ export default class PlaksiyLootFx extends LootPart {
     this.tearTick = null;
     this.crownTick = null;
     this.crownCasts = 0;
+    this.pityTear = null; // патч 2026-12-21: сльоза біля ока на скіні («Плаксива вдячність»)
   }
 
   step() {
@@ -32,6 +33,26 @@ export default class PlaksiyLootFx extends LootPart {
       this.crownTick = r.state;
       if (r.count) this.crown();
     }
+    if (this.has('pity')) this.stepPityTear();
+  }
+
+  /**
+   * Патч 2026-12-21: «Плаксива вдячність» — на скіні сльоза біля ока. Іде за слизаком; око — з боку, куди він дивиться
+   * (від стіни). Зсув — K.pity.tear (px у масштабі слизака); прозора, коли слизак невидимий (потяг, невидимість).
+   */
+  stepPityTear() {
+    const scene = this.scene;
+    const p = scene.player;
+    const T = BALANCE.plaksiyLoot.pity.tear;
+    if (!this.pityTear) {
+      const g = scene.add.graphics();
+      g.fillStyle(0x7ec8ff, 1).fillCircle(0, 2, 3).fillTriangle(-3, 2, 3, 2, 0, -4);
+      g.fillStyle(0xffffff, 0.9).fillRect(-1, 0, 1, 2);
+      this.pityTear = g;
+    }
+    const dir = p.flipX ? -1 : 1;
+    const k = p.scaleX || 1;
+    this.pityTear.setPosition(p.x + dir * T.dx * k, p.y + T.dy * k).setScale(k).setDepth(p.depth + 0.5).setAlpha(p.alpha).setVisible(p.visible);
   }
 
   /** «Сльозопад»: сльози падають згори на видимих ворогів (бос першим), кожна — снаряд src 'tears'. */

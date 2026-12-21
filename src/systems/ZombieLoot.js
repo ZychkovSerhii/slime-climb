@@ -19,12 +19,15 @@ export function retaliates(enemy, nowMs, hurtAt) {
 // ---------- Трофеї-5: нові картки ----------
 const NK = () => BALANCE.zombieLoot;
 
-/** «Друге серце»: чи можна ожити — картка взята і ще не використана в цьому забігу. */
-export function canRevive(hasCard, used) {
-  return hasCard && !used;
+/**
+ * «Останній шанс» (id secondHeart; патч 2026-12-21 — було «Друге серце», раз за забіг): раз за біом.
+ * usedBiome — biomeIdx біому, де вже спрацював (null — ще ні), biome — поточний biomeIdx.
+ */
+export function canRevive(hasCard, usedBiome, biome) {
+  return hasCard && usedBiome !== biome;
 }
 
-/** «Друге серце»: стан здоров'я після оживання — 1 життя й невразливість від nowMs (не коротша за наявну). */
+/** «Останній шанс»: стан здоров'я після оживання — 1 життя й невразливість від nowMs (не коротша за наявну). */
 export function reviveHealth(h, nowMs) {
   return { ...h, lives: 1, invulnerableUntil: Math.max(h.invulnerableUntil ?? 0, nowMs + NK().secondHeart.invulnMs) };
 }

@@ -76,7 +76,7 @@ export function weaponPerks(weaponId) {
       [a.longShieldAt, `щит крутиться ×${num(a.longShieldMul)} довше`],
     ],
     acid: () => [
-      [a.widerAt, `бризки ширші на ${pct(a.widerMul - 1)}%`],
+      [a.poisonAt, `яд: −${pct(a.poison.slow)}% швидкості, ${num(a.poison.dps)} шкоди/с ${num(a.poison.durationMs / 1000)} с; кожна прокачка −${pct(a.poison.slowStep)}%, +${num(a.poison.dpsStep)}`],
       [a.puddleAt, `калюжа на стіні ${a.puddleMs / 1000} с: ×${num(a.puddleDpsMul)} шкоди за секунду всім у ${a.puddlePx} px (боси ×${num(a.puddleBossMul)})`],
       [a.twinAt, 'дві краплі за раз'],
       [a.stickyAt, `липка калюжа: вороги в ній повільніші на ${pct(1 - a.stickySlow)}% (боси — на ${pct(1 - a.stickyBossSlow)}%)`],
@@ -110,7 +110,7 @@ export const UPGRADE_BASE = {
   lightning: (U) => `+${num(U.lightning.damageAdd)} шкоди розряду,\nшвидкість атаки +${pct(U.lightning.speedStep - 1)}%`,
   fire: (U) => `+${num(U.fire.damageAdd)} шкоди, горіння +${pct(U.fire.burnStep)}%\nі на ${num(U.fire.burnMsStep / 1000)} с довше, атака +${pct(U.fire.speedStep - 1)}%`,
   boomerang: (U) => `+${num(U.boomerang.damageAdd)} шкоди, далі на ${pct(U.boomerang.rangeStep - 1)}%,\nшвидкість атаки +${pct(U.boomerang.speedStep - 1)}%`,
-  acid: (U) => `+${num(U.acid.damageAdd)} шкоди, бризки +${pct(U.acid.splashStep - 1)}% (до ${U.acid.splashMaxPx} px),\nшвидкість атаки +${pct(U.acid.speedStep - 1)}%`,
+  acid: (U) => `+${num(U.acid.damageAdd)} шкоди, бризки +${pct(U.acid.splashStep - 1)}% (до ${U.acid.splashMaxPx} px),\nатака +${pct(U.acid.speedStep - 1)}%; після +${U.acid.poisonAt} яд сильніший`,
   chakra: (U) => `+${num(U.damageAdd)} шкоди, +1 постріл у черзі кожні ${U.chakra.burstEvery} прокачки (до ${U.chakra.burstMax}),\nшвидкість атаки +${pct(U.chakra.speedStep - 1)}%`,
 };
 

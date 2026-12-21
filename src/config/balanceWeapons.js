@@ -31,11 +31,11 @@ export const WEAPONS = {
   // Правка 2026-11-18: перший ворог за прохід (туди / назад) ×1 (було всі ×0,8), решта на лінії — ×pierceMul.
   // фідбек-8: відкривається за 1 прокачку (було 2), дальність +5% (було 380)
   // фідбек-11: дальність +10% (було 399); фідбек-11: 600 — не діставав протилежної стіни (~550 px), рішення користувача
-  boomerang: { name: 'Бумеранг', short: 'Бумеранг', steps: 1, damageMul: 1, pierceMul: 0.7, intervalMul: 1.4, rangePx: 600, speed: 700, hitPx: 26,
+  boomerang: { name: 'Бумеранг', short: 'Бумеранг', steps: 1, damageMul: 1, pierceMul: 0.7, intervalMul: 1.68, /* патч 2026-12-21: у 1,2 раза рідше (було 1,4) */ rangePx: 600, speed: 700, hitPx: 26,
     turnRadPerSec: 9 }, // фідбек-11: туди доворачує на ціль — раніше часто пролітав повз
   // контент-18: Кислотний плювач — площа: крапля шкодить і сусідам (splashPx, ×splashMul), з прокачкою лишає калюжу на стіні.
   // Ніша — натовп поруч; не сильніша за чакру (спец. шкода по одному гірша: intervalMul 1,3, бризки ×0,5). [Claude]
-  acid: { name: 'Кислотний плювач', short: 'Кислота', steps: 2, damageMul: 1, intervalMul: 1.3, speed: 620, splashPx: 70, splashMul: 0.5 },
+  acid: { name: 'Кислотний плювач', short: 'Кислота', steps: 2, damageMul: 1, intervalMul: 1, /* патч 2026-12-21: «як у стандартної» (було 1,3) */ speed: 572, /* як projectileSpeed (було 620) */ splashPx: 70, splashMul: 0.5 },
 };
 
 // Прокачка основної зброї (фідбек-2). Коли зброя стала основною, інші зброї більше не пропонуються,
@@ -85,10 +85,14 @@ export const WEAPON_UPGRADES = {
     rangeStep: 1.04, rangeMaxPx: 700 /* фідбек-11: було 560 */, twinAt: 4, twinDeg: 14, shieldAt: 8, shieldMs: 1500, shieldPx: 64, shieldCdMs: 400,
     // контент-18: зворотний шлях б'є ×backMul з backAt; з tripleAt — третій (0° і ±twinDeg); з longShieldAt щит триває ×longShieldMul
     backAt: 6, backMul: 1.3, tripleAt: 11, tripleDeg: 14, longShieldAt: 14, longShieldMul: 2 }, // [Claude] контент-18
-  // кислота: бризки ростуть на splashStep за прокачку (до splashMaxPx), з widerAt ще ×widerMul; з puddleAt крапля лишає калюжу
+  // кислота: бризки ростуть на splashStep за прокачку (до splashMaxPx); з puddleAt крапля лишає калюжу
   // (puddleMs, раз на puddleTickMs шкода ×puddleDpsMul за секунду, боси ×puddleBossMul, радіус puddlePx); з twinAt — дві краплі
   // під ±twinDeg; з stickyAt у калюжі ворог повільніший (stickySlow, бос — stickyBossSlow); з bigAt кожна bigEvery-а — велика (×bigMul)
-  acid: { damageAdd: 0.3, speedStep: 1.04, splashStep: 1.04, splashMaxPx: 120, widerAt: 3, widerMul: 1.3, puddleAt: 5, puddleMs: 2000, puddleDpsMul: 0.6,
+  acid: { damageAdd: 0.3, speedStep: 1.04, splashStep: 1.04, splashMaxPx: 120,
+    // патч 2026-12-21: з poisonAt крапля труїть (замість «бризки ширші»): −poison.slow швидкості і poison.dps шкоди/с на poison.durationMs;
+    // кожна прокачка після poisonAt — ще −slowStep і +dpsStep (сповільнення не більше slowMax) [Claude: slowMax]
+    poisonAt: 2, poison: { slow: 0.15, slowStep: 0.01, slowMax: 0.4, dps: 1, dpsStep: 0.25, durationMs: 2000 },
+    puddleAt: 5, puddleMs: 2000, puddleDpsMul: 0.6,
     puddleBossMul: 0.5, puddlePx: 60, puddleTickMs: 500, twinAt: 8, twinDeg: 12, stickyAt: 11, stickySlow: 0.8, stickyBossSlow: 0.95, bigAt: 14, bigEvery: 4, bigMul: 2 }, // [Claude] контент-18
   // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
   // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій

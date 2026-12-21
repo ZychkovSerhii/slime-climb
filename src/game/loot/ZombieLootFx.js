@@ -9,7 +9,7 @@ import { boneArmorBonus, canRevive, reviveHealth, rotMul, rotUntilFor, stenchDam
 export default class ZombieLootFx extends LootPart {
   constructor(scene) {
     super(scene);
-    this.heartUsed = false; // «Друге серце» — раз за забіг
+    this.heartBiome = null; // «Останній шанс» — biomeIdx, де вже спрацював (раз за біом)
     this.stenchTick = null; // «Сморід»: таймер (stepTicker)
     this.stenchAura = null; // «Сморід»: коло довкола слизака
   }
@@ -22,13 +22,14 @@ export default class ZombieLootFx extends LootPart {
     sc.health = heal(sc.health, BALANCE.zombieLoot.boneArmor.heal, sc.maxLives);
   }
 
-  /** «Друге серце»: смертельний удар лишає 1 життя і невразливість (sfx/блимання робить hurtPlayer далі). */
+  /** «Останній шанс»: смертельний удар лишає 1 життя і щит (sfx/блимання робить hurtPlayer далі). Раз за біом. */
   revive() {
-    if (!canRevive(this.has('secondHeart'), this.heartUsed)) return false;
-    this.heartUsed = true;
     const sc = this.scene;
+    if (!canRevive(this.has('secondHeart'), this.heartBiome, sc.biomeIdx)) return false;
+    this.heartBiome = sc.biomeIdx;
     sc.health = reviveHealth(sc.health, sc.nowMs);
-    sc.events.emit('hud:banner', { text: 'Друге серце!', ms: 1300 });
+    sc.showShield?.(BALANCE.zombieLoot.secondHeart.invulnMs);
+    sc.events.emit('hud:banner', { text: 'Останній шанс!', ms: 1300 });
     return true;
   }
 

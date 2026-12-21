@@ -17,19 +17,20 @@ describe('spawnIntervalMs', () => {
   test('is linear in between', () => expect(spawnIntervalMs('bat', 90)).toBe(3150));
 });
 
-test('бамбук: інтервали ×0,9 від зими (на ~10% більше ворогів)', async () => {
+test('бамбук: інтервали ×0,9 від зими, патч 2026-12-21: ÷0,95 (ворогів −5%)', async () => {
   const { BALANCE } = await import('../src/config/balance.js');
   const { spawnIntervalMs } = await import('../src/systems/Difficulty.js');
   const W = BALANCE.winter.spawnBaseMs;
   const B = BALANCE.bamboo.spawnBaseMs;
-  expect(B.lantern).toBe(Math.round(W.elf * 0.9));
-  expect(B.bat).toBe(Math.round(W.bat * 0.9));
-  expect(B.ninja).toBe(Math.round(W.penguin * 0.9));
+  expect(B.lantern).toBe(Math.round((W.elf * 0.9) / 0.95));
+  expect(B.bat).toBe(Math.round((W.bat * 0.9) / 0.95));
+  expect(B.ninja).toBe(Math.round((W.penguin * 0.9) / 0.95));
   expect(spawnIntervalMs('ninja', 0, 'bamboo')).toBe(B.ninja);
 });
 
 test('етап 11: лава ×0,9 від бамбука, фідбек-14: ще ×0,85 (саламандра ← ніндзя, іскра ← ліхтарик, кажан ← кажан)', () => {
-  const B = BALANCE.bamboo.spawnBaseMs;
+  // патч 2026-12-21: бамбук рідший (÷0,95), а лава лишилась від старих інтервалів бамбука
+  const B = { ninja: Math.round(13750 * 0.9), lantern: Math.round(9700 * 0.9), bat: Math.round(8750 * 0.9) };
   const L = BALANCE.lava.spawnBaseMs;
   expect(L.salamander).toBe(Math.round(Math.round(B.ninja * 0.9) * 0.85));
   expect(L.spark).toBe(Math.round(Math.round(B.lantern * 0.9) * 0.85));

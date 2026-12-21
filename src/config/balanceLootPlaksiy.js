@@ -3,13 +3,14 @@
 export const PLAKSIY_LOOT = {
   offer: 2,
   // «Сльозопад»: раз на everyMs count сліз падають згори на видимих ворогів (бос — першим), damage кожна
-  tearfall: { everyMs: 6000, count: 5, damage: 5, speed: 900 },
+  tearfall: { everyMs: 6000, count: 5, damage: 6, /* патч 2026-12-21: було 5 */ speed: 900 },
   // «Корона Плаксія»: раз на everyMs кільце з count вогняних куль від тебе, damage кожна
-  crown: { everyMs: 9000, count: 8, damage: 5, speed: 650 },
+  crown: { everyMs: 9000, count: 8, damage: 8, /* патч 2026-12-21: було 5 */ speed: 650 },
   // «Милосердя»: твоє влучання лишило звичайному ворогу < hpFrac HP — добиває; босу — < bossHpFrac
   mercy: { hpFrac: 0.15, bossHpFrac: 0.04 },
   // «Плаксива вдячність»: увесь досвід × xpMul
-  pity: { xpMul: 1.15 },
-  // «Хусточка»: на останньому житті вся твоя шкода × damageMul
-  hanky: { damageMul: 1.25 },
+  // патч 2026-12-21: на скіні сльоза біля ока — tear: зсув від центру слизака в бік погляду (dx) і вгору (dy), px [Claude]
+  pity: { xpMul: 1.15, tear: { dx: 13, dy: 4 } },
+  // «Хусточка»: на останніх lastLives життях вся твоя шкода × damageMul (патч 2026-12-21: було лише на останньому)
+  hanky: { damageMul: 1.25, lastLives: 2 },
 };

@@ -1,5 +1,6 @@
 // Трофеї-5: унікальні картки Плаксія (до того бос був без трофеїв). Чиста логіка без Phaser.
 // Числа — config/balanceLootPlaksiy.js, ефекти — game/loot/PlaksiyLootFx.js, тексти — systems/loot/plaksiy.js.
+import { BALANCE } from '../config/balance.js';
 
 export const PLAKSIY_LOOT_IDS = ['tearfall', 'crown', 'mercy', 'pity', 'hanky'];
 
@@ -41,7 +42,7 @@ export function mercyMul(enemy, damage, baseMul, K) {
   return Math.max(baseMul, (enemy.hp + 1e-6) / damage); // 1e-6: щоб похибка float не лишила ворога з hp ~ 1e-15
 }
 
-/** «Хусточка»: діє на останньому житті; чорний кожух — це ще одне життя, тоді вона спить. */
-export function hankyActive(lives, armorOn) {
-  return lives === 1 && !armorOn;
+/** «Хусточка»: діє на останніх lastLives життях (патч 2026-12-21: 2, було 1); чорний кожух — це ще одне життя. */
+export function hankyActive(lives, armorOn, lastLives = BALANCE.plaksiyLoot.hanky.lastLives) {
+  return lives >= 1 && lives + (armorOn ? 1 : 0) <= lastLives;
 }

@@ -1,5 +1,5 @@
 import { BALANCE } from '../config/balance.js';
-import { abilityCharge, abilityReady, formAbilities, useAbility } from '../systems/Forms.js';
+import { abilityCharge, abilityReady, cloneHop, formAbilities, useAbility } from '../systems/Forms.js';
 import { inFormButton } from '../systems/Layout.js';
 import { sfx } from '../systems/Audio.js';
 import FriendlySpider from '../entities/FriendlySpider.js';
@@ -114,7 +114,7 @@ export default class FormSkills {
       c.dy = dy;
       return c;
     });
-    this.clones = { until: s.nowMs + C.ms, sprites };
+    this.clones = { until: s.nowMs + C.ms, startAt: s.nowMs, sprites };
     sfx('squelch');
     s.floatText('Я КОЛЯ: клони!', '#ffb0c8');
   }
@@ -152,11 +152,17 @@ export default class FormSkills {
     if (this.clones) {
       if (s.nowMs >= this.clones.until) this.clearClones();
       else {
+        // патч 2026-12-21: клони стрибають між стінами самі (cloneHop), по висоті тримаються біля слизака
         const p = s.player;
-        for (const c of this.clones.sprites) {
-          c.setTexture(p.texture.key, p.frame.name).setPosition(p.x, p.y + c.dy).setFlip(p.flipX, p.flipY).setScale(p.scaleX, p.scaleY);
-          c.setAlpha(BALANCE.forms.clones.alpha);
-        }
+        const C = BALANCE.forms.clones;
+        const left = p.wallX('left');
+        const right = p.wallX('right');
+        this.clones.sprites.forEach((c, i) => {
+          const h = cloneHop(s.nowMs - this.clones.startAt, i, C);
+          c.setTexture(p.texture.key, p.frame.name).setScale(p.scaleX, p.scaleY).setFlip(h.side === 'right', p.flipY);
+          c.setPosition(left + (right - left) * h.frac, p.y + c.dy - h.lift * C.arcPx);
+          c.setAlpha(C.alpha);
+        });
       }
     }
   }

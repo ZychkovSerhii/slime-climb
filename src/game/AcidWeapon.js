@@ -1,5 +1,5 @@
 import { BALANCE } from '../config/balance.js';
-import { acidBig, acidStats, inRadius, splashDamage } from '../systems/Weapons.js';
+import { acidBig, acidPoison, acidStats, inRadius, splashDamage, withAcidPoison } from '../systems/Weapons.js';
 import { sfx } from '../systems/Audio.js';
 import AcidBlob from '../entities/AcidBlob.js';
 import AcidPuddle from '../entities/AcidPuddle.js';
@@ -26,6 +26,7 @@ export default class AcidWeapon {
     const scene = this.scene;
     const A = BALANCE.weaponUpgrades.acid;
     const st = acidStats(upgrades);
+    fx = withAcidPoison(fx, acidPoison(upgrades)); // патч 2026-12-21: яд — лише прямим влучанням, не бризками
     const big = acidBig(upgrades, ++this.shots);
     const dmg = big ? damage * A.bigMul : damage;
     const d = (A.twinDeg * Math.PI) / 180;

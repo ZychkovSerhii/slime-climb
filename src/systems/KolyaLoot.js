@@ -17,19 +17,32 @@ export function lootStepsBonus(bossSteps, offered) {
   return offered.length ? 0 : Math.round(bossSteps * BALANCE.lootStepsBonus);
 }
 
-// ---------- Трофеї-5: «Мушля Колі», «Бамбуковий спис», «Виводок» ----------
+// ---------- Трофеї-5: «Голодний Коля» (id shell), «Бамбуковий спис», «Виводок» ----------
 
 /** Чи це ворожий СНАРЯД (куля, стріла, плювок, лід, цукерка): позначку isEnemyShot ставить GameScene в overlap зі снарядами. Дотик, шипи, лава, рядкові джерела — ні. */
 export function isEnemyShot(src) {
   return Boolean(src && typeof src === 'object' && src.isEnemyShot);
 }
 
-/** Мушля заряджена? state — null (ще не поглинала) або { readyAt }. */
+// частини атак босів — не моби: вагон потяга Шкодька, аура ведмедя
+const NOT_PREY = new Set(['wagon', 'bearAura']);
+
+/**
+ * Патч 2026-12-21: «Голодний Коля» (id shell, було «Мушля Колі») — що з'їсти замість удару по гравцю:
+ * 'shot' — ворожий снаряд, 'mob' — живий звичайний ворог (дотик), null — не їсть (бос, шипи, лава, атаки босів).
+ */
+export function hungryPrey(src) {
+  if (isEnemyShot(src)) return 'shot';
+  if (src && typeof src === 'object' && typeof src.takeHit === 'function' && !src.isBoss && !NOT_PREY.has(src.type) && src.active !== false && src.hp > 0) return 'mob';
+  return null;
+}
+
+/** «Голодний Коля» заряджений? state — null (ще не поглинала) або { readyAt }. */
 export function shellReady(state, nowMs) {
   return !state || nowMs >= state.readyAt;
 }
 
-/** Мушля поглинула удар: розряджається на rechargeMs. */
+/** «Голодний Коля» з'їв удар: розряджається на rechargeMs. */
 export function shellAbsorb(_state, nowMs, rechargeMs) {
   return { readyAt: nowMs + rechargeMs };
 }
