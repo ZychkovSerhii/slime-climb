@@ -13,7 +13,7 @@ import { LOOT_SKIP, breakArmor, cardLoot, createInvis, isInvisible, jumpMul, max
 import { cardSlot } from '../systems/Arsenal.js';
 import { inPauseButton } from '../systems/Layout.js';
 import { heightPoints, killPoints } from '../systems/Score.js';
-import { loadMeta, recordKill, saveMeta, skinSprite } from '../systems/Meta.js';
+import { accessorySprite, loadMeta, recordKill, saveMeta, skinSprite } from '../systems/Meta.js';
 import { browserStorage } from '../systems/HighScore.js';
 import { sfx, stopMusic } from '../systems/Audio.js';
 import { boneArmorBonus } from '../systems/ZombieLoot.js';
@@ -121,6 +121,7 @@ export default class GameScene extends Phaser.Scene {
 
     this.player = new Player(this);
     this.player.setSkin(skinSprite(this.meta));
+    this.player.setAccessory(accessorySprite(this.meta)); // патч 2026-12-21: окуляри з магазину
     this.combat = new Combat(this); // автоатака, вигляд зброї, влучання, шляпи, міні-сокира
     this.buttons = new SkillButtons(this);
     this.forms = new FormSkills(this); // фідбек-8: кнопки трансформацій

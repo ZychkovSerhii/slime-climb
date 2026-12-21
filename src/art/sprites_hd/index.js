@@ -90,6 +90,13 @@ import skinAstronaut from './skinAstronaut.js';
 import shotBee from './shotBee.js';
 import shotKozak from './shotKozak.js';
 import shotAstronaut from './shotAstronaut.js';
+// патч 2026-12-21, етап Г: скіни Санта, Ельф, Олень і їхні постріли
+import skinSanta from './skinSanta.js';
+import skinElf from './skinElf.js';
+import skinDeer from './skinDeer.js';
+import shotSanta from './shotSanta.js';
+import shotElf from './shotElf.js';
+import shotDeer from './shotDeer.js';
 import skinDog from './skinDog.js';
 import shotAssassin from './shotAssassin.js';
 import shotCommander from './shotCommander.js';
@@ -113,4 +120,5 @@ export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArm
   wallGrass, thornBush, hairySpider, archer, puffball, zombie, hen, flesh, heartRot, sun, moon,
   skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
   skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
+  skinSanta, skinElf, skinDeer, shotSanta, shotElf, shotDeer,
   staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, fireball, axeWave, webBall, lavaBear, norytsia, kiptyukh];

@@ -14,6 +14,7 @@ import { NEW_LOOT_CODEX } from './loot/index.js';
 import { ENEMIES } from './CodexEnemies.js';
 import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
 import { WALL_ITEMS } from './CodexItems.js';
+import { looks } from './CodexLooks.js'; // скіни й аксесуари
 import { TRAIT_TEXT } from './CodexTraits.js';
 import { L, isEn, tn } from '../i18n/index.js';
 
@@ -595,22 +596,9 @@ function biomes() {
   ];
 }
 
-function skins() {
-  return BALANCE.meta.skins.map((s) =>
-    entry({
-      id: `skin:${s.id}`,
-      category: 'skin',
-      name: s.name,
-      sprite: s.sprite,
-      desc: s.price ? L(`Купується в магазині за ${s.price} Шагів.`, `Bought in the shop for ${s.price} gold.`) : L('Стартовий скін.', 'The starter skin.'),
-      facts: [L('Лише вигляд: на гру не впливає', 'Looks only: does not affect the game')],
-    }),
-  );
-}
-
 /** Усі записи довідника в порядку категорій. */
 export function buildCodex() {
-  const all = [...character(), ...weapons(), ...skills(), ...loot(), ...enemies(), ...bosses(), ...biomes(), ...skins()];
+  const all = [...character(), ...weapons(), ...skills(), ...loot(), ...enemies(), ...bosses(), ...biomes(), ...looks().map(entry)];
   return isEn() ? all.map((e) => ({ ...e, name: tn(e.name) })) : all; // патч 2026-12-21: назви поточною мовою (пошук і сортування теж)
 }
 

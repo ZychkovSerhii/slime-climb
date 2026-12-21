@@ -35,6 +35,13 @@ import skinAstronaut from './skinAstronaut.js';
 import shotBee from './shotBee.js';
 import shotKozak from './shotKozak.js';
 import shotAstronaut from './shotAstronaut.js';
+// патч 2026-12-21, етап Г: скіни Санта, Ельф, Олень і їхні постріли
+import skinSanta from './skinSanta.js';
+import skinElf from './skinElf.js';
+import skinDeer from './skinDeer.js';
+import shotSanta from './shotSanta.js';
+import shotElf from './shotElf.js';
+import shotDeer from './shotDeer.js';
 import shotAssassin from './shotAssassin.js';
 import shotCommander from './shotCommander.js';
 import shotRaccoon from './shotRaccoon.js';
@@ -123,9 +130,11 @@ import plaksiy from './plaksiy.js'; // бос 6, генератор — docs/art
 import stalactite from './stalactite.js';
 import lavaBear from './lavaBear.js'; // фідбек-13
 import { ICONS } from './icons.js'; // патч 2026-12-21: іконки меню
+import { GLASSES } from './glasses.js'; // патч 2026-12-21: окуляри з магазину
 
 export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
   skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
+  skinSanta, skinElf, skinDeer, shotSanta, shotElf, shotDeer,
   wallIce, icicle, elf, candy, bear, penguin, santa, gift, snowflake,
   shkodko, giftBomb, giftBamboo, giftLava, giftGrass, giftHell, wagon, loco,
   slimeShkodko, sack,
@@ -136,7 +145,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
   wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh,
-  ...ICONS];
+  ...ICONS, ...GLASSES];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;

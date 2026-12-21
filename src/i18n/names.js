@@ -192,6 +192,14 @@ export const EN_NAMES = {
   'Пес-патріот': 'Patriot Dog',
   Мурзик: 'Murzik the Cat',
   Космонавт: 'Astronaut',
+  Олень: 'Reindeer',
+
+  // аксесуари (патч 2026-12-21, етап Г)
+  'Окуляри Ботана': 'Nerd Glasses',
+  'Модні окуляри': 'Fashion Glasses',
+  'Потужні окуляри': 'Power Shades',
+  'Вогняні окуляри': 'Fire Glasses',
+  Аксесуари: 'Accessories',
 
   // досягнення: назви
   'Вбивство Павучари': 'Spider Slayer',

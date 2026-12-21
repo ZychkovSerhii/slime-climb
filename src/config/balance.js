@@ -5,6 +5,7 @@ import { GRASS, GRASS_ENEMIES, ZOMBIE, ZOMBIE_LOOT } from './balanceGrass.js';
 import { HELL, HELL_ENEMIES, PLAKSIY, PLAKSIY_ACHIEVEMENTS, PORTAL } from './balanceHell.js';
 import { BOSS_LOOP } from './balanceBossLoop.js'; // фідбек-14 етап 4б: нові атаки босів з 2-го кола
 import { LAVA_BEAR } from './balanceLavaBear.js'; // фідбек-13: міні-бос лави
+import { ACCESSORIES, SHOP_SKINS } from './balanceShop.js'; // патч 2026-12-21: магазин
 import { LOOP2_HP } from './balanceLoop2.js'; // фідбек-17: HP 2-го кола за таблицею
 import { KAZAN, KAZAN_LOOT, LAVA } from './balanceLava.js'; // біом 4 і Пан Казан
 import { SKILLS } from './balanceSkills.js';
@@ -526,6 +527,7 @@ export const BALANCE = deepFreeze({
     // Було (до фідбеку-14): lion 2, bat 1, plant 2, boss 60, snowball 2, bear 30, lavaBear 50, santa 40, shkodko 100, ninja 2, kolya 120,
     // salamander 2, kazan 150, hairySpider 2, archer 2, rider 3, puffball 2, zombie 180, pigZombie 2, fireSpirit 2, plaksiy 220.
     // Скіни лише візуальні. sprite — ключ спрайта в src/art/sprites (однаковий розмір полотна → хітбокс той самий)
+    // патч 2026-12-21: список упорядковано за ціною (стабільне сортування: однакові ціни — у порядку запису)
     skins: [
       { id: 'slime', name: 'Слизак', price: 0, sprite: 'slime', shot: 'projectile' },
       { id: 'assassin', name: 'Асасин', price: 300, sprite: 'skinAssassin', shot: 'shotAssassin' },
@@ -538,7 +540,9 @@ export const BALANCE = deepFreeze({
       { id: 'dog', name: 'Пес-патріот', price: 500, sprite: 'skinDog', shot: 'shotDog' },
       { id: 'murzik', name: 'Мурзик', price: 1000, sprite: 'skinMurzik', shot: 'shotMurzik' },
       { id: 'astronaut', name: 'Космонавт', price: 1000, sprite: 'skinAstronaut', shot: 'shotAstronaut' },
-    ],
+      ...SHOP_SKINS, // патч 2026-12-21: Санта, Ельф, Олень — config/balanceShop.js
+    ].sort((a, b) => a.price - b.price),
+    accessories: ACCESSORIES, // патч 2026-12-21: окуляри — config/balanceShop.js
     // Досягнення: поки не отримане — «???». stat — тип ворога ('boss' — павучиха), count — скільки вбити.
     // Нагорода в Шагах [рішення: у специфікації сум немає] забирається в меню досягнень.
     // Шкодько додається на етапі 6b — разом із ним самим.

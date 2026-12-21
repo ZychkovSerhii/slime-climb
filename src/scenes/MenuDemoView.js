@@ -5,6 +5,7 @@ import { BALANCE } from '../config/balance.js';
 import { animKey } from '../art/sprites/index.js';
 import { DEMO, createDemo, demoPose, stepDemo } from '../systems/MenuDemo.js';
 import { fxRand } from '../systems/Rng.js';
+import AccessoryView from '../game/AccessoryView.js';
 
 const SLIME_SCALE = 1.25; // [Claude] трохи більший за ігровий, щоб читався за завісою
 const ARC_PX = 70; // висота дуги стрибка
@@ -12,7 +13,7 @@ const SHADE_ALPHA = 0.45;
 const MAX_DT = 50; // після згорнутої вкладки не стрибати на секунди вперед
 
 export default class MenuDemoView {
-  constructor(scene, skinKey) {
+  constructor(scene, skinKey, accKey = null) {
     const { width, height } = scene.scale;
     const w = BALANCE.wallWidth;
     this.scene = scene;
@@ -25,6 +26,7 @@ export default class MenuDemoView {
     this.spikeImgs = [];
     this.slime = scene.add.sprite(0, 0, skinKey).setScale(SLIME_SCALE).setDepth(-2);
     this.slime.play(animKey(skinKey, 'idle'));
+    this.glasses = new AccessoryView(scene, this.slime, accKey); // патч 2026-12-21, етап Г: окуляри з магазину
     this.shade = scene.add.rectangle(width / 2, height / 2, width, height, 0x000000, SHADE_ALPHA).setDepth(-1); // інтерфейс меню — на глибині 0 і вище
     const half = BALANCE.spikeHeight / 2;
     this.view = { slimeY: height * 0.72, topY: -half, bottomY: height + half };

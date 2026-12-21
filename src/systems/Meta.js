@@ -8,7 +8,8 @@ const M = BALANCE.meta;
 
 /** Порожній стан нового гравця. */
 export function emptyMeta() {
-  return { steps: 0, owned: ['slime'], skin: 'slime', kills: {}, achievements: {} };
+  // ownedAcc / acc — аксесуари (патч 2026-12-21): куплені окуляри й вдягнуті (null — без окулярів)
+  return { steps: 0, owned: ['slime'], skin: 'slime', ownedAcc: [], acc: null, kills: {}, achievements: {} };
 }
 
 const isCount = (n) => Number.isInteger(n) && n >= 0;
@@ -21,6 +22,9 @@ export function normalizeMeta(raw) {
   const skinIds = new Set(M.skins.map((s) => s.id));
   if (Array.isArray(raw.owned)) m.owned = [...new Set(['slime', ...raw.owned.filter((id) => skinIds.has(id))])];
   if (m.owned.includes(raw.skin)) m.skin = raw.skin;
+  const accIds = new Set(M.accessories.map((a) => a.id));
+  if (Array.isArray(raw.ownedAcc)) m.ownedAcc = [...new Set(raw.ownedAcc.filter((id) => accIds.has(id)))];
+  if (m.ownedAcc.includes(raw.acc)) m.acc = raw.acc;
   if (raw.kills && typeof raw.kills === 'object') {
     for (const [k, v] of Object.entries(raw.kills)) if (isCount(v)) m.kills[k] = v;
   }
@@ -114,6 +118,31 @@ export function buySkin(meta, id) {
 /** Вдягнути куплений скін. Некуплений — стан без змін. */
 export function equipSkin(meta, id) {
   return meta.owned.includes(id) ? { ...meta, skin: id } : meta;
+}
+
+export function accessoryById(id) {
+  return M.accessories.find((a) => a.id === id);
+}
+
+/** Ключ спрайта вдягнутих окулярів або null. */
+export function accessorySprite(meta) {
+  return accessoryById(meta.acc)?.sprite ?? null;
+}
+
+/** Купівля аксесуара (патч 2026-12-21). Купленого одразу вдягаємо. Повертає { meta, ok, reason }, як buySkin. */
+export function buyAccessory(meta, id) {
+  const acc = accessoryById(id);
+  if (!acc) return { meta, ok: false, reason: 'unknown' };
+  const owned = meta.ownedAcc ?? [];
+  if (owned.includes(id)) return { meta, ok: false, reason: 'owned' };
+  if (meta.steps < acc.price) return { meta, ok: false, reason: 'poor' };
+  return { meta: { ...meta, steps: meta.steps - acc.price, ownedAcc: [...owned, id], acc: id }, ok: true };
+}
+
+/** Вдягнути куплений аксесуар; той самий ще раз — зняти. Некуплений — стан без змін. */
+export function toggleAccessory(meta, id) {
+  if (!(meta.ownedAcc ?? []).includes(id)) return meta;
+  return { ...meta, acc: meta.acc === id ? null : id };
 }
 
 /** Забрати нагороду отриманого досягнення. Повертає { meta, reward } (0 — нічого забирати). */

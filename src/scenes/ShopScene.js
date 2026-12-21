@@ -1,18 +1,23 @@
 import * as Phaser from 'phaser';
-import { BALANCE } from '../config/balance.js';
 import { browserStorage } from '../systems/HighScore.js';
-import { buySkin, equipSkin, loadMeta, saveMeta } from '../systems/Meta.js';
+import { accessorySprite, loadMeta, saveMeta, skinSprite } from '../systems/Meta.js';
+import { applyShop, itemState, shopAction, shopItems } from '../systems/Shop.js';
+import { accessoryOffset } from '../systems/Accessories.js';
 import { sfx } from '../systems/Audio.js';
 import { AD_MODE, REWARD_STEPS } from '../config/ads.js';
 import { grantReward } from '../systems/Ads.js';
 import { showRewarded } from '../ads/AdService.js';
-import { backButton, button, rebuildOnResize, textStyle } from './ui.js';
+import { animKey } from '../art/sprites/index.js';
+import AccessoryView from '../game/AccessoryView.js';
+import { backButton, button, fromCanvas, rebuildOnResize, textStyle } from './ui.js';
 import { L, tn } from '../i18n/index.js';
 
-const ROW_H = 170;
-const ICON_X = 130;
+// Верстка (частки висоти екрана) — не баланс. Патч 2026-12-21, етап Г: примірочна вгорі, вкладки, сітка карток.
+const Y = { title: 0.05, gold: 0.1, preview: 0.215, name: 0.3, action: 0.35, tabs: 0.415, gridTop: 0.455, gridBottom: 0.83, ad: 0.87 };
+const COLS = 3;
+const PREVIEW_SCALE = 3;
 
-/** Магазин скінів: купити за Шаги, вдягнути куплений. Скіни лише візуальні. */
+/** Магазин: скіни й аксесуари за Шаги. Тап по картці — примірка, кнопка під слизаком — купити / вдягнути / зняти. */
 export default class ShopScene extends Phaser.Scene {
   constructor() {
     super('Shop');
@@ -23,49 +28,132 @@ export default class ShopScene extends Phaser.Scene {
     this.storage = browserStorage();
     this.adBusy = false;
     this.meta = loadMeta(this.storage);
+    this.tab = 'skins';
+    this.sel = { skins: this.meta.skin, acc: this.meta.acc ?? shopItems('acc')[0].id };
     this.draw();
   }
 
-  /** Перемалювати весь екран (після купівлі чи зміни скіна). */
+  /** Що приміряємо: вибраний скін (на вкладці скінів) і вибрані окуляри (на вкладці аксесуарів) або вдягнуті. */
+  tryOn() {
+    const skin = this.tab === 'skins' ? shopItems('skins').find((s) => s.id === this.sel.skins).sprite : skinSprite(this.meta);
+    const acc = this.tab === 'acc' ? shopItems('acc').find((a) => a.id === this.sel.acc).sprite : accessorySprite(this.meta);
+    return { skin, acc };
+  }
+
+  /** Перемалювати весь екран (після купівлі, вибору чи вкладки). */
   draw() {
     this.children.removeAll(true);
+    this.glasses?.destroy();
     const { width, height } = this.scale;
     const cx = width / 2;
-    const meta = this.meta;
-    this.add.text(cx, height * 0.06, L('Магазин', 'Shop'), textStyle(64, '#9cff57')).setOrigin(0.5);
-    this.add.text(cx, height * 0.12, L(`Шаги: ${meta.steps}`, `Gold: ${meta.steps}`), textStyle(40, '#ffd84a')).setOrigin(0.5);
-
-    // фідбек-8: шостий скін — ряди стискаються, щоб не налазити на кнопку реклами (0,84 висоти) на коротких екранах
-    const top = height * 0.17;
-    const rowH = Math.min(ROW_H, (height * 0.8 - top) / BALANCE.meta.skins.length);
-    BALANCE.meta.skins.forEach((skin, i) => {
-      const y = top + rowH / 2 + i * rowH;
-      const owned = meta.owned.includes(skin.id);
-      const worn = meta.skin === skin.id;
-      this.add.rectangle(cx, y, width - 60, rowH - 16, worn ? 0x2a4a2a : 0x000000, worn ? 0.7 : 0.35);
-      this.add.image(ICON_X, y, skin.sprite).setScale(2.2);
-      this.add.text(ICON_X + 80, y - 30, tn(skin.name), { ...textStyle(32), align: 'left', wordWrap: { width: width - 470 } }).setOrigin(0, 0.5);
-      if (!owned) this.add.text(ICON_X + 80, y + 26, L(`${skin.price} Шагів`, `${skin.price} gold`), { ...textStyle(28, '#ffd84a'), align: 'left' }).setOrigin(0, 0.5);
-
-      const bx = width - 140;
-      if (worn) {
-        this.add.text(bx, y, L('Вдягнено', 'Worn'), textStyle(30, '#9cff57')).setOrigin(0.5);
-      } else if (owned) {
-        button(this, bx, y, L('Вдягнути', 'Wear'), () => this.update_(equipSkin(this.meta, skin.id)), '#cfe8cf', 30);
-      } else {
-        const can = meta.steps >= skin.price;
-        button(this, bx, y, L('Купити', 'Buy'), () => this.buy(skin.id), can ? '#ffd84a' : '#6a6a6a', 30);
-      }
-    });
-    if (AD_MODE !== 'off') this.drawAdButton(cx, height * 0.84);
+    this.add.text(cx, height * Y.title, L('Магазин', 'Shop'), textStyle(60, '#9cff57')).setOrigin(0.5);
+    this.add.image(cx - 70, height * Y.gold, 'iconCoin', 0).setScale(0.9);
+    this.add.text(cx - 38, height * Y.gold, String(this.meta.steps), { ...textStyle(40, '#ffd84a'), align: 'left' }).setOrigin(0, 0.5);
+    this.drawPreview(cx, height);
+    this.drawTabs(cx, height);
+    this.drawGrid(width, height);
+    if (AD_MODE !== 'off') button(this, cx, height * Y.ad, L(`Реклама: +${REWARD_STEPS} Шагів`, `Ad: +${REWARD_STEPS} gold`), () => this.watchAd(), '#ffd84a', 28);
     backButton(this);
   }
 
-  /** Кнопка «Реклама: +50 Шагів» (фідбек-7). Без ліміту частоти. */
-  drawAdButton(x, y) {
-    button(this, x, y, L(`Реклама: +${REWARD_STEPS} Шагів`, `Ad: +${REWARD_STEPS} gold`), () => this.watchAd(), '#ffd84a', 30);
+  drawPreview(cx, height) {
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.35).fillRoundedRect(cx - 170, height * (Y.preview - 0.085), 340, height * 0.17, 24);
+    const { skin, acc } = this.tryOn();
+    const slime = this.add.sprite(cx, height * Y.preview, skin).setScale(PREVIEW_SCALE);
+    slime.play(animKey(skin, 'idle'));
+    this.glasses = new AccessoryView(this, slime, acc);
+    const item = shopItems(this.tab).find((i) => i.id === this.sel[this.tab]);
+    this.add.text(cx, height * Y.name, tn(item.name), textStyle(34)).setOrigin(0.5);
+    const action = shopAction(this.meta, this.tab, item.id);
+    const label = {
+      buy: L(`Купити · ${item.price}`, `Buy · ${item.price}`),
+      poor: L(`Купити · ${item.price}`, `Buy · ${item.price}`),
+      wear: L('Вдягнути', 'Wear'),
+      off: L('Зняти', 'Take off'),
+      worn: L('✓ Вдягнено', '✓ Worn'),
+    }[action];
+    const color = { buy: '#ffd84a', poor: '#6a6a6a', wear: '#cfe8cf', off: '#cfe8cf', worn: '#9cff57' }[action];
+    button(this, cx, height * Y.action, label, () => this.act(item.id), color, 32);
   }
 
+  drawTabs(cx, height) {
+    const tabs = [['skins', L('Скіни', 'Skins')], ['acc', L('Аксесуари', 'Accessories')]];
+    tabs.forEach(([id, label], i) => {
+      const on = this.tab === id;
+      const b = button(this, cx + (i - 0.5) * 250, height * Y.tabs, label, () => this.setTab(id), on ? '#9cff57' : '#8a9a8a', 32);
+      if (on) b.setBackgroundColor('#2a4a2acc');
+    });
+  }
+
+  drawGrid(width, height) {
+    const items = shopItems(this.tab);
+    const margin = 30;
+    const gap = 14;
+    const cellW = (width - 2 * margin - (COLS - 1) * gap) / COLS;
+    const rows = Math.ceil(items.length / COLS);
+    const top = height * Y.gridTop;
+    const cellH = Math.min(150, (height * (Y.gridBottom - Y.gridTop) - (rows - 1) * gap) / rows);
+    items.forEach((item, i) => {
+      const x = margin + (i % COLS) * (cellW + gap) + cellW / 2;
+      const y = top + Math.floor(i / COLS) * (cellH + gap) + cellH / 2;
+      this.drawCard(item, x, y, cellW, cellH);
+    });
+  }
+
+  drawCard(item, x, y, w, h) {
+    const state = itemState(this.meta, this.tab, item.id);
+    const selected = this.sel[this.tab] === item.id;
+    const g = this.add.graphics();
+    g.fillStyle(state === 'worn' ? 0x2a4a2a : 0x000000, state === 'worn' ? 0.8 : 0.4).fillRoundedRect(x - w / 2, y - h / 2, w, h, 16);
+    if (selected) g.lineStyle(4, 0xffd84a, 1).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 16);
+    const iconScale = Math.min(1.8, (h - 40) / 48);
+    const iconY = y - 14;
+    if (this.tab === 'acc') {
+      // окуляри показуємо на маленькому слизаку вдягнутого скіна
+      const skin = skinSprite(this.meta);
+      this.add.image(x, iconY, skin, 0).setScale(iconScale).setAlpha(0.85);
+      const o = accessoryOffset(skin, 0, false);
+      this.add.image(x + o.dx * iconScale, iconY + o.dy * iconScale, item.sprite, 0).setScale(iconScale);
+    } else {
+      this.add.image(x, iconY, item.sprite, 0).setScale(iconScale).setAlpha(state === 'locked' ? 0.75 : 1);
+    }
+    const foot = y + h / 2 - 20;
+    if (state === 'locked') this.add.text(x, foot, `${item.price}`, textStyle(24, this.meta.steps >= item.price ? '#ffd84a' : '#8a8a6a')).setOrigin(0.5);
+    else this.add.text(x, foot, state === 'worn' ? '✓' : L('куплено', 'owned'), textStyle(22, state === 'worn' ? '#9cff57' : '#bdbdbd')).setOrigin(0.5);
+    const hit = this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true });
+    hit.on('pointerdown', (pointer) => {
+      if (fromCanvas(this, pointer)) this.select(item.id);
+    });
+  }
+
+  select(id) {
+    if (this.sel[this.tab] === id) return;
+    this.sel[this.tab] = id;
+    sfx('jump');
+    this.draw();
+  }
+
+  setTab(tab) {
+    if (this.tab === tab) return;
+    this.tab = tab;
+    sfx('jump');
+    this.draw();
+  }
+
+  act(id) {
+    const action = shopAction(this.meta, this.tab, id);
+    if (action === 'worn') return;
+    const r = applyShop(this.meta, this.tab, id);
+    if (!r.ok) {
+      sfx('hurt'); // не вистачає Шагів
+      return;
+    }
+    sfx(action === 'buy' ? 'levelUp' : 'gift');
+    this.update_(r.meta);
+  }
+
+  /** Кнопка «Реклама: +50 Шагів» (фідбек-7). Без ліміту частоти. */
   watchAd() {
     if (this.adBusy) return; // під час ролика повторний тап ігноруємо
     this.adBusy = true;
@@ -77,16 +165,6 @@ export default class ShopScene extends Phaser.Scene {
         this.update_(grantReward(this.meta));
       }
     });
-  }
-
-  buy(id) {
-    const r = buySkin(this.meta, id);
-    if (!r.ok) {
-      sfx('hurt'); // не вистачає Шагів
-      return;
-    }
-    sfx('levelUp');
-    this.update_(r.meta);
   }
 
   update_(meta) {
