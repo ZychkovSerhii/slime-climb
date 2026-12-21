@@ -4,6 +4,7 @@ import { formatTime } from '../systems/Format.js';
 import { isDefault, presetName, tuning } from '../systems/Tuning.js';
 import { PAUSE_BUTTON_SIZE, formButton, invisButton, parseCssPx, pauseButton, safeTopGamePx, switchButton } from '../systems/Layout.js';
 import { bossLabel, fitScale } from '../systems/BossIntro.js';
+import { L, tn } from '../i18n/index.js';
 
 // Розкладка HUD (px базової роздільності) — це верстка, не баланс
 const PAD = 24;
@@ -73,11 +74,11 @@ export default class HudScene extends Phaser.Scene {
     this.stepsText = this.add.text(width - PAD, top + 88, '', STEPS_STYLE).setOrigin(1, 0);
     // режим налаштувань: набір видно, щоб відгук був прив'язаний до чисел («Норма» — без напису)
     const tName = presetName(tuning());
-    this.tuningText = this.add.text(width - PAD, top + 128, isDefault(tuning()) ? '' : `Складність: ${tName}`, SMALL_STYLE).setOrigin(1, 0).setAlpha(0.75);
+    this.tuningText = this.add.text(width - PAD, top + 128, isDefault(tuning()) ? '' : L(`Складність: ${tn(tName)}`, `Difficulty: ${tn(tName)}`), SMALL_STYLE).setOrigin(1, 0).setAlpha(0.75);
 
     // серця до максимуму картки «Додаткове життя»; зайві сховані. Останнє місце — чорне серце броні
     this.hearts = [];
-    for (let i = 0; i < BALANCE.skills.extraLife.maxLives; i++) {
+    for (let i = 0; i < BALANCE.skills.extraLife.maxLives + BALANCE.zombieLoot.boneArmor.maxLives; i++) { // + серце «Кістяного панцира» (трофеї-5)
       this.hearts.push(this.add.image(PAD + 16 + i * HEART_STEP, top + 14, 'heart'));
     }
     this.armorHeart = this.add.image(0, top + 14, 'heartArmor').setVisible(false); // помаранчево-коричневе (фідбек-6; було чорне)
@@ -171,7 +172,7 @@ export default class HudScene extends Phaser.Scene {
     this.toastBusy = title !== undefined;
     if (!this.toastBusy) return;
     const ms = BALANCE.meta.toastMs;
-    this.toast.setText(`Досягнення: ${title}`).setAlpha(0);
+    this.toast.setText(L(`Досягнення: ${title}`, `Achievement: ${tn(title)}`)).setAlpha(0);
     this.tweens.add({ targets: this.toast, alpha: 1, duration: TOAST_FADE_MS });
     this.tweens.add({ targets: this.toast, alpha: 0, delay: ms - TOAST_FADE_MS, duration: TOAST_FADE_MS, onComplete: () => this.nextToast() });
   }
@@ -183,7 +184,7 @@ export default class HudScene extends Phaser.Scene {
     this.bossLabel.setVisible(!!b);
     if (!b) return;
     const label = bossLabel(b.name, this.scene.get('Game')?.loop ?? 0); // фідбек-10: рівень з 2-го кола
-    this.bossLabel.setText(b.defeated ? `${label} — ПЕРЕМОЖЕНО` : label).setColor(b.defeated ? '#ffd84a' : '#ffffff'); // фідбек-14 Б2
+    this.bossLabel.setText(b.defeated ? L(`${label} — ПЕРЕМОЖЕНО`, `${label} — DEFEATED`) : label).setColor(b.defeated ? '#ffd84a' : '#ffffff'); // фідбек-14 Б2
     const w = this.scale.width - 2 * PAD - 2 * BALANCE.wallWidth;
     const x = PAD + BALANCE.wallWidth;
     const k = Math.max(b.hp, 0) / b.maxHp;
@@ -204,7 +205,7 @@ export default class HudScene extends Phaser.Scene {
   createInvisButton() {
     this.invisGfx = this.add.graphics().setDepth(5);
     this.invisLabel = this.add
-      .text(0, 0, 'НЕВИД.', { fontFamily: 'sans-serif', fontSize: '22px', fontStyle: 'bold', color: '#ffffff' })
+      .text(0, 0, L('НЕВИД.', 'INVIS.'), { fontFamily: 'sans-serif', fontSize: '22px', fontStyle: 'bold', color: '#ffffff' })
       .setOrigin(0.5)
       .setDepth(6)
       .setVisible(false);
@@ -303,7 +304,7 @@ export default class HudScene extends Phaser.Scene {
     this.drawSwitch(slots);
     this.drawForms(forms);
     this.timeText.setText(formatTime(timeSec));
-    this.stepsText.setText(steps > 0 ? `+${steps} Шагів` : '');
+    this.stepsText.setText(steps > 0 ? L(`+${steps} Шагів`, `+${steps} gold`) : '');
     this.scoreText.setText(`SCORE ${score}`);
     this.hearts.forEach((h, i) => h.setVisible(i < maxLives).setAlpha(i < lives ? 1 : 0.2));
     this.armorHeart.setVisible(!!armor).setAlpha(armor === 'on' ? 1 : 0.25).setX(PAD + 16 + maxLives * HEART_STEP);

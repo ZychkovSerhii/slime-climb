@@ -187,6 +187,7 @@ export default class KolyaBody extends Enemy {
     for (const a of fanAngles(aim, m.fan, K.rage.spreadDeg)) {
       const s = new SlimeSpit(scene, mx, this.y);
       scene.enemyProjectiles.add(s);
+      s.bossAttack = true; // контент-18: чакра не парирує атак босів
       s.launch(mx + Math.cos(a) * 100, this.y + Math.sin(a) * 100, K.spit.speed);
     }
     sfx('spit');

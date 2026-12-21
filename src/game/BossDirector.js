@@ -4,10 +4,8 @@ import { nextSegment, runStage } from '../systems/Cycle.js';
 import { rollLoot } from '../systems/Skills.js';
 import { stepsForKill } from '../systems/Meta.js';
 import { playMusic, sfx } from '../systems/Audio.js';
-import { SHKODKO_LOOT_IDS } from '../systems/ShkodkoLoot.js';
-import { KOLYA_LOOT_IDS, lootStepsBonus } from '../systems/KolyaLoot.js';
-import { KAZAN_LOOT_IDS } from '../systems/KazanLoot.js';
-import { ZOMBIE_LOOT_IDS } from '../systems/ZombieLoot.js';
+import { lootStepsBonus } from '../systems/KolyaLoot.js';
+import { BOSS_LOOT_IDS, lootOffer } from '../systems/BossLoot.js';
 import { bossIntroInfo, bossName } from '../systems/BossIntro.js';
 import { biomeMusic, bossMusic, rageMusic } from '../systems/Music.js';
 import Bat from '../entities/Bat.js';
@@ -20,22 +18,25 @@ import ZombieBoss from '../entities/ZombieBoss.js';
 import PlaksiyBoss from '../entities/PlaksiyBoss.js';
 import { rand } from '../systems/Rng.js';
 import { playBossDeath } from './BossDeathFx.js';
+import { L, tn } from '../i18n/index.js';
 
 
 // Боси (етап 9 — третій): тип у події 'enemy:killed' → ключ відрізка, клас, трофеї. Ім'я — bossName (залежить від кола).
 export const BOSS_OF_KILL = { boss: 'spider', shkodko: 'shkodko', kolya: 'kolya', bear: 'bear', lavaBear: 'lavaBear', kazan: 'kazan', zombie: 'zombie', plaksiy: 'plaksiy' };
+// трофеї-5: у кожного боса з трофеями 5 карток (systems/BossLoot.js), вибір 1 з lootOffer
+const lootOf = (boss) => (relics) => rollLoot(relics, rand, BOSS_LOOT_IDS[boss], lootOffer(boss));
 const BOSSES = {
-  spider: { make: (s) => new SpiderBoss(s), loot: (relics) => rollLoot(relics, rand) },
-  shkodko: { make: (s) => new ShkodkoBoss(s), loot: (relics) => rollLoot(relics, rand, SHKODKO_LOOT_IDS, BALANCE.shkodkoLoot.offer) },
-  kolya: { make: (s) => new KolyaBoss(s), loot: (relics) => rollLoot(relics, rand, KOLYA_LOOT_IDS, BALANCE.kolyaLoot.offer) },
+  spider: { make: (s) => new SpiderBoss(s), loot: lootOf('spider') },
+  shkodko: { make: (s) => new ShkodkoBoss(s), loot: lootOf('shkodko') },
+  kolya: { make: (s) => new KolyaBoss(s), loot: lootOf('kolya') },
   // етап 10: міні-бос без трофеїв (і без бонусу Шагів «трофеї вже твої»)
   bear: { make: (s) => new BearBoss(s), loot: null },
   lavaBear: { make: (s) => new BearBoss(s, 'lavaBear'), loot: null }, // фідбек-13: міні-бос лави
-  kazan: { make: (s) => new KazanBoss(s), loot: (relics) => rollLoot(relics, rand, KAZAN_LOOT_IDS, BALANCE.kazanLoot.offer) }, // етап 11
+  kazan: { make: (s) => new KazanBoss(s), loot: lootOf('kazan') }, // етап 11
   // фідбек-13: унікальна картка «Армія мерців» (була без трофеїв)
-  zombie: { make: (s) => new ZombieBoss(s), loot: (relics) => rollLoot(relics, rand, ZOMBIE_LOOT_IDS, BALANCE.zombieLoot.offer) },
-  // біом 6: без трофеїв (рішення користувача 2026-11-28) — лише Шаги й очки
-  plaksiy: { make: (s) => new PlaksiyBoss(s), loot: null },
+  zombie: { make: (s) => new ZombieBoss(s), loot: lootOf('zombie') },
+  // біом 6: був без трофеїв (рішення 2026-11-28); трофеї-5 (прохання користувача 2026-12-18) — 5 карток, як у всіх
+  plaksiy: { make: (s) => new PlaksiyBoss(s), loot: lootOf('plaksiy') },
 };
 
 /**
@@ -120,8 +121,8 @@ export default class BossDirector {
     const scene = this.scene;
     this.bannerShown = true;
     sfx('bossAppear');
-    const kind = scene.seg.boss === 'bear' || scene.seg.boss === 'lavaBear' ? 'МІНІ-БОС' : 'БОС';
-    scene.events.emit('hud:banner', { text: `${kind}: ${bossName(scene.seg.boss, scene.loop)}`, ms: BALANCE.boss.bannerSec * 1000 });
+    const kind = scene.seg.boss === 'bear' || scene.seg.boss === 'lavaBear' ? L('МІНІ-БОС', 'MINI-BOSS') : L('БОС', 'BOSS');
+    scene.events.emit('hud:banner', { text: `${kind}: ${tn(bossName(scene.seg.boss, scene.loop))}`, ms: BALANCE.boss.bannerSec * 1000 });
   }
 
   startBoss() {
@@ -155,6 +156,7 @@ export default class BossDirector {
     scene.time.delayedCall(BALANCE.bossDeathMs, () => {
       if (scene.dead) return;
       scene.events.emit('hud:boss', null);
+      scene.loot.onBossKilled(type); // трофеї-5: «Борщ з казана» тощо (і на міні-босах)
       this.offerLoot(type, boss, name);
       scene.gainXp(xp, true, 'boss');
     });
@@ -169,11 +171,11 @@ export default class BossDirector {
     if (boss.loot) {
       const loot = boss.loot(scene.progression.relics);
       scene.lootCards = loot.length ? loot : null;
-      scene.lootTitle = `Трофей: ${name}`;
+      scene.lootTitle = L(`Трофей: ${name}`, `Trophy: ${tn(name)}`);
       const bonus = lootStepsBonus(stepsForKill(type), loot);
       if (bonus) {
         scene.gainSteps(bonus, 'boss');
-        scene.floatText(`+${bonus} Шагів: трофеї вже твої`, '#f2c440');
+        scene.floatText(L(`+${bonus} Шагів: трофеї вже твої`, `+${bonus} gold: you own all trophies`), '#f2c440');
       }
     }
   }

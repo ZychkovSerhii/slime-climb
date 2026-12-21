@@ -47,6 +47,23 @@ export function puffBlastDamage(dist) {
 }
 
 /**
+ * Нориця (контент-18): де норить — на стіні гравця (playerSide), вище за нього. Нора їде зі світом (scrollPxPerSec),
+ * тож висоту рахуємо так, щоб посеред стадії up вона була на рівні гравця: above ≈ scroll × (warnMs + upMs/2),
+ * ± aboveJitter (rand — з Rng.js), не менше aboveMinPx, не більше aboveMaxPx; y не вище за 60 px від верху екрана.
+ */
+export function norytsiaSpot(playerY, playerSide, rand, scrollPxPerSec) {
+  const N = E.norytsia;
+  const ideal = (scrollPxPerSec * (N.warnMs + N.upMs / 2)) / 1000;
+  const above = Math.min(Math.max(ideal * (1 + (rand() - 0.5) * N.aboveJitter), N.aboveMinPx), N.aboveMaxPx);
+  return { side: playerSide, y: Math.max(playerY - above, 60) };
+}
+
+/** Нориця шкодить лише на стадії 'up' (warn/hide — ні), на стіні гравця й ближче biteReachPx по висоті (dy). */
+export function norytsiaBites(stage, sameSide, dy) {
+  return stage === 'up' && sameSide && Math.abs(dy) <= E.norytsia.biteReachPx;
+}
+
+/**
  * День → ніч за ms від початку біому (рішення Claude): сонце йде зліва направо dayMs (sunT 0…1),
  * далі fadeMs темніє до alpha і лишається ніч (moon). Світанку немає.
  * Повертає { sunT: 0…1 | null, dark: 0…alpha, moon: bool }.

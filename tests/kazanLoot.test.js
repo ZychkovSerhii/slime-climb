@@ -8,10 +8,10 @@ import { cardText } from '../src/systems/CardText.js';
 const L = BALANCE.kazanLoot;
 
 describe('трофеї Казана (§11.4)', () => {
-  test('вибір 1 з 2; невзята лишається на наступне коло', () => {
-    expect(rollLoot([], Math.random, KAZAN_LOOT_IDS, L.offer).sort()).toEqual(['loot:iamkazan', 'loot:ladle']);
-    expect(rollLoot(['ladle'], Math.random, KAZAN_LOOT_IDS, L.offer)).toEqual(['loot:iamkazan']);
-    expect(rollLoot(['ladle', 'iamkazan'], Math.random, KAZAN_LOOT_IDS, L.offer)).toEqual([]);
+  test('трофеї-5: вибір 1 з 2 із п\'яти; невзяті лишаються на наступне коло', () => {
+    expect(rollLoot([], Math.random, KAZAN_LOOT_IDS, L.offer)).toHaveLength(2);
+    expect(rollLoot(KAZAN_LOOT_IDS.slice(1), Math.random, KAZAN_LOOT_IDS, L.offer)).toEqual(['loot:ladle']);
+    expect(rollLoot(KAZAN_LOOT_IDS, Math.random, KAZAN_LOOT_IDS, L.offer)).toEqual([]);
   });
   test('«Я КАЗАН» — трансформація: діє остання взята з чотирьох, скін казанчика', () => {
     expect(activeForm(['iamkolya', 'iamkazan'])).toBe('iamkazan');

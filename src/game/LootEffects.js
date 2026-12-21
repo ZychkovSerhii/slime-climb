@@ -14,6 +14,13 @@ import GiftBomb from '../entities/GiftBomb.js';
 import Projectile from '../entities/Projectile.js';
 import { rand } from '../systems/Rng.js';
 import { stepsWord } from '../systems/Meta.js';
+import { NEW_LOOT_NAMES } from '../systems/loot/index.js';
+import ShkodkoLootFx from './loot/ShkodkoLootFx.js';
+import KolyaLootFx from './loot/KolyaLootFx.js';
+import KazanLootFx from './loot/KazanLootFx.js';
+import ZombieLootFx from './loot/ZombieLootFx.js';
+import PlaksiyLootFx from './loot/PlaksiyLootFx.js';
+import { L, tn } from '../i18n/index.js';
 
 const OKSANA_TINT = 0xffa8d8; // Оксанка — рожевувата, щоб не плутати з ворожими павучками
 const LARVA_SHOT_TINT = 0xb4ff8a; // плювок «Личинки-помічника» — зелений, як постріли слизака, а не рожевий ворожий
@@ -34,6 +41,34 @@ export default class LootEffects {
     this.larva = null; // «Личинка-помічник» (етап 9)
     this.ladle = null; // «Черпачок» (етап 11)
     this.ladleTick = null;
+    // трофеї-5: нові картки — по модулю на боса (game/loot/*LootFx.js), хуки — game/loot/LootPart.js
+    this.parts = [ShkodkoLootFx, KolyaLootFx, KazanLootFx, ZombieLootFx, PlaksiyLootFx].map((P) => new P(scene));
+  }
+
+  // ---------- Хуки трофеїв-5 (кличуть сцена, Enemy, BossDirector) ----------
+  onEnemyKilled(ev) {
+    for (const p of this.parts) p.onEnemyKilled(ev);
+  }
+  onBossKilled(type) {
+    for (const p of this.parts) p.onBossKilled(type);
+  }
+  blockHit(src) {
+    return this.parts.some((p) => p.blockHit(src));
+  }
+  onHurt(src) {
+    for (const p of this.parts) p.onHurt(src);
+  }
+  revive() {
+    return this.parts.some((p) => p.revive());
+  }
+  damageMul(enemy, damage, src) {
+    return this.parts.reduce((m, p) => m * p.damageMul(enemy, damage, src), 1);
+  }
+  onEnemyHit(enemy, src, nowMs) {
+    for (const p of this.parts) p.onEnemyHit(enemy, src, nowMs);
+  }
+  xpMul(from) {
+    return this.parts.reduce((m, p) => m * p.xpMul(from), 1);
   }
 
   /** Крок усіх трофеїв за кадр, у тому ж порядку, що був у GameScene.update. Оксанку сцена кличе окремо (перед сокиркою). */
@@ -41,6 +76,7 @@ export default class LootEffects {
     this.stepShkodkoLoot();
     this.stepKolyaLoot();
     this.stepKazanLoot();
+    for (const p of this.parts) p.step();
   }
 
   /** Трофей павучихи взято: вмикаємо його ефект. */
@@ -70,8 +106,10 @@ export default class LootEffects {
     const names = {
       armor: 'Кожух з павучихи', venom: 'Ядовита морда', oksana: 'Оксанка з тобою', web: 'Дупа павучихи', form: 'Ти став павуком',
       sack: 'Мішок Шкодька', iam: 'Я ШКОДЬКО', larva: 'Личинка-помічник', iamkolya: 'Я КОЛЯ', ladle: 'Черпачок', iamkazan: 'Я КАЗАН', necro: 'Армія мерців',
+      ...NEW_LOOT_NAMES, // трофеї-5
     };
-    s.events.emit('hud:banner', { text: names[id], ms: 1500 });
+    for (const p of this.parts) p.onLoot(id);
+    s.events.emit('hud:banner', { text: tn(names[id]), ms: 1500 });
   }
 
   // ---------- Картки Шкодька (етап 6c) ----------
@@ -116,7 +154,7 @@ export default class LootEffects {
     }
     if (kind === 'xp') {
       s.gainXp(K.xp, false, 'loot');
-      s.floatText(`+${K.xp} досвіду`, '#b4e06a');
+      s.floatText(L(`+${K.xp} досвіду`, `+${K.xp} XP`), '#b4e06a');
     }
     if (kind === 'steps') {
       s.gainSteps(K.steps, 'loot');
@@ -179,20 +217,25 @@ export default class LootEffects {
     const ring = s.add.circle(p.x, p.y, I.radiusPx, 0xf06a1e, 0.35).setStrokeStyle(4, 0xffd25a, 0.9).setDepth(40);
     s.tweens.add({ targets: ring, alpha: 0, scale: 1.1, duration: 400, onComplete: () => ring.destroy() });
     for (const e of ringVictims(p, s.visibleEnemies())) e.takeHit(I.damage, null, now, 'iam');
-    s.events.emit('hud:banner', { text: 'Кришка!', ms: 900 });
+    s.events.emit('hud:banner', { text: L('Кришка!', 'Lid!'), ms: 900 });
   }
 
-  /** Постріл помічника в найближчого видимого ворога. false — цілей немає. */
-  lootShot(from, damage, speed, texture = 'slimeSpit') {
+  /**
+   * Постріл помічника в найближчого видимого ворога (або в opts.target). false — цілей немає.
+   * Трофеї-5: opts.src — джерело для статистики шкоди, opts.tint — колір (без opts — як було: личинка або черпачок).
+   * Повертає снаряд (Projectile у scene.playerProjectiles) або false.
+   */
+  lootShot(from, damage, speed, texture = 'slimeSpit', opts = {}) {
     const s = this.scene;
     const targets = s.visibleEnemies();
-    if (!targets.length) return false;
-    const t = pickNearest(from, targets);
-    const src = texture === 'magma' ? 'ladle' : 'larva'; // статистика шкоди
+    if (!targets.length && !opts.target) return false;
+    const t = opts.target ?? pickNearest(from, targets);
+    const src = opts.src ?? (texture === 'magma' ? 'ladle' : 'larva'); // статистика шкоди
     const proj = new Projectile(s, from.x, from.y, texture, { damage, fx: null, src }).setScale(0.7);
-    if (texture === 'slimeSpit') proj.setTint(LARVA_SHOT_TINT); // магма черпачка — своїм кольором
+    if (opts.tint) proj.setTint(opts.tint);
+    else if (texture === 'slimeSpit') proj.setTint(LARVA_SHOT_TINT); // магма черпачка — своїм кольором
     s.playerProjectiles.add(proj);
     proj.launch(t.x, t.y, speed);
-    return true;
+    return proj;
   }
 }

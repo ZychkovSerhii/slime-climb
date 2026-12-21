@@ -84,9 +84,9 @@ export function orbitDamage(damage, biomeMul, isBoss) {
   return damage * biomeMul * (isBoss ? S.shuriken.bossMul : 1);
 }
 
-/** Максимум життів з урахуванням карток «Додаткове життя». */
-export function maxLivesFor(extraLifePicks) {
-  return Math.min(BALANCE.maxLives + (extraLifePicks ?? 0), S.extraLife.maxLives);
+/** Максимум життів з урахуванням карток «Додаткове життя»; bonus — понад стелю («Кістяний панцир», трофеї-5). */
+export function maxLivesFor(extraLifePicks, bonus = 0) {
+  return Math.min(BALANCE.maxLives + (extraLifePicks ?? 0), S.extraLife.maxLives) + bonus;
 }
 
 // ---------- Унікальні картки павучихи ----------
@@ -192,4 +192,15 @@ export function stepDot(state, nowMs) {
 /** Нова отрута від влучання: оновлює тривалість (не стакується). Перший тик — через 1 с. */
 export function applyDot(state, dot, nowMs) {
   return { dps: dot.dps, until: nowMs + dot.durationMs, nextTickAt: state ? state.nextTickAt : nowMs + 1000 };
+}
+
+/**
+ * Контент-18: горіння з стаками. state { dps (сумарний), per, count, until, nextTickAt } — stepDot бере dps.
+ * Повторне влучання при burn.stacks > 1 додає стак (до stacks), інакше лише оновлює тривалість. bossMul — множник
+ * для боса (ставить Enemy).
+ */
+export function applyBurn(state, burn, nowMs, isBoss = false) {
+  const per = burn.dps * (isBoss ? (burn.bossMul ?? 1) : 1);
+  const count = state ? Math.min(Math.max(state.count ?? 1, 1) + (burn.stacks > 1 ? 1 : 0), Math.max(burn.stacks ?? 1, 1)) : 1;
+  return { dps: per * count, per, count, until: nowMs + burn.durationMs, nextTickAt: state ? state.nextTickAt : nowMs + 1000 };
 }

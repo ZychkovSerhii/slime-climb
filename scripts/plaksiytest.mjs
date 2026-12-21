@@ -18,6 +18,7 @@ const browser = await chromium.launch({
 async function fight() {
   const scene = window.game.scene.getScene('Game');
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+  const PLAKSIY = ['tearfall', 'crown', 'mercy', 'pity', 'hanky'].map((id) => `loot:${id}`); // трофеї-5 (у сторінці імпорту немає)
   const until = async (fn, ms) => {
     for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(20)) if (fn()) return true;
     return fn();
@@ -146,6 +147,11 @@ async function fight() {
   if (scene.seg.biome !== 'cave' || scene.seg.loop !== 1) bad.push(`після Плаксія ${scene.seg.biome}, коло ${scene.seg.loop}`);
   await wait(900);
   if (scene.enemyProjectiles.getChildren().some((p) => p.active && p.plaksiyStone)) bad.push('каміння лишилось після смерті');
+  // трофеї-5: Плаксій тепер дає 2 трофеї на вибір. gainXp тут вимкнено (рядок вище), тож вікно не відкривається —
+  // перевіряємо лише, що трофеї запропоновано, і прибираємо їх (саме вікно трофеїв перевіряє bosstest)
+  if (!(await until(() => scene.lootCards, 3000))) bad.push('трофеї Плаксія не запропоновано');
+  else if (scene.lootCards.length !== 2 || !scene.lootCards.every((c) => PLAKSIY.includes(c))) bad.push(`трофеї ${scene.lootCards}`);
+  scene.lootCards = null;
   if (!(await until(() => scene.biome === 'cave', 6000))) bad.push(`біом ${scene.biome}`);
   return bad;
 }

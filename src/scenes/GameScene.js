@@ -13,9 +13,10 @@ import { LOOT_SKIP, breakArmor, cardLoot, createInvis, isInvisible, jumpMul, max
 import { cardSlot } from '../systems/Arsenal.js';
 import { inPauseButton } from '../systems/Layout.js';
 import { heightPoints, killPoints } from '../systems/Score.js';
-import { loadMeta, recordKill, saveMeta, skinSprite } from '../systems/Meta.js';
+import { accessorySprite, loadMeta, recordKill, saveMeta, skinSprite } from '../systems/Meta.js';
 import { browserStorage } from '../systems/HighScore.js';
 import { sfx, stopMusic } from '../systems/Audio.js';
+import { boneArmorBonus } from '../systems/ZombieLoot.js';
 import Player from '../entities/Player.js';
 import BiomeDirector from '../game/BiomeDirector.js';
 import BossDirector, { BOSS_OF_KILL } from '../game/BossDirector.js';
@@ -35,6 +36,7 @@ import { canBoil, useBoil } from '../systems/KazanLoot.js';
 import { parseSeed, rand, seedRun } from '../systems/Rng.js';
 import { hitName, hitSource } from '../game/hitSource.js';
 import { pickUpGift } from '../game/Gifts.js';
+import { L, tn } from '../i18n/index.js';
 
 const POISON_TINT = 0xb0d040; // слизак і так зелений — під отрутою він темніший, болотний
 const ROAR_TINT = 0x9fb4c8; // приголомшений ричанням — сірувато-блакитний
@@ -119,6 +121,7 @@ export default class GameScene extends Phaser.Scene {
 
     this.player = new Player(this);
     this.player.setSkin(skinSprite(this.meta));
+    this.player.setAccessory(accessorySprite(this.meta)); // патч 2026-12-21: окуляри з магазину
     this.combat = new Combat(this); // автоатака, вигляд зброї, влучання, шляпи, міні-сокира
     this.buttons = new SkillButtons(this);
     this.forms = new FormSkills(this); // фідбек-8: кнопки трансформацій
@@ -142,6 +145,7 @@ export default class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.pickups, (player, gift) => this.collectGift(gift));
     this.physics.add.overlap(this.player, this.enemyProjectiles, (player, bullet) => {
       if (this.paused || !bullet.active) return;
+      bullet.isEnemyShot = true; // трофеї-5: «Голодний Коля» відрізняє снаряд від дотику (снаряд знищується до hurtPlayer)
       bullet.destroy();
       if (bullet.sticks) return this.stickPlayer(); // сітка павучихи (фідбек-14 4б): не б'є, лише тримає
       if (this.hurtPlayer(1, bullet) && bullet.burns) this.hell.burn(); // вогняна куля пекла підпалює (вигляд)
@@ -150,8 +154,9 @@ export default class GameScene extends Phaser.Scene {
     this.combat.bindHits();
     this.recorder = new RunRecorder(this); // статистика забігів (вимкнена під ботом і з параметрами URL)
 
-    const onKilled = ({ type, x, y, obj }) => {
+    const onKilled = ({ type, x, y, obj, src }) => {
       if (this.dead) return;
+      this.loot.onEnemyKilled({ type, x, y, obj, src, isBoss: Boolean(BOSS_OF_KILL[type] || obj?.isBoss) }); // трофеї-5: і частини боса (уламки Колі)
       if (type === 'spark') this.spawner.splitSpark(x, y);
       sfx('kill');
       this.killScore += killPoints(type);
@@ -218,7 +223,8 @@ export default class GameScene extends Phaser.Scene {
   /** Досвід (вбивства, подарунки): нові рівні лікують і відкривають вікно карток. from — звідки, для статистики. */
   gainXp(amount, bossKill = false, from = 'kill') {
     const before = this.progression.level;
-    const gained = Math.max(1, Math.round(amount * tuning().xp)); // множник режиму налаштувань
+    const mul = from === 'santa' ? 1 : tuning().xp * this.loot.xpMul(from); // Санта — рівно до рівня, без множників; режим налаштувань; трофеї-5
+    const gained = Math.max(1, Math.round(amount * mul));
     const r = addXp(this.progression, gained);
     this.events.emit('run:xp', gained, from);
     this.progression = r.progression;
@@ -246,7 +252,7 @@ export default class GameScene extends Phaser.Scene {
       return;
     }
     if (this.lootCards) {
-      this.scene.launch('LevelUp', { cards: [...this.lootCards, LOOT_SKIP], title: this.lootTitle ?? `Трофей: ${BALANCE.boss.name}` });
+      this.scene.launch('LevelUp', { cards: [...this.lootCards, LOOT_SKIP], title: this.lootTitle ?? L(`Трофей: ${BALANCE.boss.name}`, `Trophy: ${tn(BALANCE.boss.name)}`) });
       return;
     }
     const r = rollLevelUp(this.progression, rand);
@@ -263,7 +269,7 @@ export default class GameScene extends Phaser.Scene {
     const main = this.progression.arsenal.main;
     if (main !== mainBefore) this.combat.onMainWeapon(main);
     if (id === 'extraLife') {
-      this.maxLives = maxLivesFor(this.progression.picks.extraLife);
+      this.maxLives = maxLivesFor(this.progression.picks.extraLife, boneArmorBonus(this.progression.relics)); // трофеї-5: панцир не губиться
       this.health = heal(this.health, 2, this.maxLives); // фідбек-7: нове серце одразу активне (+1 макс, +2 життя)
     }
     this.combat.onSkill(id); // шляпи, сюрикени
@@ -338,6 +344,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.dead || this.paused) return false;
     this.lastHurtSrc = hitName(src) ?? hitSource(this); // статистика й бот: джерело останнього удару
     if (isInvisible(this.invis, this.nowMs)) return false;
+    if (this.nowMs >= this.health.invulnerableUntil && this.loot.blockHit(src)) return false; // трофеї-5: «Голодний Коля»…
     // «Кожух з павучихи»: першим знімається чорне життя-броня (з тією ж невразливістю)
     if (this.armor?.on && this.nowMs >= this.health.invulnerableUntil) {
       this.armor = breakArmor(this.armor, this.nowMs);
@@ -345,6 +352,7 @@ export default class GameScene extends Phaser.Scene {
       this.events.emit('player:hurt', 1, this.lastHurtSrc); // як у бота: броня — теж удар
       sfx('hurt');
       this.blink();
+      this.loot.onHurt(src);
       return true;
     }
     // «Я КАЗАН» (етап 11): раз за рівень замість втрати життя — щит і кільце лави
@@ -357,12 +365,13 @@ export default class GameScene extends Phaser.Scene {
     this.health = r.health;
     if (!r.tookDamage) return false;
     this.events.emit('player:hurt', amount, this.lastHurtSrc); // статистика забігу: і удар, що вбив
-    if (r.died) {
+    if (r.died && !this.loot.revive()) { // трофеї-5: «Останній шанс» (раз за біом)
       endRun(this);
       return true;
     }
     sfx('hurt');
     this.blink();
+    this.loot.onHurt(src);
     return true;
   }
 
@@ -571,7 +580,7 @@ export default class GameScene extends Phaser.Scene {
     this.combat.autoFire(dt);
     this.combat.stepHelpers(dt); // шляпи, сюрикени
     this.loot.oksana?.step(dt);
-    this.combat.miniAxe?.step(dt);
+    this.combat.stepMiniAxes(dt);
     this.loot.step();
     this.stepShield();
     this.emitHud();

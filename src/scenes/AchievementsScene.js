@@ -4,6 +4,7 @@ import { achievementList, claimAchievement, loadMeta, saveMeta } from '../system
 import { clampScroll, isDrag } from '../systems/ScrollList.js';
 import { sfx } from '../systems/Audio.js';
 import { backButton, rebuildOnResize, textStyle } from './ui.js';
+import { L, tn } from '../i18n/index.js';
 
 const ROW_H = 150;
 const PAD_X = 50;
@@ -39,8 +40,8 @@ export default class AchievementsScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const cx = width / 2;
     const fixed = [
-      this.add.text(cx, height * 0.06, 'Досягнення', textStyle(64, '#9cff57')).setOrigin(0.5),
-      this.add.text(cx, height * 0.12, `Шаги: ${this.meta.steps}`, textStyle(40, '#ffd84a')).setOrigin(0.5),
+      this.add.text(cx, height * 0.06, L('Досягнення', 'Achievements'), textStyle(64, '#9cff57')).setOrigin(0.5),
+      this.add.text(cx, height * 0.12, L(`Шаги: ${this.meta.steps}`, `Gold: ${this.meta.steps}`), textStyle(40, '#ffd84a')).setOrigin(0.5),
     ];
 
     const list = [];
@@ -55,10 +56,10 @@ export default class AchievementsScene extends Phaser.Scene {
         left('???', 0, textStyle(40, '#6a6a6a'));
         return;
       }
-      left(a.title, -24, textStyle(32));
-      left(a.caption, 24, { ...textStyle(24, '#bdbdbd'), fontStyle: 'italic' });
+      left(tn(a.title), -24, textStyle(32));
+      left(tn(a.caption), 24, { ...textStyle(24, '#bdbdbd'), fontStyle: 'italic' });
       const bx = width - 150;
-      if (a.claimed) add(this.add.text(bx, y, 'Забрано', textStyle(28, '#6a9a6a')).setOrigin(0.5));
+      if (a.claimed) add(this.add.text(bx, y, L('Забрано', 'Claimed'), textStyle(28, '#6a9a6a')).setOrigin(0.5));
       else add(this.claimButton(bx, y, a));
     });
     this.contentH = rows.length * ROW_H;
@@ -71,7 +72,7 @@ export default class AchievementsScene extends Phaser.Scene {
 
   claimButton(x, y, a) {
     const b = this.add
-      .text(x, y, `Забрати\n+${a.reward}`, { ...textStyle(28, '#ffd84a'), backgroundColor: '#00000066', padding: { x: 24, y: 12 } })
+      .text(x, y, L(`Забрати\n+${a.reward}`, `Claim\n+${a.reward}`), { ...textStyle(28, '#ffd84a'), backgroundColor: '#00000066', padding: { x: 24, y: 12 } })
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true });
     b.on('pointerup', (p) => {

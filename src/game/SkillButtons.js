@@ -3,6 +3,7 @@ import { activateInvis, invisCharge, invisStats, isInvisible } from '../systems/
 import { KEEP_SLOTS, canSwitch, slotCard, slotShort, switchSlot } from '../systems/Arsenal.js';
 import { inInvisButton, inSwitchButton } from '../systems/Layout.js';
 import { sfx } from '../systems/Audio.js';
+import { L, tn } from '../i18n/index.js';
 
 /**
  * Кнопки скілів на екрані (scene.buttons): невидимість і (етап 14) перемикання слотів зброї.
@@ -58,7 +59,7 @@ export default class SkillButtons {
   switchHud() {
     const a = this.scene.progression.arsenal;
     if (!canSwitch(a)) return null;
-    return { active: slotShort(a.slots[a.active]), other: slotShort(a.slots[1 - a.active]) };
+    return { active: tn(slotShort(a.slots[a.active])), other: tn(slotShort(a.slots[1 - a.active])) };
   }
 
   /** Кнопка зброї: інший слот у руки (рівні прокачки обох слотів зберігаються). */
@@ -84,6 +85,6 @@ export default class SkillButtons {
     const { arsenal, picks } = this.scene.progression;
     if (!arsenal.pending) return null;
     // назва зброї — у картках: два рядки заголовка налазили б на першу картку
-    return { cards: [slotCard(0), slotCard(1), slotCard(KEEP_SLOTS)], picks, arsenal, title: 'Куди поставити?' };
+    return { cards: [slotCard(0), slotCard(1), slotCard(KEEP_SLOTS)], picks, arsenal, title: L('Куди поставити?', 'Which slot?') };
   }
 }

@@ -38,11 +38,15 @@ export default class Rider extends HairySpider {
   }
 
   takeHit(damage, fx, nowMs, src) {
+    // трофеї-5: поки павук гине, обробники 'enemy:killed' («Жаринки», «Виводок») можуть ще раз ударити вершника —
+    // без цього прапорця павук «гинув» би вдруге (рекурсія, кілька лучників)
+    if (this.spiderDying) return;
     super.takeHit(damage, fx, nowMs, src);
     if (!this.active || !riderSpiderDead(this.hp, this.maxHp)) return;
+    this.spiderDying = true;
     const scene = this.scene;
     // павук гине: нагорода як за Волоханя; лучник лишається на стіні, де гравця немає, у смузі лучника
-    scene.events.emit('enemy:killed', { type: 'hairySpider', x: this.x, y: this.y });
+    scene.events.emit('enemy:killed', { type: 'hairySpider', x: this.x, y: this.y, obj: this, src });
     sfx('kill');
     const side = scene.player.side === 'left' ? 'right' : 'left';
     const archer = scene.spawnEnemy(new Archer(scene, side, Math.min(Math.max(this.y, 0), scene.scale.height * A.maxYFrac)));

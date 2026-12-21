@@ -14,13 +14,16 @@ export const HELL_ENEMIES = {
   // Стріляє, лише коли вище за гравця на minAbovePx (як лучник). Куля: −1 життя і підпал (лише вигляд, як на лаві).
   fireSpirit: { hp: 30, xp: 5, points: 50, speed: 500, minYFrac: 0.12, maxYFrac: 0.34, flareMs: 500, standMs: 1000, volley: 3,
     volleyGapMs: 300, reloadMs: 2600, ballSpeed: 340, minAbovePx: 180, lifeMs: 15000, maxAlive: 2, scale: 1.3, ballScale: 1.5 },
+  // Кіптюх (контент-18, низька загроза) [Claude]: клубок диму згори вниз зигзагом (±zigzagPx за zigzagMs, трикутна хвиля), не стріляє;
+  // шкодить лише дотиком (−1). Зникає під екраном. Не більше maxAlive на екрані.
+  kiptyukh: { hp: 18, xp: 4, points: 40, speed: 260, zigzagPx: 90, zigzagMs: 900, maxAlive: 2, scale: 1.2 }, // [Claude] контент-18
 };
 
 // ---- Біом 6 «Пекло» (після Мерця-Велетня, через портал). Без Санти, подарунків, крапель; шип → лава, що пульсує.
 // Наприкінці — бос Плаксій (PLAKSIY.afterSec після входу), далі печера наступного кола.
 export const HELL = {
-  from: { pigZombie: 3, fireSpirit: 9 },
-  spawnBaseMs: { pigZombie: 7650, fireSpirit: 10625 }, // фідбек-14 етап 4: «пекло легке» — ×0,85 (було 9000 / 12500) [Claude]
+  from: { pigZombie: 3, fireSpirit: 9, kiptyukh: 15 }, // контент-18: Кіптюх з 15-ї с [Claude]
+  spawnBaseMs: { pigZombie: 7650, fireSpirit: 10625, kiptyukh: 12000 /* [Claude] контент-18 */ }, // фідбек-14 етап 4: «пекло легке» — ×0,85 (було 9000 / 12500) [Claude]
   // лава на стіні замість шипа (ТЗ: «трохи вища за шип»): малюнок виступає на visualPx, хітбокс — як у шипа (spikeHeight),
   // щоб правила проміжків між шипами лишились чесними. Пульс: масштаб від pulseMin до pulseMax за pulseMs.
   lava: { visualPx: 50, pulseMs: 900, pulseMin: 0.85, pulseMax: 1.08 },

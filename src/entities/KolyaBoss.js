@@ -6,6 +6,7 @@ import KolyaBody from './KolyaBody.js';
 import KolyaPart from './KolyaPart.js';
 import Slug from './Slug.js';
 import WallZones from '../game/WallZones.js';
+import { L } from '../i18n/index.js';
 
 const K = BALANCE.kolya;
 const SL = BALANCE.bossLoop.slime; // фідбек-14 4б: слиз з 2-го кола
@@ -116,7 +117,7 @@ export default class KolyaBoss extends KolyaBody {
     const scene = this.scene;
     this.events.born = true;
     sfx('squelch');
-    scene.events.emit('hud:banner', { text: 'Коля народжує!', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Коля народжує!', 'Kolya gives birth!'), ms: 1300 });
     this.play(animKey('kolya', 'breathe'), true);
     const B = K.birth;
     const kinds = [...Array(B.biters).fill('biter'), ...Array(B.spitters).fill('spitter')];
@@ -142,7 +143,7 @@ export default class KolyaBoss extends KolyaBody {
     this.invulnerable = true;
     this.emitHud();
     sfx('squelch');
-    scene.events.emit('hud:banner', { text: 'Коля ділиться!', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Коля ділиться!', 'Kolya splits!'), ms: 1300 });
     // малі слимаки, що лишилися з 80%, зникають — інакше екран засипає
     for (const e of scene.enemies.getChildren().slice()) {
       if (e.kolyaMinion) scene.fadeOut(e, scene.enemies);
@@ -196,7 +197,7 @@ export default class KolyaBoss extends KolyaBody {
     this.moveT = last.moveT;
     this.offset = last.offset;
     sfx('gulp');
-    scene.events.emit('hud:banner', { text: 'Коля з\'їдає рештки!', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Коля з\'їдає рештки!', 'Kolya eats the leftovers!'), ms: 1300 });
     this.play(animKey('kolya', 'eat'), true);
     // рештки підтягуються до нього, він роздувається
     for (const r of this.remains) {

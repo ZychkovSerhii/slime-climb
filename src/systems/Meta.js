@@ -1,13 +1,15 @@
 // Мета-прогрес між забігами (етап 5): Шаги, куплені скіни, лічильники вбивств, досягнення.
 // Чисті функції: стан — звичайний об'єкт, сховище передається ззовні (localStorage або підробка в тестах).
 import { BALANCE } from '../config/balance.js';
+import { isEn } from '../i18n/index.js';
 
 const KEY = 'slime-climb.meta';
 const M = BALANCE.meta;
 
 /** Порожній стан нового гравця. */
 export function emptyMeta() {
-  return { steps: 0, owned: ['slime'], skin: 'slime', kills: {}, achievements: {} };
+  // ownedAcc / acc — аксесуари (патч 2026-12-21): куплені окуляри й вдягнуті (null — без окулярів)
+  return { steps: 0, owned: ['slime'], skin: 'slime', ownedAcc: [], acc: null, kills: {}, achievements: {} };
 }
 
 const isCount = (n) => Number.isInteger(n) && n >= 0;
@@ -20,6 +22,9 @@ export function normalizeMeta(raw) {
   const skinIds = new Set(M.skins.map((s) => s.id));
   if (Array.isArray(raw.owned)) m.owned = [...new Set(['slime', ...raw.owned.filter((id) => skinIds.has(id))])];
   if (m.owned.includes(raw.skin)) m.skin = raw.skin;
+  const accIds = new Set(M.accessories.map((a) => a.id));
+  if (Array.isArray(raw.ownedAcc)) m.ownedAcc = [...new Set(raw.ownedAcc.filter((id) => accIds.has(id)))];
+  if (m.ownedAcc.includes(raw.acc)) m.acc = raw.acc;
   if (raw.kills && typeof raw.kills === 'object') {
     for (const [k, v] of Object.entries(raw.kills)) if (isCount(v)) m.kills[k] = v;
   }
@@ -55,6 +60,7 @@ export function saveMeta(storage, meta) {
 /** Скільки Шагів дає вбивство ворога типу type. */
 /** «Шаг / Шаги / Шагів» за числом n (фідбек-14: подарунок 4–10, мішок 1). */
 export function stepsWord(n) {
+  if (isEn()) return 'gold'; // патч 2026-12-21: англійською Шаги = gold, без відмінків
   const d = n % 10;
   if (n % 100 >= 11 && n % 100 <= 14) return 'Шагів';
   if (d === 1) return 'Шаг';
@@ -112,6 +118,31 @@ export function buySkin(meta, id) {
 /** Вдягнути куплений скін. Некуплений — стан без змін. */
 export function equipSkin(meta, id) {
   return meta.owned.includes(id) ? { ...meta, skin: id } : meta;
+}
+
+export function accessoryById(id) {
+  return M.accessories.find((a) => a.id === id);
+}
+
+/** Ключ спрайта вдягнутих окулярів або null. */
+export function accessorySprite(meta) {
+  return accessoryById(meta.acc)?.sprite ?? null;
+}
+
+/** Купівля аксесуара (патч 2026-12-21). Купленого одразу вдягаємо. Повертає { meta, ok, reason }, як buySkin. */
+export function buyAccessory(meta, id) {
+  const acc = accessoryById(id);
+  if (!acc) return { meta, ok: false, reason: 'unknown' };
+  const owned = meta.ownedAcc ?? [];
+  if (owned.includes(id)) return { meta, ok: false, reason: 'owned' };
+  if (meta.steps < acc.price) return { meta, ok: false, reason: 'poor' };
+  return { meta: { ...meta, steps: meta.steps - acc.price, ownedAcc: [...owned, id], acc: id }, ok: true };
+}
+
+/** Вдягнути куплений аксесуар; той самий ще раз — зняти. Некуплений — стан без змін. */
+export function toggleAccessory(meta, id) {
+  if (!(meta.ownedAcc ?? []).includes(id)) return meta;
+  return { ...meta, acc: meta.acc === id ? null : id };
 }
 
 /** Забрати нагороду отриманого досягнення. Повертає { meta, reward } (0 — нічого забирати). */

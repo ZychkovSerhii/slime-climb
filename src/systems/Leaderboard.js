@@ -3,6 +3,7 @@
 // гра від цього не має гальмувати чи падати.
 import { isPlausible, validateNick } from './LeaderboardRules.js';
 import { PROGRESS_VERSION } from '../config/progressVersion.js';
+import { L } from '../i18n/index.js';
 
 const ID_KEY = 'slime-climb.lb.id';
 const NICK_KEY = 'slime-climb.lb.nick';
@@ -173,13 +174,13 @@ export async function sendNick(storage, raw, { url = '', fetchFn, timeoutMs } = 
 
 /** Рядок на екрані кінця забігу. result — відповідь flush або ще немає (надсилається). */
 export function statusLine({ eligible, result }) {
-  if (!eligible) return 'Не Норма — у таблицю не йде';
-  if (!result) return 'Надсилається…';
+  if (!eligible) return L('Не Норма — у таблицю не йде', 'Not Normal — not sent to the leaderboard');
+  if (!result) return L('Надсилається…', 'Sending…');
   switch (result.status) {
-    case 'sent': return result.auto ? `Твоє місце: ${result.rank} · ✎ свій нік` : `Твоє місце: ${result.rank}`;
-    case 'rejected': return 'Результат не прийнято';
-    case 'offline': return 'Офлайн — надішлемо пізніше';
-    case 'later': return 'Надішлемо трохи згодом';
+    case 'sent': return result.auto ? L(`Твоє місце: ${result.rank} · ✎ свій нік`, `Your place: ${result.rank} · ✎ your nick`) : L(`Твоє місце: ${result.rank}`, `Your place: ${result.rank}`);
+    case 'rejected': return L('Результат не прийнято', 'Result rejected');
+    case 'offline': return L('Офлайн — надішлемо пізніше', 'Offline — we will send it later');
+    case 'later': return L('Надішлемо трохи згодом', 'We will send it a bit later');
     default: return '';
   }
 }

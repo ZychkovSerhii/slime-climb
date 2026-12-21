@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { archerMayFire, dayNight, fleshDrops, fleshEffect, puffBlastDamage, puffShouldFuse, riderSpiderDead, spiderShouldLunge } from '../src/systems/Grass.js';
+import { archerMayFire, dayNight, fleshDrops, fleshEffect, norytsiaBites, norytsiaSpot, puffBlastDamage, puffShouldFuse, riderSpiderDead, spiderShouldLunge } from '../src/systems/Grass.js';
+import { BIOME_TYPES, createSpawnState } from '../src/systems/Spawner.js';
 import { applyDamage, giveTempHeart, tempHeartLeft, tempHeartOn } from '../src/systems/Health.js';
 
 const E = BALANCE.enemies;
@@ -97,5 +98,58 @@ describe('біом 5: гнила плоть і тимчасове серце', (
     expect(applyDamage({ lives: 3, invulnerableUntil: 0 }, 0, 3)).toMatchObject({ died: true });
     const h = giveTempHeart({ lives: 3, invulnerableUntil: 0 }, 0, 15000);
     expect(applyDamage(h, 100, 3).health.lives).toBe(1);
+  });
+});
+
+describe('контент-18: Нориця', () => {
+  test('числа з брифу', () => {
+    expect(E.norytsia).toMatchObject({ hp: 22, xp: 4, points: 40, warnMs: 600, upMs: 1200, aboveMinPx: 120, aboveMaxPx: 640, maxAlive: 1 });
+    expect(BALANCE.grass.spawnBaseMs.norytsia).toBe(13000);
+    expect(BALANCE.grass.from.norytsia).toBe(20);
+    expect(BALANCE.traits.norytsia.emerges).toBe(2);
+    expect(BALANCE.meta.stepsPerKill.norytsia).toBe(1);
+    expect(BALANCE.meta.achievements.find((a) => a.id === 'norytsia50')).toMatchObject({ stat: 'norytsia', count: 50, reward: 50, title: '50 нориць' });
+  });
+
+  test('розклад трави містить нориць', () => {
+    expect(BIOME_TYPES.grass).toContain('norytsia');
+    expect(createSpawnState('grass', 0).nextAt.norytsia).toBe(20);
+  });
+
+  test('норить на стіні гравця й вище за нього в [aboveMinPx, aboveMaxPx]', () => {
+    for (const r of [0, 0.25, 0.5, 0.999]) {
+      for (const side of ['left', 'right']) {
+        for (const scroll of [BALANCE.scrollBase, 300, BALANCE.maxScrollSpeed]) {
+          const spot = norytsiaSpot(900, side, () => r, scroll);
+          expect(spot.side).toBe(side);
+          expect(900 - spot.y).toBeGreaterThanOrEqual(E.norytsia.aboveMinPx - 1e-9);
+          expect(900 - spot.y).toBeLessThanOrEqual(E.norytsia.aboveMaxPx + 1e-9);
+        }
+      }
+    }
+  });
+
+  test('нора їде зі світом і в стадії up проходить повз гравця на відстані biteReachPx (старт і макс. прокрутка)', () => {
+    for (const scroll of [BALANCE.scrollBase, 200, 300, 400, BALANCE.maxScrollSpeed]) {
+      for (const playerY of [560, 700, 900]) {
+        for (const r of [0, 0.25, 0.5, 0.75, 1]) {
+          const spot = norytsiaSpot(playerY, 'left', () => r, scroll);
+          let closest = Infinity;
+          for (let t = E.norytsia.warnMs; t <= E.norytsia.warnMs + E.norytsia.upMs; t += 10) {
+            const dy = spot.y + (scroll * t) / 1000 - playerY; // нора їде вниз, гравець стоїть на playerY
+            closest = Math.min(closest, Math.abs(dy));
+          }
+          expect(closest).toBeLessThanOrEqual(E.norytsia.biteReachPx);
+        }
+      }
+    }
+  });
+
+  test('кусає лише на стадії up, на тій самій стіні й поруч по висоті', () => {
+    expect(norytsiaBites('warn', true, 0)).toBe(false);
+    expect(norytsiaBites('up', true, 0)).toBe(true);
+    expect(norytsiaBites('up', false, 0)).toBe(false);
+    expect(norytsiaBites('hide', true, 0)).toBe(false);
+    expect(norytsiaBites('up', true, 500)).toBe(false);
   });
 });

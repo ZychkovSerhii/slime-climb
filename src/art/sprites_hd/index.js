@@ -71,6 +71,8 @@ import thornBush from './thornBush.js';
 import hairySpider from './hairySpider.js';
 import archer from './archer.js';
 import puffball from './puffball.js';
+import norytsia from './norytsia.js'; // контент-18
+import kiptyukh from './kiptyukh.js'; // контент-18
 import zombie from './zombie.js';
 import hen from './hen.js';
 import flesh from './flesh.js';
@@ -82,6 +84,19 @@ import skinAssassin from './skinAssassin.js';
 import skinCommander from './skinCommander.js';
 import skinRaccoon from './skinRaccoon.js';
 import skinMurzik from './skinMurzik.js';
+import skinBee from './skinBee.js';
+import skinKozak from './skinKozak.js';
+import skinAstronaut from './skinAstronaut.js';
+import shotBee from './shotBee.js';
+import shotKozak from './shotKozak.js';
+import shotAstronaut from './shotAstronaut.js';
+// патч 2026-12-21, етап Г: скіни Санта, Ельф, Олень і їхні постріли
+import skinSanta from './skinSanta.js';
+import skinElf from './skinElf.js';
+import skinDeer from './skinDeer.js';
+import shotSanta from './shotSanta.js';
+import shotElf from './shotElf.js';
+import shotDeer from './shotDeer.js';
 import skinDog from './skinDog.js';
 import shotAssassin from './shotAssassin.js';
 import shotCommander from './shotCommander.js';
@@ -91,6 +106,9 @@ import shotDog from './shotDog.js';
 import staffFire from './staffFire.js';
 import staffBolt from './staffBolt.js';
 import fireball from './fireball.js';
+import staffAcid from './staffAcid.js';
+import acidBlob from './acidBlob.js';
+import acidPuddle from './acidPuddle.js';
 import axeWave from './axeWave.js';
 import webBall from './webBall.js';
 import lavaBear from './lavaBear.js'; // фідбек-13
@@ -100,5 +118,7 @@ export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArm
   wallBamboo, stake, ninja, smoke, lantern, kolya, slug, larva, slimeKolya, batBamboo, lionBamboo,
   wallLava, basalt, puddle, lavaDrop, beam, spark, batLava, salamander, kazan, lid, bubble, ladle, slimeKazan, hotSpring,
   wallGrass, thornBush, hairySpider, archer, puffball, zombie, hen, flesh, heartRot, sun, moon,
-  skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog,
-  staffFire, staffBolt, fireball, axeWave, webBall, lavaBear];
+  skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
+  skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
+  skinSanta, skinElf, skinDeer, shotSanta, shotElf, shotDeer,
+  staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, fireball, axeWave, webBall, lavaBear, norytsia, kiptyukh];

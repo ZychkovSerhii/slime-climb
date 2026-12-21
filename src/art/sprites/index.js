@@ -29,6 +29,19 @@ import skinAssassin from './skinAssassin.js';
 import skinCommander from './skinCommander.js';
 import skinRaccoon from './skinRaccoon.js';
 import skinMurzik from './skinMurzik.js';
+import skinBee from './skinBee.js';
+import skinKozak from './skinKozak.js';
+import skinAstronaut from './skinAstronaut.js';
+import shotBee from './shotBee.js';
+import shotKozak from './shotKozak.js';
+import shotAstronaut from './shotAstronaut.js';
+// патч 2026-12-21, етап Г: скіни Санта, Ельф, Олень і їхні постріли
+import skinSanta from './skinSanta.js';
+import skinElf from './skinElf.js';
+import skinDeer from './skinDeer.js';
+import shotSanta from './shotSanta.js';
+import shotElf from './shotElf.js';
+import shotDeer from './shotDeer.js';
 import shotAssassin from './shotAssassin.js';
 import shotCommander from './shotCommander.js';
 import shotRaccoon from './shotRaccoon.js';
@@ -86,6 +99,9 @@ import lavaBall from './lavaBall.js';
 import staffFire from './staffFire.js';
 import staffBolt from './staffBolt.js';
 import fireball from './fireball.js';
+import staffAcid from './staffAcid.js';
+import acidBlob from './acidBlob.js';
+import acidPuddle from './acidPuddle.js';
 import axeWave from './axeWave.js';
 import boomerang from './boomerang.js';
 import wallGrass from './wallGrass.js';
@@ -94,6 +110,8 @@ import hairySpider from './hairySpider.js';
 import archer from './archer.js';
 import arrow from './arrow.js';
 import puffball from './puffball.js';
+import norytsia from './norytsia.js'; // контент-18
+import kiptyukh from './kiptyukh.js'; // контент-18
 import zombie from './zombie.js';
 import hen from './hen.js';
 import flesh from './flesh.js';
@@ -111,8 +129,12 @@ import portal from './portal.js';
 import plaksiy from './plaksiy.js'; // бос 6, генератор — docs/art-upscale/mobs/plaksiy.py
 import stalactite from './stalactite.js';
 import lavaBear from './lavaBear.js'; // фідбек-13
+import { ICONS } from './icons.js'; // патч 2026-12-21: іконки меню
+import { GLASSES } from './glasses.js'; // патч 2026-12-21: окуляри з магазину
 
-export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog,
+export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
+  skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
+  skinSanta, skinElf, skinDeer, shotSanta, shotElf, shotDeer,
   wallIce, icicle, elf, candy, bear, penguin, santa, gift, snowflake,
   shkodko, giftBomb, giftBamboo, giftLava, giftGrass, giftHell, wagon, loco,
   slimeShkodko, sack,
@@ -120,9 +142,10 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   traitStar,
   wallLava, basalt, salamander, beam, spark, sparkling, lavaDrop, kazan, lid, magma, bubble, puddle, ladle, slimeKazan, ember,
   orbitShuriken, snowball, lionBamboo, lavaBall,
-  staffFire, staffBolt, fireball, boomerang, axeWave,
+  staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
-  wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear];
+  wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh,
+  ...ICONS, ...GLASSES];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;

@@ -1,10 +1,11 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
-import { applyDot, rootMsFor, stepDot } from '../systems/Skills.js';
+import { applyBurn, applyDot, rootMsFor, stepDot } from '../systems/Skills.js';
 import { wrapAxis } from '../systems/Biome.js';
 import { bossHp, enemyHp, enhanced, loopMul } from '../systems/Cycle.js';
 import { outlineAlpha, outlineColor } from '../systems/Outline.js';
 import { slowLook } from '../systems/SlowLook.js';
+import { slowMul } from '../systems/Weapons.js';
 import { haloFor } from '../art/halo.js';
 
 // боси: свої блоки балансу, трішки сповільнюються, не «замерзають» (див. takeHit)
@@ -41,6 +42,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.biomeIdx = scene.biomeIdx ?? 0;
     this.hpKey = type; // фідбек-17: ключ таблиці HP 2-го кола (BALANCE.loop2Hp); біомні варіанти міняють через setBaseHp
     this.hp = this.isBoss ? bossHp(BOSS_CFG[type].hp, loop, type) : enemyHp(BALANCE.enemies[type]?.hp ?? 1, this.biomeIdx, this.hpKey);
+    this.maxHp = this.hp; // трофеї-5: «Милосердя» читає частку HP (боси й частини перевизначають своє)
     this.loopSpeed = loopMul(loop).speed;
     // властивість посиленого ворога (з кола 1): холодний відтінок і контур (етап 11); боси — +1 атака (кожен сам читає this.enhanced)
     this.enhanced = enhanced(loop);
@@ -48,6 +50,10 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.outline = null;
     this.slowUntil = 0;
     this.slowFactor = 1;
+    this.acidSlowUntil = 0; // контент-18: липка калюжа кислоти — окремо від криги й отрути, щоб не множитись щотіку
+    this.acidSlowFactor = 1;
+    this.acidTickAt = null; // контент-18: коли востаннє била калюжа кислоти (одне вікно тіку на ворога)
+    this.rotUntil = 0; // трофеї-5: «Гниль» (ZombieLootFx) — поле одразу в конструкторі, щоб форма об'єкта не мінялась у бою
     this.scrollsWithWorld = true;
     this.invulnerable = false;
     this.baseTint = null;
@@ -86,6 +92,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
   setBaseHp(baseHp, hpKey = this.hpKey) {
     this.hpKey = hpKey;
     this.hp = this.isBoss ? bossHp(baseHp, this.scene.loop ?? 0, this.type, hpKey) : enemyHp(baseHp, this.biomeIdx, hpKey);
+    this.maxHp = this.hp; // трофеї-5
   }
 
   /**
@@ -229,7 +236,16 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   speedMul(nowMs) {
     if (nowMs < this.rootUntil) return ROOT_MIN_MUL;
-    return (nowMs < this.slowUntil ? this.slowFactor : 1) * this.loopSpeed;
+    const base = nowMs < this.slowUntil ? this.slowFactor : 1;
+    // контент-18: кислота + крига + отрута під спільною стелею slowMul (не повільніше за вже наявне сповільнення)
+    const acid = nowMs < this.acidSlowUntil ? Math.min(base, slowMul(base, this.acidSlowFactor)) : base;
+    return acid * this.loopSpeed;
+  }
+
+  /** Контент-18: липка калюжа кислоти сповільнює до untilMs (бос — лише на bossFactor). */
+  acidSlow(factor, bossFactor, untilMs) {
+    this.acidSlowFactor = this.isBoss ? bossFactor : factor;
+    this.acidSlowUntil = untilMs;
   }
 
   /**
@@ -240,6 +256,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
    */
   takeHit(damage, fx, nowMs, src = null) {
     if (!this.active || this.hp <= 0 || this.invulnerable) return;
+    const mine = damage > 0 && src && src !== 'none'; // трофеї-5: шкода гравця (будь-яке підписане джерело)
+    if (mine) damage *= this.scene.loot?.damageMul?.(this, damage, src) ?? 1;
     const dealt = Math.min(Math.max(damage, 0), this.hp);
     if (dealt > 0 && src !== 'none') this.scene.events.emit('enemy:damaged', src ?? '?', dealt, this.isBoss);
     this.hp -= damage;
@@ -253,7 +271,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (fx?.dot) this.dot = applyDot(this.dot, fx.dot, nowMs);
     if (fx?.poison) this.poisonUntil = nowMs + fx.poison.durationMs;
     if (fx?.burn) {
-      this.burn = applyDot(this.burn, fx.burn, nowMs);
+      this.burn = applyBurn(this.burn, fx.burn, nowMs, this.isBoss); // контент-18: стаки й ×bossMul на босі
       this.burnFx = fx.burn;
     }
     const rootMs = fx?.root && nowMs >= this.rootUntil ? rootMsFor(fx.root, { isBoss: this.isBoss, rootedAt: this.rootedAt, nowMs }) : 0;
@@ -263,10 +281,11 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       // фідбек-8: павутина шкодить, поки ворог приклеєний — перший тик одразу, далі раз на tickMs
       if (fx.root.damage) this.webDot = { damage: fx.root.damage, tickMs: fx.root.tickMs, nextAt: nowMs };
     }
-    if (this.hp <= 0) {
+    if (mine) this.scene.loot?.onEnemyHit?.(this, src, nowMs);
+    if (this.hp <= 0 && this.active) {
       // етап 14: згорів з прокачаним вогнем — вибух (шкоду рахує Combat)
       if (this.burn && this.burnFx?.explode) this.scene.events.emit('burn:explode', { x: this.x, y: this.y, dps: this.burn.dps });
-      this.scene.events.emit('enemy:killed', { type: this.type, x: this.x, y: this.y, obj: this }); // obj — вигляд для смерті боса
+      this.scene.events.emit('enemy:killed', { type: this.type, x: this.x, y: this.y, obj: this, src }); // obj — вигляд для смерті боса; src — чим добили (трофеї-5)
       this.destroy();
     }
   }

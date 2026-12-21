@@ -6,6 +6,7 @@ import { sendReport } from '../systems/BugReport.js';
 import { TEXT_MAX, sanitizeReport } from '../systems/BugReportRules.js';
 import { deviceInfo } from '../systems/DeviceInfo.js';
 import { browserStorage } from '../systems/HighScore.js';
+import { L } from '../i18n/index.js';
 
 const CSS = `
 .br{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#0b1610;color:#e6f2e6;
@@ -31,11 +32,11 @@ const CSS = `
 `;
 
 const MESSAGES = {
-  sent: ['Дякую! Звіт надіслано', 'ok'],
-  queued: ["Немає зв'язку — звіт на телефоні, надішлемо пізніше", 'ok'],
-  rejected: ['Сервер не прийняв звіт', 'err'],
-  failed: ['Не вдалося зберегти звіт', 'err'],
-  disabled: ['Сервер ще не підключено', 'err'],
+  sent: [L('Дякую! Звіт надіслано', 'Thanks! Report sent'), 'ok'],
+  queued: [L("Немає зв'язку — звіт на телефоні, надішлемо пізніше", 'No connection — the report is on the phone, we will send it later'), 'ok'],
+  rejected: [L('Сервер не прийняв звіт', 'The server rejected the report'), 'err'],
+  failed: [L('Не вдалося зберегти звіт', 'Could not save the report'), 'err'],
+  disabled: [L('Сервер ще не підключено', 'The server is not connected yet'), 'err'],
 };
 const CLOSE_AFTER_MS = 1400;
 
@@ -54,27 +55,27 @@ export function createBugReport(parent = document.body, { url = LEADERBOARD_URL,
 
   const root = el('section', 'br');
   root.hidden = true;
-  root.setAttribute('aria-label', 'Повідомити про баг');
+  root.setAttribute('aria-label', L('Повідомити про баг', 'Report a bug'));
   const body = el('div', 'br-body');
   const text = el('textarea');
   text.maxLength = TEXT_MAX;
-  text.placeholder = 'Що сталося? (можна не писати)';
+  text.placeholder = L('Що сталося? (можна не писати)', 'What happened? (optional)');
   const count = el('div', 'br-count');
   const shotBox = el('input');
   shotBox.type = 'checkbox';
   shotBox.checked = true;
   const shotLabel = el('label');
-  shotLabel.append(shotBox, el('span', null, 'Додати скриншот'));
+  shotLabel.append(shotBox, el('span', null, L('Додати скриншот', 'Add a screenshot')));
   const img = el('img');
-  img.alt = 'Скриншот гри';
-  const send = el('button', 'main', 'Надіслати');
-  const cancel = el('button', null, 'Скасувати');
+  img.alt = L('Скриншот гри', 'Game screenshot');
+  const send = el('button', 'main', L('Надіслати', 'Send'));
+  const cancel = el('button', null, L('Скасувати', 'Cancel'));
   const buttons = el('div', 'br-row');
   buttons.append(cancel, send);
   const msg = el('div', 'br-msg');
   body.append(
-    el('h1', null, 'Повідомити про баг'),
-    el('p', null, 'Разом із текстом підуть: стан забігу, останні 30 секунд подій, модель телефону. Ні ніка, ні імені.'),
+    el('h1', null, L('Повідомити про баг', 'Report a bug')),
+    el('p', null, L('Разом із текстом підуть: стан забігу, останні 30 секунд подій, модель телефону. Ні ніка, ні імені.', 'Sent with the text: run state, the last 30 seconds of events, phone model. No nick, no name.')),
     text, count, shotLabel, img, buttons, msg,
   );
   root.append(body);
@@ -120,7 +121,7 @@ export function createBugReport(parent = document.body, { url = LEADERBOARD_URL,
       updateCount();
       shotBox.checked = Boolean(shot);
       shotBox.disabled = !shot;
-      shotLabel.lastChild.textContent = shot ? 'Додати скриншот' : 'Скриншот не вдався';
+      shotLabel.lastChild.textContent = shot ? L('Додати скриншот', 'Add a screenshot') : L('Скриншот не вдався', 'Screenshot failed');
       if (shot) img.src = shot;
       else img.removeAttribute('src');
       img.hidden = !shot;

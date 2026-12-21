@@ -1,8 +1,8 @@
 import { BALANCE } from '../config/balance.js';
 import { fireIntervalMul } from '../systems/Status.js';
 import {
-  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, chainDamage, chainTargets, chakraHoming,
-  createFireState, hasMiniAxe, inRadius, isOverload, lightningInRange, lightningStats, shotgunAngles, shotgunRicochet, stepBloodlust,
+  attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, fireBall, chainDamage, chainTargets, chakraHoming, chakraParry, chakraPierceLast, chakraSplit, lightningRodHits, chakraBurst, chakraCanParry,
+  axeHeavy, createFireState, inRadius, isOverload, lightningInRange, lightningStats, miniAxeCount, shotgunAngles, shotgunCloseMul, shotgunDouble, shotgunIgnites, shotgunRicochet, stepBloodlust,
   stepFire,
 } from '../systems/Weapons.js';
 import { heal } from '../systems/Health.js';
@@ -18,6 +18,8 @@ import WeaponView from '../entities/WeaponView.js';
 import ShurikenRing from '../entities/ShurikenRing.js';
 import Boomerang from '../entities/Boomerang.js';
 import LightningBolt from '../entities/LightningBolt.js';
+import AcidWeapon from './AcidWeapon.js';
+import { L, tn } from '../i18n/index.js';
 
 const VENOM_SHOT_TINT = 0x9cff3a; // постріли з «Ядовитою мордою» — кислотні
 // шляпа на голові слизака: центр шляпи відносно центру слизака і зсув другої шляпи
@@ -27,7 +29,7 @@ const HAT_STACK = 12;
 /**
  * Бій гравця (scene.combat): автоатака основної зброї (постріл, сокира, чакра, дробовик), вигляд зброї,
  * влучання снарядів гравця, шляпи, кільце сюрикенів і міні-сокира-помічниця.
- * Тут живуть fireState, weaponView, hats, ring, miniAxe. Поле weapon лишилось у сцені (його читає LootEffects),
+ * Тут живуть fireState, weaponView, hats, ring, miniAxes. Поле weapon лишилось у сцені (його читає LootEffects),
  * а visibleEnemies — делегатом у сцені (кличуть Familiar і LootEffects).
  * Від сцени бере: player, progression, weapon, status, nowMs, paused, currentScroll, групи enemies і
  * playerProjectiles, а також scale, physics, events.
@@ -38,7 +40,11 @@ export default class Combat {
     this.scene = scene;
     this.fireState = createFireState();
     this.hats = [];
-    this.miniAxe = null;
+    this.miniAxes = []; // контент-18: до двох міні-сокир
+    this.pellets = 0; // контент-18: лічильники куль і пострілів дробовика (підпал, дуплет)
+    this.shots = 0;
+    this.fireShots = 0; // контент-18: лічильник пострілів вогняного жезла (куля-вибух)
+    this.acid = new AcidWeapon(scene, this); // контент-18: кислотний плювач і його калюжі
     this.ring = new ShurikenRing(scene); // фідбек-6 п.8
     this.boomerangs = []; // етап 14
     // фідбек-10: лічильники розрядів блискавки (перевантаження) і розмахів сокири (хвиля), «Кровожерність»
@@ -48,23 +54,43 @@ export default class Combat {
     this.weaponView = new WeaponView(scene, scene.player);
   }
 
+  /** Крок міні-сокир-помічниць (кличе GameScene.update). */
+  stepMiniAxes(dt) {
+    for (const m of this.miniAxes) m.step(dt);
+  }
+
   /** Снаряди гравця б'ють ворогів (викликати в create, де й решта зіткнень). */
   bindHits() {
     const scene = this.scene;
     scene.physics.add.overlap(scene.playerProjectiles, scene.enemies, (proj, enemy) => {
       // крізь невразливого боса снаряди пролітають
-      if (scene.paused || !proj.active || !enemy.active || enemy.invulnerable) return;
+      if (scene.paused || !proj.active || !enemy.active || enemy.invulnerable || proj.skip === enemy) return;
       if (proj.pierce) {
         // фідбек-10: хвиля сокири пробиває — кожного ворога раз
+        // контент-18: остання (пробивна) куля чакри не розколюється (return вище) — так задумано: менше шкоди/с у чакри
         if (proj.hitSet.has(enemy)) return;
         proj.hitSet.add(enemy);
         enemy.takeHit(proj.damage, proj.fx, scene.nowMs, proj.src);
         if (enemy.active) sfx('hit');
         return;
       }
-      enemy.takeHit(proj.damage, proj.fx, scene.nowMs, proj.src);
+      // контент-18: дробовик упритул — за відстанню від стрільця до цілі в момент влучання
+      const c = proj.close;
+      const mul = c ? shotgunCloseMul(c.upgrades, Math.hypot(enemy.x - c.shooter.x, enemy.y - c.shooter.y)) : 1;
+      enemy.takeHit(proj.damage * mul, proj.fx, scene.nowMs, proj.src);
+      if (proj.ball) this.ballBlast(proj, enemy);
+      if (proj.acid) this.acid.burst(proj, enemy);
+      if (proj.split) this.splitChakra(proj, enemy);
       proj.destroy();
       if (enemy.active) sfx('hit');
+    });
+    // контент-18: чакра з parryAt — куля, що торкнулась ворожого снаряда, збиває його й зникає (пробивна — летить далі)
+    scene.physics.add.overlap(scene.playerProjectiles, scene.enemyProjectiles, (proj, bullet) => {
+      // атаки босів (сітка павучихи, кришка Казана…) парирувати не можна — вони позначені bossAttack
+      if (scene.paused || !proj.parry || !proj.active || !bullet.active || !chakraCanParry(bullet)) return;
+      bullet.destroy();
+      sfx('hit');
+      if (!proj.pierce) proj.destroy();
     });
     // етап 14: вогонь перекидається й вибухає (події з Enemy)
     const onTick = (e) => this.spreadFire(e);
@@ -75,6 +101,27 @@ export default class Combat {
       scene.events.off('burn:tick', onTick);
       scene.events.off('burn:explode', onExplode);
     });
+  }
+
+  /**
+   * Контент-18: розкол кулі чакри — дві кулі під ±splitDeg від напряму на найближчого живого (не влученого), ×splitMul шкоди.
+   * Цілі беремо після влучання: влучений міг загинути (урок 6).
+   */
+  splitChakra(proj, hit) {
+    const scene = this.scene;
+    const A = BALANCE.weaponUpgrades.chakra;
+    const near = this.visibleEnemies().filter((t) => t !== hit && t.active && t.hp > 0);
+    const target = pickNearest(proj, near);
+    if (!target) return;
+    const base = Math.atan2(target.y - proj.y, target.x - proj.x);
+    const d = (A.splitDeg * Math.PI) / 180;
+    for (const a of [base - d, base + d]) {
+      const child = new Projectile(scene, proj.x, proj.y, proj.texture.key, { damage: proj.damage * A.splitMul, fx: proj.fx, src: proj.src });
+      child.skip = hit; // щоб не влучити в того самого, з кого відколота
+      child.setScale(0.7);
+      scene.playerProjectiles.add(child);
+      child.launch(proj.x + Math.cos(a) * 100, proj.y + Math.sin(a) * 100, BALANCE.projectileSpeed, BALANCE.projectileHitboxMul);
+    }
   }
 
   /** Горить ворог з прокачаним вогнем: на кожному тику підпалює найближчого не палаючого сусіда. */
@@ -98,6 +145,17 @@ export default class Combat {
     for (const t of inRadius({ x, y }, this.visibleEnemies(), A.explodePx)) t.takeHit(dps * A.explodeMul, null, scene.nowMs, 'fire');
   }
 
+  /** Контент-18: куля-вибух вогняного жезла — шкода ×ballMul удару всім живим у ballPx (крім влученого). */
+  ballBlast(proj, hit) {
+    const scene = this.scene;
+    const A = BALANCE.weaponUpgrades.fire;
+    const g = scene.add.graphics().setDepth(30);
+    g.fillStyle(0xf06a1e, 0.35).fillCircle(proj.x, proj.y, A.ballPx).lineStyle(3, 0xffd25a, 0.9).strokeCircle(proj.x, proj.y, A.ballPx);
+    scene.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
+    sfx('boom');
+    for (const t of inRadius(proj, this.visibleEnemies(), A.ballPx)) if (t !== hit) t.takeHit(proj.damage * A.ballMul, null, scene.nowMs, proj.src);
+  }
+
   /** Вороги, видимі на екрані й живі — кандидати в цілі. */
   visibleEnemies() {
     return this.scene.enemies.getChildren().filter((e) => e.active && e.hp > 0 && !e.invulnerable && e.isOnScreen());
@@ -108,7 +166,7 @@ export default class Combat {
     this.weaponView.setMain(main);
     this.fireState = createFireState();
     sfx('weaponReady');
-    this.scene.events.emit('hud:banner', { text: `Нова зброя:\n${BALANCE.weapons[main].name}`, ms: 1800 });
+    this.scene.events.emit('hud:banner', { text: L(`Нова зброя:\n${BALANCE.weapons[main].name}`, `New weapon:\n${tn(BALANCE.weapons[main].name)}`), ms: 1800 });
   }
 
   /** Етап 14: перемкнули слот — вигляд зброї, коротка затримка пострілу (перемиканням не скинути перезарядку). */
@@ -116,7 +174,7 @@ export default class Combat {
     this.weaponView.setMain(main);
     this.fireState = { ...createFireState(), cooldownMs: Math.max(this.fireState.cooldownMs, delayMs) };
     sfx('reverse');
-    this.scene.floatText(main ? BALANCE.weapons[main].name : 'Стандартна атака', '#ffd84a');
+    this.scene.floatText(tn(main ? BALANCE.weapons[main].name : 'Стандартна атака'), '#ffd84a');
   }
 
   /** Прокачка основної зброї: банер; на miniAxeAt у сокири — міні-сокира-помічниця. */
@@ -125,22 +183,28 @@ export default class Combat {
     const n = weaponUpgrades(scene.progression, weaponId);
     sfx('weaponReady');
     const perk = perkAt(weaponId, n); // фідбек-10: нова здібність — у плашці
-    scene.events.emit('hud:banner', { text: `${BALANCE.weapons[weaponId].name}\n+${n}${perk ? `\n★ ${perk.text}` : ''}`, ms: perk ? 2400 : 1200 });
+    scene.events.emit('hud:banner', { text: `${tn(BALANCE.weapons[weaponId].name)}\n+${n}${perk ? `\n★ ${perk.text}` : ''}`, ms: perk ? 2400 : 1200 });
     if (weaponId === 'axe') this.weaponView.setTier(axeTier(n));
-    if (hasMiniAxe(weaponId, n) && !this.miniAxe) {
-      const M = BALANCE.weaponUpgrades.axe.miniAxe;
-      this.miniAxe = new Familiar(scene, {
-        texture: 'axe',
-        offset: { x: 34, y: -6 },
-        speed: M.speed,
-        restMs: M.restMs,
-        spin: true,
-        scale: 0.6,
-        // фідбек-13: +perLevel за кожну прокачку сокири після miniAxeAt
-        src: 'axe',
-        damage: () => M.damage + M.perLevel * Math.max(weaponUpgrades(scene.progression, 'axe') - BALANCE.weaponUpgrades.axe.miniAxeAt, 0),
-      });
-    }
+    for (let i = this.miniAxes.length; i < miniAxeCount(weaponId, n); i++) this.addMiniAxe(i);
+  }
+
+  /** Міні-сокира-помічниця номер i (друга — вище й із запізненням, щоб не бити в унісон). */
+  addMiniAxe(i) {
+    const scene = this.scene;
+    const M = BALANCE.weaponUpgrades.axe.miniAxe;
+    const m = new Familiar(scene, {
+      texture: 'axe',
+      offset: i === 0 ? { x: 34, y: -6 } : { x: 34, y: -40 }, // [Claude] контент-18
+      speed: M.speed,
+      restMs: M.restMs,
+      spin: true,
+      scale: 0.6,
+      // фідбек-13: +perLevel за кожну прокачку сокири після miniAxeAt
+      src: 'axe',
+      damage: () => M.damage + M.perLevel * Math.max(weaponUpgrades(scene.progression, 'axe') - BALANCE.weaponUpgrades.axe.miniAxeAt, 0),
+    });
+    if (i > 0) m.readyAt = scene.nowMs + M.restMs / 2; // [Claude] контент-18: старт зі зсувом
+    this.miniAxes.push(m);
   }
 
   /** Атака основної зброї: стартовий постріл, сокира, черга чакри або дробовик (логіка — systems/Weapons.js). */
@@ -170,9 +234,14 @@ export default class Combat {
     if (!r.fire) return;
     const damage = attackDamage(main, scene.weapon.damage, upgrades);
     const overload = main === 'lightning' && isOverload(upgrades, ++this.zaps);
-    const shot = { main, upgrades, damage, targets, radius, size, overload };
+    // контент-18: кожен heavyEvery-й розмах сокири важчий (лічильник swings рахує afterSwing)
+    const heavy = main === 'axe' && axeHeavy(upgrades, this.swings + 1);
+    const swingDamage = heavy ? damage * BALANCE.weaponUpgrades.axe.heavyMul : damage;
+    const shot = { main, upgrades, damage: swingDamage, targets, radius, size, overload, shotN: main === 'shotgun' ? ++this.shots : 0,
+      // контент-18: номер кулі в черзі чакри (з 1) і чи вона остання
+      chakraN: main === 'chakra' ? Math.max(chakraBurst(upgrades) - r.state.burstLeft, 1) : 0, chakraLast: main === 'chakra' && r.state.burstLeft === 0 };
     if (inZone) {
-      this.swingAxe(inZone, damage, radius);
+      this.swingAxe(inZone, swingDamage, radius);
       this.afterSwing(inZone, targets, damage, upgrades);
     }
     else this.attackFrom(scene.player, shot, true);
@@ -181,7 +250,7 @@ export default class Combat {
   }
 
   /** Одна атака основною зброєю від origin (слизак чи клон). view — повертати зброю слизака і грати звук. */
-  attackFrom(origin, { main, upgrades, damage, targets, radius, size, overload = false }, view) {
+  attackFrom(origin, { main, upgrades, damage, targets, radius, size, overload = false, shotN = 0, repeat = false, chakraN = 0, chakraLast = false }, view) {
     const scene = this.scene;
     if (main === 'axe') {
       const zone = inRadius(origin, targets, radius, size);
@@ -203,11 +272,16 @@ export default class Combat {
     }
     const { vx, vy } = target.screenVelocity(scene.currentScroll);
     // фідбек-11: упередження за швидкістю самого бумеранга (раніше — кулі, 572 px/с проти 700)
-    const speed = main === 'boomerang' ? BALANCE.weapons.boomerang.speed : BALANCE.projectileSpeed;
+    const speed = main === 'boomerang' ? BALANCE.weapons.boomerang.speed : main === 'acid' ? BALANCE.weapons.acid.speed : BALANCE.projectileSpeed;
     const aim = interceptPoint(origin, { x: target.x, y: target.y, vx, vy }, speed);
     const angle = Math.atan2(aim.y - origin.y, aim.x - origin.x);
     if (main === 'boomerang') {
       this.throwBoomerang(angle, damage, upgrades, fx, origin, target);
+      return;
+    }
+    if (main === 'acid') {
+      this.acid.spit(origin, angle, damage, upgrades, fx, view);
+      if (view) this.weaponView.aim(angle);
       return;
     }
     const angles = main === 'shotgun' ? shotgunAngles(angle, upgrades) : [angle];
@@ -219,16 +293,41 @@ export default class Combat {
     // фідбек-10: кулі чакри з homingAt доворачують на ціль
     const hm = main === 'chakra' ? chakraHoming(upgrades) : null;
     const homing = hm ? { ...hm, target } : null;
+    const shotgun = main === 'shotgun';
+    const chakra = main === 'chakra';
+    // остання (пробивна) куля черги не розколюється — так задумано: менше шкоди/с у чакри (контент-18)
+    const pierceLast = chakra && chakraLast && chakraPierceLast(upgrades);
+    const ball = fire && fireBall(upgrades, ++this.fireShots); // контент-18: куля, що вибухає
     for (const a of angles) {
-      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: shotFx, bounceMul, homing, src: view ? main ?? 'start' : 'clones' });
+      // контент-18: кожна igniteEvery-та дробина підпалює (горіння слабше, без перекидання й вибуху)
+      const ignite = shotgun && shotgunIgnites(upgrades, ++this.pellets);
+      const fxPellet = ignite ? { ...fx, burn: burnStats(damage * BALANCE.weaponUpgrades.shotgun.igniteMul) } : shotFx;
+      const close = shotgun ? { shooter: origin, upgrades } : null;
+      const proj = new Projectile(scene, origin.x, origin.y, texture, { damage, fx: fxPellet, bounceMul, homing, close, pierce: pierceLast, src: view ? main ?? 'start' : 'clones' });
+      if (ball) {
+        proj.ball = true;
+        proj.setScale(2.2).setTint(0xffb040);
+      }
+      if (ignite) proj.setTint(0xff9a3a);
+      if (chakra) {
+        proj.split = chakraSplit(upgrades, chakraN); // контент-18
+        proj.parry = chakraParry(upgrades);
+      }
       if (relics.includes('venom') && !fire) proj.setTint(VENOM_SHOT_TINT);
       if (fire) proj.setScale(1.6); // вогняна куля помітніша за грудочку слизу
       scene.playerProjectiles.add(proj);
       proj.launch(origin.x + Math.cos(a) * 100, origin.y + Math.sin(a) * 100, BALANCE.projectileSpeed, BALANCE.projectileHitboxMul);
     }
+    // контент-18: дуплет — повтор пострілу; цілі збираємо заново (мертвих і невидимих відкинуто)
+    if (shotgun && !repeat && shotgunDouble(upgrades, shotN)) {
+      scene.time.delayedCall(BALANCE.weaponUpgrades.shotgun.doubleGapMs, () => {
+        if (scene.paused || origin.active === false || !scene.player.active) return;
+        this.attackFrom(origin, { main, upgrades, damage, targets: this.visibleEnemies(), radius, size, shotN, repeat: true }, view);
+      });
+    }
     if (!view) return;
     this.weaponView.aim(angle);
-    sfx(main === 'shotgun' ? 'shotgun' : fire ? 'fireball' : 'shoot');
+    sfx(shotgun ? 'shotgun' : fire ? 'fireball' : 'shoot');
   }
 
   /**
@@ -244,6 +343,8 @@ export default class Combat {
     const points = [{ x: origin.x, y: origin.y }, ...chain.map((t) => ({ x: t.x, y: t.y }))];
     const src = view ? 'lightning' : 'clones'; // статистика шкоди: клони «Я КОЛЯ» окремо
     chain.forEach((t, i) => t.takeHit(chainDamage(dmg, i), fx, scene.nowMs, src));
+    // контент-18: «Громовідвід» — проти однієї цілі другий удар, якщо вона ще жива (урок 6)
+    if (lightningRodHits(upgrades, chain.length) && target.active && target.hp > 0) target.takeHit(dmg * A.rodMul, fx, scene.nowMs, src);
     const end = points[points.length - 1];
     if (st.blast) {
       for (const t of inRadius(end, this.visibleEnemies(), A.blastPx)) t.takeHit(dmg * A.blastMul, null, scene.nowMs, src);
@@ -257,10 +358,13 @@ export default class Combat {
   /** Етап 14: бумеранг (з twinAt — два під ±twinDeg). */
   throwBoomerang(angle, damage, upgrades, fx, owner = this.scene.player, target = null) {
     const st = boomerangStats(upgrades);
-    const d = (BALANCE.weaponUpgrades.boomerang.twinDeg * Math.PI) / 180;
-    const angles = st.count > 1 ? [angle - d, angle + d] : [angle];
+    const B = BALANCE.weaponUpgrades.boomerang;
+    const d = (B.twinDeg * Math.PI) / 180;
+    const d3 = (B.tripleDeg * Math.PI) / 180;
+    // контент-18: 2 — під ±twinDeg, 3 — по центру й під ±tripleDeg
+    const angles = st.count === 3 ? [angle - d3, angle, angle + d3] : st.count === 2 ? [angle - d, angle + d] : [angle];
     const src = owner === this.scene.player ? 'boomerang' : 'clones';
-    for (const a of angles) this.boomerangs.push(new Boomerang(this.scene, { angle: a, rangePx: st.rangePx, damage, fx, shield: owner === this.scene.player && st.shield, owner, target, src }));
+    for (const a of angles) this.boomerangs.push(new Boomerang(this.scene, { angle: a, rangePx: st.rangePx, damage, fx, shield: owner === this.scene.player && st.shield, shieldMs: st.shieldMs, backMul: st.backMul, owner, target, src }));
     sfx('whoosh');
   }
 
@@ -297,7 +401,7 @@ export default class Combat {
     if (r.heal) {
       scene.health = heal(scene.health, 1, scene.maxLives);
       sfx('levelUp');
-      scene.floatText('Кровожерність: +1 життя', '#ff7a8a');
+      scene.floatText(L('Кровожерність: +1 життя', 'Bloodlust: +1 life'), '#ff7a8a');
     }
   }
 
@@ -324,6 +428,7 @@ export default class Combat {
 
   /** Щокадру: шляпи й кільце сюрикенів. */
   stepHelpers(dt) {
+    this.acid.step(dt);
     for (const f of this.hats) f.step(dt);
     this.ring.step();
     if (this.boomerangs.length) {

@@ -274,7 +274,7 @@ describe('етап 14: нова зброя', async () => {
   });
 
   test('бумеранг: дальність до стелі, два з twinAt, щит з shieldAt', () => {
-    expect(W.boomerangStats(0)).toEqual({ rangePx: B.weapons.boomerang.rangePx, count: 1, shield: false });
+    expect(W.boomerangStats(0)).toEqual({ rangePx: B.weapons.boomerang.rangePx, count: 1, shield: false, shieldMs: 1500, backMul: 1 });
     expect(W.boomerangStats(999).rangePx).toBe(U.boomerang.rangeMaxPx);
     expect(W.boomerangStats(U.boomerang.twinAt).count).toBe(2);
     expect(W.boomerangStats(U.boomerang.shieldAt).shield).toBe(true);
@@ -361,6 +361,6 @@ describe('фідбек-10: картки прокачки пишуть нову �
     expect(t.perk).toBeNull();
     expect(t.hint).toMatch(/\+3/);
     expect(weaponPerks('chakra').map((p) => p.at)).toContain(BALANCE.weaponUpgrades.chakra.homingAt);
-    expect(weaponPerks('axe').map((p) => p.at)).toEqual([5, 9, 12]);
+    expect(weaponPerks('axe').map((p) => p.at)).toEqual(expect.arrayContaining([5, 9, 12]));
   });
 });

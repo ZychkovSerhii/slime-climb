@@ -3,6 +3,50 @@
 // старі лишаються тут як історія випусків.
 export const PATCH_NOTES = [
   {
+    // контент-18 + трофеї-5 (ще не в main, тож один випуск). Рядок «Це нова версія…» — додати разом з PROGRESS_VERSION +1 при злитті в main.
+    id: '2026-12-18-content-18-loot5',
+    title: 'Трофеї босів, кислота, скіни й вороги',
+    items: [
+      'Тепер у кожного боса по 5 унікальних трофеїв, і з кожного пропонують 2 на вибір. Шкодько: ельф-підмайстер, стрічка-пастка, дзвіночок. Коля: голодний Коля, бамбуковий спис, виводок. Пан Казан: пара, жаринки, борщ.',
+      'Мрець-Велетень: останній шанс, гниль, сморід і кістяний панцир. Плаксій тепер теж дає трофеї: сльозопад, корону, милосердя, плаксиву вдячність і хусточку.',
+      'Нова зброя — Кислотний плювач: плювок з бризками по сусідах, а з прокачкою калюжа кислоти на стіні, дві краплі, липкість і велика крапля.',
+      'Тепер у кожної зброї по 5 здібностей за прокачки. Сокира: важкий удар і друга міні-сокира. Дробовик: впритул, запальна дріб, дуплет. Вогонь: два язики полум\'я, вогняна куля, пекельний жар по босах. Бумеранг: зворотний удар, три бумеранги, довгий щит.',
+      'Чакра: розкол кулі, кулі збивають ворожі снаряди (атаки босів — ні), пробій і глибокий вдих. Блискавка: громовідвід — самотню ціль б\'є двічі.',
+      'Три нові скіни в магазині: Бджілка, Козак і Космонавт.',
+      'Нові вороги: Кіптюх у пеклі (летить зигзагом) і Нориця на пагорбах (земля тремтить — стрибай на іншу стіну).',
+      // патч 2026-12-21 (фідбек гравців)
+      'Кислотний плювач стріляє як звичайна зброя, а з 2-ї прокачки труїть: −15% швидкості й 1 шкоди/с на 2 с, і з кожною прокачкою яд сильніший. Бумеранг б\'є в 1,2 раза рідше.',
+      '«Голодний Коля» раз на 30 с з\'їдає моба чи снаряд, що мав тебе вдарити. «Останній шанс» рятує раз за біом і дає щит на 8 с. Хусточка діє на останніх двох життях.',
+      'Сильніші трофеї: личинка 9, бамбуковий спис 15, виводок 8, жаринки 6, сморід 8 шкоди/с, сльозопад 6 за сльозу, корона Плаксія 8. Дзвіночок дає ще 10% рівня досвіду за кожен подарунок.',
+      'Клони «Я КОЛЯ» стрибають по стінах. У Туманному бамбуку ворогів на 5% менше. Досягнення за Колю — «ДЕ МОЯ ЛОПАТА».',
+      'Нове меню: тапни будь-де, щоб почати. Музика, звуки, складність і мова — під гайковим ключем у куті; магазин, досягнення, лідери й довідник — значками внизу.',
+      'Гра тепер є англійською: перемкни мову в налаштуваннях.',
+      'Новий магазин: вкладки «Скіни» й «Аксесуари», примірка на великому слизаку. Окуляри: Ботана 300, Модні, Потужні й Вогняні — по 500, вдягаються на будь-який скін. Нові скіни: Санта 500, Ельф 300, Олень 500.',
+      'У довіднику — подарунки всіх біомів, і зимовий теж; у картці кожного біому написано, який там подарунок.',
+    ],
+    // патч 2026-12-21: переклад для англійської мови (той самий порядок і кількість пунктів — tests/i18n.test.js)
+    en: {
+      title: 'Boss trophies, acid, skins and enemies',
+      items: [
+        'Every boss now has 5 unique trophies, and 2 are offered to choose from. Shkodko: elf apprentice, ribbon trap, jingle bell. Kolya: hungry Kolya, bamboo spear, brood. Lord Cauldron: steam, embers, borscht.',
+        'The Undead Giant: last chance, rot, stench and bone armor. Crybaby now gives trophies too: tearfall, crown, mercy, tearful gratitude and hanky.',
+        'New weapon — the Acid Spitter: a spit that splashes neighbours, and with upgrades an acid puddle on the wall, two drops, stickiness and a big drop.',
+        'Every weapon now has 5 upgrade abilities. Axe: heavy swing and a second mini-axe. Shotgun: point-blank, incendiary pellets, double shot. Fire: two flame tongues, fireball, hellish heat on bosses. Boomerang: return hit, three boomerangs, long shield.',
+        'Chakra: split shot, shots knock down enemy projectiles (not boss attacks), piercing and deep breath. Lightning: lightning rod — a lone target is hit twice.',
+        'Three new skins in the shop: Bee, Cossack and Astronaut.',
+        'New enemies: the Soot Imp in hell (zigzags) and the Burrower on the hills (the ground shakes — jump to the other wall).',
+        'The Acid Spitter shoots like a regular weapon, and from upgrade 2 it poisons: −15% speed and 1 damage/s for 2 s, stronger with each upgrade. The boomerang attacks 1.2× less often.',
+        '«Hungry Kolya» eats a mob or projectile that was about to hit you, every 30 s. «Last Chance» saves you once per biome with an 8 s shield. The hanky works on your last two lives.',
+        'Stronger trophies: larva 9, bamboo spear 15, brood 8, embers 6, stench 8 damage/s, tearfall 6 per tear, Crybaby\'s crown 8. The jingle bell also gives 10% of a level in XP per gift.',
+        '«I AM KOLYA» clones jump along the walls. Foggy Bamboo has 5% fewer enemies. The Kolya achievement is now «WHERE\'S MY SHOVEL».',
+        'New menu: tap anywhere to start. Music, sounds, difficulty and language are under the wrench in the corner; shop, achievements, leaders and codex are icons at the bottom.',
+        'The game is now in English: switch the language in the settings.',
+        'New shop: «Skins» and «Accessories» tabs with a big try-on preview. Glasses: Nerd 300, Fashion, Power Shades and Fire — 500 each, worn with any skin. New skins: Santa 500, Elf 300, Reindeer 500.',
+        'The codex now lists the gifts of every biome, winter included; each biome card says which gift it has.',
+      ],
+    },
+  },
+  {
     id: '2026-12-11-feedback-17',
     title: 'Друге коло міцніше, чакра чесніша',
     items: [

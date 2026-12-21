@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import { animKey } from '../art/sprites/index.js';
+import AccessoryView from '../game/AccessoryView.js';
 import { chargeReadiness, createJump, jumpPosition, releaseJump, reverseJump, slideLift, stepJump } from '../systems/Jump.js';
 
 // шкала кулдауну зарядженого стрибка під слизаком (етап 14) — верстка, не баланс
@@ -39,6 +40,12 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   setSkin(key) {
     this.skin = key;
     this.play(animKey(key, this.isJumping ? 'jump' : 'idle'));
+  }
+
+  /** Окуляри з магазину (патч 2026-12-21): key — спрайт або null. Ідуть за слизаком і за трансформаціями. */
+  setAccessory(key) {
+    if (!this.accessory) this.accessory = new AccessoryView(this.scene, this, key);
+    else this.accessory.setKey(key);
   }
 
   /** Прилип до сітки (фідбек-14 4б): тап зі стіни не стрибає. */

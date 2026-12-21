@@ -47,9 +47,65 @@ export function hasMiniAxe(main, upgrades) {
   return main === 'axe' && upgrades >= U.axe.miniAxeAt;
 }
 
+/** Контент-18: кількість міні-сокир (0, 1 з miniAxeAt, 2 з twinMiniAt). */
+export function miniAxeCount(main, upgrades) {
+  if (main !== 'axe') return 0;
+  return (upgrades >= U.axe.miniAxeAt ? 1 : 0) + (upgrades >= U.axe.twinMiniAt ? 1 : 0);
+}
+
+/** Контент-18: чи n-й розмах (з 1) важкий. */
+export function axeHeavy(upgrades, n) {
+  return upgrades >= U.axe.heavyAt && n % U.axe.heavyEvery === 0;
+}
+
+/** Контент-18: множник шкоди дробовика впритул (distPx — від стрільця до цілі). */
+export function shotgunCloseMul(upgrades, distPx) {
+  return upgrades >= U.shotgun.closeAt && distPx <= U.shotgun.closePx ? U.shotgun.closeMul : 1;
+}
+
+/** Контент-18: чи підпалює n-та куля (з 1). */
+export function shotgunIgnites(upgrades, n) {
+  return upgrades >= U.shotgun.igniteAt && n % U.shotgun.igniteEvery === 0;
+}
+
+/** Контент-18: чи n-й постріл (з 1) — дуплет. */
+export function shotgunDouble(upgrades, n) {
+  return upgrades >= U.shotgun.doubleAt && n % U.shotgun.doubleEvery === 0;
+}
+
 /** Розмір черги чакри з урахуванням прокачки. */
 export function chakraBurst(upgrades = 0) {
   return Math.min(BALANCE.weapons.chakra.burst + Math.floor(upgrades / U.chakra.burstEvery), U.chakra.burstMax);
+}
+
+/** Контент-18: чи n-а (з 1, у черзі) куля чакри розколюється при влучанні. */
+export function chakraSplit(upgrades, n) {
+  return upgrades >= U.chakra.splitAt && n > 0 && n % U.chakra.splitEvery === 0;
+}
+
+/** Контент-18: чи кулі чакри збивають ворожі снаряди. */
+export function chakraParry(upgrades) {
+  return upgrades >= U.chakra.parryAt;
+}
+
+/** Контент-18: чи остання куля черги пробиває ворогів. */
+export function chakraPierceLast(upgrades) {
+  return upgrades >= U.chakra.pierceAt;
+}
+
+/** Контент-18: чи може куля чакри збити цей ворожий снаряд — атаки босів (сітка павучихи, кришка Казана) ні. */
+export function chakraCanParry(bullet) {
+  return !bullet.bossAttack;
+}
+
+/** Контент-18: множник перезарядки черги чакри (<1 — швидше). */
+export function chakraReloadMul(upgrades) {
+  return upgrades >= U.chakra.breathAt ? U.chakra.breathMul : 1;
+}
+
+/** Контент-18: «Громовідвід» — додатковий удар (0 чи 1), коли ланцюг складається з однієї цілі. */
+export function lightningRodHits(upgrades, chainLen) {
+  return upgrades >= U.lightning.rodAt && chainLen === 1 ? 1 : 0;
 }
 
 /** Множник інтервалу атаки від прокачки основної зброї (<1 — частіше). */
@@ -58,6 +114,90 @@ export function upgradeIntervalMul(main, upgrades = 0) {
   if (main === 'axe') return U.axe.intervalStep ** upgrades;
   if (U[main]?.speedStep) return 1 / U[main].speedStep ** upgrades; // дробовик, чакра, етап 14
   return 1;
+}
+
+// ---------- Контент-18: кислотний плювач ----------
+
+/** Кислота на рівні upgrades: радіус бризок (зі стелею), крапель за раз, чи є калюжа й липкість. */
+export function acidStats(upgrades = 0) {
+  const A = U.acid;
+  return {
+    splashPx: Math.min(BALANCE.weapons.acid.splashPx * A.splashStep ** upgrades, A.splashMaxPx),
+    count: upgrades >= A.twinAt ? 2 : 1,
+    puddle: upgrades >= A.puddleAt,
+    sticky: upgrades >= A.stickyAt,
+  };
+}
+
+/**
+ * Патч 2026-12-21: яд кислоти на прокачці upgrades — null до poisonAt, далі { slow, dps, durationMs };
+ * кожна прокачка після poisonAt — ще −slowStep швидкості (до slowMax) і +dpsStep шкоди/с.
+ */
+export function acidPoison(upgrades = 0) {
+  const A = U.acid;
+  if (upgrades < A.poisonAt) return null;
+  const P = A.poison;
+  const extra = upgrades - A.poisonAt;
+  return { slow: Math.min(P.slow + P.slowStep * extra, P.slowMax), dps: P.dps + P.dpsStep * extra, durationMs: P.durationMs };
+}
+
+/**
+ * Ефекти влучання (hitEffects) з ядом кислоти: сповільнення множиться з наявним (як отрута «Ядовитої морди»),
+ * шкода за секунду складається, тривалість — довша. poison null — fx без змін.
+ */
+export function withAcidPoison(fx, poison) {
+  if (!poison) return fx;
+  const f = 1 - poison.slow;
+  const s = fx?.slow;
+  const slow = s
+    ? { ...s, factor: s.factor * f, bossFactor: (s.bossFactor ?? s.factor) * f, durationMs: Math.max(s.durationMs, poison.durationMs) }
+    : { factor: f, bossFactor: f, durationMs: poison.durationMs, ice: false };
+  const dot = { dps: (fx?.dot?.dps ?? 0) + poison.dps, durationMs: Math.max(fx?.dot?.durationMs ?? 0, poison.durationMs) };
+  const pois = { durationMs: Math.max(fx?.poison?.durationMs ?? 0, poison.durationMs) };
+  return { ...fx, slow, dot, poison: pois };
+}
+
+/** Чи n-й постріл (з 1) — велика крапля (×bigMul шкоди). */
+export function acidBig(upgrades, n) {
+  return upgrades >= U.acid.bigAt && n > 0 && n % U.acid.bigEvery === 0;
+}
+
+/** Шкода бризок сусідам від прямого удару damage. */
+export function splashDamage(damage) {
+  return damage * BALANCE.weapons.acid.splashMul;
+}
+
+/** Шкода калюжі за один тік: damage × puddleDpsMul за секунду, боси ×puddleBossMul. */
+export function puddleTickDamage(damage, isBoss) {
+  const A = U.acid;
+  return damage * A.puddleDpsMul * (A.puddleTickMs / 1000) * (isBoss ? A.puddleBossMul : 1);
+}
+
+/**
+ * Лічильник калюжі: після dt мс життя — скільки тіків уже мало бути (floor(age/tickMs), без дрейфу накопичення), чи вийшов
+ * строк. Спершу тік, потім зникнення: калюжа на 2000 мс б'є 4 рази (500/1000/1500/2000). Повертає { ageMs, ticksDone, tick, expired }.
+ */
+export function puddleAdvance(ageMs, ticksDone, dt, lifeMs, tickMs) {
+  const age = ageMs + dt;
+  const due = Math.floor(age / tickMs);
+  return { ageMs: age, ticksDone: Math.max(ticksDone, due), tick: due > ticksDone, expired: age >= lifeMs };
+}
+
+/** Допуск вікна тіку (мс): кадр — не точно 500 мс. [Claude] контент-18 */
+const PUDDLE_GATE_SLACK_MS = 50;
+
+/**
+ * Одне вікно puddleTickMs на ворога незалежно від числа калюж: ворог, якого вже шкодила кислота менш ніж tickMs тому
+ * (lastAt — enemy.acidTickAt), цим тіком не б'ється. Калюжі, що перекриваються, не складаються.
+ */
+export function puddleTickReady(lastAt, nowMs, tickMs) {
+  return lastAt == null || nowMs - lastAt >= tickMs - PUDDLE_GATE_SLACK_MS;
+}
+
+/** Спільна стеля сповільнення: добуток множників швидкості, але не нижче SLOW_FLOOR (отрута + крига + кислота). */
+export const SLOW_FLOOR = 0.5;
+export function slowMul(...factors) {
+  return Math.max(SLOW_FLOOR, factors.reduce((a, f) => a * f, 1));
 }
 
 // ---------- Етап 14: блискавка, вогонь, бумеранг, рикошет дробовика ----------
@@ -153,16 +293,28 @@ export function chainDamage(damage, i) {
   return damage * BALANCE.weapons.lightning.falloff ** i;
 }
 
-/** Горіння вогняного жезла від удару damage: { dps, durationMs } + що відкрито (spread, explode). */
-export function burnStats(damage, upgrades = 0) {
+/**
+ * Горіння вогняного жезла від удару damage: { dps, durationMs, stacks } + що відкрито (spread, explode).
+ * Контент-18: stacks — 1 або stackMax з stackAt; dps ×bossBurnMul на босі з bossBurnAt (bossMul — для Enemy, що не знає
+ * про прокачку; isBoss — коли відомо одразу).
+ */
+export function burnStats(damage, upgrades = 0, isBoss = false) {
   const F = BALANCE.weapons.fire;
   const A = U.fire;
+  const bossMul = upgrades >= A.bossBurnAt ? A.bossBurnMul : 1;
   return {
-    dps: damage * F.burnMul * (1 + A.burnStep * upgrades),
+    dps: damage * F.burnMul * (1 + A.burnStep * upgrades) * (isBoss ? bossMul : 1),
     durationMs: F.burnMs + A.burnMsStep * upgrades,
     spread: upgrades >= A.spreadAt,
     explode: upgrades >= A.explodeAt,
+    stacks: upgrades >= A.stackAt ? A.stackMax : 1,
+    bossMul,
   };
+}
+
+/** Контент-18: чи n-й постріл (з 1) вогняного жезла — куля, що вибухає. */
+export function fireBall(upgrades, n) {
+  return upgrades >= U.fire.ballAt && n % U.fire.ballEvery === 0;
 }
 
 /** Горіння, перекинуте на сусіда: слабше в spreadMul раз (правка 2026-11-18 — додаткові цілі слабші за основну). */
@@ -181,8 +333,11 @@ export function boomerangStats(upgrades = 0) {
   const A = U.boomerang;
   return {
     rangePx: Math.min(B.rangePx * A.rangeStep ** upgrades, A.rangeMaxPx),
-    count: upgrades >= A.twinAt ? 2 : 1,
+    count: upgrades >= A.tripleAt ? 3 : upgrades >= A.twinAt ? 2 : 1,
     shield: upgrades >= A.shieldAt,
+    // контент-18: тривалість щита й множник шкоди зворотного шляху
+    shieldMs: upgrades >= A.longShieldAt ? A.shieldMs * A.longShieldMul : A.shieldMs,
+    backMul: upgrades >= A.backAt ? A.backMul : 1,
   };
 }
 
@@ -272,7 +427,7 @@ export function stepFire(state, dt, { main, fireIntervalMs, hasTarget, upgrades 
   if (main === 'chakra') {
     const c = BALANCE.weapons.chakra;
     const burstLeft = (state.burstLeft > 0 ? state.burstLeft : chakraBurst(upgrades)) - 1;
-    const next = burstLeft > 0 ? c.burstGapMs : capped(fireIntervalMs * c.reloadMul, up);
+    const next = burstLeft > 0 ? c.burstGapMs : capped(fireIntervalMs * c.reloadMul * chakraReloadMul(upgrades), up);
     return { state: { cooldownMs: next, burstLeft }, fire: true };
   }
   const mul = BALANCE.weapons[main]?.intervalMul ?? 1; // сокира й етап 14

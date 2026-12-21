@@ -6,6 +6,7 @@ import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { leaderboard, leaderboardOpen } from '../leaderboard/index.js';
 import { showBanner } from '../ads/AdService.js';
 import { enqueueRun, flushRuns } from '../systems/RunStats.js';
+import { L } from '../i18n/index.js';
 
 // Захист від випадкового тапу: гравець міг тапати для стрибка в момент смерті
 const INPUT_DELAY_MS = 600;
@@ -42,11 +43,11 @@ export default class GameOverScene extends Phaser.Scene {
 
     this.add.text(cx, height * 0.3, 'GAME OVER', style(80, '#ff5c5c')).setOrigin(0.5);
     this.add.text(cx, height * 0.42, `SCORE ${score}`, style(56)).setOrigin(0.5);
-    this.add.text(cx, height * 0.48, `час ${formatTime(timeSec)} · висота ${climb}`, style(36, '#cccccc')).setOrigin(0.5);
+    this.add.text(cx, height * 0.48, L(`час ${formatTime(timeSec)} · висота ${climb}`, `time ${formatTime(timeSec)} · height ${climb}`), style(36, '#cccccc')).setOrigin(0.5);
     this.add
-      .text(cx, height * 0.56, isRecord ? 'Новий рекорд!' : `Рекорд ${best}`, style(44, isRecord ? '#ffd84a' : '#ffffff'))
+      .text(cx, height * 0.56, isRecord ? L('Новий рекорд!', 'New record!') : L(`Рекорд ${best}`, `Record ${best}`), style(44, isRecord ? '#ffd84a' : '#ffffff'))
       .setOrigin(0.5);
-    this.add.text(cx, height * 0.63, `+${steps} Шагів · усього ${totalSteps}`, style(36, '#ffd84a')).setOrigin(0.5);
+    this.add.text(cx, height * 0.63, L(`+${steps} Шагів · усього ${totalSteps}`, `+${steps} gold · total ${totalSteps}`), style(36, '#ffd84a')).setOrigin(0.5);
     // без адреси сервера рядка немає зовсім; «Не Норма» — лише коли таблиця підключена
     const lbLine = this.add
       .text(cx, height * 0.69, '', { ...style(32, '#9cff57'), padding: { x: 16, y: 8 } })
@@ -73,9 +74,9 @@ export default class GameOverScene extends Phaser.Scene {
       });
     };
     if (data.lb.eligible && !data.lb.result) send(() => flush(storage, net));
-    const hint = this.add.text(cx, height * 0.76, 'Тапни, щоб грати ще', style(40)).setOrigin(0.5).setAlpha(0);
+    const hint = this.add.text(cx, height * 0.76, L('Тапни, щоб грати ще', 'Tap to play again'), style(40)).setOrigin(0.5).setAlpha(0);
     const menuBtn = this.add
-      .text(cx, height * 0.86, 'Меню', { ...style(36, '#cfe8cf'), backgroundColor: '#00000066', padding: { x: 32, y: 12 } })
+      .text(cx, height * 0.86, L('Меню', 'Menu'), { ...style(36, '#cfe8cf'), backgroundColor: '#00000066', padding: { x: 32, y: 12 } })
       .setOrigin(0.5)
       .setAlpha(0);
 

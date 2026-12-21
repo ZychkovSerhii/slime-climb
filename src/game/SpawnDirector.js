@@ -2,6 +2,7 @@ import { BALANCE } from '../config/balance.js';
 import { scrollSpeed } from '../systems/Difficulty.js';
 import { createSpawnState, dueSpawns, resumeSpawns } from '../systems/Spawner.js';
 import { afterBossSpawnMul, enemiesHeld, hazardsSuppressed } from '../systems/BossPlanner.js';
+import { bellGiftMul } from '../systems/ShkodkoLoot.js';
 import { createGiftState, createSantaState, giftConfig, giftDue, giftX, penguinHp, santaDue } from '../systems/Biome.js';
 import { ninjaInterval, otherSide, spikesBlock } from '../systems/WallWalkers.js';
 import { ninjaDodgeWindow, ninjaY } from '../systems/Bamboo.js';
@@ -37,8 +38,11 @@ import { fleshDrops, fleshEffect } from '../systems/Grass.js';
 import LavaPulse from '../entities/LavaPulse.js';
 import PigZombie from '../entities/PigZombie.js';
 import FireSpirit from '../entities/FireSpirit.js';
+import Kiptyukh from '../entities/Kiptyukh.js'; // контент-18
+import Norytsia from '../entities/Norytsia.js'; // контент-18
 import { pigGroupSize, spiritHoverPoint } from '../systems/Hell.js';
 import { rand } from '../systems/Rng.js';
+import { L } from '../i18n/index.js';
 
 /**
  * Що й коли з'являється: шипи, звичайні вороги за розкладом, черга «ходоків» (ніндзя, саламандра, лавова крапля),
@@ -139,7 +143,7 @@ export default class SpawnDirector {
       else if (type === 'elf') scene.spawnEnemy(new Elf(scene));
       else if (type === 'penguin') this.spawnPenguins();
       else if (type === 'snowball') this.spawnSnowball();
-      else if (type === 'pigZombie' || type === 'fireSpirit') this.spawnHell(type);
+      else if (type === 'pigZombie' || type === 'fireSpirit' || type === 'kiptyukh') this.spawnHell(type);
       else this.spawnGrass(type);
     }
     this.stepWalkers();
@@ -205,7 +209,7 @@ export default class SpawnDirector {
     spring.dry();
     sfx('levelUp');
     scene.health = heal(scene.health, add, scene.maxLives);
-    scene.floatText(`Гаряче джерело: +${add} ${add === 1 ? 'життя' : 'життів'}`, '#7fe8ff');
+    scene.floatText(L(`Гаряче джерело: +${add} ${add === 1 ? 'життя' : 'життів'}`, `Hot spring: +${add} ${add === 1 ? 'life' : 'lives'}`), '#7fe8ff');
   }
 
   /**
@@ -220,6 +224,7 @@ export default class SpawnDirector {
     else if (type === 'archer') scene.spawnEnemy(new Archer(scene, away));
     else if (type === 'puffball' && !alive('puffball')) scene.spawnEnemy(new Puffball(scene, scene.player.side));
     else if (type === 'rider' && !alive('rider')) scene.spawnEnemy(new Rider(scene, away));
+    else if (type === 'norytsia' && scene.enemies.getChildren().filter((e) => e.active && e.norytsia).length < BALANCE.enemies.norytsia.maxAlive) scene.spawnEnemy(new Norytsia(scene)); // контент-18
   }
 
   /**
@@ -239,6 +244,10 @@ export default class SpawnDirector {
         pack.push(pig);
         scene.spawnEnemy(pig);
       }
+      return;
+    }
+    if (type === 'kiptyukh') { // контент-18: клубок диму, не більше maxAlive
+      if (scene.enemies.getChildren().filter((e) => e.active && e.kiptyukh).length < BALANCE.enemies.kiptyukh.maxAlive) scene.spawnEnemy(new Kiptyukh(scene));
       return;
     }
     const alive = scene.enemies.getChildren().filter((e) => e.active && e.spirit).length;
@@ -263,12 +272,12 @@ export default class SpawnDirector {
     sfx('chomp');
     if (kind === 'life') {
       scene.health = heal(scene.health, 1, scene.maxLives);
-      scene.floatText('Гнила плоть: +1 життя', '#ff7a8a');
+      scene.floatText(L('Гнила плоть: +1 життя', 'Rotten flesh: +1 life'), '#ff7a8a');
       return;
     }
     const ms = BALANCE.zombie.flesh.tempMs;
     scene.health = giveTempHeart(scene.health, scene.nowMs, ms);
-    scene.floatText(`Гнила плоть: тимчасове серце ${ms / 1000} с`, '#9ad85a');
+    scene.floatText(L(`Гнила плоть: тимчасове серце ${ms / 1000} с`, `Rotten flesh: temporary heart ${ms / 1000} s`), '#9ad85a');
   }
 
   /**
@@ -421,7 +430,7 @@ export default class SpawnDirector {
       scene.spawnEnemy(new Santa(scene));
       sfx('jingle');
       sfx('hohoho'); // фідбек-8: Санта з'явився — «йо-хо-хо»
-      scene.events.emit('hud:banner', { text: 'Санта!', ms: 1200 });
+      scene.events.emit('hud:banner', { text: L('Санта!', 'Santa!'), ms: 1200 });
     }
   }
 
@@ -430,7 +439,7 @@ export default class SpawnDirector {
     const cfg = this.giftCfg;
     if (!cfg || !this.giftState) return;
     const scene = this.scene;
-    const g = giftDue(this.giftState, scene.nowMs, rand, hazardsSuppressed(scene.stage), cfg);
+    const g = giftDue(this.giftState, scene.nowMs, rand, hazardsSuppressed(scene.stage), { ...cfg, everyMs: cfg.everyMs * bellGiftMul(scene.progression.relics) }); // трофеї-5: «Дзвіночок»
     this.giftState = g.state;
     if (!g.spawn) return;
     const w = BALANCE.wallWidth;

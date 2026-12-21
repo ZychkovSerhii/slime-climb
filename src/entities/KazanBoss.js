@@ -11,6 +11,7 @@ import KazanLid from './KazanLid.js';
 import MagmaDrop from './MagmaDrop.js';
 import WallZones from '../game/WallZones.js';
 import { loopAttackDue } from '../systems/WallZone.js';
+import { L } from '../i18n/index.js';
 
 const K = BALANCE.kazan;
 const GEY = BALANCE.bossLoop.geyser; // фідбек-14 4б: гейзер з 2-го кола
@@ -95,7 +96,7 @@ export default class KazanBoss extends Enemy {
     const scene = this.scene;
     this.events.boiled = true;
     sfx('gulp');
-    scene.events.emit('hud:banner', { text: 'Казан закипає!', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Казан закипає!', 'The Cauldron boils!'), ms: 1300 });
     this.play(animKey('kazan', 'boil'), true);
     for (let i = 0; i < K.boil.bubbles; i++) {
       const dx = (i - (K.boil.bubbles - 1) / 2) * 70;
@@ -113,7 +114,7 @@ export default class KazanBoss extends Enemy {
     this.invulnerable = true;
     this.cancelLid();
     sfx('roar');
-    scene.events.emit('hud:banner', { text: 'Казан у люті!', ms: 1300 });
+    scene.events.emit('hud:banner', { text: L('Казан у люті!', 'The Cauldron is furious!'), ms: 1300 });
     scene.events.emit('boss:rage');
     this.play(animKey('kazan', 'shake'), true);
     this.setBaseTint(RAGE_TINT);
@@ -255,6 +256,7 @@ export default class KazanBoss extends Enemy {
     for (const a of fanAngles(aim, m.fan, K.magma.spreadDeg)) {
       const d = new MagmaDrop(scene, this.x, my);
       scene.enemyProjectiles.add(d);
+      d.bossAttack = true; // контент-18: чакра не парирує атак босів
       d.launch(this.x + Math.cos(a) * 100, my + Math.sin(a) * 100, K.magma.speed);
     }
     sfx('spit');
@@ -275,6 +277,7 @@ export default class KazanBoss extends Enemy {
     if (!from) return;
     const lid = new KazanLid(scene, from, this.lidWarn.y);
     scene.enemyProjectiles.add(lid);
+    lid.bossAttack = true; // контент-18: чакра не парирує атак босів
     this.lidWarn = null;
     this.nextLidAt = scene.nowMs + (this.mode.lidEveryMs ?? Infinity);
     sfx('throw');

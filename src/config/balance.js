@@ -5,14 +5,25 @@ import { GRASS, GRASS_ENEMIES, ZOMBIE, ZOMBIE_LOOT } from './balanceGrass.js';
 import { HELL, HELL_ENEMIES, PLAKSIY, PLAKSIY_ACHIEVEMENTS, PORTAL } from './balanceHell.js';
 import { BOSS_LOOP } from './balanceBossLoop.js'; // фідбек-14 етап 4б: нові атаки босів з 2-го кола
 import { LAVA_BEAR } from './balanceLavaBear.js'; // фідбек-13: міні-бос лави
+import { ACCESSORIES, SHOP_SKINS } from './balanceShop.js'; // патч 2026-12-21: магазин
 import { LOOP2_HP } from './balanceLoop2.js'; // фідбек-17: HP 2-го кола за таблицею
 import { KAZAN, KAZAN_LOOT, LAVA } from './balanceLava.js'; // біом 4 і Пан Казан
 import { SKILLS } from './balanceSkills.js';
+import { WEAPONS, WEAPON_UPGRADES } from './balanceWeapons.js';
+// Трофеї-5: нові картки босів — кожен бос у своєму файлі
+import { SHKODKO_LOOT_NEW } from './balanceLootShkodko.js';
+import { KOLYA_LOOT_NEW } from './balanceLootKolya.js';
+import { KAZAN_LOOT_NEW } from './balanceLootKazan.js';
+import { ZOMBIE_LOOT_NEW } from './balanceLootZombie.js';
+import { PLAKSIY_LOOT } from './balanceLootPlaksiy.js';
 
 function deepFreeze(obj) {
   for (const v of Object.values(obj)) if (v && typeof v === 'object') deepFreeze(v);
   return Object.freeze(obj);
 }
+
+// Патч 2026-12-21: у Туманному бамбуку ворогів на 5% менше — інтервали спавну ÷ BAMBOO_FEWER.
+const BAMBOO_FEWER = 0.95;
 
 export const BALANCE = deepFreeze({
   // Прокрутка світу (px/s)
@@ -165,16 +176,17 @@ export const BALANCE = deepFreeze({
   // ліхтарик — як ельф, ніндзя — як пінгвін, кажан — як зимовий. from — секунди від початку бамбука.
   bamboo: {
     from: { lantern: 3, bat: 8, ninja: 10, lion: 6 },
-    spawnBaseMs: { lantern: Math.round(9700 * 0.9), bat: Math.round(8750 * 0.9), ninja: Math.round(13750 * 0.9),
-      lion: Math.round(6300 * 0.9 * 1.5) }, // фідбек-11: левиця з печери ×0,9 — [Claude]; фідбек-12: ×1,5 рідше (на підлозі ×0,5 — раз на ~4,3 с, було ~2,3 с) — [Claude]
+    // патч 2026-12-21: ворогів −5% — кожен інтервал ÷0,95 (BAMBOO_FEWER)
+    spawnBaseMs: { lantern: Math.round((9700 * 0.9) / BAMBOO_FEWER), bat: Math.round((8750 * 0.9) / BAMBOO_FEWER), ninja: Math.round((13750 * 0.9) / BAMBOO_FEWER),
+      lion: Math.round((6300 * 0.9 * 1.5) / BAMBOO_FEWER) }, // фідбек-11: левиця з печери ×0,9 — [Claude]; фідбек-12: ×1,5 рідше (на підлозі ×0,5 — раз на ~4,3 с, було ~2,3 с) — [Claude]
     // фідбек-11: своя левиця — та сама поведінка, свій колір (спрайт lionBamboo), HP 18 (× біом, як усім)
     lion: { name: 'Туманна левиця', sprite: 'lionBamboo', hp: 18 },
     // фідбек-9: своя миша (спрайт batBamboo), швидкість 480 числом (було 359 × 1,15 ≈ 413), HP 12 (було 4)
     bat: { name: 'Бамбукова летюча миша', sprite: 'batBamboo', hp: 12, speed: 480 },
     transitionMs: 1500,
   },
-  lava: LAVA, kazan: KAZAN, kazanLoot: KAZAN_LOOT, // біом 4 і Пан Казан — config/balanceLava.js
-  grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, zombieLoot: ZOMBIE_LOOT, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
+  lava: LAVA, kazan: KAZAN, kazanLoot: { ...KAZAN_LOOT, ...KAZAN_LOOT_NEW }, // біом 4 і Пан Казан — config/balanceLava.js
+  grass: GRASS, hell: HELL, portal: PORTAL, lavaBear: LAVA_BEAR, zombieLoot: { ...ZOMBIE_LOOT, ...ZOMBIE_LOOT_NEW }, plaksiyLoot: PLAKSIY_LOOT, // біом 5 — config/balanceGrass.js, біом 6 і портал — config/balanceHell.js
 
   boss: {
     name: 'Велетенський павучара', // фідбек-14: на 1-му колі (було «Твоя мамаша» завжди)
@@ -365,6 +377,8 @@ export const BALANCE = deepFreeze({
     hairySpider: { returns: 2, windupMs: 300 }, // повертається двічі (було раз), блимає коротше (було 400)
     pigZombie: { groupMax: 5, sharedRage: true }, // група до 5 (було 4); лють одного — лють усієї групи
     fireSpirit: { fan: 3, spreadDeg: 12 }, // замість черги — віяло з 3 куль разом
+    kiptyukh: { zigzagMul: 1.5 }, // [Claude] контент-18: зигзаг ширший у 1,5 раза
+    norytsia: { emerges: 2 }, // [Claude] контент-18: виринає двічі (нова нора на тій самій стіні)
   },
 
   // Ходоки по стінах (фідбек-3): ведмідь і пінгвіни. Інваріант «безпечна стіна»: поки ходок на стіні A,
@@ -422,81 +436,7 @@ export const BALANCE = deepFreeze({
   // фідбек-8: перше взяття −35% (було −40%); кожне наступне: −5% руху, боса −bossStep, заморозка +0,15/с, тривалість +durStepMs
   ice: { factor: 0.65, factorStep: 0.05, minFactor: 0.4, dps: 0.5, dpsStep: 0.15, durationMs: 3000, durStepMs: 200, bossFactor: 0.95, bossStep: 0.01 },
 
-  // Зброя з прогресом (етап 4a). Кроки 2/3/2 (специфікація: 3/5/3) — інакше до боса вкачувалась хіба одна зброя.
-  // Повністю вкачана зброя стає основною й замінює попередню.
-  // damageMul множить поточну шкоду пострілу (база + бонус карток «Урон»).
-  weapons: {
-    // ближній бій: розмах по колу радіусом radiusFrac ширини екрана; б'є лише коли хтось у радіусі
-    // intervalMul — [рішення] у специфікації частоти немає: розмах у 1,5 раза рідше за постріл
-    // triggerFrac — [рішення] розмах, коли ціль ближче за цю частку радіуса: б'є по всьому радіусу,
-    // тож зграя рою потрапляє під удар майже вся, а не лише передній павучок
-    // етап 10: сокира відкривається за 1 прокачку (було 2)
-    axe: { name: 'Сокира Рагнара', short: 'Сокира', steps: 1, damageMul: 4, radiusFrac: 1 / 3, triggerFrac: 0.55, intervalMul: 1.5, swingMs: 240 },
-    // черга з burst пострілів через burstGapMs, потім перезарядка ×reloadMul; стрибки швидші
-    chakra: { name: 'Ворота чакри', short: 'Чакра', steps: 3, // фідбек-8: було 3; фідбек-17: було 2 — знову 3
-      burst: 5 /* фідбек-12: було 8; +1 за кожні burstEvery прокачок до burstMax */, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.3 }, // фідбек-10: стрибки +30% (було +50%)
-    // 3 кулі: у ціль і дві під ±spreadDeg від неї
-    // фідбек-6: «занадто імбовий» — кожна куля ×1 (було ×1,25)
-    shotgun: { name: 'Дробовик Хулігана', short: 'Дробовик', steps: 2, damageMul: 1, spreadDeg: 25 },
-    // Етап 14 (рішення користувача: три окремі зброї, поведінка міняється з рівнем). Числа — припущення.
-    // Оцінка шкоди/с на базовій шкоді d: дробовик по босу ~3d (усі 3 кулі), вогонь ~3d по босу (горіння),
-    // блискавка ~1,8d по натовпу з 3 і ~0,75d по одному (після правки 2026-11-18 по одному ~0,83d),
-    // бумеранг ~1,1d на кожного ворога на лінії (після правки: ~1,4d по першому, ~1d по решті).
-    // Блискавка — проти натовпу: миттєвий розряд у ціль і перескоки на targets ворогів до chainPx, кожен ×falloff.
-    // Правка 2026-11-18 (користувач): основна ціль ×1, як у дробовика; перескоки слабші (falloff 0,7 — по натовпу з 3
-    // сумарно ~2,19 удару, як було з ×0,9 і 0,8).
-    // фідбек-10: rangePx — перша ціль не далі від слизака (було «будь-хто на екрані», бив ще невидимих угорі)
-    lightning: { name: 'Жезл блискавки', short: 'Блискавка', steps: 2, damageMul: 1, intervalMul: 1.1, /* фідбек-14: було 1,2 */ targets: 3, chainPx: 240, falloff: 0.7, rangePx: 820 },
-    // Вогонь — проти товстих і босів: слабкий прямий удар, ворог горить burnMs (шкода раз на 1 с = удар × burnMul).
-    // Правка 2026-11-18: прямий удар ×1 (було ×0,6); burnMul 1,5 (було 2,5) — горіння за секунду те саме (0,6 × 2,5).
-    fire: { name: 'Вогняний жезл', short: 'Вогонь', steps: 2, damageMul: 1, intervalMul: 1, /* фідбек-14: було 1,1 */ burnMul: 1.5, burnMs: 3000 },
-    // Бумеранг — пробиває все на лінії: летить rangePx і назад до слизака, кожного ворога б'є раз туди й раз назад.
-    // Правка 2026-11-18: перший ворог за прохід (туди / назад) ×1 (було всі ×0,8), решта на лінії — ×pierceMul.
-    // фідбек-8: відкривається за 1 прокачку (було 2), дальність +5% (було 380)
-    // фідбек-11: дальність +10% (було 399); фідбек-11: 600 — не діставав протилежної стіни (~550 px), рішення користувача
-    boomerang: { name: 'Бумеранг', short: 'Бумеранг', steps: 1, damageMul: 1, pierceMul: 0.7, intervalMul: 1.4, rangePx: 600, speed: 700, hitPx: 26,
-      turnRadPerSec: 9 }, // фідбек-11: туди доворачує на ціль — раніше часто пролітав повз
-  },
-
-  // Прокачка основної зброї (фідбек-2). Коли зброя стала основною, інші зброї більше не пропонуються,
-  // 3-тя картка вікна рівня — прокачка основної, до max разів. Кожна прокачка: +damageAdd шкоди за удар/кулю.
-  // [рішення] max 5 для всіх (у фідбеку рубіж 5 названо лише для сокири); швидкість — множник інтервалу атаки.
-  // Етап 10 (§10.6, рішення користувача): прокачка без межі для всієї зброї; стелі — радіус сокири radiusMaxFrac ширини
-  // екрана й інтервал атаки minFireIntervalMs, далі росте лише шкода. tiers — з яких прокачок новий вигляд сокири.
-  weaponUpgrades: {
-    max: Infinity,
-    damageAdd: 0.35,
-    // сокира: радіус ×radiusStep і інтервал ×intervalStep за прокачку; на miniAxeAt — міні-сокира-помічниця,
-    // слабша за шляпу (1 шкоди раз на restMs)
-    axe: { damageAdd: 0.6, // фідбек-10: було 0,5 (фідбек-8), ще раніше спільні 0,35
-      radiusStep: 1.05, radiusMaxFrac: 0.5, tiers: [0, 3, 6, 9, 12], intervalStep: 0.92, miniAxeAt: 5, miniAxe: { damage: 4, perLevel: 0.35, restMs: 1600, speed: 800 } /* фідбек-13: було 1, +0,35 за прокачку після miniAxeAt */,
-      // фідбек-10 (вибір користувача): з waveAt кожен waveEvery-й розмах пускає хвилю в найближчого ворога поза радіусом
-      // (шкода ×waveMul розмаху, летить waveSpeed, пробиває всіх на лінії); з bloodAt кожні bloodKills вбивств сокирою — +1 життя,
-      // не частіше bloodCdMs (з повними життями лічильник чекає)
-      waveAt: 9, waveEvery: 3, waveMul: 0.5, waveSpeed: 900, bloodAt: 12, bloodKills: 10, bloodCdMs: 60000 },
-    // дробовик: +5% швидкості атаки; на extraAt — ще 2 кулі під ±extraDeg («нижче» від бічних).
-    // фідбек-6 (нерф): своя damageAdd на кулю (куль 3–5, тож спільні +0,35 давали до +1,75 за прокачку),
-    // швидкість +5% (було +8%), додаткові кулі з 6-ї прокачки (було з 3-ї)
-    // етап 14: з ricochetAt дробинки раз відскакують від стіни, рикошет — ×ricochetMul шкоди (менше за пряме влучання)
-    shotgun: { speedStep: 1.05, extraAt: 5, extraDeg: 50, damageAdd: 0.3, // фідбек-13: +0,3 (було 0,2), кулі з 5-ї (було 6), рикошет з 8-ї (було 10)
-      ricochetAt: 8, ricochetMul: 0.5 },
-    // етап 14 (припущення): блискавка +1 перескок на moreAt; з stunAt вражені застигають на stunMs (боси — ні);
-    // з blastAt у кінці ланцюга вибух радіусом blastPx на ×blastMul шкоди
-    // фідбек-10: «вражені застигають» з 5-ї прокачки прибрано (вороги не долітали — імба); замість — «Перевантаження»
-    // (вибір користувача): з overloadAt кожен overloadEvery-й розряд б'є ×overloadMul по всьому ланцюгу (≈+20% шкоди/с)
-    lightning: { speedStep: 1.04, damageAdd: 0.25, moreAt: [3, 6], overloadAt: 5, overloadEvery: 5, overloadMul: 2, blastAt: 9, blastPx: 110, blastMul: 0.6 },
-    // вогонь: горіння сильніше на burnStep і довше на burnMsStep за прокачку; з spreadAt раз на тик вогонь
-    // перекидається на найближчого ворога до spreadPx; з explodeAt ворог, що згорів, вибухає (explodePx, ×explodeMul тику)
-    // правка 2026-11-18: перекинутий вогонь горить слабше — ×spreadMul від джерела (і далі по ланцюгу)
-    fire: { speedStep: 1.04, damageAdd: 0.3, /* фідбек-13: було 0,2 */ burnStep: 0.08, burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2 },
-    // бумеранг: далі на rangeStep за прокачку (до rangeMaxPx); з twinAt — два під ±twinDeg; з shieldAt, повернувшись,
-    // крутиться над слизаком shieldMs радіусом shieldPx і б'є кожного не частіше shieldCdMs
-    boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25
-      rangeStep: 1.04, rangeMaxPx: 700 /* фідбек-11: було 560 */, twinAt: 4, twinDeg: 14, shieldAt: 8, shieldMs: 1500, shieldPx: 64, shieldCdMs: 400 },
-    // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
-    // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
-    chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60 },
-  },
+  weapons: WEAPONS, weaponUpgrades: WEAPON_UPGRADES, // зброя й прокачка — config/balanceWeapons.js
 
   // Етап 14: два слоти зброї. newWeaponChance — частка вікон, де 3-тя картка нова зброя, а не прокачка зброї в слоті;
   // switchDelayMs — затримка пострілу після перемикання (щоб перемиканням не скидати перезарядку). Припущення.
@@ -522,6 +462,7 @@ export const BALANCE = deepFreeze({
   // Усі числа — оцінка без плейтесту на людині.
   shkodkoLoot: {
     offer: 2,
+    ...SHKODKO_LOOT_NEW, // трофеї-5: elfHelper, ribbon, bell
     // «Мішок Шкодька»: раз на everyMs випадає одне з weights (сума не обов'язково 100).
     // skill — +1 до випадкової вже взятої картки-навички (не зброї); якщо такої нема, випадає досвід.
     sack: { everyMs: 7000, weights: { bombs: 40, xp: 30, steps: 25, skill: 5 }, bombs: 2, xp: 4, steps: 1 /* фідбек-14: було 3 */ },
@@ -546,9 +487,10 @@ export const BALANCE = deepFreeze({
   // Унікальні картки Колі (етап 9, специфікація §9.4). Вибір 1 з 2, як у Шкодька.
   kolyaLoot: {
     offer: 2,
+    ...KOLYA_LOOT_NEW, // трофеї-5: shell, spear, hatch
     // «Личинка-помічник»: раз на everyMs плює в найближчого ворога на damage (фідбек-14: стала, без росту від «Урону»)
     larva: { everyMs: 1500, // фідбек-14: було 1000 (фідбек-8: 1200)
-      damage: 7, /* фідбек-14: було 1 + «Урон» */ speed: 700 },
+      damage: 9, /* патч 2026-12-21: було 7 (фідбек-14: було 1 + «Урон») */ speed: 700 },
     // «Я КОЛЯ» — фідбек-8: замість поділу при ударі тепер кнопка клонів (forms.clones)
   },
   // Фідбек-8: кнопки трансформацій (одна перезарядка cdMs на кожну). «Полукровка» (skills.halfblood) — трансформації
@@ -562,7 +504,9 @@ export const BALANCE = deepFreeze({
     // дрібних ворогів ваншотить, босу — bossDamage за дотик не частіше bossHitCdMs
     train: { ms: 10000, speed: 620, cars: 4, carScale: 2, top: 200, rowGap: 150, bossDamage: 7, bossHitCdMs: 600 },
     // «Я КОЛЯ»: 2 клони на ms над і під тобою (±dyPx), атакують як ти, невразливі, на 30% прозоріші
-    clones: { ms: 8000, dyPx: 90, alpha: 0.7 },
+    // патч 2026-12-21: клони не висять копією слизака, а самі стрибають між стінами: restMs на стіні, jumpMs у польоті
+    // (дуга arcPx угору); другий клон — зі зсувом на пів циклу, щоб стрибали по черзі [Claude: числа]
+    clones: { ms: 8000, dyPx: 90, alpha: 0.7, restMs: 420, jumpMs: 380, arcPx: 46 },
   },
 
   // §0: якщо всі унікальні картки боса вже взяті — бос дає +lootStepsBonus до своїх Шагів
@@ -578,19 +522,27 @@ export const BALANCE = deepFreeze({
     stepsPerKill: { lion: 1, bat: 0, plant: 1, smallSpider: 0, boss: 20, elf: 1, penguin: 1, snowball: 1, bear: 10, lavaBear: 10, santa: 15, shkodko: 25, wagon: 0,
       ninja: 1, lantern: 1, slugBiter: 1, slugSpitter: 1, kolya: 30, kolyaPart: 0, bearAura: 0,
       salamander: 1, spark: 1, sparkling: 0, bubble: 0, kazan: 35,
-      hairySpider: 1, archer: 1, rider: 2, puffball: 1, zombieMini: 0, zombie: 40, pigZombie: 1, fireSpirit: 1, plaksiy: 50 },
+      hairySpider: 1, archer: 1, rider: 2, puffball: 1, zombieMini: 0, zombie: 40, pigZombie: 1, fireSpirit: 1, plaksiy: 50,
+      kiptyukh: 1, norytsia: 1 }, // [Claude] контент-18
     // Було (до фідбеку-14): lion 2, bat 1, plant 2, boss 60, snowball 2, bear 30, lavaBear 50, santa 40, shkodko 100, ninja 2, kolya 120,
     // salamander 2, kazan 150, hairySpider 2, archer 2, rider 3, puffball 2, zombie 180, pigZombie 2, fireSpirit 2, plaksiy 220.
     // Скіни лише візуальні. sprite — ключ спрайта в src/art/sprites (однаковий розмір полотна → хітбокс той самий)
+    // патч 2026-12-21: список упорядковано за ціною (стабільне сортування: однакові ціни — у порядку запису)
     skins: [
       { id: 'slime', name: 'Слизак', price: 0, sprite: 'slime', shot: 'projectile' },
       { id: 'assassin', name: 'Асасин', price: 300, sprite: 'skinAssassin', shot: 'shotAssassin' },
       { id: 'commander', name: 'Жінка Главнокомандувач', price: 300, sprite: 'skinCommander', shot: 'shotCommander' },
+      // контент-18: три нові скіни зі своїми пострілами // [Claude] контент-18 (ціни за брифом)
+      { id: 'bee', name: 'Бджілка', price: 300, sprite: 'skinBee', shot: 'shotBee' },
       { id: 'raccoon', name: 'Єнот', price: 500, sprite: 'skinRaccoon', shot: 'shotRaccoon' },
+      { id: 'kozak', name: 'Козак', price: 500, sprite: 'skinKozak', shot: 'shotKozak' },
       // фідбек-8: власний пес у синьо-жовтій хустці (не реальний пес-знаменитість — правило «без чужих персонажів»)
       { id: 'dog', name: 'Пес-патріот', price: 500, sprite: 'skinDog', shot: 'shotDog' },
       { id: 'murzik', name: 'Мурзик', price: 1000, sprite: 'skinMurzik', shot: 'shotMurzik' },
-    ],
+      { id: 'astronaut', name: 'Космонавт', price: 1000, sprite: 'skinAstronaut', shot: 'shotAstronaut' },
+      ...SHOP_SKINS, // патч 2026-12-21: Санта, Ельф, Олень — config/balanceShop.js
+    ].sort((a, b) => a.price - b.price),
+    accessories: ACCESSORIES, // патч 2026-12-21: окуляри — config/balanceShop.js
     // Досягнення: поки не отримане — «???». stat — тип ворога ('boss' — павучиха), count — скільки вбити.
     // Нагорода в Шагах [рішення: у специфікації сум немає] забирається в меню досягнень.
     // Шкодько додається на етапі 6b — разом із ним самим.
@@ -612,7 +564,7 @@ export const BALANCE = deepFreeze({
       // етап 9 — бамбук і Коля
       { id: 'ninja50', stat: 'ninja', count: 50, reward: 50, title: '50 ніндзя', caption: 'Тихо стало в бамбуку.' },
       { id: 'lantern50', stat: 'lantern', count: 50, reward: 50, title: '50 ліхтариків', caption: 'Хто тепер освітить туман?' },
-      { id: 'kolya1', stat: 'kolya', count: 1, reward: 200, title: 'Вбивство Колі', caption: 'Він просто хотів повзати...' },
+      { id: 'kolya1', stat: 'kolya', count: 1, reward: 200, title: 'ДЕ МОЯ ЛОПАТА', caption: 'Він просто хотів повзати...' }, // патч 2026-12-21: було «Вбивство Колі»
       { id: 'kolya5', stat: 'kolya', count: 5, reward: 500, title: '5 разів вбити Колю', caption: 'Слимаки тебе не пробачать.' },
       // етап 11: лава і Пан Казан
       { id: 'salamander50', stat: 'salamander', count: 50, reward: 50, title: '50 саламандр', caption: 'Тріщини охололи.' },
@@ -624,6 +576,9 @@ export const BALANCE = deepFreeze({
       { id: 'puffball50', stat: 'puffball', count: 50, reward: 50, title: '50 Пшикачів', caption: 'Пш-ш-ш... і тиша.' },
       { id: 'zombie1', stat: 'zombie', count: 1, reward: 300, title: 'Вбивство Мерця', caption: 'Удруге не встане. Мабуть.' },
       { id: 'zombie5', stat: 'zombie', count: 5, reward: 700, title: '5 разів вбити Мерця', caption: 'Курка теж не пробачить.' },
+      // контент-18
+      { id: 'kiptyukh50', stat: 'kiptyukh', count: 50, reward: 50, title: '50 кіптюхів', caption: 'Пекло стало чистішим.' },
+      { id: 'norytsia50', stat: 'norytsia', count: 50, reward: 50, title: '50 нориць', caption: 'Пагорби знову рівні.' },
       ...PLAKSIY_ACHIEVEMENTS,
     ],
     toastMs: 2500,

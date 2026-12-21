@@ -5,10 +5,10 @@ import { activeForm, formSkin } from '../src/systems/ShkodkoLoot.js';
 import { rollLoot } from '../src/systems/Skills.js';
 
 describe('трофеї Колі', () => {
-  test('вибір 1 з 2; невзята лишається на наступне коло', () => {
-    expect(rollLoot([], Math.random, KOLYA_LOOT_IDS, BALANCE.kolyaLoot.offer).sort()).toEqual(['loot:iamkolya', 'loot:larva']);
-    expect(rollLoot(['larva'], Math.random, KOLYA_LOOT_IDS, BALANCE.kolyaLoot.offer)).toEqual(['loot:iamkolya']);
-    expect(rollLoot(['larva', 'iamkolya'], Math.random, KOLYA_LOOT_IDS, BALANCE.kolyaLoot.offer)).toEqual([]);
+  test('трофеї-5: вибір 1 з 2 із п\'яти; невзяті лишаються на наступне коло', () => {
+    expect(rollLoot([], Math.random, KOLYA_LOOT_IDS, BALANCE.kolyaLoot.offer)).toHaveLength(2);
+    expect(rollLoot(KOLYA_LOOT_IDS.slice(1), Math.random, KOLYA_LOOT_IDS, BALANCE.kolyaLoot.offer)).toEqual(['loot:larva']);
+    expect(rollLoot(KOLYA_LOOT_IDS, Math.random, KOLYA_LOOT_IDS, BALANCE.kolyaLoot.offer)).toEqual([]);
   });
 
   test('«Я КОЛЯ» — трансформація: діє остання взята, скін слимака', () => {
@@ -17,8 +17,8 @@ describe('трофеї Колі', () => {
     expect(formSkin(['iam', 'iamkolya'])).toBe('slimeKolya');
   });
 
-  test("фідбек-14: личинка б'є на 7 раз на 1,5 с, без росту від «Урону»", () => {
-    expect(larvaDamage()).toBe(7);
+  test("патч 2026-12-21: личинка б'є на 9 (було 7) раз на 1,5 с, без росту від «Урону»", () => {
+    expect(larvaDamage()).toBe(9);
     expect(BALANCE.kolyaLoot.larva.everyMs).toBe(1500);
   });
 });

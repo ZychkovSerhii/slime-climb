@@ -54,19 +54,29 @@ for (const mode of ['touch', 'mouse']) {
   if (s.notes) failures.push(`${mode}: після «Лідери → Назад» відкрилось «Що нового»`);
   if (s.game) failures.push(`${mode}: після «Лідери → Назад» стартувала гра`);
   if (!s.menu) failures.push(`${mode}: меню зникло`);
-  // кнопка меню й далі працює звичайним тапом
-  const btn = await page.evaluate(() => {
-    const m = window.game.scene.getScene('Menu');
-    const t = m.children.list.find((o) => o.text === 'Що нового');
-    const r = window.game.canvas.getBoundingClientRect();
-    const k = r.width / window.game.scale.width;
-    return { x: r.left + t.x * k, y: r.top + t.y * k };
-  });
-  if (mode === 'touch') await page.touchscreen.tap(btn.x, btn.y);
-  else await page.mouse.click(btn.x, btn.y);
-  await page.waitForTimeout(400);
+  // патч 2026-12-21: іконки меню й далі працюють звичайним тапом — ключ відкриває налаштування, там «Що нового»
+  const at = async (sceneKey, find) => {
+    const p = await page.evaluate(([k, src]) => {
+      const sc = window.game.scene.getScene(k);
+      const t = sc.children.list.find(new Function('o', `return ${src}`));
+      if (!t) return null;
+      const r = window.game.canvas.getBoundingClientRect();
+      const kx = r.width / window.game.scale.width;
+      return { x: r.left + t.x * kx, y: r.top + t.y * kx };
+    }, [sceneKey, find]);
+    if (!p) throw new Error(`${sceneKey}: не знайдено ${find}`);
+    if (mode === 'touch') await page.touchscreen.tap(p.x, p.y);
+    else await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(400);
+  };
+  await at('Menu', "o.texture?.key === 'iconWrench'");
   s = await state();
-  if (!s.notes) failures.push(`${mode}: кнопка «Що нового» не відкриває вікно звичайним тапом`);
+  const settings = await page.evaluate(() => window.game.scene.isActive('Settings'));
+  if (!settings) failures.push(`${mode}: ключ не відкриває налаштування`);
+  if (s.game) failures.push(`${mode}: тап по ключу стартував гру`);
+  await at('Settings', "o.text === 'Що нового'");
+  s = await state();
+  if (!s.notes) failures.push(`${mode}: кнопка «Що нового» в налаштуваннях не відкриває вікно звичайним тапом`);
   if (errs.length) failures.push(`${mode}: помилки ${errs.slice(0, 3).join(' | ')}`);
   console.log(`${mode.padEnd(5)} ${failures.some((f) => f.startsWith(mode)) ? 'ПРОВАЛ' : 'ок'}`);
   await ctx.close();

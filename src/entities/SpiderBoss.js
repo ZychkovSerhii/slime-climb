@@ -239,6 +239,7 @@ export default class SpiderBoss extends Enemy {
       const ball = new Projectile(scene, this.x, y, 'webBall');
       ball.type = 'webBall';
       scene.enemyProjectiles.add(ball);
+      ball.bossAttack = true; // контент-18: чакра не парирує атак босів
       ball.launch(this.x + Math.cos(a) * 100, y + Math.sin(a) * 100, B.spit.speed);
     }
     this.setState('rest', B.spit.recoverMs / (this.rage ? B.rageSpeedMul : 1));
@@ -264,6 +265,7 @@ export default class SpiderBoss extends Enemy {
     net.setScale(1.8).setTint(0xffffff);
     net.spinToVelocity = true;
     scene.enemyProjectiles.add(net);
+    net.bossAttack = true; // контент-18: чакра не парирує атак босів
     net.launch(this.netAt.x, this.netAt.y, NET.speed, 1.3);
     sfx('bossPain');
     this.setState('rest', this.timings().restMs);

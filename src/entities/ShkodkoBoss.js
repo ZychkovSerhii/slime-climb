@@ -13,6 +13,7 @@ import NestingCandy from './NestingCandy.js';
 import { loopAttackDue } from '../systems/WallZone.js';
 import Train from './Train.js';
 import { rand } from '../systems/Rng.js';
+import { L } from '../i18n/index.js';
 
 const S = BALANCE.shkodko;
 const NEST = BALANCE.bossLoop.nesting; // фідбек-14 4б: матрьошка з 2-го кола
@@ -101,7 +102,7 @@ export default class ShkodkoBoss extends Enemy {
     if (next >= 2 && this.nextVolleyAt === Infinity) this.nextVolleyAt = now + this.volleyEveryMs;
     if (next === 2) {
       sfx('bossPain');
-      this.scene.events.emit('hud:banner', { text: 'Шкодько злиться!', ms: 1200 });
+      this.scene.events.emit('hud:banner', { text: L('Шкодько злиться!', 'Shkodko is angry!'), ms: 1200 });
     }
     if (next >= 3 && !this.rushDone) this.startRush();
     else if (next >= 4 && !this.trainDone) this.startSit();
@@ -269,6 +270,7 @@ export default class ShkodkoBoss extends Enemy {
       const n = new NestingCandy(scene, this.x, this.y, S.candy.scale);
       n.type = 'nestingCandy';
       scene.enemyProjectiles.add(n);
+      n.bossAttack = true; // контент-18: чакра не парирує атак босів
       n.launch(p.x, p.y, NEST.speed);
       sfx('throw');
       return;
@@ -278,6 +280,7 @@ export default class ShkodkoBoss extends Enemy {
       const c = new Candy(scene, this.x, this.y).setScale(S.candy.scale); // хітбокс теж
       c.type = 'candy';
       scene.enemyProjectiles.add(c);
+      c.bossAttack = true; // контент-18: чакра не парирує атак босів
       c.launch(this.x + Math.cos(a) * 100, this.y + Math.sin(a) * 100, S.candy.speed);
     }
   }
@@ -298,7 +301,7 @@ export default class ShkodkoBoss extends Enemy {
   }
 
   rushBanner() {
-    this.scene.events.emit('hud:banner', { text: `Лови подарунки! ${this.rush.collected}/${S.rush.goal}`, ms: 1400 });
+    this.scene.events.emit('hud:banner', { text: L(`Лови подарунки! ${this.rush.collected}/${S.rush.goal}`, `Catch the gifts! ${this.rush.collected}/${S.rush.goal}`), ms: 1400 });
   }
 
   stepRush(now) {
@@ -363,6 +366,7 @@ export default class ShkodkoBoss extends Enemy {
     c.targetX = x;
     c.bornAt = now;
     scene.enemyProjectiles.add(c);
+    c.bossAttack = true; // контент-18: чакра не парирує атак босів
     const t = Math.max(scene.player.baseY - c.y, 200) / S.rush.fallSpeed;
     c.body.setVelocity((x - c.x) / t, S.rush.fallSpeed);
     this.rushCandies.push(c);
@@ -382,7 +386,7 @@ export default class ShkodkoBoss extends Enemy {
       this.hp *= S.rush.failBuff;
       this.speedBuff = S.rush.failBuff;
     }
-    this.scene.events.emit('hud:banner', { text: ok ? 'Ціль виконано!' : `Шкодько підлікувався і став сильнішим (+${Math.round(((this.hp - before) / this.maxHp) * 100)}%)`, ms: 1500 });
+    this.scene.events.emit('hud:banner', { text: ok ? L('Ціль виконано!', 'Goal done!') : L(`Шкодько підлікувався і став сильнішим (+${Math.round(((this.hp - before) / this.maxHp) * 100)}%)`, `Shkodko healed and got stronger (+${Math.round(((this.hp - before) / this.maxHp) * 100)}%)`), ms: 1500 });
     this.nextCandyAt = this.scene.nowMs + S.candy.everyMs;
     this.phase = Math.max(this.phase, 3);
     this.endInvulnerable(() => this.nextStop());
@@ -396,7 +400,7 @@ export default class ShkodkoBoss extends Enemy {
     this.body.setVelocity(0, 0);
     this.nextCandyAt = Infinity;
     this.play(animKey('shkodko', 'laugh'), true);
-    this.scene.events.emit('hud:banner', { text: 'Потяг!', ms: 1200 });
+    this.scene.events.emit('hud:banner', { text: L('Потяг!', 'Train!'), ms: 1200 });
     // «сідає»: зменшується й зникає
     this.scene.tweens.add({ targets: this, scale: SCALE * 0.4, alpha: 0, duration: S.train.sitMs });
     this.setState('sit', S.train.sitMs);
@@ -440,7 +444,7 @@ export default class ShkodkoBoss extends Enemy {
     const { width } = this.scene.scale;
     this.setPosition(width / 2, S.volley.centerY).setAlpha(1).setScale(SCALE);
     sfx('bossPain');
-    this.scene.events.emit('hud:banner', { text: 'Шкодько розлютився!', ms: 1500 });
+    this.scene.events.emit('hud:banner', { text: L('Шкодько розлютився!', 'Shkodko is enraged!'), ms: 1500 });
     this.emitHud();
     this.startRage(); // фідбек-6 п.18: без оглушення — одразу бігає й кидає цукерки
   }

@@ -31,6 +31,7 @@ export default class NestingCandy extends Candy {
       const a = aim + (i - (N.count - 1) / 2) * step;
       const c = new Candy(scene, this.x, this.y).setScale(this.childScale);
       c.type = 'nestingCandy';
+      c.bossAttack = this.bossAttack; // дочірні льодяники лишаються атакою боса: чакра їх не парирує
       scene.enemyProjectiles.add(c);
       c.launch(this.x + Math.cos(a) * 100, this.y + Math.sin(a) * 100, N.childSpeed);
     }

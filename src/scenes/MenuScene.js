@@ -1,20 +1,31 @@
 import * as Phaser from 'phaser';
 import { browserStorage, loadHighScore } from '../systems/HighScore.js';
-import { loadMeta, skinSprite, unclaimedCount } from '../systems/Meta.js';
-import { isMusicMuted, playMusic, setMusicMuted } from '../systems/Audio.js';
-import { button, textStyle } from './ui.js';
+import { accessorySprite, loadMeta, skinSprite, unclaimedCount } from '../systems/Meta.js';
+import { playMusic } from '../systems/Audio.js';
+import { badge, iconButton, textStyle } from './ui.js';
 import { codex, codexOpen } from '../codex/index.js';
-import { isDefault, loadTuning, presetName } from '../systems/Tuning.js';
+import { isDefault, loadTuning } from '../systems/Tuning.js';
 import { leaderboard, leaderboardOpen } from '../leaderboard/index.js';
 import { flush, shouldAskNick } from '../systems/Leaderboard.js';
-import { flushRuns, setStatsEnabled, statsEnabled } from '../systems/RunStats.js';
+import { flushRuns } from '../systems/RunStats.js';
 import { flushReports } from '../systems/BugReport.js';
 import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { patchNotes, patchNotesOpen } from '../patchnotes/index.js';
 import { markPatchNotesSeen, shouldShowPatchNotes } from '../systems/PatchNotes.js';
 import { firstNick, firstNickOpen } from '../firstnick/index.js';
+import { L } from '../i18n/index.js';
+import MenuDemoView from './MenuDemoView.js';
+import { BALANCE } from '../config/balance.js';
 
-/** Стартовий екран: назва, рекорд, Шаги, «Тапни, щоб почати», магазин, досягнення, довідник, музика й ефекти, сніг, туман. */
+const ICON_SCALE = 2; // іконка 48 px → 96 px
+const CORNER_Y = 70; // іконки в кутах: від верху
+const CORNER_X = BALANCE.wallWidth + 50; // і від краю — повз стіну
+
+/**
+ * Патч 2026-12-21, етап Б: лаконічне меню. На фоні слайм стрибає від шипів (MenuDemoView); назва, рекорд і
+ * «Тапни, щоб почати»; у кутах — Шаги (монета) і гаєчний ключ (налаштування: музика, звуки, складність, мова,
+ * статистика, «Що нового»); знизу іконки: магазин, досягнення, кубок-лідери, книжка-довідник.
+ */
 export default class MenuScene extends Phaser.Scene {
   constructor() {
     super('Menu');
@@ -32,51 +43,47 @@ export default class MenuScene extends Phaser.Scene {
     const best = loadHighScore(storage);
     const meta = loadMeta(storage);
 
-    this.add.image(cx, height * 0.24, skinSprite(meta)).setScale(3);
-    this.add.text(cx, height * 0.36, 'Slime Climb', textStyle(88, '#9cff57')).setOrigin(0.5);
-    this.add.text(cx, height * 0.45, best > 0 ? `Рекорд ${best}` : 'Рекорду ще немає', textStyle(44)).setOrigin(0.5);
-    this.add.text(cx, height * 0.51, `Шаги: ${meta.steps}`, textStyle(40, '#ffd84a')).setOrigin(0.5);
-    const hint = this.add.text(cx, height * 0.61, 'Тапни, щоб почати', textStyle(44)).setOrigin(0.5);
+    new MenuDemoView(this, skinSprite(meta), accessorySprite(meta));
+
+    this.add.text(cx, height * 0.3, 'Slime Climb', textStyle(96, '#9cff57')).setOrigin(0.5).setStroke('#0b1610', 10);
+    const record = best > 0 ? L(`Рекорд ${best}`, `Best ${best}`) : L('Рекорду ще немає', 'No record yet');
+    this.add.text(cx, height * 0.38, record, textStyle(40)).setOrigin(0.5).setStroke('#0b1610', 6);
+    const hint = this.add.text(cx, height * 0.56, L('Тапни, щоб почати', 'Tap to start'), textStyle(48)).setOrigin(0.5).setStroke('#0b1610', 6);
     this.tweens.add({ targets: hint, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
 
-    const shopBtn = button(this, cx, height * 0.67, 'Магазин', () => this.scene.start('Shop'));
-    const waiting = unclaimedCount(meta);
-    const achBtn = button(this, cx, height * 0.73, waiting > 0 ? `Досягнення (${waiting}!)` : 'Досягнення', () => this.scene.start('Achievements'), waiting > 0 ? '#ffd84a' : undefined);
+    // кути: Шаги (не кнопка) і налаштування
+    const coin = this.add.image(CORNER_X, CORNER_Y, 'iconCoin', 0).setScale(ICON_SCALE * 0.9);
+    this.add.text(coin.x + coin.displayWidth / 2 + 12, CORNER_Y, `${meta.steps}`, textStyle(44, '#ffd84a')).setOrigin(0, 0.5).setStroke('#0b1610', 6);
+    const settingsBtn = iconButton(this, width - CORNER_X, CORNER_Y, 'iconWrench', () => this.scene.start('Settings'), ICON_SCALE);
+    // складність не «Норма» — жовта цятка на ключі (рекорди й досягнення рахуються на будь-якому наборі)
+    if (!isDefault(loadTuning(storage))) badge(this, settingsBtn, '');
 
+    // нижній ряд іконок — рівно між стінами, але не ширше 720 px (планшет у ландшафті); вузький екран — іконки менші
+    const row = Math.min(width - 2 * BALANCE.wallWidth - 40, 720);
+    const xs = [0, 1, 2, 3].map((i) => cx - row / 2 + (row * (i + 0.5)) / 4);
+    const scale = Math.min(ICON_SCALE, row / 4 / (48 * 1.2));
+    const y = height * 0.88;
+    const shopBtn = iconButton(this, xs[0], y, 'iconShop', () => this.scene.start('Shop'), scale);
+    const achBtn = iconButton(this, xs[1], y, 'iconMedal', () => this.scene.start('Achievements'), scale);
+    const waiting = unclaimedCount(meta);
+    if (waiting > 0) badge(this, achBtn, String(waiting));
     // довідник (етап 7) і «Лідери» (етап 12) — HTML-шари поверх гри; поки вони відкриті, тап по меню не стартує гру
-    const codexBtn = button(this, cx - width * 0.2, height * 0.79, 'Довідник', () => codex().open());
-    const lbBtn = button(this, cx + width * 0.2, height * 0.79, 'Лідери', () => leaderboard().open());
+    const lbBtn = iconButton(this, xs[2], y, 'iconCup', () => leaderboard().open(), scale);
+    const codexBtn = iconButton(this, xs[3], y, 'iconBook', () => codex().open(), scale);
+
     // результат, що не пішов офлайн, — спробувати ще раз (без очікування)
     flush(storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS });
     flushRuns(storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS });
     flushReports(storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS }); // звіти «Баг?», що чекали мережі
 
-    // звук v2: лишився лише перемикач музики (2026-11-28: «Ефекти», сніг, туман, іскри й графіку прибрано — усе за замовчуванням)
     playMusic('menu');
-    const musicLabel = () => `Музика: ${isMusicMuted() ? 'вимк.' : 'увімк.'}`;
-    const musicBtn = button(this, cx, height * 0.85, musicLabel(), () => {
-      setMusicMuted(!isMusicMuted());
-      musicBtn.setText(musicLabel());
-    }, undefined, 30);
-    // статистика забігів (2026-11-28): анонімний запис кожної смерті для балансу; вимкнення стирає чергу
-    const statsLabel = () => `Статистика: ${statsEnabled(storage) ? 'увімк.' : 'вимк.'}`;
-    const statsBtn = button(this, cx, height * 0.91, statsLabel(), () => {
-      setStatsEnabled(storage, !statsEnabled(storage));
-      statsBtn.setText(statsLabel());
-    }, undefined, 26);
-    // режим налаштувань складності (після етапу 10): підбір балансу без перезбирання; звук v2 — у лівий верхній кут
-    const tuningName = presetName(loadTuning(storage));
-    const tuningBtn = button(this, 0, 50, `Складність: ${tuningName}`, () => this.scene.start('Tuning'), isDefault(loadTuning(storage)) ? undefined : '#ffd84a', 28);
-    tuningBtn.setX(tuningBtn.width / 2 + 12);
-
 
     if (new URLSearchParams(window.location.search).get('codex') === '1' && !this.registry.get('codexShown')) {
       this.registry.set('codexShown', true);
       codex().open();
     }
 
-    // фідбек-8: «Що нового» — саме при першому запуску після оновлення, далі — кнопкою вгорі
-    const notesBtn = button(this, width - 110, 50, 'Що нового', () => patchNotes().open(), undefined, 28);
+    // фідбек-8: «Що нового» — саме при першому запуску після оновлення, далі — у налаштуваннях
     // під автотестами (navigator.webdriver) вікно не вискакує, щоб не ловило тапи страховок; ?notes=1 — показати примусово
     const params = new URLSearchParams(window.location.search);
     const forceNotes = params.get('notes') === '1';
@@ -94,7 +101,7 @@ export default class MenuScene extends Phaser.Scene {
       });
     } else askNick();
 
-    const buttons = [shopBtn, achBtn, codexBtn, lbBtn, musicBtn, statsBtn, tuningBtn, notesBtn];
+    const buttons = [shopBtn, achBtn, codexBtn, lbBtn, settingsBtn];
 
     // тап будь-де, крім кнопок, — старт гри
     let started = false;

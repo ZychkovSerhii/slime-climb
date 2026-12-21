@@ -5,10 +5,10 @@ const HOLD_DX = 22; // наскільки зброя в руках зсунут�
 const HOLD_DY = 6;
 const ORBIT = 0.72; // сокира під час розмаху летить по колу на цій частці радіуса
 const VEIN_PULSE_MS = 420;
-const HOLD_SCALE = { axe: 1.3, shotgun: 1.15, staffFire: 1.1, staffBolt: 1.1, boomerang: 1.2 }; // у руках трохи більші за полотно, щоб їх було видно на телефоні
+const HOLD_SCALE = { axe: 1.3, shotgun: 1.15, staffFire: 1.1, staffBolt: 1.1, staffAcid: 1.1, boomerang: 1.2 }; // у руках трохи більші за полотно, щоб їх було видно на телефоні
 // що в руках (етап 14 — жезли й бумеранг); чакра — вени на тілі, стандартна атака — нічого
-const HELD = { axe: 'axe', shotgun: 'shotgun', fire: 'staffFire', lightning: 'staffBolt', boomerang: 'boomerang' };
-const AIMED = new Set(['shotgun', 'fire', 'lightning']); // повертаються стволом / навершям у ціль
+const HELD = { axe: 'axe', shotgun: 'shotgun', fire: 'staffFire', lightning: 'staffBolt', acid: 'staffAcid', boomerang: 'boomerang' };
+const AIMED = new Set(['shotgun', 'fire', 'lightning', 'acid']); // повертаються стволом / навершям у ціль
 
 /**
  * Як виглядає основна зброя на слизакові: сокира чи дробовик у руках, вени чакри на тілі,

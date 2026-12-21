@@ -115,6 +115,8 @@ export const SOUNDS = {
   squelch: [0, 1, 2, 3].map((i) => ({ wave: 'sine', from: 220 + i * 40, to: 120 + i * 30, ms: 110, vol: 0.12, at: i * 90 })),
   // Коля з'їдає рештки: «ням-ням»
   gulp: [0, 1, 2].map((i) => ({ wave: 'square', from: 180, to: 90, ms: 140, vol: 0.09, at: i * 220 })),
+  // патч 2026-12-21: «Голодний Коля» з'їв ворога — відрижка «ик-у-у»
+  burp: [{ wave: 'sawtooth', from: 130, to: 70, ms: 420, vol: 0.13, vibrato: 18 }, { noise: true, ms: 160, vol: 0.05, at: 40 }],
   // ---- Трава й Мрець-Велетень (біом 5)
   // Пшикач: довге «пш-ш» підпаленого пороху
   hiss: [{ noise: true, ms: 900, vol: 0.07 }, { wave: 'sawtooth', from: 2400, to: 3200, ms: 900, vol: 0.015, vibrato: 40 }],

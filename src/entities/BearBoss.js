@@ -186,6 +186,7 @@ export default class BearBoss extends Enemy {
       ice.setFrame(frameOf('stalactite', 'spike')).setScale(ICICLE_W / 24).setTint(0xcfefff);
       ice.type = 'icicle';
       scene.enemyProjectiles.add(ice);
+      ice.bossAttack = true; // контент-18: чакра не парирує атак босів
       ice.body.setSize(18, 52).setOffset(3, 8);
       ice.body.setVelocity(0, AV.fallSpeed);
       sfx('rockHit');

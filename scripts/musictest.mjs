@@ -43,6 +43,7 @@ await scenario('меню: музика й перемикачі', async (page) =>
   await page.goto(base);
   if (!(await waitFor(page, () => window.game?.scene.isActive('Menu')))) return ['меню не відкрилось'];
   await page.mouse.click(10, 630); // дотик повз кнопки будить звук… і стартує гру — тому далі повертаємось у меню
+  await waitFor(page, () => window.game.scene.isActive('Game'), 3000); // патч 2026-12-21: тап обробляється в наступному кадрі — дочекатись старту
   return page.evaluate(async () => {
     const wait = (ms) => new Promise((res) => setTimeout(res, ms));
     const A = await import('/src/systems/Audio.js');
@@ -54,18 +55,26 @@ await scenario('меню: музика й перемикачі', async (page) =>
     }
     if (A.currentMusic() !== 'menu' || !A.musicPlaying()) bad.push(`у меню музика ${A.currentMusic()} (грає: ${A.musicPlaying()})`);
     if (A.audioState() !== 'running') bad.push(`AudioContext ${A.audioState()} після дотику`);
-    const menu = game.scene.getScene('Menu');
+    // патч 2026-12-21: перемикачі — у налаштуваннях (гаєчний ключ меню); «Звуки» повернулись туди
+    game.scene.getScene('Menu').scene.start('Settings');
+    await wait(400);
+    const menu = game.scene.getScene('Settings');
     const btn = (prefix) => menu.children.list.find((o) => o.type === 'Text' && o.text.startsWith(prefix));
-    for (const p of ['Музика: увімк.', 'Складність']) if (!btn(p)) bad.push(`немає кнопки «${p}»`);
-    for (const p of ['Звук', 'Ефекти', 'Сніг', 'Туман', 'Іскри', 'Графіка']) if (btn(p)) bad.push(`лишилась кнопка «${p}»`); // 2026-11-28 прибрано
+    for (const p of ['Музика: увімк.', 'Звуки: увімк.', 'Складність', 'Мова', 'Статистика', 'Що нового']) if (!btn(p)) bad.push(`немає кнопки «${p}»`);
+    for (const p of ['Ефекти', 'Сніг', 'Туман', 'Іскри', 'Графіка']) if (btn(p)) bad.push(`лишилась кнопка «${p}»`); // 2026-11-28 прибрано
     btn('Музика').emit('pointerdown');
     if (btn('Музика').text !== 'Музика: вимк.') bad.push(`після тапу кнопка «${btn('Музика').text}»`);
     if (A.musicPlaying()) bad.push('музику вимкнули, а вона планується');
-    if (A.currentMusic() !== 'menu') bad.push('вимкнена музика забула, що грає меню');
+    if (A.currentMusic() !== 'menu') bad.push(`вимкнена музика забула, що грає меню (${A.currentMusic()})`);
     if (localStorage.getItem('slime-climb:musicMuted') !== '1') bad.push('вибір «Музика: вимк.» не збережено');
     if (A.isSfxMuted()) bad.push('вимкнення музики вимкнуло й ефекти');
     btn('Музика').emit('pointerdown');
     if (!A.musicPlaying() || A.currentMusic() !== 'menu') bad.push('після увімкнення музика меню не заграла');
+    btn('Звуки').emit('pointerdown');
+    if (!A.isSfxMuted() || btn('Звуки').text !== 'Звуки: вимк.') bad.push('«Звуки: вимк.» не вимкнули ефекти');
+    if (!A.musicPlaying()) bad.push('вимкнення звуків вимкнуло й музику');
+    btn('Звуки').emit('pointerdown');
+    if (A.isSfxMuted()) bad.push('«Звуки: увімк.» не увімкнули ефекти');
     // кнопки не налазять одна на одну і не виходять за екран
     const rects = menu.children.list.filter((o) => o.type === 'Text' && o.input).map((o) => ({ t: o.text, r: o.getBounds() }));
     for (const { t, r } of rects) if (r.left < 0 || r.right > game.scale.width) bad.push(`«${t}» за краєм екрана`);
@@ -79,7 +88,7 @@ await scenario('меню: музика й перемикачі', async (page) =>
   });
 });
 
-await scenario('старе «Звук: вимк.» → музика вимкнена, ефекти — ні (перемикача ефектів немає)', async (page) => {
+await scenario('старе «Звук: вимк.» → музика вимкнена, ефекти — ні', async (page) => {
   await page.goto(base);
   await page.evaluate(() => {
     localStorage.clear();
@@ -89,11 +98,13 @@ await scenario('старе «Звук: вимк.» → музика вимкне
   if (!(await waitFor(page, () => window.game?.scene.isActive('Menu')))) return ['меню не відкрилось'];
   return page.evaluate(async () => {
     const A = await import('/src/systems/Audio.js');
-    const menu = window.game.scene.getScene('Menu');
+    window.game.scene.getScene('Menu').scene.start('Settings');
+    await new Promise((res) => setTimeout(res, 400));
+    const menu = window.game.scene.getScene('Settings');
     const texts = menu.children.list.filter((o) => o.type === 'Text').map((o) => o.text);
     const bad = [];
     if (!texts.includes('Музика: вимк.')) bad.push(`кнопки: ${texts.filter((t) => /Музика/.test(t)).join(', ')}`);
-    if (A.isSfxMuted()) bad.push('ефекти вимкнені, а перемикача вже немає');
+    if (A.isSfxMuted()) bad.push('старий спільний «вимк.» вимкнув і ефекти');
     if (A.musicPlaying()) bad.push('музика грає, хоча звук вимикали');
     localStorage.clear();
     return bad;

@@ -5,6 +5,7 @@ import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { currentNick, markNickAsked, sendNick } from '../systems/Leaderboard.js';
 import { NICK_MAX, validateNick } from '../systems/LeaderboardRules.js';
 import { browserStorage } from '../systems/HighScore.js';
+import { L } from '../i18n/index.js';
 
 const CSS = `
 .fn{position:fixed;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;background:rgba(5,10,7,.82);
@@ -23,10 +24,10 @@ const CSS = `
 `;
 
 const ERRORS = {
-  short: 'Щонайменше 3 символи',
-  long: `Не більше ${NICK_MAX}`,
-  chars: 'Лише літери, цифри, пробіл, _ - .',
-  profane: 'Обери інший нік',
+  short: L('Щонайменше 3 символи', 'At least 3 characters'),
+  long: L(`Не більше ${NICK_MAX}`, `At most ${NICK_MAX}`),
+  chars: L('Лише літери, цифри, пробіл, _ - .', 'Only letters, digits, space, _ - .'),
+  profane: L('Обери інший нік', 'Pick another nick'),
 };
 
 function el(tag, cls, text) {
@@ -44,7 +45,7 @@ export function createFirstNick(parent = document.body, { url = LEADERBOARD_URL,
   document.head.append(style);
   const root = el('section', 'fn');
   root.hidden = true;
-  root.setAttribute('aria-label', 'Твій нік');
+  root.setAttribute('aria-label', L('Твій нік', 'Your nick'));
   const box = el('div', 'fn-box');
   const text = el('p');
   const input = el('input');
@@ -52,11 +53,11 @@ export function createFirstNick(parent = document.body, { url = LEADERBOARD_URL,
   input.autocomplete = 'off';
   input.enterKeyHint = 'done';
   const err = el('div', 'fn-err');
-  const skip = el('button', null, 'Пропустити');
-  const save = el('button', 'fn-save', 'Зберегти');
+  const skip = el('button', null, L('Пропустити', 'Skip'));
+  const save = el('button', 'fn-save', L('Зберегти', 'Save'));
   const row = el('div', 'fn-row');
   row.append(skip, save);
-  box.append(el('h1', null, 'Як тебе звати?'), text, input, err, row);
+  box.append(el('h1', null, L('Як тебе звати?', 'What is your name?')), text, input, err, row);
   root.append(box);
   parent.append(root);
   // тап і клавіші по вікну не мають «протікати» в Phaser (старт гри)
@@ -100,7 +101,7 @@ export function createFirstNick(parent = document.body, { url = LEADERBOARD_URL,
       input.value = '';
       input.placeholder = nick;
       err.textContent = '';
-      text.textContent = `Під цим ніком твої рекорди підуть у таблицю лідерів. Можна пропустити — тоді будеш «${nick}», а змінити нік можна в «Лідерах».`;
+      text.textContent = L(`Під цим ніком твої рекорди підуть у таблицю лідерів. Можна пропустити — тоді будеш «${nick}», а змінити нік можна в «Лідерах».`, `Your records go to the leaderboard under this nick. You can skip — then you will be «${nick}», and you can change it in «Leaders».`);
       root.hidden = false;
       input.focus();
     },

@@ -8,6 +8,8 @@ import { xpToNext } from '../systems/Progression.js';
 import { rand } from '../systems/Rng.js';
 import { sfx } from '../systems/Audio.js';
 import { stepsWord } from '../systems/Meta.js';
+import { bellExtraSteps, bellXp } from '../systems/ShkodkoLoot.js';
+import { L } from '../i18n/index.js';
 
 export function pickUpGift(scene, gift) {
   if (scene.paused || scene.dead || !gift.active) return;
@@ -17,22 +19,27 @@ export function pickUpGift(scene, gift) {
   if (gift.kind === 'heart') {
     sfx('levelUp');
     scene.health = heal(scene.health, 1, scene.maxLives);
-    scene.floatText('+1 життя', '#ff7a8a');
+    scene.floatText(L('+1 життя', '+1 life'), '#ff7a8a');
     return;
   }
   sfx('gift');
   gift.onCollect?.(); // подарунковий дощ Шкодька рахує зібрані
+  // трофеї-5, «Дзвіночок»: кожен звичайний подарунок (не дощ Шкодька) дає ще кілька Шагів
+  const bell = gift.xp === undefined ? bellExtraSteps(scene.progression.relics) : 0;
+  if (bell) scene.gainSteps(bell, 'gift');
   // подарунковий дощ Шкодька дає фіксований досвід; звичайний зимовий подарунок — випадковий бонус (фідбек-3)
   if (gift.xp !== undefined) {
     scene.gainXp(gift.xp, true, 'rain'); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
     return;
   }
   const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Шагів поза зимою)
-  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }));
+  // патч 2026-12-21, «Дзвіночок»: ще xpShare рівня досвіду за кожен подарунок — одним gainXp з бонусом подарунка
+  const extraXp = bellXp(scene.progression.relics, xpToNext(scene.progression.level));
+  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp);
 }
 
-/** Бонус зимового подарунка з написом над слизаком. */
-function giftBonus(scene, kind) {
+/** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає). */
+function giftBonus(scene, kind, extraXp = 0) {
   const G = BALANCE.winter.gift;
   if (kind === 'steps') {
     const steps = giftSteps(rand);
@@ -41,13 +48,15 @@ function giftBonus(scene, kind) {
   } else if (kind === 'shield') {
     scene.health = { ...scene.health, invulnerableUntil: Math.max(scene.health.invulnerableUntil, scene.nowMs + G.shieldMs) };
     scene.showShield(G.shieldMs);
-    scene.floatText('Щит!', '#9fe0ff');
+    scene.floatText(L('Щит!', 'Shield!'), '#9fe0ff');
   } else if (kind === 'life') {
     scene.health = heal(scene.health, 1, scene.maxLives);
-    scene.floatText('+1 життя', '#ff7a8a');
+    scene.floatText(L('+1 життя', '+1 life'), '#ff7a8a');
   } else {
-    const xp = giftXp(xpToNext(scene.progression.level));
-    scene.floatText(`+${xp} досвіду`, '#b4e06a');
+    const xp = giftXp(xpToNext(scene.progression.level)) + extraXp;
+    scene.floatText(L(`+${xp} досвіду`, `+${xp} XP`), '#b4e06a');
     scene.gainXp(xp, false, 'gift'); // після напису: новий рівень ставить гру на паузу
+    return;
   }
+  if (extraXp) scene.gainXp(extraXp, false, 'gift'); // після напису бонусу: новий рівень ставить гру на паузу
 }

@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { fitScale, introCanSkip, introDone } from '../systems/BossIntro.js';
 import { textStyle } from './ui.js';
+import { L } from '../i18n/index.js';
 
 /**
  * Представлення боса (етап 9, §9.3): затемнення, ім'я великими літерами, «Коло n», спрайт крупно.
@@ -24,7 +25,7 @@ export default class BossIntroScene extends Phaser.Scene {
     title.setScale(0.6 * fit);
     this.tweens.add({ targets: title, scale: fit, duration: 300, ease: 'Back.easeOut' });
     this.add.text(width / 2, height * 0.66, subtitle, textStyle(40, '#cfe8cf')).setOrigin(0.5);
-    this.hint = this.add.text(width / 2, height * 0.9, 'Тапни, щоб почати бій', textStyle(30, '#9aa3a8')).setOrigin(0.5).setAlpha(0);
+    this.hint = this.add.text(width / 2, height * 0.9, L('Тапни, щоб почати бій', 'Tap to start the fight'), textStyle(30, '#9aa3a8')).setOrigin(0.5).setAlpha(0);
     this.input.on('pointerdown', () => {
       if (introCanSkip(this.game.loop.time - this.openedAt)) this.close();
     });

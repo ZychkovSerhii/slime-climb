@@ -1,0 +1,58 @@
+// Скін «Бджілка» (контент-18): власний малюнок — жовто-чорні смуги, прозорі крильця, вусики та жало. Без чужих персонажів і символіки. Розмір і кадри — як у slime.
+import { C } from '../palette.js';
+
+export default {
+  key: 'skinBee',
+  w: 48,
+  h: 48,
+  cell: 4,
+  palette: { k: C.outline, Y: 0xffd23a, y: 0xe0a81c, b: 0x3a2a14, w: 0xcfeaff, W: 0xffffff, S: 0xf08a2a },
+  frames: {
+    idle1: [
+      '..k......k..',
+      '..kk....kk..',
+      '.wwkkkkkkww.',
+      'wWwkYYYYkwWw',
+      'wwkYYYYYYkww',
+      '.kYkYYYYkYk.',
+      'kYYYYkkYYYYk',
+      'kbbbbbbbbbbk',
+      'kYYYYYYYYYYk',
+      '.kbbbbbbbbk.',
+      '..kYYYYYYk..',
+      '...kkSSkk...',
+    ],
+    idle2: [
+      '............',
+      '..k......k..',
+      '..kk....kk..',
+      '.wwkkkkkkww.',
+      'wWwkYYYYkwWw',
+      'wwkYYYYYYkww',
+      '.kYkYYYYkYk.',
+      'kYYYYkkYYYYk',
+      'kbbbbbbbbbbk',
+      '.kbbbbbbbbk.',
+      '..kYYYYYYk..',
+      '...kkSSkk...',
+    ],
+    jump: [
+      'ww.k....k.ww',
+      'wWwk....kwWw',
+      '.wwkkkkkkww.',
+      '..kYYYYYYk..',
+      '..kYYYYYYk..',
+      '.kYkYYYYkYk.',
+      'kYYYYkkYYYYk',
+      'kbbbbbbbbbbk',
+      'kYYYYYYYYYYk',
+      '.kbbbbbbbbk.',
+      '..kYYYYYYk..',
+      '...kkSSkk...',
+    ],
+  },
+  anims: {
+    idle: { frames: ['idle1', 'idle2'], fps: 2.5, repeat: -1 },
+    jump: { frames: ['jump'], fps: 1 },
+  },
+};

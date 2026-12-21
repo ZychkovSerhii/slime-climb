@@ -7,6 +7,7 @@ import { activeSprite } from '../art/artMode.js';
 import { frameNames, gridOrigin } from '../art/grid.js';
 import { paintGrid } from '../art/paint.js';
 import { PNG_OVERRIDES } from '../art/overrides.js';
+import { L, isEn, tn } from '../i18n/index.js';
 
 const ICON = 64; // px CSS, квадрат під спрайт
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
@@ -82,12 +83,12 @@ function renderItem(e, catName) {
   icon.append(pic ?? el('span', null, e.name[0]));
   const body = el('div', 'codex-body');
   body.append(el('div', 'codex-name', e.name));
-  body.append(el('div', 'codex-tags', [catName, e.biome ? BIOMES[e.biome] : null].filter(Boolean).join(' · ')));
+  body.append(el('div', 'codex-tags', [catName, e.biome ? tn(BIOMES[e.biome]) : null].filter(Boolean).join(' · ')));
   const stats = el('div', 'codex-stats');
-  const num = (x) => String(x).replace('.', ',');
+  const num = (x) => String(x).replace('.', isEn() ? '.' : ',');
   if (e.hp != null) stats.append(el('b', null, `HP ${num(e.hp)}`));
-  if (e.damage != null) stats.append(el('b', null, `Шкода ${num(e.damage)}`));
-  if (e.speed != null) stats.append(el('b', null, `Швидкість ${e.speed}`));
+  if (e.damage != null) stats.append(el('b', null, L(`Шкода ${num(e.damage)}`, `Damage ${num(e.damage)}`)));
+  if (e.speed != null) stats.append(el('b', null, L(`Швидкість ${e.speed}`, `Speed ${e.speed}`)));
   if (stats.childElementCount) body.append(stats);
   body.append(el('div', null, e.desc));
   if (e.facts.length) {
@@ -113,23 +114,23 @@ export function createCodex(parent = document.body) {
 
   const root = el('section', 'codex');
   root.hidden = true;
-  root.setAttribute('aria-label', 'Довідник');
+  root.setAttribute('aria-label', L('Довідник', 'Codex'));
   const head = el('div', 'codex-head');
   const row1 = el('div', 'codex-row');
-  const close = el('button', 'codex-close', '← Назад');
-  row1.append(el('h1', null, 'Довідник'), close);
+  const close = el('button', 'codex-close', L('← Назад', '← Back'));
+  row1.append(el('h1', null, L('Довідник', 'Codex')), close);
   const search = el('input');
   search.type = 'search';
-  search.placeholder = 'Пошук за назвою';
+  search.placeholder = L('Пошук за назвою', 'Search by name');
   search.enterKeyHint = 'search';
   const row2 = el('div', 'codex-row');
   row2.append(search);
   const cat = el('select');
-  cat.setAttribute('aria-label', 'Категорія');
-  cat.append(option('all', 'Усі категорії'), ...CATEGORIES.map((c) => option(c.id, c.name)));
+  cat.setAttribute('aria-label', L('Категорія', 'Category'));
+  cat.append(option('all', L('Усі категорії', 'All categories')), ...CATEGORIES.map((c) => option(c.id, tn(c.name))));
   const sort = el('select');
-  sort.setAttribute('aria-label', 'Сортування');
-  sort.append(...SORTS.map((s) => option(s.id, `Сорт.: ${s.name}`)));
+  sort.setAttribute('aria-label', L('Сортування', 'Sort'));
+  sort.append(...SORTS.map((s) => option(s.id, L(`Сорт.: ${s.name}`, `Sort: ${tn(s.name)}`))));
   const row3 = el('div', 'codex-row');
   row3.append(cat, sort);
   head.append(row1, row2, row3);
@@ -138,10 +139,10 @@ export function createCodex(parent = document.body) {
   parent.append(root);
 
   const entries = buildCodex();
-  const catNames = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.name]));
+  const catNames = Object.fromEntries(CATEGORIES.map((c) => [c.id, tn(c.name)]));
   const render = () => {
     const found = queryCodex(entries, { query: search.value, category: cat.value, sort: sort.value });
-    list.replaceChildren(...(found.length ? found.map((e) => renderItem(e, catNames[e.category])) : [el('div', 'codex-empty', 'Нічого не знайдено')]));
+    list.replaceChildren(...(found.length ? found.map((e) => renderItem(e, catNames[e.category])) : [el('div', 'codex-empty', L('Нічого не знайдено', 'Nothing found'))]));
   };
   search.addEventListener('input', render);
   cat.addEventListener('change', render);

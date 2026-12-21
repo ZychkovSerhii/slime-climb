@@ -1,5 +1,6 @@
 // Представлення босів (етап 9, §9.3): що показати і коли закривати. Без Phaser.
 import { BALANCE } from '../config/balance.js';
+import { L, tn } from '../i18n/index.js';
 
 const I = BALANCE.bossIntro;
 
@@ -25,13 +26,13 @@ export function bossName(boss, loop = 0) {
 
 /** Дані для сцени представлення: { name, subtitle, sprite, frame, scale, music }. loop — номер кола з 0. */
 export function bossIntroInfo(boss, loop = 0) {
-  return { ...INFO[boss], name: bossName(boss, loop), subtitle: `Рівень ${loop + 1}` }; // фідбек-10: було «Коло N»
+  return { ...INFO[boss], name: tn(bossName(boss, loop)), subtitle: L(`Рівень ${loop + 1}`, `Level ${loop + 1}`) }; // фідбек-10: було «Коло N»
 }
 
 /** Фідбек-10: підпис над смугою HP боса; з 2-го кола — «· РІВЕНЬ N» (loop — номер кола з 0). */
 export function bossLabel(name, loop = 0) {
-  const base = name ? name.toUpperCase() : 'БОС';
-  return loop >= 1 ? `${base} · РІВЕНЬ ${loop + 1}` : base;
+  const base = name ? tn(name).toUpperCase() : L('БОС', 'BOSS');
+  return loop >= 1 ? `${base} · ${L('РІВЕНЬ', 'LEVEL')} ${loop + 1}` : base;
 }
 
 /** Дотик пропускає представлення лише після skipMs (інакше тап «стрибка» його проскакував би наосліп). */
