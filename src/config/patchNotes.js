@@ -22,6 +22,7 @@ export const PATCH_NOTES = [
       'Нове меню: тапни будь-де, щоб почати. Музика, звуки, складність і мова — під гайковим ключем у куті; магазин, досягнення, лідери й довідник — значками внизу.',
       'Гра тепер є англійською: перемкни мову в налаштуваннях.',
       'Новий магазин: вкладки «Скіни» й «Аксесуари», примірка на великому слизаку. Окуляри: Ботана 300, Модні, Потужні й Вогняні — по 500, вдягаються на будь-який скін. Нові скіни: Санта 500, Ельф 300, Олень 500.',
+      'У довіднику — подарунки всіх біомів, і зимовий теж; у картці кожного біому написано, який там подарунок.',
     ],
     // патч 2026-12-21: переклад для англійської мови (той самий порядок і кількість пунктів — tests/i18n.test.js)
     en: {
@@ -41,6 +42,7 @@ export const PATCH_NOTES = [
         'New menu: tap anywhere to start. Music, sounds, difficulty and language are under the wrench in the corner; shop, achievements, leaders and codex are icons at the bottom.',
         'The game is now in English: switch the language in the settings.',
         'New shop: «Skins» and «Accessories» tabs with a big try-on preview. Glasses: Nerd 300, Fashion, Power Shades and Fire — 500 each, worn with any skin. New skins: Santa 500, Elf 300, Reindeer 500.',
+        'The codex now lists the gifts of every biome, winter included; each biome card says which gift it has.',
       ],
     },
   },

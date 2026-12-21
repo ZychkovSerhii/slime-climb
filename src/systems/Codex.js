@@ -530,7 +530,8 @@ function biomes() {
       sprite: 'wall',
       biome: 'cave',
       desc: L(`Перший біом. Тут чекає бос «${BALANCE.boss.name}».`, `The first biome. The boss «${tn(BALANCE.boss.name)}» waits here.`),
-      facts: [L(`Вороги: ${names(['lion', 'bat', 'plant'])}`, `Enemies: ${names(['lion', 'bat', 'plant'])}`), L('Пастки: шипи', 'Traps: spikes')],
+      // патч 2026-12-21, етап Д: про подарунок — у кожному біомі; у печері їх немає (перший біом, вчимося стрибати)
+      facts: [L(`Вороги: ${names(['lion', 'bat', 'plant'])}`, `Enemies: ${names(['lion', 'bat', 'plant'])}`), L('Пастки: шипи', 'Traps: spikes'), L('Подарунків немає: перші — із зими', 'No gifts here: they start in winter')],
     }),
     entry({
       id: 'biome:winter',

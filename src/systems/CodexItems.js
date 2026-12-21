@@ -66,5 +66,28 @@ function biomeGiftEntry(biome) {
   };
 }
 
-/** Записи категорії «Персонаж» після слизака, у порядку показу. */
-export const WALL_ITEMS = [heartEntry, hotSpringEntry, ...Object.keys(BIOME_NAMES).map(biomeGiftEntry)];
+/** Зимовий подарунок (фідбек-3; патч 2026-12-21, етап Д — свій запис, як у подарунків інших біомів). Єдиний дає Шаги. */
+function winterGiftEntry() {
+  const G = BALANCE.winter.gift;
+  const w = G.weights;
+  const total = w.xp + w.steps + w.shield + w.life;
+  return {
+    id: 'gift:winter',
+    category: 'character',
+    name: 'Подарунок',
+    sprite: 'gift',
+    biome: 'winter',
+    desc: L('Подарунок біому «Зима». Летить посеред проходу — торкнися в стрибку. Єдиний подарунок, що дає Шаги.', 'The gift of the «Winter» biome. Flies in the middle of the passage — touch it mid-jump. The only gift that gives gold.'),
+    facts: [
+      L(
+        `Досвід (${pct(G.xpShare)}% рівня) — ${pct(w.xp / total)}%, ${G.stepsMin}–${G.stepsMax} Шагів — ${pct(w.steps / total)}%, щит на ${G.shieldMs / 1000} с — ${pct(w.shield / total)}%, +1 життя — ${pct(w.life / total)}%`,
+        `XP (${pct(G.xpShare)}% of a level) — ${pct(w.xp / total)}%, ${G.stepsMin}–${G.stepsMax} gold — ${pct(w.steps / total)}%, a ${G.shieldMs / 1000} s shield — ${pct(w.shield / total)}%, +1 life — ${pct(w.life / total)}%`,
+      ),
+      L('З повними життями замість життя — інший бонус', 'With full lives, another bonus instead of a life'),
+      L(`Приблизно раз на ${Math.round(G.everyMs / 1000)} с; у бою з босом немає`, `About every ${Math.round(G.everyMs / 1000)} s; none in boss fights`),
+    ],
+  };
+}
+
+/** Записи категорії «Персонаж» після слизака, у порядку показу: подарунки — за порядком біомів. */
+export const WALL_ITEMS = [heartEntry, hotSpringEntry, winterGiftEntry, ...Object.keys(BIOME_NAMES).map(biomeGiftEntry)];
