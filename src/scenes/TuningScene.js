@@ -50,7 +50,7 @@ export default class TuningScene extends Phaser.Scene {
     this.add
       .text(cx, height * 0.865, 'Діє з наступного забігу.\nНабір видно в грі під рахунком.', textStyle(26, '#cccccc'))
       .setOrigin(0.5);
-    backButton(this);
+    backButton(this, this.sys.settings.data?.from ?? 'Menu'); // патч 2026-12-21: з налаштувань — назад у налаштування
   }
 
   set(t) {

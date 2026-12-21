@@ -122,6 +122,7 @@ import portal from './portal.js';
 import plaksiy from './plaksiy.js'; // бос 6, генератор — docs/art-upscale/mobs/plaksiy.py
 import stalactite from './stalactite.js';
 import lavaBear from './lavaBear.js'; // фідбек-13
+import { ICONS } from './icons.js'; // патч 2026-12-21: іконки меню
 
 export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
   skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
@@ -134,7 +135,8 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   orbitShuriken, snowball, lionBamboo, lavaBall,
   staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
-  wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh];
+  wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh,
+  ...ICONS];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;

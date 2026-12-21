@@ -23,6 +23,7 @@ import ShopScene from './scenes/ShopScene.js';
 import AchievementsScene from './scenes/AchievementsScene.js';
 import BossIntroScene from './scenes/BossIntroScene.js';
 import TuningScene from './scenes/TuningScene.js';
+import SettingsScene from './scenes/SettingsScene.js'; // патч 2026-12-21: налаштування за гаєчним ключем
 
 // статистика забігів: модель і Android з нативного плагіна — раз на старті (не кидає; до відповіді — браузерна частина)
 loadDeviceInfo();
@@ -47,7 +48,7 @@ const config = {
     mode: Phaser.Scale.EXPAND,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, MenuScene, GameScene, HudScene, GameOverScene, LevelUpScene, ShopScene, AchievementsScene, BossIntroScene, TuningScene],
+  scene: [BootScene, MenuScene, GameScene, HudScene, GameOverScene, LevelUpScene, ShopScene, AchievementsScene, BossIntroScene, TuningScene, SettingsScene],
 };
 
 export const game = new Phaser.Game(config);
