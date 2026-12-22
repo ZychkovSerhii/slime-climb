@@ -264,6 +264,38 @@ await each([['uk', 'uk', null], ['en', 'en', null], ['short', 'uk', { width: 360
   await close(page, '+1 Шаг');
 }
 
+// ---- 5. Описи карток не ширші за картку (LevelUpScene: CARD.w 600, опис 26 px без переносу слів)
+if (CHECK) {
+  for (const lang of ['uk', 'en']) {
+    const page = await open({ lang });
+    const r = await page.evaluate(async () => {
+      const [{ cardText }, { CARD_IDS }, { BOSS_LOOT_IDS }, { BALANCE }] = await Promise.all([
+        import('/src/systems/CardText.js'), import('/src/systems/Progression.js'), import('/src/systems/BossLoot.js'), import('/src/config/balance.js'),
+      ]);
+      const weapons = Object.keys(BALANCE.weapons);
+      const ids = [...CARD_IDS, ...weapons.flatMap((w) => [`weapon:${w}`, `upgrade:${w}`]), ...Object.values(BOSS_LOOT_IDS).flat().map((id) => `loot:${id}`), 'lootSkip', 'slot:0', 'slot:keep'];
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = '26px sans-serif';
+      const wide = new Set();
+      let lines = 0;
+      for (const id of ids) {
+        for (let n = 0; n <= 15; n++) {
+          const upgrades = { axe: n, [id.slice(8)]: n };
+          for (const line of cardText(id, { [id]: n }, { slots: ['start', 'axe'], pending: 'fire', progress: {}, upgrades }).desc.split('\n')) {
+            lines++;
+            const w = Math.round(ctx.measureText(line).width);
+            if (w > 600) wide.add(`${id} ${w} px «${line}»`);
+          }
+        }
+      }
+      return { lines, wide: [...wide] };
+    });
+    check(r.lines > 500, `картки ${lang}: зміряно лише ${r.lines} рядків`);
+    check(r.wide.length === 0, `картки ${lang}, ширші за 600 px: ${r.wide.join('; ')}`);
+    await close(page, `ширина карток ${lang}`);
+  }
+}
+
 await browser.close();
 await server.close();
 if (failures.length) {

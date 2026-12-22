@@ -56,7 +56,7 @@ export function plaksiyBoss(cycleFact) {
       L(`На ${Math.round(PL.phases.scream * 100)}% HP кричить ${Math.round(PL.scream.ms / 1000)} с: невразливий, зі стелі падає каміння`, `At ${Math.round(PL.phases.scream * 100)}% HP screams for ${Math.round(PL.scream.ms / 1000)} s: invulnerable, rocks fall from the ceiling`),
       L('Після крику лютує: стріляє частіше й літає швидше', 'After the scream he rages: shoots more often and flies faster'),
       L('З 2-го кола за кожною кулею — друга', 'From loop 2 each fireball is followed by a second'),
-      L(`Нагорода: ${BALANCE.meta.stepsPerKill.plaksiy} Шагів, без трофея`, `Reward: ${BALANCE.meta.stepsPerKill.plaksiy} gold, no trophy`),
+      L(`Нагорода: ${BALANCE.meta.stepsPerKill.plaksiy} Шагів і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.plaksiy} gold and a trophy`),
       cycleFact,
     ],
   };

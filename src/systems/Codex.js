@@ -514,7 +514,7 @@ function zombieBoss(cycleFact) {
       L(`На ${pct(Zb.phases.summon)}% HP кличе ${Zb.summon.count} малих мерців; з них падає гнила плоть`, `At ${pct(Zb.phases.summon)}% HP calls ${Zb.summon.count} little zombies; they drop rotten flesh`),
       L(`На ${pct(Zb.phases.hen)}% HP сідає на курку (${Zb.hen.hp} HP): поки сидить, б'єш курку, а вона ухиляється від куль`, `At ${pct(Zb.phases.hen)}% HP mounts a hen (${Zb.hen.hp} HP): while riding, you hit the hen, and she dodges bullets`),
       L(`Курку збито — мрець ×${num(Zb.after.speedMul)} швидший і б'є в ${num(Zb.after.strikeMul)} раза частіше`, `Hen down — the Giant is ×${num(Zb.after.speedMul)} faster and slams ${num(Zb.after.strikeMul)}× more often`),
-      L(`Нагорода: ${BALANCE.meta.stepsPerKill.zombie} Шагів і трофей «Армія мерців»`, `Reward: ${BALANCE.meta.stepsPerKill.zombie} gold and the «Army of the Dead» trophy`), // фідбек-13
+      L(`Нагорода: ${BALANCE.meta.stepsPerKill.zombie} Шагів і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.zombie} gold and a trophy`), // фідбек-13
       cycleFact,
     ],
   });
@@ -544,7 +544,6 @@ function biomes() {
         L(`Вороги: ${names(['elf', 'penguin', 'snowball'])}, ${W.bat.name}; міні-бос «${BB.name}»`, `Enemies: ${names(['elf', 'penguin', 'snowball'])}, ${tn(W.bat.name)}; mini-boss «${tn(BB.name)}»`),
         L('Пастки: бурульки, льодяники', 'Traps: icicles, lollipops'),
         L(`Подарунок: випадково досвід (${pct(W.gift.xpShare)}% рівня), ${W.gift.stepsMin}–${W.gift.stepsMax} Шагів, щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`, `Gift: random XP (${pct(W.gift.xpShare)}% of a level), ${W.gift.stepsMin}–${W.gift.stepsMax} gold, a ${sec(W.gift.shieldMs)} s shield or rarely +1 life`),
-        L('Сніг вимикається в меню', 'Snow can be turned off in the menu'),
         L(`Після Шкодька — ${BIOMES.bamboo}`, `After Shkodko — ${tn(BIOMES.bamboo)}`),
       ],
     }),
@@ -558,7 +557,7 @@ function biomes() {
       facts: [
         L(`Вороги: ${names(['ninja', 'lantern', 'bat'])}, ${BALANCE.bamboo.lion.name}`, `Enemies: ${names(['ninja', 'lantern', 'bat'])}, ${tn(BALANCE.bamboo.lion.name)}`),
         L('Пастки: бамбукові кілки, сюрикени', 'Traps: bamboo stakes, shurikens'),
-        L('Туман лише на фоні, вимикається в меню', 'The fog is only in the background, can be turned off in the menu'),
+        L('Туман лише на фоні', 'The fog is only in the background'),
         biomeGiftFact('bamboo'),
         L(`Після Колі — ${BIOMES.lava}`, `After Kolya — ${tn(BIOMES.lava)}`),
       ],
@@ -573,7 +572,7 @@ function biomes() {
       facts: [
         L(`Вороги: ${names(['salamander', 'spark', 'bat'])}, ${BALANCE.lava.ball.name}`, `Enemies: ${names(['salamander', 'spark', 'bat'])}, ${tn(BALANCE.lava.ball.name)}`),
         L('Пастки: базальтові кілки, лавові краплі', 'Traps: basalt spikes, lava drops'),
-        L('Іскри лише на фоні, вимикаються в меню', 'The sparks are only in the background, can be turned off in the menu'),
+        L('Іскри лише на фоні', 'The sparks are only in the background'),
         biomeGiftFact('lava'),
         L(`Після Казана — ${BIOMES.grass}`, `After the Cauldron — ${tn(BIOMES.grass)}`),
       ],
