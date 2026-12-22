@@ -195,6 +195,24 @@ await each(['uk', 'en'], async (lang) => {
   await close(page, `смерть ${lang}`);
 });
 
+// вбив снаряд: сцена знищує його до hurtPlayer — ім'я й вигляд убивці все одно мають бути
+if (CHECK) {
+  const page = await open({ query: '?winter=1' });
+  await startGame(page);
+  const r = await page.evaluate(async () => {
+    const s = window.game.scene.getScene('Game');
+    const { default: Candy } = await import('/src/entities/Candy.js');
+    s.health = { ...s.health, lives: 1, invulnerableUntil: 0 };
+    const c = new Candy(s, s.player.x, s.player.y);
+    s.enemyProjectiles.add(c);
+    for (let i = 0; i < 100 && !window.game.scene.isActive('Death'); i++) await new Promise((ok) => setTimeout(ok, 20));
+    const list = window.game.scene.getScene('Death').children.list;
+    return { text: list.filter((o) => o.text).map((o) => o.text).join(' '), look: list.some((o) => o.texture?.key === 'candy'), destroyed: !c.active };
+  });
+  check(r.text === 'Тебе вбив: Льодяник' && r.look && r.destroyed, `смерть від снаряда: ${JSON.stringify(r)}`);
+  await close(page, 'смерть від снаряда');
+}
+
 // згорнули застосунок під час паузи смерті: одразу GAME OVER, без оверлею «Продовжити» і без загубленого результату
 if (CHECK) {
   const page = await open();
