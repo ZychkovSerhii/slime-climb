@@ -108,6 +108,12 @@ export default class PauseController {
    * застосунку чи вкладки), 'back' (Android «Назад»). Повторний виклик при відкритому оверлеї причину не міняє.
    */
   openOverlay(reason = 'app') {
+    // смерть уже настала, на екрані «Тебе вбив: …»: продовжувати нічого — одразу GAME OVER, там і збережеться результат
+    const { scene } = this;
+    if (scene.dead && scene.scene.isActive('Death')) {
+      scene.scene.get('Death').finish();
+      return;
+    }
     if (!this.overlay.visible) this.reason = reason;
     this.set(true);
     suspendAudio();

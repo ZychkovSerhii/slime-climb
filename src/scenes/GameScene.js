@@ -366,7 +366,7 @@ export default class GameScene extends Phaser.Scene {
     if (!r.tookDamage) return false;
     this.events.emit('player:hurt', amount, this.lastHurtSrc); // статистика забігу: і удар, що вбив
     if (r.died && !this.loot.revive()) { // трофеї-5: «Останній шанс» (раз за біом)
-      endRun(this);
+      endRun(this, src);
       return true;
     }
     sfx('hurt');

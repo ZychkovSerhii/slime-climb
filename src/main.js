@@ -18,6 +18,7 @@ import MenuScene from './scenes/MenuScene.js';
 import GameScene from './scenes/GameScene.js';
 import HudScene from './scenes/HudScene.js';
 import GameOverScene from './scenes/GameOverScene.js';
+import DeathScene from './scenes/DeathScene.js';
 import LevelUpScene from './scenes/LevelUpScene.js';
 import ShopScene from './scenes/ShopScene.js';
 import AchievementsScene from './scenes/AchievementsScene.js';
@@ -48,7 +49,7 @@ const config = {
     mode: Phaser.Scale.EXPAND,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, MenuScene, GameScene, HudScene, GameOverScene, LevelUpScene, ShopScene, AchievementsScene, BossIntroScene, TuningScene, SettingsScene],
+  scene: [BootScene, MenuScene, GameScene, HudScene, DeathScene, GameOverScene, LevelUpScene, ShopScene, AchievementsScene, BossIntroScene, TuningScene, SettingsScene],
 };
 
 export const game = new Phaser.Game(config);

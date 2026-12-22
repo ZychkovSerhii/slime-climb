@@ -117,6 +117,7 @@ export const EN_NAMES = {
   Льодяник: 'Lollipop',
   'Крапля слизу': 'Slime Drop',
   Сюрикен: 'Shuriken',
+  'Вогняна куля': 'Fireball',
 
   // зброя
   'Стартовий постріл': 'Starter Shot',
