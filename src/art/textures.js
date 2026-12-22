@@ -5,6 +5,7 @@ import { paintGrid } from './paint.js';
 import { animKey } from './sprites/index.js';
 import { activeBackgrounds, activeSprites } from './artMode.js';
 import { PNG_OVERRIDES } from './overrides.js';
+import { RIM_SPRITES, rimSprite } from './rim.js';
 
 const PNG_PREFIX = 'png:';
 
@@ -16,6 +17,7 @@ export function preloadArt(scene) {
 /** BootScene.create: усі текстури спрайтів і фонів + анімації. Стара чи HD-версія — artMode (setArtHd до виклику). */
 export function buildArt(scene) {
   for (const sprite of activeSprites()) buildSprite(scene, sprite);
+  for (const sprite of activeSprites()) if (RIM_SPRITES.includes(sprite.key)) buildSprite(scene, rimSprite(sprite)); // світлий контур темних ворогів
   for (const bg of activeBackgrounds()) buildBackground(scene, bg);
   for (const sprite of activeSprites()) registerAnims(scene, sprite);
 }
