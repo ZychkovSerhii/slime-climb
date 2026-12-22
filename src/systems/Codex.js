@@ -103,7 +103,7 @@ function weapons() {
   const U = BALANCE.weaponUpgrades;
   const tempo = (w) => {
     const m = w.intervalMul ?? 1;
-    return m === 1 ? L('Темп атаки як у стартового пострілу', 'Same attack rate as the starter shot') : L(`Атака в ${num(m)} раза рідше за стартовий постріл`, `Attacks ${num(m)}× less often than the starter shot`);
+    return m === 1 ? L('Темп атаки — як у стартового пострілу', 'Same attack rate as the starter shot') : L(`Атака в ${num(m)} раза рідше за стартовий постріл`, `Attacks ${num(m)}× less often than the starter shot`);
   };
   const extraFacts = (id, w) => {
     const out = [];
@@ -151,14 +151,14 @@ function skills() {
       const H = BALANCE.skills.hat;
       damage = H.damage[0];
       facts.push(L(`До ${H.maxPicks} взять, з ${H.secondAt}-го — друга шляпа`, `Up to ${H.maxPicks} picks, a second hat from pick ${H.secondAt}`));
-      facts.push(L(`Шкода росте: ${H.damage.join(' → ')}`, `Damage grows: ${H.damage.join(' → ')}`));
+      facts.push(L(`Шкода росте: ${H.damage.map(num).join(' → ')}`, `Damage grows: ${H.damage.map(num).join(' → ')}`));
     }
     if (id === 'shuriken') {
       const R = BALANCE.skills.shuriken;
       damage = R.damage[0];
       facts.push(L(`До ${R.maxPicks} взять: сюрикенів ${R.counts.join(' → ')}, шкода ${R.damage.join(' → ')}`, `Up to ${R.maxPicks} picks: shurikens ${R.counts.join(' → ')}, damage ${R.damage.join(' → ')}`));
-      facts.push(L(`Шкода росте з біомом, як HP ворогів; «Урон» її не посилює`, `Damage grows with the biome, like enemy HP; «Damage» does not boost it`));
-      facts.push(L(`Одного ворога ріже не частіше, ніж раз на ${sec(R.hitCdMs)} с${R.bossMul < 1 ? '; боса — слабше' : ', боса — так само'}`, `Cuts one enemy at most once per ${sec(R.hitCdMs)} s${R.bossMul < 1 ? '; bosses weaker' : ', bosses the same'}`));
+      facts.push(L(`Шкода росте з біомом, як HP ворогів; картка «Шкода» її не посилює`, `Damage grows with the biome, like enemy HP; «Damage» does not boost it`));
+      facts.push(L(`Одного ворога ріже не частіше ніж раз на ${sec(R.hitCdMs)} с${R.bossMul < 1 ? '; боса — слабше' : ', боса — так само'}`, `Cuts one enemy at most once per ${sec(R.hitCdMs)} s${R.bossMul < 1 ? '; bosses weaker' : ', bosses the same'}`));
     }
     if (id === 'damage') {
       damage = BALANCE.cards.damageFirst;
@@ -173,7 +173,7 @@ function skills() {
       facts.push(L(`Перезарядка з кожним взяттям коротша, до ${sec(best.cooldownMs)} с`, `Each pick shortens the cooldown, down to ${sec(best.cooldownMs)} s`));
     }
     if (id === 'halfblood') facts.push(L('Раз за забіг; з\'являється, коли вже є хоч одна трансформація', 'Once per run; appears when you already have a transformation'));
-    if (id === 'attackSpeed') facts.push(L(`Не частіше, ніж раз на ${sec(BALANCE.minFireIntervalMs)} с`, `At most once per ${sec(BALANCE.minFireIntervalMs)} s`));
+    if (id === 'attackSpeed') facts.push(L(`Не частіше ніж раз на ${sec(BALANCE.minFireIntervalMs)} с`, `At most once per ${sec(BALANCE.minFireIntervalMs)} s`));
     return entry({ id, category: 'skill', name: t.title, sprite: SKILL_SPRITES[id] ?? null, damage, desc: oneLine(t.desc), facts });
   });
 }
@@ -207,7 +207,7 @@ function loot() {
   return [
     // трофеї-5: у кожного боса 5 карток, вибір 1 з offer; невзяті пропонують на наступному колі
     ...Object.entries(BOSS_LOOT_IDS).flatMap(([boss, ids]) => ids.map((id) => make(id,
-      L(`Трофей з «${lootBossName(boss)}»: 1 з ${lootOffer(boss)} (усього ${ids.length}), кожна раз за забіг; невзяті — на наступному колі`, `Trophy from «${tn(lootBossName(boss))}»: 1 of ${lootOffer(boss)} (${ids.length} in total), each once per run; the rest come next loop`)))),
+      L(`Трофей боса «${lootBossName(boss)}»: 1 з ${lootOffer(boss)} (усього ${ids.length}), кожна раз за забіг; невзяті — на наступному колі`, `Trophy from «${tn(lootBossName(boss))}»: 1 of ${lootOffer(boss)} (${ids.length} in total), each once per run; the rest come next loop`)))),
   ];
 }
 
@@ -218,7 +218,7 @@ function enemies() {
   const list = Object.entries(ENEMIES).map(([id, info]) => {
     const i = info();
     const facts = [...(i.facts ?? [])];
-    if (TRAIT_TEXT[id]) facts.push(L(`З 2-го кола посилений (контур): ${TRAIT_TEXT[id]()}`, `Empowered from loop 2 (outline): ${TRAIT_TEXT[id]()}`));
+    if (TRAIT_TEXT[id]) facts.push(L(`З 2-го кола — посилення (контур): ${TRAIT_TEXT[id]()}`, `Empowered from loop 2 (outline): ${TRAIT_TEXT[id]()}`));
     if (id !== 'santa' && id !== 'puffball' && id !== 'pigZombie' && id !== 'norytsia') facts.unshift(L('Дотик — мінус 1 життя', 'Touch — minus 1 life'));
     facts.push(L(`Досвід: ${E[id].xp}, Шаги: ${BALANCE.meta.stepsPerKill[id] ?? 0}`, `XP: ${E[id].xp}, gold: ${BALANCE.meta.stepsPerKill[id] ?? 0}`));
     if (id !== 'santa') facts.push(enemyLoop2Fact(E[id].hp, i.biome, id)); // фідбек-17: Санта — не бій
@@ -235,7 +235,7 @@ function enemies() {
       hp: W.bat.hp,
       speed: Math.round(E.bat.speed * W.bat.speedMul),
       desc: L('Зимовий кажан з холодним відливом. Летить прямо на тебе згори, міцніший за печерного.', 'A winter bat with a cold sheen. Flies straight at you from above, tougher than the cave one.'),
-      facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), L(`Прилітає парою на допомогу «${BALANCE.bearBoss.name}»`, `Comes in a pair to help «${tn(BALANCE.bearBoss.name)}»`), L(`З 2-го кола посилена (контур): ${TRAIT_TEXT.bat()}`, `Empowered from loop 2 (outline): ${TRAIT_TEXT.bat()}`), enemyLoop2Fact(W.bat.hp, 'winter', 'winterBat')],
+      facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), L(`Прилітає парою на допомогу міні-босу «${BALANCE.bearBoss.name}»`, `Comes in a pair to help «${tn(BALANCE.bearBoss.name)}»`), L(`З 2-го кола посилена (контур): ${TRAIT_TEXT.bat()}`, `Empowered from loop 2 (outline): ${TRAIT_TEXT.bat()}`), enemyLoop2Fact(W.bat.hp, 'winter', 'winterBat')],
     }),
     // фідбек-9: свої миші бамбуку й лави
     ...[['bambooBat', 'bamboo', L('Зелена, з листочками бамбуку на крилах. Швидша й міцніша за зимову.', 'Green, with bamboo leaves on its wings. Faster and tougher than the winter one.')],
@@ -280,7 +280,7 @@ function enemies() {
       sprite: 'spike',
       biome: 'cave',
       desc: L('Стирчить зі стіни. Не вбивається: перестрибни на іншу стіну.', 'Sticks out of the wall. Cannot be killed: jump to the other wall.'),
-      facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), L('Інколи кілька шипів підряд на одній стіні — тоді лишайся на протилежній', 'Sometimes several spikes in a row on one wall — stay on the other one')],
+      facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), L('Інколи кілька шипів поспіль на одній стіні — тоді лишайся на протилежній', 'Sometimes several spikes in a row on one wall — stay on the other one')],
     }),
     entry({
       id: 'enemy:icicle',
@@ -307,7 +307,7 @@ function enemies() {
       sprite: 'shuriken',
       biome: 'bamboo',
       speed: E.ninja.shurikenSpeed,
-      desc: L('Його кидають ніндзя. Летить по прямій туди, де ти був.', 'Thrown by ninjas. Flies straight to where you were.'),
+      desc: L('Його кидає ніндзя. Летить по прямій туди, де ти був.', 'Thrown by ninjas. Flies straight to where you were.'),
       facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life')],
     }),
     entry({
@@ -374,7 +374,7 @@ function enemies() {
       sprite: 'flesh',
       biome: 'grass',
       desc: L(`Падає з малого мерця й лежить на стіні. З неповними життями: ${pct(BALANCE.zombie.flesh.tempChance)}% — тимчасове зелене серце на ${sec(BALANCE.zombie.flesh.tempMs)} с, інакше +1 життя.`, `Drops from a little zombie and lies on the wall. With lives missing: ${pct(BALANCE.zombie.flesh.tempChance)}% — a temporary green heart for ${sec(BALANCE.zombie.flesh.tempMs)} s, otherwise +1 life.`),
-      facts: [L('З повними життями не підбирається — лежить далі', 'Not picked up with full lives — it stays'), L('Тимчасове серце одне: нове лише оновлює таймер', 'Only one temporary heart: a new one just resets the timer'), L('Удар спершу знімає його', 'A hit removes it first')],
+      facts: [L('З повними життями її не підібрати — лежить далі', 'Not picked up with full lives — it stays'), L('Тимчасове серце одне: нове лише оновлює таймер', 'Only one temporary heart: a new one just resets the timer'), L('Удар спершу знімає його', 'A hit removes it first')],
     }),
     entry({
       id: 'enemy:candy',
@@ -428,10 +428,10 @@ function bosses() {
       speed: BB.jump.speed,
       desc: L('Величезний білий ведмідь. Повзає по стінах, присідає і стрибає туди, де ти стоїш, а вилетівши за край, стрибає знову з іншого боку.', 'A huge polar bear. Crawls on the walls, crouches and leaps to where you stand; flying off the edge, it leaps again from the other side.'),
       facts: [
-        L(`Приходить через ${sec(BB.afterSec * 1000)} с після перемоги над «${B.name}», раз за кожну зиму`, `Arrives ${sec(BB.afterSec * 1000)} s after beating «${tn(B.name)}», once every winter`),
+        L(`Приходить через ${sec(BB.afterSec * 1000)} с після перемоги над босом «${B.name}», раз за кожну зиму`, `Arrives ${sec(BB.afterSec * 1000)} s after beating «${tn(B.name)}», once every winter`),
         L(`Перед стрибком присідає на ${sec(BB.jump.warnMs)} с і показує стрілку — стрибай на іншу стіну`, `Crouches for ${sec(BB.jump.warnMs)} s and shows an arrow before a leap — jump to the other wall`),
         L(`Ричить: аура з ${auraHp(BB.aura, 1, 0)} HP (на 2-му колі — ${auraHp(BB.aura, 1, 1)}) захищає його від куль ${sec(BB.aura.ms)} с або поки її не розбили; дотик до аури сповільнює`, `Roars: an aura of ${auraHp(BB.aura, 1, 0)} HP (on loop 2 — ${auraHp(BB.aura, 1, 1)}) shields it from bullets for ${sec(BB.aura.ms)} s or until broken; touching the aura slows you`),
-        L(`На ${pct(BB.batsAt)}% HP прилітають ${BB.bats} «${W.bat.name}»`, `At ${pct(BB.batsAt)}% HP ${BB.bats} «${tn(W.bat.name)}» arrive`),
+        L(`На ${pct(BB.batsAt)}% HP прилітають ${BB.bats} миші: «${W.bat.name}»`, `At ${pct(BB.batsAt)}% HP ${BB.bats} «${tn(W.bat.name)}» arrive`),
         L(`Нагорода: ${BALANCE.meta.stepsPerKill.bear} Шагів`, `Reward: ${BALANCE.meta.stepsPerKill.bear} gold`),
         cyc(BB.hp, 'bear'),
       ],
@@ -446,7 +446,7 @@ function bosses() {
       speed: S.dance.p1.speed,
       desc: L('Зелений гоблін у шапці-ялинці. Танцює, кидає подарунки-бомби й льодяники, а наприкінці сідає на потяг.', 'A green goblin in a fir-tree hat. Dances, throws gift bombs and lollipops, and finally rides a train.'),
       facts: [
-        L(`Приходить через ${Math.floor(S.afterSec / 60)} хв після перемоги над «${B.name}» (і не раніше ніж через ${BB.shkodkoGapSec} с після ведмедя)`, `Arrives ${Math.floor(S.afterSec / 60)} min after beating «${tn(B.name)}» (and at least ${BB.shkodkoGapSec} s after the bear)`),
+        L(`Приходить через ${Math.floor(S.afterSec / 60)} хв після перемоги над босом «${B.name}» (і не раніше ніж через ${BB.shkodkoGapSec} с після ведмедя)`, `Arrives ${Math.floor(S.afterSec / 60)} min after beating «${tn(B.name)}» (and at least ${BB.shkodkoGapSec} s after the bear)`),
         L('На початку кидається на тебе втричі швидше й кусає — перед ривком блимає', 'At first lunges at you three times faster and bites — blinks before a lunge'),
         L(`Подарунковий дощ: збери ${S.rush.goal} з ${S.rush.count}, поки він кидає цукерки, інакше він лікується на ${pct(S.rush.healFail)}%`, `Gift rain: catch ${S.rush.goal} of ${S.rush.count} while he throws candies, or he heals ${pct(S.rush.healFail)}%`),
         L(`Потяг-змійка з ${S.train.wagons} вагонів пірнає до тебе вздовж стіни — стрілка показує куди`, `A snake train of ${S.train.wagons} wagons dives at you along a wall — an arrow shows where`),
@@ -465,7 +465,7 @@ function bosses() {
       speed: BALANCE.kolya.lunge.speed,
       desc: L('Великий рожевий слимак з ріжками-очима. Повзе змійкою, робить ривки туди, де ти стоїш, плюється слизом.', 'A big pink slug with eye stalks. Crawls in a zigzag, lunges to where you stand, spits slime.'),
       facts: [
-        L(`Приходить через ${Math.floor(BALANCE.kolya.afterSec / 60)} хв після перемоги над «${S.name}»`, `Arrives ${Math.floor(BALANCE.kolya.afterSec / 60)} min after beating «${tn(S.name)}»`),
+        L(`Приходить через ${Math.floor(BALANCE.kolya.afterSec / 60)} хв після перемоги над босом «${S.name}»`, `Arrives ${Math.floor(BALANCE.kolya.afterSec / 60)} min after beating «${tn(S.name)}»`),
         L(`Перед ривком стискається на ${sec(BALANCE.kolya.lunge.warnMs)} с — стрибай на іншу стіну`, `Squeezes for ${sec(BALANCE.kolya.lunge.warnMs)} s before a lunge — jump to the other wall`),
         L(`На ${pct(BALANCE.kolya.phases.birth)}% HP народжує малих слимаків, на ${pct(BALANCE.kolya.phases.split)}% — ділиться на ${BALANCE.kolya.split.parts}`, `At ${pct(BALANCE.kolya.phases.birth)}% HP gives birth to little slugs, at ${pct(BALANCE.kolya.phases.split)}% splits into ${BALANCE.kolya.split.parts}`),
         L(`Останній уламок з'їдає рештки, лікується до ${pct(BALANCE.kolya.eat.healTo)}% і впадає в лють`, `The last piece eats the leftovers, heals to ${pct(BALANCE.kolya.eat.healTo)}% and rages`),
@@ -483,7 +483,7 @@ function bosses() {
       hp: Z.hp,
       desc: L('Живий чавунний казан з кришкою-капелюхом і вусами з пари. Висить угорі, виливає лаву на стіни, плюється магмою й кидає кришку.', 'A living cast-iron cauldron with a lid hat and a steam moustache. Hangs at the top, pours lava on the walls, spits magma and throws its lid.'),
       facts: [
-        L(`Приходить через ${BALANCE.lavaBear.kazanGapSec} с після перемоги над «${BALANCE.lavaBear.name}»`, `Arrives ${BALANCE.lavaBear.kazanGapSec} s after beating «${tn(BALANCE.lavaBear.name)}»`), // фідбек-13
+        L(`Приходить через ${BALANCE.lavaBear.kazanGapSec} с після перемоги над міні-босом «${BALANCE.lavaBear.name}»`, `Arrives ${BALANCE.lavaBear.kazanGapSec} s after beating «${tn(BALANCE.lavaBear.name)}»`), // фідбек-13
         L(`Перед виливанням стіна жевріє ${sec(Z.pour.warnMs)} с — стрибай на іншу; лава ніколи не на обох стінах`, `Before a pour the wall glows for ${sec(Z.pour.warnMs)} s — jump to the other; lava is never on both walls`),
         L(`На ${pct(Z.phases.boil)}% HP закипає: ${Z.boil.bubbles} бульбашки, а сам ${sec(Z.boil.idleMs)} с стоїть і вразливий`, `At ${pct(Z.phases.boil)}% HP it boils: ${Z.boil.bubbles} bubbles, and it stands still and vulnerable for ${sec(Z.boil.idleMs)} s`),
         L(`На ${pct(Z.phases.rage)}% HP — лють: виливає по черзі на обидві стіни, між ними ${sec(Z.rage.gapMs)} с обидві вільні`, `At ${pct(Z.phases.rage)}% HP — rage: pours on both walls in turn, with ${sec(Z.rage.gapMs)} s between when both are free`),
@@ -509,7 +509,7 @@ function zombieBoss(cycleFact) {
     speed: Zb.speed,
     desc: L('Здоровенний мрець у латаній сорочці. Висить над тобою, гойдається й б\'є рукою по твоїй стіні.', 'A huge zombie in a patched shirt. Hangs above you, sways and slams your wall with his hand.'),
     facts: [
-      L(`Приходить через ${Math.floor(Zb.afterSec / 60)} хв після перемоги над «${BALANCE.kazan.name}»`, `Arrives ${Math.floor(Zb.afterSec / 60)} min after beating «${tn(BALANCE.kazan.name)}»`),
+      L(`Приходить через ${Math.floor(Zb.afterSec / 60)} хв після перемоги над босом «${BALANCE.kazan.name}»`, `Arrives ${Math.floor(Zb.afterSec / 60)} min after beating «${tn(BALANCE.kazan.name)}»`),
       L(`Перед ударом на твоїй стіні ${sec(Zb.strike.warnMs)} с тінь — стрибай на іншу`, `Before a slam a shadow shows on your wall for ${sec(Zb.strike.warnMs)} s — jump to the other`),
       L(`На ${pct(Zb.phases.summon)}% HP кличе ${Zb.summon.count} малих мерців; з них падає гнила плоть`, `At ${pct(Zb.phases.summon)}% HP calls ${Zb.summon.count} little zombies; they drop rotten flesh`),
       L(`На ${pct(Zb.phases.hen)}% HP сідає на курку (${Zb.hen.hp} HP): поки сидить, б'єш курку, а вона ухиляється від куль`, `At ${pct(Zb.phases.hen)}% HP mounts a hen (${Zb.hen.hp} HP): while riding, you hit the hen, and she dodges bullets`),
@@ -539,7 +539,7 @@ function biomes() {
       name: BIOMES.winter,
       sprite: 'wallIce',
       biome: 'winter',
-      desc: L(`Настає після перемоги над «${BALANCE.boss.name}». Тут чекає бос «${BALANCE.shkodko.name}».`, `Comes after beating «${tn(BALANCE.boss.name)}». The boss «${tn(BALANCE.shkodko.name)}» waits here.`),
+      desc: L(`Настає після перемоги над босом «${BALANCE.boss.name}». Тут чекає бос «${BALANCE.shkodko.name}».`, `Comes after beating «${tn(BALANCE.boss.name)}». The boss «${tn(BALANCE.shkodko.name)}» waits here.`),
       facts: [
         L(`Вороги: ${names(['elf', 'penguin', 'snowball'])}, ${W.bat.name}; міні-бос «${BB.name}»`, `Enemies: ${names(['elf', 'penguin', 'snowball'])}, ${tn(W.bat.name)}; mini-boss «${tn(BB.name)}»`),
         L('Пастки: бурульки, льодяники', 'Traps: icicles, lollipops'),
@@ -554,7 +554,7 @@ function biomes() {
       name: BIOMES.bamboo,
       sprite: 'wallBamboo',
       biome: 'bamboo',
-      desc: L(`Настає після перемоги над «${BALANCE.shkodko.name}». Тут чекає бос «${BALANCE.kolya.name}».`, `Comes after beating «${tn(BALANCE.shkodko.name)}». The boss «${tn(BALANCE.kolya.name)}» waits here.`),
+      desc: L(`Настає після перемоги над босом «${BALANCE.shkodko.name}». Тут чекає бос «${BALANCE.kolya.name}».`, `Comes after beating «${tn(BALANCE.shkodko.name)}». The boss «${tn(BALANCE.kolya.name)}» waits here.`),
       facts: [
         L(`Вороги: ${names(['ninja', 'lantern', 'bat'])}, ${BALANCE.bamboo.lion.name}`, `Enemies: ${names(['ninja', 'lantern', 'bat'])}, ${tn(BALANCE.bamboo.lion.name)}`),
         L('Пастки: бамбукові кілки, сюрикени', 'Traps: bamboo stakes, shurikens'),
@@ -569,7 +569,7 @@ function biomes() {
       name: BIOMES.lava,
       sprite: 'wallLava',
       biome: 'lava',
-      desc: L(`Настає після перемоги над «${BALANCE.kolya.name}». Тут чекає бос «${BALANCE.kazan.name}».`, `Comes after beating «${tn(BALANCE.kolya.name)}». The boss «${tn(BALANCE.kazan.name)}» waits here.`),
+      desc: L(`Настає після перемоги над босом «${BALANCE.kolya.name}». Тут чекає бос «${BALANCE.kazan.name}».`, `Comes after beating «${tn(BALANCE.kolya.name)}». The boss «${tn(BALANCE.kazan.name)}» waits here.`),
       facts: [
         L(`Вороги: ${names(['salamander', 'spark', 'bat'])}, ${BALANCE.lava.ball.name}`, `Enemies: ${names(['salamander', 'spark', 'bat'])}, ${tn(BALANCE.lava.ball.name)}`),
         L('Пастки: базальтові кілки, лавові краплі', 'Traps: basalt spikes, lava drops'),
@@ -584,7 +584,7 @@ function biomes() {
       name: BIOMES.grass,
       sprite: 'wallGrass',
       biome: 'grass',
-      desc: L(`Настає після перемоги над «${BALANCE.kazan.name}». Тут чекає бос «${BALANCE.zombie.name}».`, `Comes after beating «${tn(BALANCE.kazan.name)}». The boss «${tn(BALANCE.zombie.name)}» waits here.`),
+      desc: L(`Настає після перемоги над босом «${BALANCE.kazan.name}». Тут чекає бос «${BALANCE.zombie.name}».`, `Comes after beating «${tn(BALANCE.kazan.name)}». The boss «${tn(BALANCE.zombie.name)}» waits here.`),
       facts: [
         L(`Вороги: ${names(['hairySpider', 'archer', 'rider', 'puffball', 'norytsia'])}`, `Enemies: ${names(['hairySpider', 'archer', 'rider', 'puffball', 'norytsia'])}`),
         L('Пастки: колючі кущі', 'Traps: thorn bushes'),

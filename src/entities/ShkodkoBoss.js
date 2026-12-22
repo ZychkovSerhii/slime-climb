@@ -386,7 +386,7 @@ export default class ShkodkoBoss extends Enemy {
       this.hp *= S.rush.failBuff;
       this.speedBuff = S.rush.failBuff;
     }
-    this.scene.events.emit('hud:banner', { text: ok ? L('Ціль виконано!', 'Goal done!') : L(`Шкодько підлікувався і став сильнішим (+${Math.round(((this.hp - before) / this.maxHp) * 100)}%)`, `Shkodko healed and got stronger (+${Math.round(((this.hp - before) / this.maxHp) * 100)}%)`), ms: 1500 });
+    this.scene.events.emit('hud:banner', { text: ok ? L('Завдання виконано!', 'Goal done!') : L(`Шкодько підлікувався і став сильнішим (+${Math.round(((this.hp - before) / this.maxHp) * 100)}%)`, `Shkodko healed and got stronger (+${Math.round(((this.hp - before) / this.maxHp) * 100)}%)`), ms: 1500 });
     this.nextCandyAt = this.scene.nowMs + S.candy.everyMs;
     this.phase = Math.max(this.phase, 3);
     this.endInvulnerable(() => this.nextStop());

@@ -139,3 +139,20 @@ describe('«Що нового» англійською', () => {
     expect(n.title).not.toMatch(CYR);
   });
 });
+
+describe('автонік і текст аварії — мовою гри', () => {
+  test('англійською без кирилиці, і нік проходить перевірку сервера', async () => {
+    globalThis.localStorage = mem();
+    setLang('en');
+    resetLangCache();
+    const { autoNick } = await import('../src/systems/Leaderboard.js');
+    const { validateNick } = await import('../src/systems/LeaderboardRules.js');
+    const { crashText } = await import('../src/systems/CrashGuard.js');
+    expect(autoNick('ffffff0000000000')).toBe('Player-7215');
+    for (let n = 0; n < 10000; n += 1) {
+      const nick = autoNick(n.toString(16).padStart(6, '0'));
+      expect(validateNick(nick).ok, nick).toBe(true);
+    }
+    expect(crashText(null)).not.toMatch(CYR);
+  });
+});

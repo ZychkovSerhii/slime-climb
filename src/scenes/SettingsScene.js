@@ -5,7 +5,7 @@ import { backButton, button, rebuildOnResize, textStyle } from './ui.js';
 import { isDefault, loadTuning, presetName } from '../systems/Tuning.js';
 import { setStatsEnabled, statsEnabled } from '../systems/RunStats.js';
 import { patchNotes, patchNotesOpen } from '../patchnotes/index.js';
-import { L, getLang, setLang } from '../i18n/index.js';
+import { L, getLang, setLang, tn } from '../i18n/index.js';
 import { buzz, canVibrate, setVibration, vibrationOn } from '../systems/Haptics.js';
 
 /**
@@ -48,7 +48,7 @@ export default class SettingsScene extends Phaser.Scene {
       });
     }
     const tuning = loadTuning(storage);
-    row(() => L(`Складність: ${presetName(tuning)}`, `Difficulty: ${presetName(tuning)}`), () => this.scene.start('Tuning', { from: 'Settings' }),
+    row(() => L(`Складність: ${presetName(tuning)}`, `Difficulty: ${tn(presetName(tuning))}`), () => this.scene.start('Tuning', { from: 'Settings' }),
       isDefault(tuning) ? undefined : '#ffd84a');
     row(() => L('Мова: Українська', 'Language: English'), () => {
       setLang(getLang() === 'en' ? 'uk' : 'en');

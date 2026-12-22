@@ -81,6 +81,64 @@ for (const mode of ['touch', 'mouse']) {
   console.log(`${mode.padEnd(5)} ${failures.some((f) => f.startsWith(mode)) ? 'ПРОВАЛ' : 'ок'}`);
   await ctx.close();
 }
+// англійська версія: у меню, налаштуваннях, складності, магазині, досягненнях, HUD і вікнах — жодної кирилиці
+// («Difficulty: Норма», 2026-12-22). Чужі ніки в таблиці лідерів — дані, їх не перевіряємо.
+{
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 } });
+  await ctx.addInitScript(() => localStorage.setItem('slime-climb:lang', 'en'));
+  const page = await ctx.newPage();
+  await page.goto(base);
+  await page.waitForFunction(() => window.game?.scene.isActive('Menu'), null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  const cyr = async (where, sceneKey) => {
+    const r = await page.evaluate((k) => {
+      const out = [];
+      const walk = (list) => list.forEach((o) => {
+        if (typeof o.text === 'string') out.push(o.text);
+        if (o.list) walk(o.list);
+      });
+      walk(window.game.scene.getScene(k).children.list);
+      return { total: out.length, bad: out.filter((t) => /[а-яіїєґ]/i.test(t)) };
+    }, sceneKey);
+    if (!r.total) failures.push(`en: ${where} — текстів не знайдено, перевірка нічого не довела`);
+    if (r.bad.length) failures.push(`en: ${where} — ${r.bad.join(' | ')}`);
+  };
+  await cyr('меню', 'Menu');
+  const { PRESETS } = await import('../src/systems/Tuning.js');
+  const presets = [...Object.values(PRESETS).map((p) => p.values), { ...PRESETS.normal.values, enemyHp: 1.3 }];
+  for (const values of presets) {
+    await page.evaluate(async (v) => {
+      const { saveTuning } = await import('/src/systems/Tuning.js');
+      saveTuning(localStorage, v);
+    }, values);
+    for (const key of ['Settings', 'Tuning', 'Shop', 'Achievements']) {
+      await page.evaluate((k) => {
+        const m = window.game.scene;
+        for (const s of m.getScenes(true)) if (s.scene.key !== k) m.stop(s.scene.key);
+        m.start(k);
+      }, key);
+      await page.waitForFunction((k) => window.game.scene.isActive(k), key);
+      await page.waitForTimeout(200);
+      await cyr(`${key} (${JSON.stringify(values).slice(0, 40)})`, key);
+      await page.evaluate((k) => window.game.scene.stop(k), key);
+    }
+  }
+  await page.evaluate(() => window.game.scene.start('Game'));
+  await page.waitForFunction(() => window.game.scene.isActive('Hud'), null, { timeout: 30000 });
+  await page.waitForTimeout(300);
+  await cyr('HUD зі своїми налаштуваннями', 'Hud');
+  const dom = await page.evaluate(async () => {
+    (await import('/src/firstnick/index.js')).firstNick().open();
+    (await import('/src/codex/index.js')).codex().open();
+    (await import('/src/patchnotes/index.js')).patchNotes().open();
+    return document.body.innerText;
+  });
+  const badDom = dom.split('\n').filter((t) => /[а-яіїєґ]/i.test(t));
+  if (dom.length < 200) failures.push('en: HTML-вікна порожні, перевірка нічого не довела');
+  if (badDom.length) failures.push(`en: HTML-вікна — ${badDom.slice(0, 5).join(' | ')}`);
+  console.log(`en    ${failures.some((f) => f.startsWith('en')) ? 'ПРОВАЛ' : 'ок'}`);
+  await ctx.close();
+}
 await browser.close();
 await server.close();
 if (failures.length) {

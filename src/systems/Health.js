@@ -1,6 +1,7 @@
 import { BALANCE } from '../config/balance.js';
 import { tuning } from './Tuning.js';
 import { L } from '../i18n/index.js';
+import { livesUk } from './Format.js';
 
 export function createHealth(maxLives = BALANCE.maxLives) {
   return { lives: maxLives, invulnerableUntil: 0 };
@@ -63,7 +64,7 @@ export function healForLevels(fromLevel, toLevel, mode = tuning().heal, bossKill
 export function levelHealText({ levelsGained, livesBefore, livesAfter, maxLives }) {
   if (levelsGained <= 0 || livesBefore >= maxLives) return null;
   const healed = livesAfter - livesBefore;
-  if (healed > 0) return { text: L(`+${healed} життя`, `+${healed} ${healed === 1 ? 'life' : 'lives'}`), color: '#ff7a8a' };
+  if (healed > 0) return { text: L(`+${livesUk(healed)}`, `+${healed} ${healed === 1 ? 'life' : 'lives'}`), color: '#ff7a8a' };
   return { text: L('Рівень без лікування', 'No healing this level'), color: '#c8c8c8' };
 }
 

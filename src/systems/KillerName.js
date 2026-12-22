@@ -47,7 +47,15 @@ export function killerName(id, src = null, loop = 0) {
   return NAMES[id] ? tn(NAMES[id]) : null;
 }
 
+// чоловічі назви на -а/-я; решта назв, де перше слово на -а/-я, — жіночого роду (Левиця, Снігова куля, Лава, що пульсує)
+const MASC_A = ['Ніндзя', 'Санта'];
+
+/** «Тебе вбив:» чи «Тебе вбила:» — за родом української назви. */
+function killedByUk(name) {
+  return /^[^\s,-]*[ая](?=[\s,-]|$)/.test(name) && !MASC_A.includes(name) ? 'Тебе вбила:' : 'Тебе вбив:';
+}
+
 /** Два рядки напису: підпис і назва (невідоме джерело — лише підпис). */
 export function deathLines(name) {
-  return name ? { label: L('Тебе вбив:', 'Killed by:'), name } : { label: L('Слизак загинув', 'The slime died'), name: '' };
+  return name ? { label: L(killedByUk(name), 'Killed by:'), name } : { label: L('Слизак загинув', 'The slime died'), name: '' };
 }

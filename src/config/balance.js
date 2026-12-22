@@ -556,7 +556,7 @@ export const BALANCE = deepFreeze({
       // етап 6a — зима. Етап 10: ведмідь — міні-бос раз за візит у зиму, тому 3 (було 10)
       { id: 'elf50', stat: 'elf', count: 50, reward: 50, title: '50 ельфів', caption: 'Хтось лишиться без подарунків.' },
       { id: 'penguin50', stat: 'penguin', count: 50, reward: 50, title: '50 пінгвінів', caption: 'Лід тепер вільний.' },
-      { id: 'bear3', stat: 'bear', count: 3, reward: 80, title: '3 білих ведмеді', caption: 'Ричати більше нікому.' },
+      { id: 'bear3', stat: 'bear', count: 3, reward: 80, title: '3 білі ведмеді', caption: 'Ричати більше нікому.' },
       { id: 'santa1', stat: 'santa', count: 1, reward: 100, title: 'Збити Санту', caption: 'Цього року подарунків не буде.' },
       // етап 6b
       { id: 'shkodko1', stat: 'shkodko', count: 1, reward: 150, title: 'Вбивство Шкодька', caption: 'Як ти міг...' },

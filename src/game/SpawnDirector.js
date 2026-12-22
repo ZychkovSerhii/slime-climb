@@ -43,6 +43,7 @@ import Norytsia from '../entities/Norytsia.js'; // контент-18
 import { pigGroupSize, spiritHoverPoint } from '../systems/Hell.js';
 import { rand } from '../systems/Rng.js';
 import { L } from '../i18n/index.js';
+import { livesUk } from '../systems/Format.js';
 
 /**
  * Що й коли з'являється: шипи, звичайні вороги за розкладом, черга «ходоків» (ніндзя, саламандра, лавова крапля),
@@ -209,7 +210,7 @@ export default class SpawnDirector {
     spring.dry();
     sfx('levelUp');
     scene.health = heal(scene.health, add, scene.maxLives);
-    scene.floatText(L(`Гаряче джерело: +${add} ${add === 1 ? 'життя' : 'життів'}`, `Hot spring: +${add} ${add === 1 ? 'life' : 'lives'}`), '#7fe8ff');
+    scene.floatText(L(`Гаряче джерело: +${livesUk(add)}`, `Hot spring: +${add} ${add === 1 ? 'life' : 'lives'}`), '#7fe8ff');
   }
 
   /**

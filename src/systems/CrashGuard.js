@@ -10,7 +10,7 @@ const MAX_LEN = 900;
 
 /** Короткий текст помилки для екрана й скриншота: повідомлення + перші рядки стека без адреси сторінки. */
 export function crashText(error, { maxLines = MAX_STACK_LINES } = {}) {
-  const msg = String(error?.message ?? error ?? 'невідома помилка');
+  const msg = String(error?.message ?? error ?? L('невідома помилка', 'unknown error'));
   const stack = String(error?.stack ?? '')
     .split('\n')
     .map((l) => l.trim().replace(/https?:\/\/[^/\s)]+\//g, ''))

@@ -184,7 +184,7 @@ await each(['uk', 'en'], async (lang) => {
     text: window.game.scene.getScene('Death')?.children?.list.filter((o) => o.text).map((o) => o.text).join(' ') ?? '',
   }));
   check(d.dead && !during.over, `${lang}: GAME OVER без паузи`);
-  check(during.text === (lang === 'uk' ? 'Тебе вбив: Зимова летюча миша' : 'Killed by: Winter Bat'), `${lang}: напис смерті «${during.text}»`);
+  check(during.text === (lang === 'uk' ? 'Тебе вбила: Зимова летюча миша' : 'Killed by: Winter Bat'), `${lang}: напис смерті «${during.text}»`);
   await page.waitForFunction(() => window.game.scene.isActive('GameOver'), null, { timeout: 5000 }).catch(() => failures.push(`${lang}: GAME OVER не відкрився`));
   await page.waitForTimeout(300);
   const overMs = await page.evaluate(() => window.__overMs ?? 0);

@@ -144,7 +144,6 @@ export const EN_NAMES = {
   Невидимість: 'Invisibility',
   'Додаткове життя': 'Extra Life',
   'Швидкість атаки': 'Attack Speed',
-  Урон: 'Damage',
   'Крижана атака': 'Frost Attack',
   'Не брати': 'Skip',
 
@@ -211,7 +210,7 @@ export const EN_NAMES = {
   '50 павучків': '50 spiderlings',
   '50 ельфів': '50 elves',
   '50 пінгвінів': '50 penguins',
-  '3 білих ведмеді': '3 polar bears',
+  '3 білі ведмеді': '3 polar bears',
   'Збити Санту': 'Shoot down Santa',
   'Вбивство Шкодька': 'Shkodko Slayer',
   '5 разів вбити Шкодька': 'Slay Shkodko 5 times',
