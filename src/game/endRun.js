@@ -4,6 +4,7 @@ import { heightPoints } from '../systems/Score.js';
 import { tuning } from '../systems/Tuning.js';
 import { isEligibleRun } from '../systems/LeaderboardRules.js';
 import { killerName } from '../systems/KillerName.js';
+import { deathFeedback } from './HitFeedback.js';
 
 /** Що йде в таблицю лідерів: лише висота і лише «Норма» без параметрів URL (етап 12). Спільне для смерті й виходу з паузи. */
 export function leaderboardEntry(scene) {
@@ -31,6 +32,8 @@ export function endRun(scene, src = null) {
     score: scene.score, timeSec: scene.elapsedSec, steps: scene.runSteps, totalSteps: scene.meta.steps,
     height, eligible, run: scene.recorder?.finish() ?? null,
   };
+  scene.hurtFlash?.destroy(); // спалах попереднього удару завмер би під затемненням
+  deathFeedback(scene);
   scene.setPaused(true); // фізика, твіни, анімації й таймери стоять, поки видно, хто вбив
   scene.scene.launch('Death', { name: killerName(scene.lastHurtSrc, src, scene.loop), killer: killerLook(src), next });
 }

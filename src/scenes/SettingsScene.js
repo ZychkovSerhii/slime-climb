@@ -6,9 +6,10 @@ import { isDefault, loadTuning, presetName } from '../systems/Tuning.js';
 import { setStatsEnabled, statsEnabled } from '../systems/RunStats.js';
 import { patchNotes, patchNotesOpen } from '../patchnotes/index.js';
 import { L, getLang, setLang } from '../i18n/index.js';
+import { buzz, canVibrate, setVibration, vibrationOn } from '../systems/Haptics.js';
 
 /**
- * Патч 2026-12-21, етап Б: налаштування за гаєчним ключем меню — музика, звуки, складність, мова (UK/EN),
+ * Патч 2026-12-21, етап Б: налаштування за гаєчним ключем меню — музика, звуки, вібрація, складність, мова (UK/EN),
  * анонімна статистика забігів і «Що нового». Раніше все це лежало кнопками на головному екрані.
  */
 export default class SettingsScene extends Phaser.Scene {
@@ -40,6 +41,12 @@ export default class SettingsScene extends Phaser.Scene {
       setSfxMuted(!isSfxMuted());
       sfx('gift'); // одразу чути, що звук увімкнено
     });
+    if (canVibrate()) {
+      row(() => L(`Вібрація: ${onOff(vibrationOn(storage))}`, `Vibration: ${onOff(vibrationOn(storage))}`), () => {
+        setVibration(storage, !vibrationOn(storage));
+        buzz('hurt', storage); // одразу відчутно, що ввімкнено
+      });
+    }
     const tuning = loadTuning(storage);
     row(() => L(`Складність: ${presetName(tuning)}`, `Difficulty: ${presetName(tuning)}`), () => this.scene.start('Tuning', { from: 'Settings' }),
       isDefault(tuning) ? undefined : '#ffd84a');

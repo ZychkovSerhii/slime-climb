@@ -29,6 +29,7 @@ import SkillButtons from '../game/SkillButtons.js';
 import FormSkills from '../game/FormSkills.js';
 import RunRecorder from '../game/RunRecorder.js';
 import { endRun } from '../game/endRun.js';
+import { hurtFeedback } from '../game/HitFeedback.js';
 import { healForNewLevels } from '../game/LevelHealing.js';
 import { hasForm } from '../systems/Forms.js';
 import { loadTuning, setTuning, tuning } from '../systems/Tuning.js';
@@ -80,6 +81,7 @@ export default class GameScene extends Phaser.Scene {
     this.progression = createProgression();
     this.levelUpQueue = 0;
     this.levelUpOpen = false;
+    this.hurtFlash = null; // червоний спалах удару (game/HitFeedback)
     this.introOpen = false; // представлення боса (етап 9): гра на паузі
     this.inputBlockedUntil = 0;
     this.lastHud = '';
@@ -351,7 +353,7 @@ export default class GameScene extends Phaser.Scene {
       this.health = { ...this.health, invulnerableUntil: this.nowMs + BALANCE.invulnerableMs };
       this.events.emit('player:hurt', 1, this.lastHurtSrc); // як у бота: броня — теж удар
       sfx('hurt');
-      this.blink();
+      hurtFeedback(this);
       this.loot.onHurt(src);
       return true;
     }
@@ -370,7 +372,7 @@ export default class GameScene extends Phaser.Scene {
       return true;
     }
     sfx('hurt');
-    this.blink();
+    hurtFeedback(this);
     this.loot.onHurt(src);
     return true;
   }
@@ -413,19 +415,6 @@ export default class GameScene extends Phaser.Scene {
       if (tint !== null) this.player.setTint(tint);
       else this.player.clearTint();
     }
-  }
-
-  blink() {
-    const half = BALANCE.invulnerableBlinkMs;
-    this.player.setAlpha(1);
-    this.tweens.add({
-      targets: this.player,
-      alpha: 0.25,
-      duration: half,
-      yoyo: true,
-      repeat: Math.ceil(BALANCE.invulnerableMs / (2 * half)) - 1,
-      onComplete: () => this.player.setAlpha(1),
-    });
   }
 
   // Бій живе в game/Combat; visibleEnemies лишився делегатом — його кличуть Familiar і LootEffects.
