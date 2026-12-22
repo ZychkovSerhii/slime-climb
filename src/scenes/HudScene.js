@@ -5,6 +5,7 @@ import { isDefault, presetName, tuning } from '../systems/Tuning.js';
 import { PAUSE_BUTTON_SIZE, formButton, invisButton, parseCssPx, pauseButton, safeTopGamePx, switchButton } from '../systems/Layout.js';
 import { bossLabel, fitScale } from '../systems/BossIntro.js';
 import { L, tn } from '../i18n/index.js';
+import { stepsWord } from '../systems/Meta.js';
 
 // Розкладка HUD (px базової роздільності) — це верстка, не баланс
 const PAD = 24;
@@ -304,7 +305,7 @@ export default class HudScene extends Phaser.Scene {
     this.drawSwitch(slots);
     this.drawForms(forms);
     this.timeText.setText(formatTime(timeSec));
-    this.stepsText.setText(steps > 0 ? L(`+${steps} Шагів`, `+${steps} gold`) : '');
+    this.stepsText.setText(steps > 0 ? `+${steps} ${stepsWord(steps)}` : '');
     this.scoreText.setText(`SCORE ${score}`);
     this.hearts.forEach((h, i) => h.setVisible(i < maxLives).setAlpha(i < lives ? 1 : 0.2));
     this.armorHeart.setVisible(!!armor).setAlpha(armor === 'on' ? 1 : 0.25).setX(PAD + 16 + maxLives * HEART_STEP);

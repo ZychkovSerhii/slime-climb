@@ -57,7 +57,6 @@ export function saveMeta(storage, meta) {
   }
 }
 
-/** Скільки Шагів дає вбивство ворога типу type. */
 /** «Шаг / Шаги / Шагів» за числом n (фідбек-14: подарунок 4–10, мішок 1). */
 export function stepsWord(n) {
   if (isEn()) return 'gold'; // патч 2026-12-21: англійською Шаги = gold, без відмінків
@@ -67,6 +66,7 @@ export function stepsWord(n) {
   return d >= 2 && d <= 4 ? 'Шаги' : 'Шагів';
 }
 
+/** Скільки Шагів дає вбивство ворога типу type. */
 export function stepsForKill(type) {
   return M.stepsPerKill[type] ?? 0;
 }

@@ -23,6 +23,7 @@ export default class DeathScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.next = next;
     this.finished = false;
+    this.openedAt = this.game.loop.time;
     const veil = this.add.rectangle(0, 0, width, height, 0x000000).setOrigin(0).setAlpha(0);
     this.tweens.add({ targets: veil, alpha: VEIL, duration: 150 });
     if (killer) this.showKiller(killer);
@@ -36,8 +37,11 @@ export default class DeathScene extends Phaser.Scene {
     };
     line(-34, lines.label, 44, '#ffffff');
     if (lines.name) line(34, lines.name, 64, '#ff8a7a');
+  }
 
-    this.time.delayedCall(HOLD_MS, () => this.finish());
+  /** Реальний час, як у BossIntroScene: таймер сцени при низькому fps розтягнув би паузу в кілька разів. */
+  update(time) {
+    if (time - this.openedAt >= HOLD_MS) this.finish();
   }
 
   /** Копія вбивці поверх затемнення: справжній міг уже зникнути (снаряд, ліхтарик). */

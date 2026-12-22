@@ -2,7 +2,7 @@ import { BALANCE } from '../config/balance.js';
 import { bannerVisible } from '../systems/BossPlanner.js';
 import { nextSegment, runStage } from '../systems/Cycle.js';
 import { rollLoot } from '../systems/Skills.js';
-import { stepsForKill } from '../systems/Meta.js';
+import { stepsForKill, stepsWord } from '../systems/Meta.js';
 import { playMusic, sfx } from '../systems/Audio.js';
 import { lootStepsBonus } from '../systems/KolyaLoot.js';
 import { BOSS_LOOT_IDS, lootOffer } from '../systems/BossLoot.js';
@@ -175,7 +175,7 @@ export default class BossDirector {
       const bonus = lootStepsBonus(stepsForKill(type), loot);
       if (bonus) {
         scene.gainSteps(bonus, 'boss');
-        scene.floatText(L(`+${bonus} Шагів: трофеї вже твої`, `+${bonus} gold: you own all trophies`), '#f2c440');
+        scene.floatText(L(`+${bonus} ${stepsWord(bonus)}: трофеї вже твої`, `+${bonus} gold: you own all trophies`), '#f2c440');
       }
     }
   }

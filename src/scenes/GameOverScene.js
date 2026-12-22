@@ -7,6 +7,7 @@ import { leaderboard, leaderboardOpen } from '../leaderboard/index.js';
 import { showBanner } from '../ads/AdService.js';
 import { enqueueRun, flushRuns } from '../systems/RunStats.js';
 import { L } from '../i18n/index.js';
+import { stepsWord } from '../systems/Meta.js';
 
 // Захист від випадкового тапу: гравець міг тапати для стрибка в момент смерті
 const INPUT_DELAY_MS = 600;
@@ -47,7 +48,7 @@ export default class GameOverScene extends Phaser.Scene {
     this.add
       .text(cx, height * 0.56, isRecord ? L('Новий рекорд!', 'New record!') : L(`Рекорд ${best}`, `Record ${best}`), style(44, isRecord ? '#ffd84a' : '#ffffff'))
       .setOrigin(0.5);
-    this.add.text(cx, height * 0.63, L(`+${steps} Шагів · усього ${totalSteps}`, `+${steps} gold · total ${totalSteps}`), style(36, '#ffd84a')).setOrigin(0.5);
+    this.add.text(cx, height * 0.63, `+${steps} ${stepsWord(steps)} · ${L('усього', 'total')} ${totalSteps}`, style(36, '#ffd84a')).setOrigin(0.5);
     // без адреси сервера рядка немає зовсім; «Не Норма» — лише коли таблиця підключена
     const lbLine = this.add
       .text(cx, height * 0.69, '', { ...style(32, '#9cff57'), padding: { x: 16, y: 8 } })

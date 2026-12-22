@@ -158,7 +158,13 @@ await each(['uk', 'en'], async (lang) => {
     await new Promise((r) => setTimeout(r, 60));
     s.health = { ...s.health, invulnerableUntil: 0 };
     window.__vibes.length = 0;
+    window.__diedAt = performance.now();
     const hit = s.hurtPlayer(1, bat);
+    if (s.dead) window.game.events.on('poststep', function wait() {
+      if (!window.game.scene.isActive('GameOver')) return;
+      window.__overMs = performance.now() - window.__diedAt;
+      window.game.events.off('poststep', wait);
+    });
     return { hit, shake: s.cameras.main.shakeEffect.isRunning, vibes: window.__vibes.length, flash: Boolean(s.hurtFlash?.active), dead: s.dead };
   });
   await page.evaluate(() => { const s = window.game.scene.getScene('Game'); s.health = { ...s.health, lives: 3 }; });
@@ -171,7 +177,6 @@ await each(['uk', 'en'], async (lang) => {
   // на вибір картки гра могла стати на паузу — смерть лише з живої гри
   await page.evaluate(() => { const s = window.game.scene.getScene('Game'); s.health = { ...s.health, lives: 1 }; });
   const d = await hurt();
-  const t0 = Date.now();
   await page.waitForTimeout(350);
   await shot(page, `death-${lang}`);
   const during = await page.evaluate(() => ({
@@ -181,8 +186,10 @@ await each(['uk', 'en'], async (lang) => {
   check(d.dead && !during.over, `${lang}: GAME OVER без паузи`);
   check(during.text === (lang === 'uk' ? 'Тебе вбив: Зимова летюча миша' : 'Killed by: Winter Bat'), `${lang}: напис смерті «${during.text}»`);
   await page.waitForFunction(() => window.game.scene.isActive('GameOver'), null, { timeout: 5000 }).catch(() => failures.push(`${lang}: GAME OVER не відкрився`));
-  console.log(`смерть ${lang}: «${during.text}», GAME OVER через ${Date.now() - t0} мс`);
   await page.waitForTimeout(300);
+  const overMs = await page.evaluate(() => window.__overMs ?? 0);
+  console.log(`смерть ${lang}: «${during.text}», GAME OVER через ${Math.round(overMs)} мс`);
+  check(overMs > 900 && overMs < 2200, `${lang}: пауза смерті ${Math.round(overMs)} мс замість ~1200`);
   check(await page.evaluate(() => !['Game', 'Hud', 'Death'].some((k) => window.game.scene.isActive(k))), `${lang}: після смерті лишились зайві сцени`);
   await shot(page, `gameover-${lang}`);
   await close(page, `смерть ${lang}`);
