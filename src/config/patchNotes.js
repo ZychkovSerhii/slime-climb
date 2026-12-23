@@ -3,6 +3,30 @@
 // старі лишаються тут як історія випусків.
 export const PATCH_NOTES = [
   {
+    // візуальні правки з огляду 2026-12-22 + вичитка текстів; баланс і збереження ті самі — PROGRESS_VERSION лишився 5
+    id: '2026-12-23-visual',
+    title: 'Краще видно, хто б\'є',
+    items: [
+      'Після смерті гра на мить завмирає й показує, хто тебе вбив.',
+      'Удар тепер помітний: екран здригається, краї спалахують червоним, а телефон вібрує. Вібрацію можна вимкнути в налаштуваннях.',
+      'Кажан, ліхтарик і ніндзя мають світлий контур — їх видно на темному фоні.',
+      'На екрані «Складність» рядки більше не налазять на підпис.',
+      'Виправлено помилки в українських текстах і застарілі описи в довіднику. Картка «Урон» тепер зветься «Шкода».',
+      'Рекорд, Шаги, скіни й досягнення лишаються.',
+    ],
+    en: {
+      title: 'See what hits you',
+      items: [
+        'When you die, the game freezes for a moment and shows who killed you.',
+        'Hits are easier to notice: the screen shakes, its edges flash red and the phone vibrates. You can turn vibration off in the settings.',
+        'The bat, the lantern and the ninja have a light outline, so you can see them on dark backgrounds.',
+        'Rows on the Difficulty screen no longer overlap the hint.',
+        'Fixed text mistakes and outdated codex entries. Difficulty names and automatic nicknames are now in English too.',
+        'Your best score, gold, skins and achievements stay.',
+      ],
+    },
+  },
+  {
     // контент-18 + трофеї-5 + патч 2026-12-21 — один випуск, злито в main 2026-12-21 з PROGRESS_VERSION 5.
     id: '2026-12-18-content-18-loot5',
     title: 'Трофеї босів, кислота, скіни й вороги',
