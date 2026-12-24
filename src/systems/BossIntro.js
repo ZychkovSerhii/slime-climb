@@ -18,7 +18,7 @@ const INFO = {
 
 export const INTRO_BOSSES = Object.keys(INFO);
 
-/** Ім'я боса на колі loop (з 0). Фідбек-14: павучиха на 1-му колі — «Велетенський павучара», з 2-го — «Твоя мамаша». */
+/** Ім'я боса на колі loop (з 0). Фідбек-14: павучиха на 1-му колі — «Велетенська павучиха», з 2-го — «Твоя матуся». */
 export function bossName(boss, loop = 0) {
   if (boss === 'spider' && loop >= 1) return BALANCE.boss.nameLater;
   return INFO[boss].name;

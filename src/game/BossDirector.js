@@ -29,7 +29,7 @@ const BOSSES = {
   spider: { make: (s) => new SpiderBoss(s), loot: lootOf('spider') },
   shkodko: { make: (s) => new ShkodkoBoss(s), loot: lootOf('shkodko') },
   kolya: { make: (s) => new KolyaBoss(s), loot: lootOf('kolya') },
-  // етап 10: міні-бос без трофеїв (і без бонусу Шагів «трофеї вже твої»)
+  // етап 10: міні-бос без трофеїв (і без бонусу Кроків «трофеї вже твої»)
   bear: { make: (s) => new BearBoss(s), loot: null },
   lavaBear: { make: (s) => new BearBoss(s, 'lavaBear'), loot: null }, // фідбек-13: міні-бос лави
   kazan: { make: (s) => new KazanBoss(s), loot: lootOf('kazan') }, // етап 11
@@ -164,7 +164,7 @@ export default class BossDirector {
 
   /**
    * Унікальні картки боса: 2 з ще не взятих (кожна — раз за забіг). У Шкодька й Колі їх лише 2, тож на наступному колі
-   * пропонується та, яку не взяли. Усе вже взято — +50% Шагів боса (§0). Ведмідь (етап 10) трофеїв не має.
+   * пропонується та, яку не взяли. Усе вже взято — +50% Кроків боса (§0). Ведмідь (етап 10) трофеїв не має.
    */
   offerLoot(type, boss, name) {
     const scene = this.scene;

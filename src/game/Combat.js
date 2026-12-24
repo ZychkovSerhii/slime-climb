@@ -21,7 +21,7 @@ import LightningBolt from '../entities/LightningBolt.js';
 import AcidWeapon from './AcidWeapon.js';
 import { L, tn } from '../i18n/index.js';
 
-const VENOM_SHOT_TINT = 0x9cff3a; // постріли з «Ядовитою мордою» — кислотні
+const VENOM_SHOT_TINT = 0x9cff3a; // постріли з «Отруйною мордою» — кислотні
 // шляпа на голові слизака: центр шляпи відносно центру слизака і зсув другої шляпи
 const HAT_Y = -15;
 const HAT_STACK = 12;

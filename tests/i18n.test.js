@@ -26,7 +26,7 @@ describe('ядро мови', () => {
     resetLangCache();
     expect(getLang()).toBe('uk');
     expect(L('Магазин', 'Shop')).toBe('Магазин');
-    expect(tn('Шаги')).toBe('Шаги');
+    expect(tn('Кроки')).toBe('Кроки');
   });
   test('англійська зберігається й перемикає L і tn; немає перекладу — українська', () => {
     globalThis.localStorage = mem();
@@ -36,9 +36,9 @@ describe('ядро мови', () => {
     expect(getLang()).toBe('en');
     expect(L('Магазин', 'Shop')).toBe('Shop');
     expect(L('Лише українська')).toBe('Лише українська');
-    expect(tn('Шаги')).toBe('gold');
-    expect(tn('Твоя мамаша')).toBe('Your mom');
-    expect(tn('Велетенський павучара')).toBe('The Giant Spider');
+    expect(tn('Кроки')).toBe('gold');
+    expect(tn('Твоя матуся')).toBe('Your mom');
+    expect(tn('Велетенська павучиха')).toBe('The Giant Spider');
     expect(tn('Чогось немає')).toBe('Чогось немає');
   });
   test('сміття в сховищі — українська', () => {

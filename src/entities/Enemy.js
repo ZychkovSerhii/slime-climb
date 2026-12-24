@@ -17,7 +17,7 @@ const TRAIT_TINT = BALANCE.traits.tint;
 const TRAIT_TYPES = new Set(Object.keys(BALANCE.traits).filter((k) => k !== 'tint' && k !== 'outline'));
 
 const SLOW_TINT = 0x6fa8ff;
-const POISON_TINT = 0x7dff6a; // фідбек-15: «Ядовита морда» — отруєний ворог зелений
+const POISON_TINT = 0x7dff6a; // фідбек-15: «Отруйна морда» — отруєний ворог зелений
 const ICE_TINT = 0xa8ecff; // «Крижана атака»: ворог блідо-блакитний, «у кризі»
 const ICE_ANIM_SPEED = 0.25; // і рухи майже завмирають
 const ROOT_TINT = 0xe8e8e8; // приклеєний павутиною — білястий
@@ -130,7 +130,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
   preUpdate(time, delta) {
     super.preUpdate(time, delta);
     const now = this.scene.nowMs;
-    // отрута «Ядовитої морди»: шкода тиками раз на секунду
+    // отрута «Отруйної морди»: шкода тиками раз на секунду
     if (this.dot) {
       const r = stepDot(this.dot, now);
       this.dot = r.state;

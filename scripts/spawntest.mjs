@@ -133,7 +133,7 @@ const SCENARIOS = {
       return bad;
     },
   },
-  // фідбек-14 етап 3: свій подарунок біому — спрайт giftBamboo, ваги без Шагів
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftBamboo, ваги без Кроків
   'bamboo: подарунок біому': {
     query: '?bamboo=1',
     run: async () => {
@@ -147,11 +147,11 @@ const SCENARIOS = {
       scene.stage = stage;
       const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftBamboo');
       if (!gift) bad.push("подарунок не з'явився");
-      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Кроки');
       return bad;
     },
   },
-  // фідбек-14 етап 3: свій подарунок біому — спрайт giftLava, ваги без Шагів
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftLava, ваги без Кроків
   'lava: подарунок біому': {
     query: '?lava=1',
     run: async () => {
@@ -165,11 +165,11 @@ const SCENARIOS = {
       scene.stage = stage;
       const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftLava');
       if (!gift) bad.push("подарунок не з'явився");
-      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Кроки');
       return bad;
     },
   },
-  // фідбек-14 етап 3: свій подарунок біому — спрайт giftGrass, ваги без Шагів
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftGrass, ваги без Кроків
   'grass: подарунок біому': {
     query: '?grass=1',
     run: async () => {
@@ -183,11 +183,11 @@ const SCENARIOS = {
       scene.stage = stage;
       const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftGrass');
       if (!gift) bad.push("подарунок не з'явився");
-      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Кроки');
       return bad;
     },
   },
-  // фідбек-14 етап 3: свій подарунок біому — спрайт giftHell, ваги без Шагів
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftHell, ваги без Кроків
   'hell: подарунок біому': {
     query: '?hell=1',
     run: async () => {
@@ -201,7 +201,7 @@ const SCENARIOS = {
       scene.stage = stage;
       const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftHell');
       if (!gift) bad.push("подарунок не з'явився");
-      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Кроки');
       return bad;
     },
   },

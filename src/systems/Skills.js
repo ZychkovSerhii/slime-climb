@@ -45,7 +45,7 @@ export function invisCharge(inv, stats, nowMs) {
   return 1 - (inv.readyAt - nowMs) / stats.cooldownMs;
 }
 
-/** Шляпи після n взять: { count, damage }. Шкода — damage[n-1] (фідбек-15: таблиця); друга шляпа — з secondAt-го. */
+/** Шляпи після n взять: { count, damage }. Шкода — damage[n-1] (фідбек-15: таблиця); другий капелюх — з secondAt-го. */
 export function hatStats(n) {
   if (!n) return { count: 0, damage: 0 };
   const table = S.hat.damage;
@@ -137,7 +137,7 @@ export function breakArmor(a, nowMs) {
 // ---------- Ефекти влучань ----------
 
 /**
- * Ефекти одного влучання основною зброєю: картка «Сповільнення» (slow), «Ядовита морда» (venom → slow + dot),
+ * Ефекти одного влучання основною зброєю: картка «Сповільнення» (slow), «Отруйна морда» (venom → slow + dot),
  * «Дупа павучихи» (web → root). Крига й отрута: сповільнення множаться, шкода/с додається (фідбек-15).
  * Бос сповільнюється лише до slow.bossFactor (крига — −5%).
  */

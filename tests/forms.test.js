@@ -8,8 +8,8 @@ import { formSkin } from '../src/systems/ShkodkoLoot.js';
 
 const prog = (relics, halfblood = 0) => ({ ...createProgression(), relics, picks: { halfblood } });
 
-describe('трансформації й «Полукровка» (фідбек-8)', () => {
-  test('без «Полукровки» діє остання взята, з нею — усі', () => {
+describe('трансформації й «Напівкровка» (фідбек-8)', () => {
+  test('без «Напівкровки» діє остання взята, з нею — усі', () => {
     expect(activeForms(['form', 'iam'], false)).toEqual(['iam']);
     expect(activeForms(['iam', 'oksana', 'form'], true)).toEqual(['form', 'iam']);
     expect(hasForm(prog(['form', 'iam']), 'form')).toBe(false);
@@ -23,7 +23,7 @@ describe('трансформації й «Полукровка» (фідбек-8
     expect(formAbilities(prog(['iamkolya', 'form', 'iam', 'iamkazan'], 1))).toEqual(['swarm', 'train', 'clones']);
   });
 
-  test('«Полукровка» в пулі лише з трансформацією і лише раз', () => {
+  test('«Напівкровка» в пулі лише з трансформацією і лише раз', () => {
     expect(canOfferHalfblood(prog([]))).toBe(false);
     expect(availableCards(prog(['venom']))).not.toContain('halfblood');
     expect(availableCards(prog(['form']))).toContain('halfblood');

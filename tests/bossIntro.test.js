@@ -18,11 +18,11 @@ describe('представлення босів', () => {
     }
   });
 
-  test("фідбек-14: павучиха на 1-му колі «Велетенський павучара», з 2-го — «Твоя мамаша»", () => {
-    expect(bossName('spider', 0)).toBe('Велетенський павучара');
-    expect(bossIntroInfo('spider', 0).name).toBe('Велетенський павучара');
-    expect(bossName('spider', 1)).toBe('Твоя мамаша');
-    expect(bossName('spider', 2)).toBe('Твоя мамаша');
+  test("фідбек-14: павучиха на 1-му колі «Велетенська павучиха», з 2-го — «Твоя матуся»", () => {
+    expect(bossName('spider', 0)).toBe('Велетенська павучиха');
+    expect(bossIntroInfo('spider', 0).name).toBe('Велетенська павучиха');
+    expect(bossName('spider', 1)).toBe('Твоя матуся');
+    expect(bossName('spider', 2)).toBe('Твоя матуся');
     expect(bossName('kazan', 0)).toBe(bossName('kazan', 2));
   });
 
@@ -49,8 +49,8 @@ describe('представлення босів', () => {
 describe('фідбек-10: рівень боса', () => {
   test('з 2-го кола підпис над смугою HP — з рівнем', async () => {
     const { bossLabel } = await import('../src/systems/BossIntro.js');
-    expect(bossLabel('Твоя мамаша', 0)).toBe('ТВОЯ МАМАША');
-    expect(bossLabel('Твоя мамаша', 1)).toBe('ТВОЯ МАМАША · РІВЕНЬ 2');
+    expect(bossLabel('Твоя матуся', 0)).toBe('ТВОЯ МАТУСЯ');
+    expect(bossLabel('Твоя матуся', 1)).toBe('ТВОЯ МАТУСЯ · РІВЕНЬ 2');
     expect(bossLabel(null, 2)).toBe('БОС · РІВЕНЬ 3');
   });
 });

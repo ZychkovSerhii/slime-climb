@@ -56,7 +56,7 @@ export function plaksiyBoss(cycleFact) {
       L(`На ${Math.round(PL.phases.scream * 100)}% HP кричить ${Math.round(PL.scream.ms / 1000)} с: невразливий, зі стелі падає каміння`, `At ${Math.round(PL.phases.scream * 100)}% HP screams for ${Math.round(PL.scream.ms / 1000)} s: invulnerable, rocks fall from the ceiling`),
       L('Після крику лютує: стріляє частіше й літає швидше', 'After the scream he rages: shoots more often and flies faster'),
       L('З 2-го кола за кожною кулею — друга', 'From loop 2 each fireball is followed by a second'),
-      L(`Нагорода: ${BALANCE.meta.stepsPerKill.plaksiy} Шагів і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.plaksiy} gold and a trophy`),
+      L(`Нагорода: ${BALANCE.meta.stepsPerKill.plaksiy} Кроків і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.plaksiy} gold and a trophy`),
       cycleFact,
     ],
   };
@@ -98,7 +98,7 @@ export function lavaBearBoss(cycleFact) {
       L(`Перед стрибком присідає на ${sec(BB.jump.warnMs)} с і показує стрілку — стрибай на іншу стіну`, `Crouches for ${sec(BB.jump.warnMs)} s and shows an arrow before a leap — jump to the other wall`),
       L(`Ричить: аура з ${auraHp(LB.aura, 3, 0)} HP (на 2-му колі — ${auraHp(LB.aura, 3, 1)}) захищає його ${sec(LB.aura.ms)} с або поки її не розбили; дотик до аури сповільнює`, `Roars: an aura of ${auraHp(LB.aura, 3, 0)} HP (on loop 2 — ${auraHp(LB.aura, 3, 1)}) shields it for ${sec(LB.aura.ms)} s or until broken; touching the aura slows you`),
       L(`На ${Math.round(BB.batsAt * 100)}% HP прилітають ${BB.bats} миші: «${BALANCE.lava.bat.name}»`, `At ${Math.round(BB.batsAt * 100)}% HP ${BB.bats} «${tn(BALANCE.lava.bat.name)}» arrive`),
-      L(`Нагорода: ${BALANCE.meta.stepsPerKill.lavaBear} Шагів, без трофея`, `Reward: ${BALANCE.meta.stepsPerKill.lavaBear} gold, no trophy`),
+      L(`Нагорода: ${BALANCE.meta.stepsPerKill.lavaBear} Кроків, без трофея`, `Reward: ${BALANCE.meta.stepsPerKill.lavaBear} gold, no trophy`),
       cycleFact,
     ],
   };

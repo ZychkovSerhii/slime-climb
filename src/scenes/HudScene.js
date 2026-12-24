@@ -242,7 +242,7 @@ export default class HudScene extends Phaser.Scene {
     this.switchLabel.setPosition(b.x, b.y).setText(`⇄\n${slots.other}`);
   }
 
-  /** Фідбек-8: кнопки трансформацій (рій / потяг / клони) зліва внизу; з «Полукровкою» — до трьох стовпчиком. */
+  /** Фідбек-8: кнопки трансформацій (рій / потяг / клони) зліва внизу; з «Напівкровкою» — до трьох стовпчиком. */
   createFormButtons() {
     this.formBtns = [0, 1, 2].map(() => {
       const gfx = this.add.graphics().setDepth(5);

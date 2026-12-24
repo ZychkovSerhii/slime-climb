@@ -6,6 +6,6 @@ export const SHKODKO_LOOT_NEW = {
   elfHelper: { everyMs: 1800, damage: 6, speed: 650, bouncePx: 160, bounceMul: 0.5 },
   // «Стрічка-пастка»: втратив життя (чи кожух) — bombs своїх бомб-подарунків у найближчих ворогів, не частіше cdMs
   ribbon: { bombs: 4, cdMs: 8000 },
-  // «Дзвіночок»: подарунки падають частіше (інтервал × giftEveryMul), кожен дає ще extraSteps Шагів і xpShare рівня досвіду
+  // «Дзвіночок»: подарунки падають частіше (інтервал × giftEveryMul), кожен дає ще extraSteps Кроків і xpShare рівня досвіду
   bell: { giftEveryMul: 0.75, extraSteps: 1, xpShare: 0.1 }, // патч 2026-12-21: ще +xpShare рівня досвіду за кожен подарунок
 };

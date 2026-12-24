@@ -17,7 +17,7 @@ const Y = { title: 0.05, gold: 0.1, preview: 0.215, name: 0.3, action: 0.35, tab
 const COLS = 3;
 const PREVIEW_SCALE = 3;
 
-/** Магазин: скіни й аксесуари за Шаги. Тап по картці — примірка, кнопка під слизаком — купити / вдягнути / зняти. */
+/** Магазин: скіни й аксесуари за Кроки. Тап по картці — примірка, кнопка під слизаком — купити / вдягнути / зняти. */
 export default class ShopScene extends Phaser.Scene {
   constructor() {
     super('Shop');
@@ -52,7 +52,7 @@ export default class ShopScene extends Phaser.Scene {
     this.drawPreview(cx, height);
     this.drawTabs(cx, height);
     this.drawGrid(width, height);
-    if (AD_MODE !== 'off') button(this, cx, height * Y.ad, L(`Реклама: +${REWARD_STEPS} Шагів`, `Ad: +${REWARD_STEPS} gold`), () => this.watchAd(), '#ffd84a', 28);
+    if (AD_MODE !== 'off') button(this, cx, height * Y.ad, L(`Реклама: +${REWARD_STEPS} Кроків`, `Ad: +${REWARD_STEPS} gold`), () => this.watchAd(), '#ffd84a', 28);
     backButton(this);
   }
 
@@ -146,14 +146,14 @@ export default class ShopScene extends Phaser.Scene {
     if (action === 'worn') return;
     const r = applyShop(this.meta, this.tab, id);
     if (!r.ok) {
-      sfx('hurt'); // не вистачає Шагів
+      sfx('hurt'); // не вистачає Кроків
       return;
     }
     sfx(action === 'buy' ? 'levelUp' : 'gift');
     this.update_(r.meta);
   }
 
-  /** Кнопка «Реклама: +50 Шагів» (фідбек-7). Без ліміту частоти. */
+  /** Кнопка «Реклама: +50 Кроків» (фідбек-7). Без ліміту частоти. */
   watchAd() {
     if (this.adBusy) return; // під час ролика повторний тап ігноруємо
     this.adBusy = true;

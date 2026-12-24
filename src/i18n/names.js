@@ -3,7 +3,7 @@
 // Власні імена з українським колоритом (Шкодько, Коля) — транслітом; решта — за змістом.
 export const EN_NAMES = {
   // гроші й загальне
-  Шаги: 'gold',
+  Кроки: 'gold',
   HP: 'HP',
   Шкода: 'Damage',
   Швидкість: 'Speed',
@@ -51,8 +51,8 @@ export const EN_NAMES = {
   Пекло: 'Hell',
 
   // боси
-  'Велетенський павучара': 'The Giant Spider',
-  'Твоя мамаша': 'Your mom',
+  'Велетенська павучиха': 'The Giant Spider',
+  'Твоя матуся': 'Your mom',
   Шкодько: 'Shkodko',
   'Білий ведмідь': 'Polar Bear',
   'Слимак Коля': 'Kolya the Slug',
@@ -138,9 +138,9 @@ export const EN_NAMES = {
   // скіли й картки рівня
   'Стандартна атака': 'Standard Attack',
   порожньо: 'empty',
-  "Солом'яна шляпа": 'Straw Hat',
+  "Солом'яний капелюх": 'Straw Hat',
   Сюрикени: 'Shurikens',
-  Полукровка: 'Half-blood',
+  Напівкровка: 'Half-blood',
   Невидимість: 'Invisibility',
   'Додаткове життя': 'Extra Life',
   'Швидкість атаки': 'Attack Speed',
@@ -149,7 +149,7 @@ export const EN_NAMES = {
 
   // трофеї босів
   'Зробити кожух з павучихи': 'Spider-hide Coat',
-  'Ядовита морда': 'Venom Snout',
+  'Отруйна морда': 'Venom Snout',
   'Дитинча павучихи Оксанка': 'Oksanka the Spiderling',
   'Дупа павучихи': "Spider's Butt",
   'Ти став павуком': 'You Became a Spider',
@@ -185,7 +185,7 @@ export const EN_NAMES = {
   // скіни
   Слизак: 'Slime',
   Асасин: 'Assassin',
-  'Жінка Главнокомандувач': 'Madam Commander',
+  'Головнокомандувачка': 'Madam Commander',
   Бджілка: 'Bee',
   Єнот: 'Raccoon',
   Козак: 'Cossack',
@@ -202,8 +202,8 @@ export const EN_NAMES = {
   Аксесуари: 'Accessories',
 
   // досягнення: назви
-  'Вбивство Павучари': 'Spider Slayer',
-  '5 разів вбити Павучару': 'Slay the Spider 5 times',
+  'Вбивство павучихи': 'Spider Slayer',
+  '5 разів вбити павучиху': 'Slay the Spider 5 times',
   '50 левів': '50 lions',
   '50 кажанів': '50 bats',
   '50 квіток': '50 flowers',
@@ -237,7 +237,7 @@ export const EN_NAMES = {
   'Савана сумує.': 'The savanna mourns.',
   'Ночі стали тихішими.': 'The nights got quieter.',
   'Садівник з тебе так собі.': "You're not much of a gardener.",
-  "Мамаша це запам'ятає.": 'Mom will remember this.',
+  "Матуся це запам'ятає.": 'Mom will remember this.',
   'Хтось лишиться без подарунків.': 'Someone is getting no presents.',
   'Лід тепер вільний.': 'The ice is free now.',
   'Ричати більше нікому.': 'Nobody left to roar.',

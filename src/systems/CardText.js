@@ -140,7 +140,7 @@ export const LOOT_TEXT = {
   armor: () => ({ title: 'Зробити кожух з павучихи', desc: L(`життя-броня знімається першим,\nвідновлюється через ${BALANCE.bossLoot.armor.regenMs / 1000} с`, `an armor life is lost first,\nrestores after ${BALANCE.bossLoot.armor.regenMs / 1000} s`) }),
   venom: () => {
     const v = BALANCE.bossLoot.venom;
-    return { title: 'Ядовита морда', desc: L(`влучання: −${Math.round((1 - v.slowFactor) * 100)}% швидкості ворога\nі ${num(v.dps)} шкоди/с протягом ${v.durationMs / 1000} с`, `hits: −${Math.round((1 - v.slowFactor) * 100)}% enemy speed\nand ${num(v.dps)} damage/s for ${v.durationMs / 1000} s`) };
+    return { title: 'Отруйна морда', desc: L(`влучання: −${Math.round((1 - v.slowFactor) * 100)}% швидкості ворога\nі ${num(v.dps)} шкоди/с протягом ${v.durationMs / 1000} с`, `hits: −${Math.round((1 - v.slowFactor) * 100)}% enemy speed\nand ${num(v.dps)} damage/s for ${v.durationMs / 1000} s`) };
   },
   oksana: () => ({ title: 'Дитинча павучихи Оксанка', desc: L(`невмируща помічниця: кидається на ворога\nраз на ${num(BALANCE.bossLoot.oksana.intervalMs / 1000)} с, шкода ${BALANCE.bossLoot.oksana.damage},\nросте зі «Шкодою» і з кожним біомом`, `an undying helper: pounces on an enemy\nevery ${num(BALANCE.bossLoot.oksana.intervalMs / 1000)} s, damage ${BALANCE.bossLoot.oksana.damage},\ngrows with «Damage» and each biome`) }),
   web: () => {
@@ -150,7 +150,7 @@ export const LOOT_TEXT = {
   form: () => ({ title: 'Ти став павуком', desc: L(`скін павука, стрибок на ${Math.round((BALANCE.bossLoot.form.jumpSpeedMul - 1) * 100)}% швидший;\nкнопка «Рій»: ${BALANCE.forms.swarm.count} павучків на ворогів, раз на ${BALANCE.forms.cdMs / 1000} с`, `spider skin, jumps ${Math.round((BALANCE.bossLoot.form.jumpSpeedMul - 1) * 100)}% faster;\n«Swarm» button: ${BALANCE.forms.swarm.count} spiderlings attack, every ${BALANCE.forms.cdMs / 1000} s`) }),
   sack: () => ({
     title: 'Мішок Шкодька',
-    desc: L(`раз на ${BALANCE.shkodkoLoot.sack.everyMs / 1000} с: бомби, досвід чи Шаги;\nзрідка — ще один рівень однієї з твоїх навичок\n(напис покаже, якої саме)`, `every ${BALANCE.shkodkoLoot.sack.everyMs / 1000} s: bombs, XP or gold;\nrarely — one more level of one of your skills\n(a label will say which)`),
+    desc: L(`раз на ${BALANCE.shkodkoLoot.sack.everyMs / 1000} с: бомби, досвід чи Кроки;\nзрідка — ще один рівень однієї з твоїх навичок\n(напис покаже, якої саме)`, `every ${BALANCE.shkodkoLoot.sack.everyMs / 1000} s: bombs, XP or gold;\nrarely — one more level of one of your skills\n(a label will say which)`),
   }),
   iam: () => {
     const I = BALANCE.shkodkoLoot.iam;
@@ -228,7 +228,7 @@ export function cardText(id, picks, arsenal) {
     }
     case 'hat': {
       const st = hatStats(n);
-      const two = st.count > hatStats(n - 1).count && n > 1 ? L('друга шляпа!\n', 'a second hat!\n') : '';
+      const two = st.count > hatStats(n - 1).count && n > 1 ? L('другий капелюх!\n', 'a second hat!\n') : '';
       const name = tn(BALANCE.skills.hat.name);
       return { title: `${name}${n > 1 ? ` ${n}` : ''}`, desc: `${two}${L(`летить на ворога і завжди влучає:\n${num(st.damage)} шкоди за удар`, `flies at an enemy and never misses:\n${num(st.damage)} damage per hit`)}` };
     }

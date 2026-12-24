@@ -36,7 +36,7 @@ export default class AcidWeapon {
         damage: dmg, fx, src: view ? 'acid' : 'clones',
         acid: { splashPx: st.splashPx, puddle: st.puddle, sticky: st.sticky, big, damage: dmg },
       });
-      if (scene.progression.relics.includes('venom')) blob.setTint(VENOM_TINT); // «Ядовита морда»: той самий зелений відтінок, що в решти пострілів
+      if (scene.progression.relics.includes('venom')) blob.setTint(VENOM_TINT); // «Отруйна морда»: той самий зелений відтінок, що в решти пострілів
       scene.playerProjectiles.add(blob);
       blob.launch(origin.x + Math.cos(a) * 100, origin.y + Math.sin(a) * 100, BALANCE.weapons.acid.speed, BALANCE.projectileHitboxMul);
     }

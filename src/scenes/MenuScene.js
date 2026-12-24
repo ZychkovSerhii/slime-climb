@@ -23,7 +23,7 @@ const CORNER_X = BALANCE.wallWidth + 50; // і від краю — повз ст
 
 /**
  * Патч 2026-12-21, етап Б: лаконічне меню. На фоні слайм стрибає від шипів (MenuDemoView); назва, рекорд і
- * «Тапни, щоб почати»; у кутах — Шаги (монета) і гаєчний ключ (налаштування: музика, звуки, складність, мова,
+ * «Тапни, щоб почати»; у кутах — Кроки (монета) і гаєчний ключ (налаштування: музика, звуки, складність, мова,
  * статистика, «Що нового»); знизу іконки: магазин, досягнення, кубок-лідери, книжка-довідник.
  */
 export default class MenuScene extends Phaser.Scene {
@@ -51,7 +51,7 @@ export default class MenuScene extends Phaser.Scene {
     const hint = this.add.text(cx, height * 0.56, L('Тапни, щоб почати', 'Tap to start'), textStyle(48)).setOrigin(0.5).setStroke('#0b1610', 6);
     this.tweens.add({ targets: hint, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
 
-    // кути: Шаги (не кнопка) і налаштування
+    // кути: Кроки (не кнопка) і налаштування
     const coin = this.add.image(CORNER_X, CORNER_Y, 'iconCoin', 0).setScale(ICON_SCALE * 0.9);
     this.add.text(coin.x + coin.displayWidth / 2 + 12, CORNER_Y, `${meta.steps}`, textStyle(44, '#ffd84a')).setOrigin(0, 0.5).setStroke('#0b1610', 6);
     const settingsBtn = iconButton(this, width - CORNER_X, CORNER_Y, 'iconWrench', () => this.scene.start('Settings'), ICON_SCALE);

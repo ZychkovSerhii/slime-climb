@@ -104,7 +104,7 @@ export default class LootEffects {
     if (id === 'sack' && !this.sack) this.sack = s.add.sprite(s.player.x, s.player.y, 'sack', 'sack').setDepth(s.player.depth - 1);
     if (id === 'larva' && !this.larva) this.larva = s.add.sprite(s.player.x, s.player.y, 'larva').setDepth(s.player.depth + 1);
     const names = {
-      armor: 'Кожух з павучихи', venom: 'Ядовита морда', oksana: 'Оксанка з тобою', web: 'Дупа павучихи', form: 'Ти став павуком',
+      armor: 'Кожух з павучихи', venom: 'Отруйна морда', oksana: 'Оксанка з тобою', web: 'Дупа павучихи', form: 'Ти став павуком',
       sack: 'Мішок Шкодька', iam: 'Я ШКОДЬКО', larva: 'Личинка-помічник', iamkolya: 'Я КОЛЯ', ladle: 'Черпачок', iamkazan: 'Я КАЗАН', necro: 'Армія мерців',
       ...NEW_LOOT_NAMES, // трофеї-5
     };

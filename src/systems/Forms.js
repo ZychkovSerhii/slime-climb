@@ -1,5 +1,5 @@
 // Фідбек-8: трансформації («раси») і їхні кнопки. Без Phaser.
-// Без «Полукровки» діє остання взята трансформація (як раніше); з нею — усі взяті одразу.
+// Без «Напівкровки» діє остання взята трансформація (як раніше); з нею — усі взяті одразу.
 import { BALANCE } from '../config/balance.js';
 import { FORM_IDS, activeForm } from './ShkodkoLoot.js';
 
@@ -44,7 +44,7 @@ export function cloneHop(tMs, i, C = BALANCE.forms.clones) {
   return { frac: from + (1 - 2 * from) * f, lift: Math.sin(Math.PI * f), side: startLeft ? 'right' : 'left' };
 }
 
-/** Чи можна взяти «Полукровку»: ще не взята і є хоч одна трансформація. */
+/** Чи можна взяти «Напівкровку»: ще не взята і є хоч одна трансформація. */
 export function canOfferHalfblood(p) {
   return !hasHalfblood(p) && p.relics.some((r) => FORM_IDS.includes(r));
 }

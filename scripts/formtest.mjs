@@ -1,4 +1,4 @@
-// Страховка кнопок трансформацій (фідбек-8): «Полукровка» + павук + Шкодько + Коля з першої секунди.
+// Страховка кнопок трансформацій (фідбек-8): «Напівкровка» + павук + Шкодько + Коля з першої секунди.
 // Справжні тапи по кнопках HUD зліва внизу: рій (12 павучків кусають і зникають), паровоз (слизак схований і невразливий,
 // дрібних ваншотить, через 10 с повертається), клони (двоє, прозоріші, стріляють разом із слизаком). Тап по кнопці — не стрибок.
 // Використання: node scripts/formtest.mjs
@@ -58,7 +58,7 @@ const setup = await page.evaluate(async () => {
   s.player.on('jumped', () => window.__jumps++);
   return { hud: s.forms.hud()?.map((f) => f.id), halfblood: s.progression.picks.halfblood };
 });
-check(JSON.stringify(setup.hud) === JSON.stringify(['swarm', 'train', 'clones']), `три кнопки з «Полукровкою»: ${setup.hud}`);
+check(JSON.stringify(setup.hud) === JSON.stringify(['swarm', 'train', 'clones']), `три кнопки з «Напівкровкою»: ${setup.hud}`);
 await page.screenshot({ path: '/tmp/formtest-buttons.png' });
 
 // ворогів підкидаємо кажанами над слизаком
@@ -165,4 +165,4 @@ if (bad.length) {
   console.log(`\nformtest: ПРОВАЛ\n${bad.join('\n')}`);
   process.exit(1);
 }
-console.log('\nformtest: OK — рій, клони, паровоз, «Полукровка», тапи по кнопках');
+console.log('\nformtest: OK — рій, клони, паровоз, «Напівкровка», тапи по кнопках');
