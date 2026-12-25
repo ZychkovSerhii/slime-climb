@@ -69,7 +69,7 @@ for (const mode of ['touch', 'mouse']) {
     else await page.mouse.click(p.x, p.y);
     await page.waitForTimeout(400);
   };
-  await at('Menu', "o.texture?.key === 'iconWrench'");
+  await at('Menu', "o.texture?.key === 'iconGear'");
   s = await state();
   const settings = await page.evaluate(() => window.game.scene.isActive('Settings'));
   if (!settings) failures.push(`${mode}: ключ не відкриває налаштування`);

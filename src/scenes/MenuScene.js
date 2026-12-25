@@ -54,7 +54,7 @@ export default class MenuScene extends Phaser.Scene {
     // кути: Кроки (не кнопка) і налаштування
     const coin = this.add.image(CORNER_X, CORNER_Y, 'iconCoin', 0).setScale(ICON_SCALE * 0.9);
     this.add.text(coin.x + coin.displayWidth / 2 + 12, CORNER_Y, `${meta.steps}`, textStyle(44, '#ffd84a')).setOrigin(0, 0.5).setStroke('#0b1610', 6);
-    const settingsBtn = iconButton(this, width - CORNER_X, CORNER_Y, 'iconWrench', () => this.scene.start('Settings'), ICON_SCALE);
+    const settingsBtn = iconButton(this, width - CORNER_X, CORNER_Y, 'iconGear', () => this.scene.start('Settings'), ICON_SCALE);
     // складність не «Норма» — жовта цятка на ключі (рекорди й досягнення рахуються на будь-якому наборі)
     if (!isDefault(loadTuning(storage))) badge(this, settingsBtn, '');
 

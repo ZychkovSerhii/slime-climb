@@ -21,7 +21,7 @@
 | Біом 5 «Трав'яні пагорби»: стіна `wallGrass`, колючий кущ `thornBush` (розмір як `wall`/`spike`), `hairySpider` (Волохань, згори, мордою праворуч), `archer` (`idle`/`draw`), `arrow`, `puffball` (`idle`/`swell`), `norytsia` (кріт: `dig`/`up1`/`up2`, контент-18), бос `zombie` (`walk1/walk2/raise`; малі мерці — той самий спрайт ×0,45), `hen`, гнила плоть `flesh`, тимчасове серце `heartRot` (розмір як `heart`), `sun`, `moon`; фон `bgGrass` (`backgrounds/grassHills.js`) | `sprites/<key>.js` |
 | Пекло (біом 6): `kiptyukh` (Кіптюх, дим: `fly1`/`fly2`, контент-18) | `sprites/<key>.js` |
 | HD-версії (апскейл ×2, `cell: 2`): спрайти й фони з тим самим `key`, перемикач «Графіка» в меню або `?hd=1` | `sprites_hd/`, `backgrounds_hd/`, логіка `artMode.js`; план — `docs/art-upscale/PLAN.md` |
-| Іконки меню (патч 2026-12-21): `iconWrench`, `iconCup`, `iconBook`, `iconShop`, `iconMedal`, `iconCoin` — кадр `icon`, усі в одному файлі | `sprites/icons.js` |
+| Іконки меню (патч 2026-12-21): `iconGear` (шестерня), `iconCup`, `iconBook`, `iconShop`, `iconMedal`, `iconCoin` — кадр `icon`, усі в одному файлі; монета — три варіанти (`COIN_SLIME`, `COIN_UP`, `COIN_STAR`), у грі той, що в `COIN` | `sprites/icons.js`, `sprites/coins.js` |
 | Генерація текстур і анімацій у Phaser | `textures.js` (зазвичай не чіпати) |
 
 ## Перемалювати спрайт у коді

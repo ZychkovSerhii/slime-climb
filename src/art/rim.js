@@ -15,7 +15,7 @@ export const RIM = {
 };
 
 /** Спрайти, яким потрібна текстура контуру. */
-export const RIM_SPRITES = ['bat', 'batBamboo', 'batLava', 'lantern', 'ninja'];
+export const RIM_SPRITES = ['bat', 'batWinter', 'batBamboo', 'batLava', 'lantern', 'ninja'];
 
 export const rimKey = (spriteKey) => `rim:${spriteKey}`;
 

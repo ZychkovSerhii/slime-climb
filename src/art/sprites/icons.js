@@ -1,30 +1,43 @@
 // Патч 2026-12-21, етап Б: іконки лаконічного меню (12×12 клітинок по 4 px = 48 px; у меню ×2).
-// Власні малюнки: гаєчний ключ (налаштування), жовтий кубок (лідери), коричнева книжка (довідник),
+// Власні малюнки: шестерня (налаштування, патч 2026-12-25; дрібніша клітинка — 2 px), жовтий кубок (лідери), коричнева книжка (довідник),
 // торбинка (магазин), медаль (досягнення), монета (Кроки).
+import { COIN } from './coins.js'; // монета — три варіанти на вибір
 import { C } from '../palette.js';
 
 const k = C.outline;
 
-const iconWrench = {
-  key: 'iconWrench',
+const iconGear = {
+  key: 'iconGear', // патч 2026-12-25: шестерня замість гайкового ключа
   w: 48,
   h: 48,
-  cell: 4,
-  palette: { k, W: 0xe6ecef, w: 0xa9b6bd, d: 0x6b7a83 },
+  cell: 2,
+  palette: { k, W: 0xeef3f6, w: 0xa9b6bd, d: 0x6b7a83 },
   frames: {
     icon: [
-      '.......kk.kk',
-      '......kWwkWk',
-      '......kWWWwk',
-      '.......kWwk.',
-      '......kWwk..',
-      '.....kWwk...',
-      '....kWwk....',
-      '...kWwk.....',
-      '..kWwk......',
-      '.kWwdk......',
-      '.kWdk.......',
-      '..kk........',
+      '.........kkkkkk.........',
+      '.........kWWWWk.........',
+      '.....k...kWWWWk...k.....',
+      '....kWk..kWWWWk..kwk....',
+      '...kWWWkkWWWWWwkkwwwk...',
+      '..kWWWWWWWWWWwwwwwwwwk..',
+      '...kWWWWWWddddwwwwwwk...',
+      '....kWWWddddddddwwwk....',
+      '....kWWdddkkkkdWWwwk....',
+      'kkkkWWWddk....kWWwwwkkkk',
+      'kWWWWWddk......kWWwwdddk',
+      'kWWWWWddk......kWWwddddk',
+      'kWWWWWddk......kWWdddddk',
+      'kWWWWwddk......kWWdddddk',
+      'kkkkwwwddk....kWWdddkkkk',
+      '....kwwdWWkkkkWWWddk....',
+      '....kwwwWWWWWWWWdddk....',
+      '...kwwwwwwWWWWddddddk...',
+      '..kwwwwwwwwwdddddddddk..',
+      '...kwwwkkwwddddkkdddk...',
+      '....kwk..kddddk..kdk....',
+      '.....k...kddddk...k.....',
+      '.........kddddk.........',
+      '.........kkkkkk.........',
     ],
   },
 };
@@ -125,26 +138,4 @@ const iconMedal = {
   },
 };
 
-const iconCoin = {
-  key: 'iconCoin',
-  w: 40,
-  h: 40,
-  cell: 4,
-  palette: { k, Y: 0xffd23a, y: 0xd99a14, W: 0xfff3b0 },
-  frames: {
-    icon: [
-      '..kkkkkk..',
-      '.kYYYYYYk.',
-      'kYWYYYYyYk',
-      'kYWYkkYyYk',
-      'kYYYkkYyYk',
-      'kYYYkkYyYk',
-      'kYYYkkYyYk',
-      'kYyYYYYyyk',
-      '.kyyyyyyk.',
-      '..kkkkkk..',
-    ],
-  },
-};
-
-export const ICONS = [iconWrench, iconCup, iconBook, iconShop, iconMedal, iconCoin];
+export const ICONS = [iconGear, iconCup, iconBook, iconShop, iconMedal, COIN];

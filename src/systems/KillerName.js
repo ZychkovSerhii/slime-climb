@@ -18,7 +18,7 @@ const BOSS_OF = {
 
 /** Вигляд, що уточнює ключ: біомний варіант ворога або шип свого біому (ключ текстури чи Bat.variant). */
 const LOOK_NAMES = {
-  winterBat: BALANCE.winter.bat.name, batBamboo: BALANCE.bamboo.bat.name, batLava: BALANCE.lava.bat.name,
+  winterBat: BALANCE.winter.bat.name, batWinter: BALANCE.winter.bat.name, batBamboo: BALANCE.bamboo.bat.name, batLava: BALANCE.lava.bat.name,
   lionBamboo: BALANCE.bamboo.lion.name, lavaBall: BALANCE.lava.ball.name,
   icicle: 'Бурулька', stake: 'Бамбуковий кілок', basalt: 'Базальтовий кілок', thornBush: 'Колючий кущ',
 };

@@ -238,11 +238,11 @@ function enemies() {
       id: 'enemy:winterBat',
       category: 'enemy',
       name: W.bat.name,
-      sprite: 'bat',
+      sprite: W.bat.sprite,
       biome: 'winter',
       hp: W.bat.hp,
       speed: Math.round(E.bat.speed * W.bat.speedMul),
-      desc: L('Зимовий кажан з холодним відливом. Летить прямо на тебе згори, міцніший за печерного.', 'A winter bat with a cold sheen. Flies straight at you from above, tougher than the cave one.'),
+      desc: L('Крижаний кажан, увесь у снігу. Летить прямо на тебе згори, міцніший за печерного.', 'An icy bat dusted with snow. Flies straight at you from above, tougher than the cave one.'),
       facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), L(`Прилітає парою на допомогу міні-босу «${BALANCE.bearBoss.name}»`, `Comes in a pair to help «${tn(BALANCE.bearBoss.name)}»`), L(`З 2-го кола посилена (контур): ${TRAIT_TEXT.bat()}`, `Empowered from loop 2 (outline): ${TRAIT_TEXT.bat()}`), enemyLoop2Fact(W.bat.hp, 'winter', 'winterBat')],
     }),
     // фідбек-9: свої миші бамбуку й лави
@@ -267,7 +267,7 @@ function enemies() {
       biome: 'bamboo',
       hp: BALANCE.bamboo.lion.hp,
       speed: E.lion.speed,
-      desc: L(`Попеляста родичка печерної левиці, міцніша. ${ENEMIES.lion().desc}`, `An ash-grey cousin of the cave lioness, tougher. ${ENEMIES.lion().desc}`),
+      desc: L(`Смугаста, наче тигриця, родичка печерної левиці. Міцніша за неї. ${ENEMIES.lion().desc}`, `A striped, tiger-like cousin of the cave lioness, only tougher. ${ENEMIES.lion().desc}`),
       facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), ...ENEMIES.lion().facts, L(`Досвід: ${E.lion.xp}, Кроки: ${BALANCE.meta.stepsPerKill.lion}`, `XP: ${E.lion.xp}, gold: ${BALANCE.meta.stepsPerKill.lion}`), enemyLoop2Fact(BALANCE.bamboo.lion.hp, 'bamboo', 'bambooLion')],
     }),
     entry({
