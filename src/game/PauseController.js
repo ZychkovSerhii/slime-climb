@@ -108,6 +108,12 @@ export default class PauseController {
    * застосунку чи вкладки), 'back' (Android «Назад»). Повторний виклик при відкритому оверлеї причину не міняє.
    */
   openOverlay(reason = 'app') {
+    // смерть уже настала, на екрані «Тебе вбив: …»: продовжувати нічого — одразу GAME OVER, там і збережеться результат
+    const { scene } = this;
+    if (scene.dead && scene.scene.isActive('Death')) {
+      scene.scene.get('Death').finish();
+      return;
+    }
     if (!this.overlay.visible) this.reason = reason;
     this.set(true);
     suspendAudio();
@@ -134,7 +140,7 @@ export default class PauseController {
     this.banner = null;
   }
 
-  /** Закінчити забіг з паузи: рекорд і результат для таблиці лідерів зберігаються (Шаги й лічильники вже записані при вбивствах), далі — меню. */
+  /** Закінчити забіг з паузи: рекорд і результат для таблиці лідерів зберігаються (Кроки й лічильники вже записані при вбивствах), далі — меню. */
   quitToMenu() {
     const scene = this.scene;
     // уже мертвий (GAME OVER не відкрився) — усе одно виходимо: «У меню» не має бути глухим кутом (фідбек-6)

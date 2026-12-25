@@ -25,7 +25,7 @@ export const HELL_HAZARDS = () => [
     name: 'Портал у пекло',
     sprite: 'portal',
     biome: 'grass',
-    desc: L(`З'являється через ${BALANCE.portal.afterSec} с після перемоги над «${BALANCE.zombie.name}» посеред проходу і їде вниз. Стрибни крізь нього — білий спалах, і ти в пеклі.`, `Appears ${BALANCE.portal.afterSec} s after beating «${tn(BALANCE.zombie.name)}» in the middle of the passage and moves down. Jump through it — a white flash, and you are in hell.`),
+    desc: L(`З'являється через ${BALANCE.portal.afterSec} с після перемоги над босом «${BALANCE.zombie.name}» посеред проходу і їде вниз. Стрибни крізь нього — білий спалах, і ти в пеклі.`, `Appears ${BALANCE.portal.afterSec} s after beating «${tn(BALANCE.zombie.name)}» in the middle of the passage and moves down. Jump through it — a white flash, and you are in hell.`),
     facts: [L(`Пролетів повз — через ${BALANCE.portal.againSec} с з'явиться новий`, `Missed it — a new one appears in ${BALANCE.portal.againSec} s`), L('Поки не ввійдеш, трава триває далі', 'Until you enter, the grass goes on'), L('Не шкодить', 'Harmless')],
   },
   {
@@ -56,7 +56,7 @@ export function plaksiyBoss(cycleFact) {
       L(`На ${Math.round(PL.phases.scream * 100)}% HP кричить ${Math.round(PL.scream.ms / 1000)} с: невразливий, зі стелі падає каміння`, `At ${Math.round(PL.phases.scream * 100)}% HP screams for ${Math.round(PL.scream.ms / 1000)} s: invulnerable, rocks fall from the ceiling`),
       L('Після крику лютує: стріляє частіше й літає швидше', 'After the scream he rages: shoots more often and flies faster'),
       L('З 2-го кола за кожною кулею — друга', 'From loop 2 each fireball is followed by a second'),
-      L(`Нагорода: ${BALANCE.meta.stepsPerKill.plaksiy} Шагів, без трофея`, `Reward: ${BALANCE.meta.stepsPerKill.plaksiy} gold, no trophy`),
+      L(`Нагорода: ${BALANCE.meta.stepsPerKill.plaksiy} Кроків і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.plaksiy} gold and a trophy`),
       cycleFact,
     ],
   };
@@ -70,7 +70,7 @@ export function hellBiome(names, giftFact) {
     name: 'Пекло',
     sprite: 'wallHell',
     biome: 'hell',
-    desc: L(`Сюди веде портал після «${BALANCE.zombie.name}». Брудно-червоний пористий камінь, лава замість шипів.`, `The portal after «${tn(BALANCE.zombie.name)}» leads here. Dirty-red porous stone, lava instead of spikes.`),
+    desc: L(`Сюди веде портал після боса «${BALANCE.zombie.name}». Брудно-червоний пористий камінь, лава замість шипів.`, `The portal after «${tn(BALANCE.zombie.name)}» leads here. Dirty-red porous stone, lava instead of spikes.`),
     facts: [
       L(`Вороги: ${names(['pigZombie', 'fireSpirit', 'kiptyukh'])}`, `Enemies: ${names(['pigZombie', 'fireSpirit', 'kiptyukh'])}`),
       L('Пастки: лава, що пульсує (підпалює); у бою з босом — сталактити', 'Traps: pulsing lava (sets you on fire); stalactites in the boss fight'),
@@ -92,13 +92,13 @@ export function lavaBearBoss(cycleFact) {
     biome: 'lava',
     hp: LB.hp,
     speed: BB.jump.speed,
-    desc: L(`Лавовий родич «${BB.name}» у кам'яній шкурі. Б'ється так само: повзає по стінах, присідає й стрибає туди, де ти стоїш.`, `A lava cousin of «${tn(BB.name)}» in a stone hide. Fights the same: crawls on the walls, crouches and leaps to where you stand.`),
+    desc: L(`Лавовий родич міні-боса «${BB.name}» у кам'яній шкурі. Б'ється так само: повзає по стінах, присідає й стрибає туди, де ти стоїш.`, `A lava cousin of «${tn(BB.name)}» in a stone hide. Fights the same: crawls on the walls, crouches and leaps to where you stand.`),
     facts: [
-      L(`Приходить через ${LB.afterSec} с після перемоги над «${BALANCE.kolya.name}»; через ${LB.kazanGapSec} с після нього — «${BALANCE.kazan.name}»`, `Arrives ${LB.afterSec} s after beating «${tn(BALANCE.kolya.name)}»; ${LB.kazanGapSec} s after it — «${tn(BALANCE.kazan.name)}»`),
+      L(`Приходить через ${LB.afterSec} с після перемоги над босом «${BALANCE.kolya.name}»; через ${LB.kazanGapSec} с після нього — «${BALANCE.kazan.name}»`, `Arrives ${LB.afterSec} s after beating «${tn(BALANCE.kolya.name)}»; ${LB.kazanGapSec} s after it — «${tn(BALANCE.kazan.name)}»`),
       L(`Перед стрибком присідає на ${sec(BB.jump.warnMs)} с і показує стрілку — стрибай на іншу стіну`, `Crouches for ${sec(BB.jump.warnMs)} s and shows an arrow before a leap — jump to the other wall`),
       L(`Ричить: аура з ${auraHp(LB.aura, 3, 0)} HP (на 2-му колі — ${auraHp(LB.aura, 3, 1)}) захищає його ${sec(LB.aura.ms)} с або поки її не розбили; дотик до аури сповільнює`, `Roars: an aura of ${auraHp(LB.aura, 3, 0)} HP (on loop 2 — ${auraHp(LB.aura, 3, 1)}) shields it for ${sec(LB.aura.ms)} s or until broken; touching the aura slows you`),
-      L(`На ${Math.round(BB.batsAt * 100)}% HP прилітають ${BB.bats} «${BALANCE.lava.bat.name}»`, `At ${Math.round(BB.batsAt * 100)}% HP ${BB.bats} «${tn(BALANCE.lava.bat.name)}» arrive`),
-      L(`Нагорода: ${BALANCE.meta.stepsPerKill.lavaBear} Шагів, без трофея`, `Reward: ${BALANCE.meta.stepsPerKill.lavaBear} gold, no trophy`),
+      L(`На ${Math.round(BB.batsAt * 100)}% HP прилітають ${BB.bats} миші: «${BALANCE.lava.bat.name}»`, `At ${Math.round(BB.batsAt * 100)}% HP ${BB.bats} «${tn(BALANCE.lava.bat.name)}» arrive`),
+      L(`Нагорода: ${BALANCE.meta.stepsPerKill.lavaBear} Кроків, без трофея`, `Reward: ${BALANCE.meta.stepsPerKill.lavaBear} gold, no trophy`),
       cycleFact,
     ],
   };

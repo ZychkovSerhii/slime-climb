@@ -3,17 +3,15 @@ import { BALANCE } from '../config/balance.js';
 import { scrollSpeed } from '../systems/Difficulty.js';
 import { biomeIndex, firstSegment } from '../systems/Cycle.js';
 import { createStatus, isPoisoned, isRoared, isSlimed, isStuck, playerSpeedMul, poison, roar, slime, stick } from '../systems/Status.js';
-import { xpToLevelUp } from '../systems/Biome.js';
 import { loadSettings } from '../systems/Settings.js';
 import { addXp, applyCard, cardUpgrade, createProgression, killXp, rollLevelUp, weaponCard, xpToNext } from '../systems/Progression.js';
 import { weaponJumpMul } from '../systems/Weapons.js';
 import { clampDelta } from '../systems/Time.js';
 import { applyDamage, createHealth, heal, levelUpGrace, tempHeartLeft } from '../systems/Health.js';
 import { LOOT_SKIP, breakArmor, cardLoot, createInvis, isInvisible, jumpMul, maxLivesFor, stepArmor } from '../systems/Skills.js';
-import { cardSlot } from '../systems/Arsenal.js';
 import { inPauseButton } from '../systems/Layout.js';
 import { heightPoints, killPoints } from '../systems/Score.js';
-import { accessorySprite, loadMeta, recordKill, saveMeta, skinSprite } from '../systems/Meta.js';
+import { loadMeta, recordKill, saveMeta, skinSprite, wornSprites } from '../systems/Meta.js';
 import { browserStorage } from '../systems/HighScore.js';
 import { sfx, stopMusic } from '../systems/Audio.js';
 import { boneArmorBonus } from '../systems/ZombieLoot.js';
@@ -29,6 +27,7 @@ import SkillButtons from '../game/SkillButtons.js';
 import FormSkills from '../game/FormSkills.js';
 import RunRecorder from '../game/RunRecorder.js';
 import { endRun } from '../game/endRun.js';
+import { hurtFeedback } from '../game/HitFeedback.js';
 import { healForNewLevels } from '../game/LevelHealing.js';
 import { hasForm } from '../systems/Forms.js';
 import { loadTuning, setTuning, tuning } from '../systems/Tuning.js';
@@ -71,7 +70,7 @@ export default class GameScene extends Phaser.Scene {
     this.lootTitle = null; // заголовок вікна трофеїв: чий трофей
     this.kazanBoil = null; // «Я КАЗАН»: { usedAtLevel } (етап 11)
     this.killScore = 0;
-    // мета-прогрес (етап 5): Шаги й лічильники пишуться в сховище одразу при вбивстві — закритий посеред забігу застосунок їх не губить
+    // мета-прогрес (етап 5): Кроки й лічильники пишуться в сховище одразу при вбивстві — закритий посеред забігу застосунок їх не губить
     this.storage = browserStorage();
     // режим налаштувань: множники читаються один раз на забіг (до створення будь-якого ворога)
     setTuning(loadTuning(this.storage));
@@ -80,6 +79,7 @@ export default class GameScene extends Phaser.Scene {
     this.progression = createProgression();
     this.levelUpQueue = 0;
     this.levelUpOpen = false;
+    this.hurtFlash = null; // червоний спалах удару (game/HitFeedback)
     this.introOpen = false; // представлення боса (етап 9): гра на паузі
     this.inputBlockedUntil = 0;
     this.lastHud = '';
@@ -121,7 +121,7 @@ export default class GameScene extends Phaser.Scene {
 
     this.player = new Player(this);
     this.player.setSkin(skinSprite(this.meta));
-    this.player.setAccessory(accessorySprite(this.meta)); // патч 2026-12-21: окуляри з магазину
+    this.player.setAccessories(wornSprites(this.meta)); // аксесуари з магазину
     this.combat = new Combat(this); // автоатака, вигляд зброї, влучання, шляпи, міні-сокира
     this.buttons = new SkillButtons(this);
     this.forms = new FormSkills(this); // фідбек-8: кнопки трансформацій
@@ -161,10 +161,10 @@ export default class GameScene extends Phaser.Scene {
       sfx('kill');
       this.killScore += killPoints(type);
       this.onMetaKill(type, BOSS_OF_KILL[type] ? 'boss' : 'kill');
-      // Санта дає рівень: рівно стільки досвіду, скільки бракує до наступного
-      const xp = type === 'santa' ? xpToLevelUp(this.progression.xp, xpToNext(this.progression.level)) : killXp(type, { biome: this.biomeIdx });
+      const xp = killXp(type, { biome: this.biomeIdx });
       if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type, obj, xp); // фідбек-14 Б2: досвід і трофей — після анімації смерті
-      else this.gainXp(xp, false, type === 'santa' ? 'santa' : 'kill');
+      else if (type === 'santa') this.spawner.onSantaKilled(x, y); // рівень — після феєрверку
+      else this.gainXp(xp, false, 'kill');
     };
     const onPicked = (id) => this.onCardPicked(id);
     const onRage = () => this.bosses.onRage();
@@ -246,11 +246,6 @@ export default class GameScene extends Phaser.Scene {
    * 2 звичайні картки + зброя (rollLevelUp запам'ятовує, яку зброю запропонували).
    */
   launchLevelUp() {
-    const slotPick = this.buttons.slotWindow(); // етап 14: вкачана зброя чекає слота — спершу це
-    if (slotPick) {
-      this.scene.launch('LevelUp', slotPick);
-      return;
-    }
     if (this.lootCards) {
       this.scene.launch('LevelUp', { cards: [...this.lootCards, LOOT_SKIP], title: this.lootTitle ?? L(`Трофей: ${BALANCE.boss.name}`, `Trophy: ${tn(BALANCE.boss.name)}`) });
       return;
@@ -281,10 +276,10 @@ export default class GameScene extends Phaser.Scene {
 
   onCardPicked(id) {
     if (cardLoot(id) || id === LOOT_SKIP) this.lootCards = null;
-    else if (cardSlot(id) === null) this.levelUpQueue = Math.max(this.levelUpQueue - 1, 0);
+    else this.levelUpQueue = Math.max(this.levelUpQueue - 1, 0);
     if (id !== LOOT_SKIP) this.applyPicked(id);
     this.emitHud();
-    if (this.levelUpQueue > 0 || this.lootCards || this.progression.arsenal.pending) {
+    if (this.levelUpQueue > 0 || this.lootCards) {
       this.launchLevelUp();
       return;
     }
@@ -351,7 +346,7 @@ export default class GameScene extends Phaser.Scene {
       this.health = { ...this.health, invulnerableUntil: this.nowMs + BALANCE.invulnerableMs };
       this.events.emit('player:hurt', 1, this.lastHurtSrc); // як у бота: броня — теж удар
       sfx('hurt');
-      this.blink();
+      hurtFeedback(this);
       this.loot.onHurt(src);
       return true;
     }
@@ -366,11 +361,11 @@ export default class GameScene extends Phaser.Scene {
     if (!r.tookDamage) return false;
     this.events.emit('player:hurt', amount, this.lastHurtSrc); // статистика забігу: і удар, що вбив
     if (r.died && !this.loot.revive()) { // трофеї-5: «Останній шанс» (раз за біом)
-      endRun(this);
+      endRun(this, src);
       return true;
     }
     sfx('hurt');
-    this.blink();
+    hurtFeedback(this);
     this.loot.onHurt(src);
     return true;
   }
@@ -397,7 +392,7 @@ export default class GameScene extends Phaser.Scene {
   /** Швидкість і колір слизака за станами (щокадру). */
   applyStatus() {
     const now = this.nowMs;
-    const form = hasForm(this.progression, 'form'); // без «Полукровки» інша трансформація скасовує стрибок павука
+    const form = hasForm(this.progression, 'form'); // без «Напівкровки» інша трансформація скасовує стрибок павука
     this.player.speedMul = playerSpeedMul(this.status, now) * jumpMul(weaponJumpMul(this.progression.arsenal.main), form);
     this.player.stuckUntil = this.status.stuckUntil;
     this.armor = stepArmor(this.armor, now);
@@ -413,19 +408,6 @@ export default class GameScene extends Phaser.Scene {
       if (tint !== null) this.player.setTint(tint);
       else this.player.clearTint();
     }
-  }
-
-  blink() {
-    const half = BALANCE.invulnerableBlinkMs;
-    this.player.setAlpha(1);
-    this.tweens.add({
-      targets: this.player,
-      alpha: 0.25,
-      duration: half,
-      yoyo: true,
-      repeat: Math.ceil(BALANCE.invulnerableMs / (2 * half)) - 1,
-      onComplete: () => this.player.setAlpha(1),
-    });
   }
 
   // Бій живе в game/Combat; visibleEnemies лишився делегатом — його кличуть Familiar і LootEffects.
@@ -506,7 +488,7 @@ export default class GameScene extends Phaser.Scene {
     this.biomes.enter(biome, instant);
   }
 
-  /** Шаги за забіг: у гаманець (meta) і в лічильник забігу; from (gift, boss, loot…) — для статистики. */
+  /** Кроки за забіг: у гаманець (meta) і в лічильник забігу; from (gift, boss, loot…) — для статистики. */
   gainSteps(n, from) {
     this.meta = { ...this.meta, steps: this.meta.steps + n };
     this.runSteps += n;
@@ -514,7 +496,7 @@ export default class GameScene extends Phaser.Scene {
     this.events.emit('run:steps', n, from);
   }
 
-  /** Вбивство для мета-прогресу: Шаги, лічильник, досягнення (тост у HUD). from — kill | boss (статистика). */
+  /** Вбивство для мета-прогресу: Кроки, лічильник, досягнення (тост у HUD). from — kill | boss (статистика). */
   onMetaKill(type, from = 'kill') {
     const r = recordKill(this.meta, type);
     this.meta = r.meta;
@@ -533,7 +515,6 @@ export default class GameScene extends Phaser.Scene {
       armor: this.armor ? (this.armor.on ? 'on' : 'off') : null,
       temp: tempHeartLeft(this.health, this.nowMs, BALANCE.zombie.flesh.tempMs), // біом 5: тимчасове серце
       invis: this.buttons.invisHud(),
-      slots: this.buttons.switchHud(),
       forms: this.forms.hud(),
       level: this.progression.level,
       xp: this.progression.xp,
@@ -541,7 +522,7 @@ export default class GameScene extends Phaser.Scene {
       steps: this.runSteps,
     };
     const inv = s.invis ? `${s.invis.active}|${Math.floor(s.invis.charge * 40)}` : '';
-    const key = `${Math.floor(s.timeSec)}|${s.score}|${s.lives}|${s.maxLives}|${s.armor}|${Math.ceil(s.temp * 15)}|${inv}|${s.level}|${s.xp}|${s.steps}|${s.slots?.active}|${s.forms?.map((f) => `${f.active}${Math.floor(f.charge * 40)}`).join()}`;
+    const key = `${Math.floor(s.timeSec)}|${s.score}|${s.lives}|${s.maxLives}|${s.armor}|${Math.ceil(s.temp * 15)}|${inv}|${s.level}|${s.xp}|${s.steps}|${s.forms?.map((f) => `${f.active}${Math.floor(f.charge * 40)}`).join()}`;
     if (key === this.lastHud) return;
     this.lastHud = key;
     this.events.emit('hud:update', s);

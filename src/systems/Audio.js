@@ -97,6 +97,13 @@ export const SOUNDS = {
     { noise: true, ms: 260, vol: 0.18 },
     { wave: 'square', from: 140, to: 40, ms: 260, vol: 0.12 },
   ],
+  // феєрверк Санти (патч 2026-12-25): свист угору, бах і тріск
+  firework: [
+    { wave: 'triangle', from: 700, to: 1800, ms: 90, vol: 0.05 },
+    { noise: true, ms: 160, vol: 0.12, at: 80 },
+    { noise: true, ms: 40, vol: 0.06, at: 280 },
+    { noise: true, ms: 40, vol: 0.05, at: 350 },
+  ],
   // свисток потяга: два гудки
   whistle: [
     { wave: 'square', from: 880, to: 900, ms: 260, vol: 0.08, vibrato: 8 },

@@ -8,13 +8,13 @@ export const WEAPONS = {
   // triggerFrac — [рішення] розмах, коли ціль ближче за цю частку радіуса: б'є по всьому радіусу,
   // тож зграя рою потрапляє під удар майже вся, а не лише передній павучок
   // етап 10: сокира відкривається за 1 прокачку (було 2)
-  axe: { name: 'Сокира Рагнара', short: 'Сокира', steps: 1, damageMul: 4, radiusFrac: 1 / 3, triggerFrac: 0.55, intervalMul: 1.5, swingMs: 240 },
+  axe: { name: 'Сокира Рагнара', steps: 1, damageMul: 4, radiusFrac: 1 / 3, triggerFrac: 0.55, intervalMul: 1.5, swingMs: 240 },
   // черга з burst пострілів через burstGapMs, потім перезарядка ×reloadMul; стрибки швидші
-  chakra: { name: 'Ворота чакри', short: 'Чакра', steps: 3, // фідбек-8: було 3; фідбек-17: було 2 — знову 3
+  chakra: { name: 'Ворота чакри', steps: 3, // фідбек-8: було 3; фідбек-17: було 2 — знову 3
     burst: 5 /* фідбек-12: було 8; +1 за кожні burstEvery прокачок до burstMax */, burstGapMs: 70, reloadMul: 2, jumpSpeedMul: 1.3 }, // фідбек-10: стрибки +30% (було +50%)
   // 3 кулі: у ціль і дві під ±spreadDeg від неї
   // фідбек-6: «занадто імбовий» — кожна куля ×1 (було ×1,25)
-  shotgun: { name: 'Дробовик Хулігана', short: 'Дробовик', steps: 2, damageMul: 1, spreadDeg: 25 },
+  shotgun: { name: 'Дробовик Хулігана', steps: 2, damageMul: 1, spreadDeg: 25 },
   // Етап 14 (рішення користувача: три окремі зброї, поведінка міняється з рівнем). Числа — припущення.
   // Оцінка шкоди/с на базовій шкоді d: дробовик по босу ~3d (усі 3 кулі), вогонь ~3d по босу (горіння),
   // блискавка ~1,8d по натовпу з 3 і ~0,75d по одному (після правки 2026-11-18 по одному ~0,83d),
@@ -23,19 +23,22 @@ export const WEAPONS = {
   // Правка 2026-11-18 (користувач): основна ціль ×1, як у дробовика; перескоки слабші (falloff 0,7 — по натовпу з 3
   // сумарно ~2,19 удару, як було з ×0,9 і 0,8).
   // фідбек-10: rangePx — перша ціль не далі від слизака (було «будь-хто на екрані», бив ще невидимих угорі)
-  lightning: { name: 'Жезл блискавки', short: 'Блискавка', steps: 2, damageMul: 1, intervalMul: 1.1, /* фідбек-14: було 1,2 */ targets: 3, chainPx: 240, falloff: 0.7, rangePx: 820 },
+  lightning: { name: 'Жезл блискавки', steps: 2, damageMul: 1, intervalMul: 1.1, /* фідбек-14: було 1,2 */ targets: 3, chainPx: 240, falloff: 0.7, rangePx: 820 },
   // Вогонь — проти товстих і босів: слабкий прямий удар, ворог горить burnMs (шкода раз на 1 с = удар × burnMul).
   // Правка 2026-11-18: прямий удар ×1 (було ×0,6); burnMul 1,5 (було 2,5) — горіння за секунду те саме (0,6 × 2,5).
-  fire: { name: 'Вогняний жезл', short: 'Вогонь', steps: 2, damageMul: 1, intervalMul: 1, /* фідбек-14: було 1,1 */ burnMul: 1.5, burnMs: 3000 },
+  fire: { name: 'Вогняний жезл', steps: 2, damageMul: 1, intervalMul: 1, /* фідбек-14: було 1,1 */ burnMul: 1.5, burnMs: 3000 },
   // Бумеранг — пробиває все на лінії: летить rangePx і назад до слизака, кожного ворога б'є раз туди й раз назад.
   // Правка 2026-11-18: перший ворог за прохід (туди / назад) ×1 (було всі ×0,8), решта на лінії — ×pierceMul.
   // фідбек-8: відкривається за 1 прокачку (було 2), дальність +5% (було 380)
   // фідбек-11: дальність +10% (було 399); фідбек-11: 600 — не діставав протилежної стіни (~550 px), рішення користувача
-  boomerang: { name: 'Бумеранг', short: 'Бумеранг', steps: 1, damageMul: 1, pierceMul: 0.7, intervalMul: 1.68, /* патч 2026-12-21: у 1,2 раза рідше (було 1,4) */ rangePx: 600, speed: 700, hitPx: 26,
+  boomerang: { name: 'Бумеранг', steps: 1, damageMul: 1, pierceMul: 0.7, intervalMul: 1.68, /* патч 2026-12-21: у 1,2 раза рідше (було 1,4) */ rangePx: 600, speed: 700, hitPx: 26,
     turnRadPerSec: 9 }, // фідбек-11: туди доворачує на ціль — раніше часто пролітав повз
   // контент-18: Кислотний плювач — площа: крапля шкодить і сусідам (splashPx, ×splashMul), з прокачкою лишає калюжу на стіні.
   // Ніша — натовп поруч; не сильніша за чакру (спец. шкода по одному гірша: intervalMul 1,3, бризки ×0,5). [Claude]
-  acid: { name: 'Кислотний плювач', short: 'Кислота', steps: 2, damageMul: 1, intervalMul: 1, /* патч 2026-12-21: «як у стандартної» (було 1,3) */ speed: 572, /* як projectileSpeed (було 620) */ splashPx: 70, splashMul: 0.5 },
+  acid: { name: 'Кислотний плювач', steps: 2, damageMul: 1, intervalMul: 1, /* патч 2026-12-21: «як у стандартної» (було 1,3) */ speed: 572, /* як projectileSpeed (було 620) */ splashPx: 70, splashMul: 0.5,
+    markEvery: 3 }, // патч 2026-12-25: кожна markEvery-та атака мітить ворога, наступне влучання по ньому — крит (systems/Crit.js)
+  // патч 2026-12-25: Сюрикен (id star) — темп стартового пострілу; влучив — летить у нового ворога до bouncePx з ×bounceMul шкоди.
+  star: { name: 'Сюрикен', steps: 2, damageMul: 1, intervalMul: 1, bounces: 1, bounceMul: 0.5, bouncePx: 340 }, // [Claude] steps, bouncePx
 };
 
 // Прокачка основної зброї (фідбек-2). Коли зброя стала основною, інші зброї більше не пропонуються,
@@ -75,7 +78,7 @@ export const WEAPON_UPGRADES = {
   // вогонь: горіння сильніше на burnStep і довше на burnMsStep за прокачку; з spreadAt раз на тик вогонь
   // перекидається на найближчого ворога до spreadPx; з explodeAt ворог, що згорів, вибухає (explodePx, ×explodeMul тику)
   // правка 2026-11-18: перекинутий вогонь горить слабше — ×spreadMul від джерела (і далі по ланцюгу)
-  fire: { speedStep: 1.04, damageAdd: 0.3, /* фідбек-13: було 0,2 */ burnStep: 0.08, burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2,
+  fire: { speedStep: 1.05, /* патч 2026-12-25: +5% (було +4%) */ damageAdd: 0.3, /* фідбек-13: було 0,2 */ burnStep: 0.08, burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2,
     // контент-18: з stackAt горіння стакується до stackMax; з ballAt кожен ballEvery-й постріл — куля, що вибухає при влучанні
     // (радіус ballPx, ×ballMul удару); з bossBurnAt горіння на босі ×bossBurnMul
     stackAt: 6, stackMax: 2, ballAt: 11, ballEvery: 4, ballPx: 90, ballMul: 1, bossBurnAt: 14, bossBurnMul: 1.5 }, // [Claude] контент-18
@@ -94,6 +97,10 @@ export const WEAPON_UPGRADES = {
     poisonAt: 2, poison: { slow: 0.15, slowStep: 0.01, slowMax: 0.4, dps: 1, dpsStep: 0.25, durationMs: 2000 },
     puddleAt: 5, puddleMs: 2000, puddleDpsMul: 0.6,
     puddleBossMul: 0.5, puddlePx: 60, puddleTickMs: 500, twinAt: 8, twinDeg: 12, stickyAt: 11, stickySlow: 0.8, stickyBossSlow: 0.95, bigAt: 14, bigEvery: 4, bigMul: 2 }, // [Claude] контент-18
+  // сюрикен (числа Сергія): з bouncesAt — до bounces відскоків; з bigAt кожна bigEvery-та атака — великий (×bigMul, крізь ворогів);
+  // з fireAt — вогняні (burnDps шкоди/с на burnMs); з masterAt — великий кожна masterBigEvery-та атака й до masterBounces відскоків
+  star: { damageAdd: 0.3, speedStep: 1.06, bouncesAt: 3, bounces: 3, bigAt: 5, bigEvery: 6, bigMul: 3, fireAt: 8, burnDps: 4, burnMs: 3000,
+    masterAt: 10, masterBigEvery: 5, masterBounces: 4 },
   // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
   // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
   chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60,

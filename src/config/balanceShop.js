@@ -1,11 +1,19 @@
 // Патч 2026-12-21, етап Г: аксесуари магазину. Лише вигляд: на гру не впливають.
 // sprite — ключ спрайта в src/art/sprites (окуляри малюються поверх скіна, див. systems/Accessories.js).
-// Ціни — з фідбеку гравців (Модні 500, Ботан 300, Потужні 500, Вогняні 500).
+// slot — куди вдягається: з кожного слота носиться одне, різні слоти — разом (патч 2026-12-25).
+// Ціни — з фідбеку гравців (Модні 500, Ботан 300, Потужні 500, Вогняні 500); ніс 500 і шарфи 300 — з патча 2026-12-25, капелюхи 500 — [Claude].
 export const ACCESSORIES = [
-  { id: 'nerd', name: 'Окуляри Ботана', price: 300, sprite: 'accNerd' },
-  { id: 'fashion', name: 'Модні окуляри', price: 500, sprite: 'accFashion' },
-  { id: 'power', name: 'Потужні окуляри', price: 500, sprite: 'accPower' },
-  { id: 'fire', name: 'Вогняні окуляри', price: 500, sprite: 'accFire' },
+  { id: 'nerd', name: 'Окуляри Ботана', price: 300, slot: 'eyes', sprite: 'accNerd' },
+  { id: 'fashion', name: 'Модні окуляри', price: 500, slot: 'eyes', sprite: 'accFashion' },
+  { id: 'power', name: 'Потужні окуляри', price: 500, slot: 'eyes', sprite: 'accPower' },
+  { id: 'fire', name: 'Вогняні окуляри', price: 500, slot: 'eyes', sprite: 'accFire' },
+  { id: 'clown', name: 'Ніс клоуна', price: 500, slot: 'nose', sprite: 'accNose' },
+  { id: 'scarfSlime', name: 'Шарф зі слизаком', price: 300, slot: 'scarf', sprite: 'accScarfSlime' },
+  { id: 'scarfSnow', name: 'Шарф зі сніжинкою', price: 300, slot: 'scarf', sprite: 'accScarfSnow' },
+  { id: 'scarfBolt', name: 'Шарф із блискавкою', price: 300, slot: 'scarf', sprite: 'accScarfBolt' },
+  { id: 'fedora', name: 'Чорний капелюх', price: 500, slot: 'hat', sprite: 'accFedora' },
+  { id: 'topHat', name: 'Зелений циліндр', price: 500, slot: 'hat', sprite: 'accTopHat' },
+  { id: 'cap', name: 'Капелюх-восьмиклинник', price: 500, slot: 'hat', sprite: 'accCap' },
 ];
 
 // Нові скіни етапу Г (ціни з фідбеку): Санта 500, Ельф 300, Олень 500. Додаються в кінець BALANCE.meta.skins.

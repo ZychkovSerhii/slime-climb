@@ -5,6 +5,8 @@ import { HEAL_LABELS, PRESETS, TUNING_FIELDS, loadTuning, presetName, saveTuning
 import { backButton, button, rebuildOnResize, textStyle } from './ui.js';
 import { L, tn } from '../i18n/index.js';
 
+const ROWS_GAP = 10; // просвіт між останнім рядком і підписом, px гри
+
 /** Режим налаштувань складності: готові набори і множники по полях. Діє з наступного забігу. */
 export default class TuningScene extends Phaser.Scene {
   constructor() {
@@ -33,8 +35,13 @@ export default class TuningScene extends Phaser.Scene {
       button(this, x, height * 0.155, tn(p.name), () => this.set({ ...p.values }), on ? '#9cff57' : '#cfe8cf', 32);
     });
 
-    const top = height * 0.23;
-    const rowH = height * 0.056; // 11 рядків (біом 5: «HP Мерця») — не залазять на підпис унизу
+    const hint = this.add
+      .text(cx, height * 0.865, L('Діє з наступного забігу.\nНабір видно в грі під рахунком.', 'Applies from the next run.\nThe preset is shown in-game under the score.'), textStyle(26, '#cccccc'))
+      .setOrigin(0.5);
+    // рядки ділять місце між наборами й підписом порівну: новий рядок не залізе на підпис (огляд 2026-12-22)
+    const rowsTop = height * 0.19;
+    const rowH = (hint.getBounds().top - ROWS_GAP - rowsTop) / TUNING_FIELDS.length;
+    const top = rowsTop + rowH / 2;
     TUNING_FIELDS.forEach((f, i) => {
       const y = top + i * rowH;
       const v = this.t[f.key];
@@ -48,9 +55,6 @@ export default class TuningScene extends Phaser.Scene {
       button(this, width - 56, y, '+', () => this.set(stepField(this.t, f.key, 1)), '#cfe8cf', 34);
     });
 
-    this.add
-      .text(cx, height * 0.865, L('Діє з наступного забігу.\nНабір видно в грі під рахунком.', 'Applies from the next run.\nThe preset is shown in-game under the score.'), textStyle(26, '#cccccc'))
-      .setOrigin(0.5);
     backButton(this, this.sys.settings.data?.from ?? 'Menu'); // патч 2026-12-21: з налаштувань — назад у налаштування
   }
 

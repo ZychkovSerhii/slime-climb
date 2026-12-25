@@ -33,7 +33,7 @@ export const ENEMIES = {
     name: 'Павучок',
     biome: 'cave',
     speed: E.smallSpider.speed,
-    desc: L(`Повзе на тебе. З'являється в рої «${BALANCE.boss.name}».`, `Crawls at you. Appears in the swarm of «${tn(BALANCE.boss.name)}».`),
+    desc: L(`Повзе на тебе. З'являється в рої боса «${BALANCE.boss.name}».`, `Crawls at you. Appears in the swarm of «${tn(BALANCE.boss.name)}».`),
     facts: [L(`Дотик павучка з рою отруює: ${sec(BALANCE.boss.poison.durationMs)} с ти на ${pct(1 - BALANCE.boss.poison.speedMul)}% повільніший`, `A swarm spiderling's touch poisons: you are ${pct(1 - BALANCE.boss.poison.speedMul)}% slower for ${sec(BALANCE.boss.poison.durationMs)} s`)],
   }),
   elf: () => ({
@@ -46,7 +46,6 @@ export const ENEMIES = {
   penguin: () => ({
     name: 'Пінгвін',
     biome: 'winter',
-    hp: `${E.penguin.hp}–${E.penguin.hpMax}`,
     speed: E.penguin.slideSpeed,
     desc: L(`З'являється вгорі біля стіни, де тебе немає, блимає ${sec(E.penguin.warnMs)} с і ковзає на пузі прямо туди, де ти був.`, `Appears at the top by the wall you are not on, blinks for ${sec(E.penguin.warnMs)} s and slides on its belly to where you were.`),
     facts: [L(`Вилетів за край — ще ${E.penguin.wraps} раз атакує з іншого боку`, `Flew off the edge — attacks from the other side ${E.penguin.wraps} more time(s)`), L('Ухиляйся стрибком на іншу стіну', 'Dodge by jumping to the other wall')],
@@ -62,8 +61,9 @@ export const ENEMIES = {
     name: 'Санта',
     biome: 'winter',
     speed: E.santa.speed,
-    desc: L('Пролітає поперек екрана й тебе не б\'є. Зіб\'єш — отримаєш рівень і Шаги.', 'Flies across the screen and does not hurt you. Shoot him down for a level and gold.'),
-    facts: [L(`Шанс появи: ${pct(E.santa.chancePerMin)}% щохвилини`, `Spawn chance: ${pct(E.santa.chancePerMin)}% every minute`)],
+    desc: L('Пролітає поперек екрана, тебе не б\'є й кидає подарунки. Зіб\'єш — феєрверк, рівень і Кроки.', 'Flies across the screen, does not hurt you and drops gifts. Shoot him down for fireworks, a level and gold.'),
+    facts: [L(`Шанс появи: ${pct(E.santa.chancePerMin)}% щохвилини`, `Spawn chance: ${pct(E.santa.chancePerMin)}% every minute`),
+      L(`Кидає ${E.santa.drops.min}–${E.santa.drops.max} подарунків: ${E.santa.drops.stepsMin}–${E.santa.drops.stepsMax} Кроків, ${E.santa.drops.xpMin}–${E.santa.drops.xpMax} досвіду або щит`, `Drops ${E.santa.drops.min}–${E.santa.drops.max} gifts: ${E.santa.drops.stepsMin}–${E.santa.drops.stepsMax} gold, ${E.santa.drops.xpMin}–${E.santa.drops.xpMax} XP or a shield`)],
   }),
   // ---- Туманний бамбук і Коля (етап 9)
   ninja: () => ({
@@ -83,13 +83,13 @@ export const ENEMIES = {
     name: 'Слимак-кусака',
     biome: 'bamboo',
     speed: E.slugBiter.speed,
-    desc: L(`Малий слимак «${BALANCE.kolya.name}». Повзе по повітрю прямо на тебе.`, `A little slug of «${tn(BALANCE.kolya.name)}». Crawls through the air straight at you.`),
+    desc: L(`Малий слимак боса «${BALANCE.kolya.name}». Повзе по повітрю прямо на тебе.`, `A little slug of «${tn(BALANCE.kolya.name)}». Crawls through the air straight at you.`),
   }),
   slugSpitter: () => ({
     name: 'Личинка-стрілець',
     biome: 'bamboo',
     speed: E.slugSpitter.speed,
-    desc: L(`Малий слимак «${BALANCE.kolya.name}». Тримається над тобою на ${E.slugSpitter.keepPx} px і плює слизом.`, `A little slug of «${tn(BALANCE.kolya.name)}». Keeps ${E.slugSpitter.keepPx} px above you and spits slime.`),
+    desc: L(`Малий слимак боса «${BALANCE.kolya.name}». Повзає від стіни до стіни вгорі екрана і плює слизом.`, `A little slug of «${tn(BALANCE.kolya.name)}». Crawls from wall to wall at the top of the screen and spits slime.`),
     facts: [L(`Плювок раз на ${sec(E.slugSpitter.spitMs)} с, перед ним блимає жовтим`, `A spit every ${sec(E.slugSpitter.spitMs)} s, blinks yellow before it`)],
   }),
   // ---- Лавові надра і Пан Казан (етап 11)
@@ -109,7 +109,7 @@ export const ENEMIES = {
     name: 'Дрібна іскра',
     biome: 'lava',
     speed: E.sparkling.speed,
-    desc: L(`Уламок іскри. Не гасне й летить на тебе; зблизька перестає доворачувати — відстрибни.`, `A piece of a spark. Does not fade and flies at you; up close it stops turning — jump away.`),
+    desc: L(`Уламок іскри. Не гасне й летить на тебе; зблизька перестає довертати — відстрибни.`, `A piece of a spark. Does not fade and flies at you; up close it stops turning — jump away.`),
   }),
   bubble: () => ({
     name: 'Бульбашка',
@@ -158,7 +158,7 @@ export const ENEMIES = {
     name: 'Малий мрець',
     biome: 'grass',
     speed: E.zombieMini.speed,
-    desc: L(`Його кличе «${BALANCE.zombie.name}» на ${pct(BALANCE.zombie.phases.summon)}% HP — ${BALANCE.zombie.summon.count} штук. Іде на тебе, зблизька перестає доворачувати.`, `«${tn(BALANCE.zombie.name)}» calls ${BALANCE.zombie.summon.count} of them at ${pct(BALANCE.zombie.phases.summon)}% HP. Walks at you; up close it stops turning.`),
+    desc: L(`Їх кличе «${BALANCE.zombie.name}» на ${pct(BALANCE.zombie.phases.summon)}% HP — ${BALANCE.zombie.summon.count} одразу. Іде на тебе, зблизька перестає довертати.`, `«${tn(BALANCE.zombie.name)}» calls ${BALANCE.zombie.summon.count} of them at ${pct(BALANCE.zombie.phases.summon)}% HP. Walks at you; up close it stops turning.`),
     facts: [L(`З шансом ${pct(BALANCE.zombie.flesh.chance)}% лишає гнилу плоть на стіні`, `${pct(BALANCE.zombie.flesh.chance)}% chance to leave rotten flesh on the wall`)],
   }),
   // ---- Пекло (біом 6)
@@ -187,6 +187,6 @@ export const ENEMIES = {
     name: 'Вагон потяга',
     biome: 'winter',
     speed: BALANCE.shkodko.train.speed,
-    desc: L(`Частина потяга-змійки «${BALANCE.shkodko.name}». Їде слідом за паровозом; паровоз невразливий.`, `Part of the snake train of «${tn(BALANCE.shkodko.name)}». Follows the locomotive; the locomotive is invulnerable.`),
+    desc: L(`Частина потяга-змійки боса «${BALANCE.shkodko.name}». Їде слідом за паровозом; паровоз невразливий.`, `Part of the snake train of «${tn(BALANCE.shkodko.name)}». Follows the locomotive; the locomotive is invulnerable.`),
   }),
 };

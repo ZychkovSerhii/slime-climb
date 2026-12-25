@@ -28,7 +28,8 @@
     "sweep": "node scripts/sweep.mjs",
     "helltest": "node scripts/helltest.mjs",
     "plaksiytest": "node scripts/plaksiytest.mjs",
-    "loot5test": "node scripts/loot5test.mjs"
+    "loot5test": "node scripts/loot5test.mjs",
+    "visualtest": "node scripts/visualtest.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

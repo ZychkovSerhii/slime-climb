@@ -109,7 +109,7 @@ describe('RunRecord v3 (фідбек-14 етап 1)', () => {
     expect(finishRecord(r, END).biomes).toEqual({ cave: { t: 10, hits: {} }, 'grass@2': { t: 0, hits: { arrow: 2 } } });
     expect(r.hits).toEqual({ arrow: 2 });
   });
-  test('звідки Шаги й досвід; нуль і NaN не пишуться', () => {
+  test('звідки Кроки й досвід; нуль і NaN не пишуться', () => {
     let r = fresh();
     r = recordGain(r, 'stepsFrom', 'kill', 3);
     r = recordGain(r, 'stepsFrom', 'kill', 2);

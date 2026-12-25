@@ -142,7 +142,7 @@ export function acidPoison(upgrades = 0) {
 }
 
 /**
- * Ефекти влучання (hitEffects) з ядом кислоти: сповільнення множиться з наявним (як отрута «Ядовитої морди»),
+ * Ефекти влучання (hitEffects) з ядом кислоти: сповільнення множиться з наявним (як отрута «Отруйної морди»),
  * шкода за секунду складається, тривалість — довша. poison null — fx без змін.
  */
 export function withAcidPoison(fx, poison) {
@@ -160,6 +160,11 @@ export function withAcidPoison(fx, poison) {
 /** Чи n-й постріл (з 1) — велика крапля (×bigMul шкоди). */
 export function acidBig(upgrades, n) {
   return upgrades >= U.acid.bigAt && n > 0 && n % U.acid.bigEvery === 0;
+}
+
+/** Патч 2026-12-25: чи n-а атака (з 1) мітить ворога. */
+export function acidMarks(n) {
+  return n > 0 && n % BALANCE.weapons.acid.markEvery === 0;
 }
 
 /** Шкода бризок сусідам від прямого удару damage. */

@@ -46,7 +46,7 @@ export default class Boomerang extends Phaser.GameObjects.Image {
       for (const t of this.touching(targets)) {
         if (now - (this.shieldHit.get(t) ?? -Infinity) < A.shieldCdMs) continue;
         this.shieldHit.set(t, now);
-        t.takeHit(this.damage, this.fx, now, this.src);
+        t.takeHit(scene.combat.crits.damage(t, this.damage), this.fx, now, this.src);
       }
       return true;
     }
@@ -57,7 +57,7 @@ export default class Boomerang extends Phaser.GameObjects.Image {
     const hit = this.state.back ? this.hitBack : this.hitOut;
     for (const t of this.touching(targets)) {
       if (hit.has(t)) continue;
-      t.takeHit(pierceDamage(this.damage, hit.size) * (this.state.back ? this.backMul : 1), this.fx, now, this.src); // правка 2026-11-18: перший ×1, решта слабше
+      t.takeHit(scene.combat.crits.damage(t, pierceDamage(this.damage, hit.size) * (this.state.back ? this.backMul : 1)), this.fx, now, this.src); // правка 2026-11-18: перший ×1, решта слабше
       hit.add(t);
     }
     if (this.state.done) {

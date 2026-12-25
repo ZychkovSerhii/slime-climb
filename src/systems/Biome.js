@@ -32,7 +32,7 @@ export function santaDue(state, tSec, rng, suppressed = false) {
 
 /**
  * Подарунок біому (фідбек-14 етап 3): зимовий — BALANCE.winter.gift, інші — BALANCE.biomeGift (свій спрайт, рідше,
- * без Шагів). Повертає { everyMs, jitter, firstMs, weights, sprite, name } або null (у біомі подарунків немає).
+ * без Кроків). Повертає { everyMs, jitter, firstMs, weights, sprite, name } або null (у біомі подарунків немає).
  */
 export function giftConfig(biome) {
   if (biome === 'winter') return { ...W.gift, sprite: 'gift', name: 'Подарунок' };
@@ -60,13 +60,6 @@ export function giftX(rng, laneMin, laneMax) {
   const pad = (laneMax - laneMin) * 0.2;
   return laneMin + pad + rng() * (laneMax - laneMin - 2 * pad);
 }
-
-/** HP пінгвіна: випадково в [hp, hpMax]. */
-export function penguinHp(rng) {
-  const P = BALANCE.enemies.penguin;
-  return P.hp + Math.floor(rng() * (P.hpMax - P.hp + 1));
-}
-
 
 /** Розмір снігової кулі (фідбек-6 п.15) через ageMs після появи: від startScale лінійно до maxScale за growMs. */
 export function snowballScale(ageMs) {
@@ -101,13 +94,13 @@ export function rollGift(rng, { livesFull = false, weights: base = W.gift.weight
   return 'xp';
 }
 
-/** Шаги з подарунка: випадково від stepsMin до stepsMax включно (фідбек-14: було рівно 4). */
+/** Кроки з подарунка: випадково від stepsMin до stepsMax включно (фідбек-14: було рівно 4). */
 export function giftSteps(rng) {
   const { stepsMin, stepsMax } = W.gift;
   return stepsMin + Math.floor(rng() * (stepsMax - stepsMin + 1));
 }
 
-/** Досвід з подарунка: частка xpShare від потрібного на поточному рівні, щонайменше 1. */
-export function giftXp(need) {
-  return Math.max(1, Math.round(need * W.gift.xpShare));
+/** Досвід з подарунка: частка xpShare від потрібного на поточному рівні, щонайменше 1. mul — множник біому (giftConfig.xpMul). */
+export function giftXp(need, mul = 1) {
+  return Math.max(1, Math.round(need * W.gift.xpShare * mul));
 }

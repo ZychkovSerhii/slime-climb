@@ -2,10 +2,11 @@
 // рослина на місці шипа, сердечко, пара пінгвінів (коло 1+), Санта, подарунок, ніндзя й саламандра з черги,
 // лавова крапля, «саламандра чекає», уламки іскри; біом 5 — моби трави, вершник → лучник, вибух Пшикача, ніч. Перевіряє: потрібна сутність з'явилась, кадри йдуть, помилок немає.
 // Баланс і розклад (коли саме щось з'являється) цей скрипт НЕ перевіряє — для цього тести systems/* і бот.
-// Використання: node scripts/spawntest.mjs
+// Використання: node scripts/spawntest.mjs [--only <частина назви сценарію>]
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
 const server = await createServer({ server: { port: 5500 + Math.floor(Math.random() * 100) }, logLevel: 'error' });
 await server.listen();
 const base = server.resolvedUrls.local[0];
@@ -118,6 +119,41 @@ const SCENARIOS = {
       }
       if (!names.includes('Santa')) bad.push('Санта не з\'явився');
       if (scene.pickups.getChildren().length !== gifts0 + 1) bad.push('подарунок не з\'явився');
+      // патч 2026-12-25: Санта кидає 2–5 подарунків, їх можна підібрати; збитий — феєрверк і рівень
+      const santa = scene.enemies.getChildren().find((e) => e.active && e.type === 'santa');
+      if (santa) {
+        const { pickUpGift } = await import('/src/game/Gifts.js');
+        const planned = santa.dropsLeft;
+        santa.hp = 1e6; // щоб слизак не збив його раніше за перевірку
+        if (planned < 2 || planned > 5) bad.push(`Санта має ${planned} подарунків`);
+        santa.nextDropAt = 0;
+        santa.setPosition(scene.scale.width / 2, santa.y);
+        const drop = () => scene.pickups.getChildren().find((p) => p.active && p.santa);
+        if (!(await until(drop, 3000))) bad.push('Санта не кинув подарунок');
+        else {
+          scene.health = { ...scene.health, invulnerableUntil: 0 };
+          for (const g of [{ kind: 'steps', amount: 7 }, { kind: 'shield', amount: 0 }]) {
+            const d = drop();
+            const again = new d.constructor(scene, 300, 300);
+            again.santa = g;
+            pickUpGift(scene, again);
+            if (again.active) bad.push(`подарунок Санти (${g.kind}) не підібрано`);
+          }
+          if (scene.health.invulnerableUntil <= scene.nowMs) bad.push('подарунок Санти: щит не ввімкнувся');
+          scene.health = { ...scene.health, invulnerableUntil: Infinity };
+        }
+        // gainXp тут заглушка (prepare) — ловимо виклик: рівно до рівня й лише після феєрверку
+        let given = null;
+        const stub = scene.gainXp;
+        scene.gainXp = (n, boss, from) => { if (from === 'santa') given = n; };
+        const { xpToNext } = await import('/src/systems/Progression.js');
+        const need = xpToNext(scene.progression.level) - scene.progression.xp;
+        santa.takeHit(santa.hp + 1, null, scene.nowMs, 'start');
+        if (given !== null) bad.push('рівень за Санту — до феєрверку');
+        if (!(await until(() => given !== null, 6000))) bad.push('за Санту немає рівня');
+        else if (given !== need) bad.push(`за Санту ${given} досвіду, чекали ${need}`);
+        scene.gainXp = stub;
+      }
       // снігова куля (фідбек-6 п.15): з розкладу, на стіні без гравця, котиться вниз і росте
       sp.spawnState = { ...sp.spawnState, nextAt: { snowball: 0 } };
       sp.spawnEnemies();
@@ -133,7 +169,7 @@ const SCENARIOS = {
       return bad;
     },
   },
-  // фідбек-14 етап 3: свій подарунок біому — спрайт giftBamboo, ваги без Шагів
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftBamboo, ваги без Кроків
   'bamboo: подарунок біому': {
     query: '?bamboo=1',
     run: async () => {
@@ -147,11 +183,11 @@ const SCENARIOS = {
       scene.stage = stage;
       const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftBamboo');
       if (!gift) bad.push("подарунок не з'явився");
-      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Кроки');
       return bad;
     },
   },
-  // фідбек-14 етап 3: свій подарунок біому — спрайт giftLava, ваги без Шагів
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftLava, ваги без Кроків
   'lava: подарунок біому': {
     query: '?lava=1',
     run: async () => {
@@ -165,11 +201,11 @@ const SCENARIOS = {
       scene.stage = stage;
       const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftLava');
       if (!gift) bad.push("подарунок не з'явився");
-      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Кроки');
       return bad;
     },
   },
-  // фідбек-14 етап 3: свій подарунок біому — спрайт giftGrass, ваги без Шагів
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftGrass, ваги без Кроків
   'grass: подарунок біому': {
     query: '?grass=1',
     run: async () => {
@@ -183,11 +219,11 @@ const SCENARIOS = {
       scene.stage = stage;
       const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftGrass');
       if (!gift) bad.push("подарунок не з'явився");
-      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Кроки');
       return bad;
     },
   },
-  // фідбек-14 етап 3: свій подарунок біому — спрайт giftHell, ваги без Шагів
+  // фідбек-14 етап 3: свій подарунок біому — спрайт giftHell, ваги без Кроків
   'hell: подарунок біому': {
     query: '?hell=1',
     run: async () => {
@@ -201,7 +237,7 @@ const SCENARIOS = {
       scene.stage = stage;
       const gift = scene.pickups.getChildren().find((p) => p.active && p.texture.key === 'giftHell');
       if (!gift) bad.push("подарунок не з'явився");
-      else if (gift.weights?.steps) bad.push('подарунок біому дає Шаги');
+      else if (gift.weights?.steps) bad.push('подарунок біому дає Кроки');
       return bad;
     },
   },
@@ -455,7 +491,7 @@ function prepare() {
 }
 
 const failures = [];
-for (const [name, sc] of Object.entries(SCENARIOS)) {
+for (const [name, sc] of Object.entries(SCENARIOS).filter(([n]) => !ONLY || n.includes(ONLY))) {
   const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));

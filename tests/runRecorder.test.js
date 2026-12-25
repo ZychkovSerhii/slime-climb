@@ -117,7 +117,7 @@ describe('RunRecorder', () => {
     expect(s.events.count('postupdate')).toBe(0);
     expect(player.count('jumped')).toBe(0);
   });
-  test('v3: справжнє джерело удару, біом і коло, Шаги/досвід, форми, 1 життя', () => {
+  test('v3: справжнє джерело удару, біом і коло, Кроки/досвід, форми, 1 життя', () => {
     const s = fakeScene();
     s.health = { lives: 3 };
     const rec = new RunRecorder(s, ENV);

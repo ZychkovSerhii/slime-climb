@@ -5,19 +5,18 @@ import { animKey } from '../art/sprites/index.js';
 import { fxInt, randFloat } from '../systems/Rng.js';
 
 const CFG = BALANCE.enemies.bat;
-const WINTER_TINT = 0xb8dcff; // «Зимова летюча миша» (етап 10): той самий спрайт, холодний відтінок
 
 /**
  * Кажан: з'являється над екраном і щокадру летить прямо до гравця. Шкода — тільки дотиком.
  * biome — 'winter' / 'bamboo' (етапи 6a, 9): HP і швидкість з BALANCE.<біом>.bat; печера — як була.
- * У зимі це «Зимова летюча миша» (етап 10): HP 6 і холодний відтінок.
+ * У зимі це «Зимова летюча миша» (етап 10): свій HP; з патча 2026-12-25 — свій сніговий спрайт batWinter.
  * Посилений (коло 1+, §10.1): на diveAtPx від гравця раз зависає hoverMs і пікірує в точку гравця, вже не доворачуючи.
  * x, y — де з'явитися (миші, що прилітають на допомогу ведмедю); за замовчуванням — над екраном.
  */
 export default class Bat extends Enemy {
   constructor(scene, { biome = 'cave', x, y } = {}) {
     const { width } = scene.scale;
-    // фідбек-9: у бамбуку й лаві — свої миші (свій спрайт; тип ворога той самий 'bat')
+    // фідбек-9: у бамбуку й лаві (з патча 2026-12-25 і в зимі) — свої миші (свій спрайт; тип ворога той самий 'bat')
     const key = BALANCE[biome]?.bat?.sprite ?? 'bat';
     const tex = scene.textures.getFrame(key);
     const minX = BALANCE.wallWidth + tex.width / 2;
@@ -28,7 +27,6 @@ export default class Bat extends Enemy {
     this.baseSpeed = cfg?.speed ?? CFG.speed; // фідбек-9: бамбук і лава задають швидкість числом
     this.variant = { winter: 'winterBat', bamboo: 'bambooBat', lava: 'lavaBat' }[biome] ?? 'bat';
     if (cfg) this.setBaseHp(cfg.hp, this.variant); // фідбек-17: варіант — свій ключ таблиці HP 2-го кола
-    if (biome === 'winter' && !this.trait) this.setBaseTint(WINTER_TINT);
     this.dive = null; // { hoverUntil, vx, vy } — пікірування посиленого
     // різний стартовий кадр — зграя не махає крилами синхронно
     this.play({ key: animKey(key, 'fly'), startFrame: fxInt(0, 1) });

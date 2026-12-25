@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { PERKS_PER_WEAPON, weaponPerks } from '../src/systems/CardText.js';
+import { PERKS_EXCEPT, PERKS_PER_WEAPON, weaponPerks } from '../src/systems/CardText.js';
 import { applyBurn } from '../src/systems/Skills.js';
 import { acidBig, acidPoison, acidStats, withAcidPoison, chakraCanParry, slowMul, splashDamage, axeHeavy, boomerangStats, burnStats, chakraParry, chakraPierceLast, chakraReloadMul, chakraSplit, fireBall, lightningRodHits, stepFire, upgradeIntervalMul, miniAxeCount, shotgunCloseMul, shotgunDouble, shotgunIgnites } from '../src/systems/Weapons.js';
 
@@ -11,7 +11,7 @@ describe('контент-18: сторож «5 здібностей»', () => {
   for (const id of Object.keys(BALANCE.weapons)) {
     test(`${id}: рівно PERKS_PER_WEAPON здібностей, at різні й цілі > 0`, () => {
       const perks = weaponPerks(id);
-      expect(perks.length).toBe(PERKS_PER_WEAPON);
+      expect(perks.length).toBe(PERKS_EXCEPT[id] ?? PERKS_PER_WEAPON);
       const ats = perks.map((p) => p.at);
       expect(new Set(ats).size).toBe(ats.length);
       for (const at of ats) {

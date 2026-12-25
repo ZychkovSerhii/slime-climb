@@ -26,7 +26,7 @@ describe('ядро мови', () => {
     resetLangCache();
     expect(getLang()).toBe('uk');
     expect(L('Магазин', 'Shop')).toBe('Магазин');
-    expect(tn('Шаги')).toBe('Шаги');
+    expect(tn('Кроки')).toBe('Кроки');
   });
   test('англійська зберігається й перемикає L і tn; немає перекладу — українська', () => {
     globalThis.localStorage = mem();
@@ -36,9 +36,9 @@ describe('ядро мови', () => {
     expect(getLang()).toBe('en');
     expect(L('Магазин', 'Shop')).toBe('Shop');
     expect(L('Лише українська')).toBe('Лише українська');
-    expect(tn('Шаги')).toBe('gold');
-    expect(tn('Твоя мамаша')).toBe('Your mom');
-    expect(tn('Велетенський павучара')).toBe('The Giant Spider');
+    expect(tn('Кроки')).toBe('gold');
+    expect(tn('Твоя матуся')).toBe('Your mom');
+    expect(tn('Велетенська павучиха')).toBe('The Giant Spider');
     expect(tn('Чогось немає')).toBe('Чогось немає');
   });
   test('сміття в сховищі — українська', () => {
@@ -95,13 +95,13 @@ describe('картки рівня англійською — без кирили
     ...CARD_IDS,
     ...Object.keys(BALANCE.weapons).filter((w) => w !== 'start').flatMap((w) => [`weapon:${w}`, `upgrade:${w}`]),
     ...Object.values(BOSS_LOOT_IDS).flat().map((id) => `loot:${id}`),
-    'lootSkip', 'slot:0', 'slot:keep',
+    'lootSkip',
   ];
   test.each(ids)('%s', (id) => {
     globalThis.localStorage = mem();
     setLang('en');
     resetLangCache();
-    const arsenal = { slots: ['start', 'axe'], pending: 'fire', progress: {}, upgrades: { axe: 4 } };
+    const arsenal = { slots: ['axe'], main: 'axe', progress: {}, upgrades: { axe: 4 } };
     for (const n of [0, 1, 4, 7, 13]) {
       const t = cardText(id, { [id]: n }, { ...arsenal, upgrades: { axe: n, [id.slice(8)]: n } });
       const all = [t.title, t.desc, t.perk, t.hint].filter(Boolean).join(' | ');
@@ -137,5 +137,22 @@ describe('«Що нового» англійською', () => {
     const { notesToShow } = await import('../src/systems/PatchNotes.js');
     const [n] = notesToShow();
     expect(n.title).not.toMatch(CYR);
+  });
+});
+
+describe('автонік і текст аварії — мовою гри', () => {
+  test('англійською без кирилиці, і нік проходить перевірку сервера', async () => {
+    globalThis.localStorage = mem();
+    setLang('en');
+    resetLangCache();
+    const { autoNick } = await import('../src/systems/Leaderboard.js');
+    const { validateNick } = await import('../src/systems/LeaderboardRules.js');
+    const { crashText } = await import('../src/systems/CrashGuard.js');
+    expect(autoNick('ffffff0000000000')).toBe('Player-7215');
+    for (let n = 0; n < 10000; n += 1) {
+      const nick = autoNick(n.toString(16).padStart(6, '0'));
+      expect(validateNick(nick).ok, nick).toBe(true);
+    }
+    expect(crashText(null)).not.toMatch(CYR);
   });
 });

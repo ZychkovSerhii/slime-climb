@@ -1,7 +1,7 @@
 // Запис одного забігу гравця у форматі бота балансу (scripts/bot/summarize.js), щоб порівнювати бота з людьми 1:1.
 // Чисті функції без Phaser: кожна повертає новий запис. Особистого нічого: ні ніка, ні ID; dev — лише модель/ОС/екран
 // (systems/DeviceInfo.js), runNo — котрий це забіг на пристрої (крива навчання).
-// v3 (фідбек-14 етап 1): картки — лічильники, боси кожного кола, час і удари по біомах, звідки Шаги й досвід,
+// v3 (фідбек-14 етап 1): картки — лічильники, боси кожного кола, час і удари по біомах, звідки Кроки й досвід,
 // форми й невидимість, моменти «1 життя».
 // v4: причина паузи (pauseFrom: button | app | back) і скільки секунд гра стояла на паузі (pauseSec); удари павучихи — spider;
 // запропоновані картки (offered — разом із cards дає частку взяття) і шкода за джерелом (dmg; dmgBoss — з неї по босах).
@@ -76,7 +76,7 @@ export function recordPick(rec, id) {
   return { ...rec, cards: inc(rec.cards, id) };
 }
 
-/** Звідки Шаги (field 'stepsFrom') чи досвід ('xpFrom'): kill, boss, gift, rain, loot, santa. */
+/** Звідки Кроки (field 'stepsFrom') чи досвід ('xpFrom'): kill, boss, gift, rain, loot, santa. */
 export function recordGain(rec, field, from, n) {
   if (!Number.isFinite(n) || n <= 0) return rec;
   return { ...rec, [field]: inc(rec[field], from || '?', n) };

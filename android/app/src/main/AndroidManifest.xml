@@ -39,4 +39,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- вібрація на удар і смерть (navigator.vibrate у WebView); звичайний дозвіл, без запиту гравцю -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

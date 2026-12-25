@@ -24,7 +24,7 @@ export function pickUpGift(scene, gift) {
   }
   sfx('gift');
   gift.onCollect?.(); // подарунковий дощ Шкодька рахує зібрані
-  // трофеї-5, «Дзвіночок»: кожен звичайний подарунок (не дощ Шкодька) дає ще кілька Шагів
+  // трофеї-5, «Дзвіночок»: кожен звичайний подарунок (не дощ Шкодька) дає ще кілька Кроків
   const bell = gift.xp === undefined ? bellExtraSteps(scene.progression.relics) : 0;
   if (bell) scene.gainSteps(bell, 'gift');
   // подарунковий дощ Шкодька дає фіксований досвід; звичайний зимовий подарунок — випадковий бонус (фідбек-3)
@@ -32,20 +32,30 @@ export function pickUpGift(scene, gift) {
     scene.gainXp(gift.xp, true, 'rain'); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
     return;
   }
-  const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Шагів поза зимою)
+  const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Кроків поза зимою)
   // патч 2026-12-21, «Дзвіночок»: ще xpShare рівня досвіду за кожен подарунок — одним gainXp з бонусом подарунка
   const extraXp = bellXp(scene.progression.relics, xpToNext(scene.progression.level));
-  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp);
+  if (gift.santa) {
+    giveBonus(scene, gift.santa.kind, gift.santa.amount, extraXp); // патч 2026-12-25: подарунок Санти — вміст відомий наперед
+    return;
+  }
+  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp, gift.xpMul);
 }
 
-/** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає). */
-function giftBonus(scene, kind, extraXp = 0) {
-  const G = BALANCE.winter.gift;
+/** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає), xpMul — множник досвіду біому. */
+function giftBonus(scene, kind, extraXp = 0, xpMul = 1) {
+  const amount = kind === 'steps' ? giftSteps(rand) : kind === 'xp' ? giftXp(xpToNext(scene.progression.level), xpMul) : 0;
+  giveBonus(scene, kind, amount, extraXp);
+}
+
+/** Видати бонус kind (steps | shield | life | xp) розміром amount з написом над слизаком. */
+function giveBonus(scene, kind, amount, extraXp) {
   if (kind === 'steps') {
-    const steps = giftSteps(rand);
+    const steps = amount;
     scene.gainSteps(steps, 'gift');
     scene.floatText(`+${steps} ${stepsWord(steps)}`, '#f2c440');
   } else if (kind === 'shield') {
+    const G = BALANCE.winter.gift;
     scene.health = { ...scene.health, invulnerableUntil: Math.max(scene.health.invulnerableUntil, scene.nowMs + G.shieldMs) };
     scene.showShield(G.shieldMs);
     scene.floatText(L('Щит!', 'Shield!'), '#9fe0ff');
@@ -53,7 +63,7 @@ function giftBonus(scene, kind, extraXp = 0) {
     scene.health = heal(scene.health, 1, scene.maxLives);
     scene.floatText(L('+1 життя', '+1 life'), '#ff7a8a');
   } else {
-    const xp = giftXp(xpToNext(scene.progression.level)) + extraXp;
+    const xp = amount + extraXp;
     scene.floatText(L(`+${xp} досвіду`, `+${xp} XP`), '#b4e06a');
     scene.gainXp(xp, false, 'gift'); // після напису: новий рівень ставить гру на паузу
     return;

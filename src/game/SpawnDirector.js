@@ -3,7 +3,9 @@ import { scrollSpeed } from '../systems/Difficulty.js';
 import { createSpawnState, dueSpawns, resumeSpawns } from '../systems/Spawner.js';
 import { afterBossSpawnMul, enemiesHeld, hazardsSuppressed } from '../systems/BossPlanner.js';
 import { bellGiftMul } from '../systems/ShkodkoLoot.js';
-import { createGiftState, createSantaState, giftConfig, giftDue, giftX, penguinHp, santaDue } from '../systems/Biome.js';
+import { createGiftState, createSantaState, giftConfig, giftDue, giftX, santaDue, xpToLevelUp } from '../systems/Biome.js';
+import { xpToNext } from '../systems/Progression.js';
+import { FIREWORKS_MS, fireworks } from './Fireworks.js';
 import { ninjaInterval, otherSide, spikesBlock } from '../systems/WallWalkers.js';
 import { ninjaDodgeWindow, ninjaY } from '../systems/Bamboo.js';
 import { createSpikeState, planSpikes, prefillStartWorld, reserveFree, skipSpikes } from '../systems/SpikePlanner.js';
@@ -43,6 +45,7 @@ import Norytsia from '../entities/Norytsia.js'; // контент-18
 import { pigGroupSize, spiritHoverPoint } from '../systems/Hell.js';
 import { rand } from '../systems/Rng.js';
 import { L } from '../i18n/index.js';
+import { livesUk } from '../systems/Format.js';
 
 /**
  * Що й коли з'являється: шипи, звичайні вороги за розкладом, черга «ходоків» (ніндзя, саламандра, лавова крапля),
@@ -209,7 +212,7 @@ export default class SpawnDirector {
     spring.dry();
     sfx('levelUp');
     scene.health = heal(scene.health, add, scene.maxLives);
-    scene.floatText(L(`Гаряче джерело: +${add} ${add === 1 ? 'життя' : 'життів'}`, `Hot spring: +${add} ${add === 1 ? 'life' : 'lives'}`), '#7fe8ff');
+    scene.floatText(L(`Гаряче джерело: +${livesUk(add)}`, `Hot spring: +${add} ${add === 1 ? 'life' : 'lives'}`), '#7fe8ff');
   }
 
   /**
@@ -306,10 +309,10 @@ export default class SpawnDirector {
   spawnPenguins() {
     const scene = this.scene;
     const side = otherSide(scene.player.side);
-    scene.spawnEnemy(new Penguin(scene, side, penguinHp(rand)));
+    scene.spawnEnemy(new Penguin(scene, side));
     const t = scene.loop >= BALANCE.scaling.enhancedFromLoop ? BALANCE.traits.penguin : null;
     if (t) scene.time.delayedCall(t.pairGapMs, () => {
-      if (!scene.dead && !hazardsSuppressed(scene.stage)) scene.spawnEnemy(new Penguin(scene, side, penguinHp(rand)));
+      if (!scene.dead && !hazardsSuppressed(scene.stage)) scene.spawnEnemy(new Penguin(scene, side));
     });
   }
 
@@ -432,6 +435,18 @@ export default class SpawnDirector {
       sfx('hohoho'); // фідбек-8: Санта з'явився — «йо-хо-хо»
       scene.events.emit('hud:banner', { text: L('Санта!', 'Santa!'), ms: 1200 });
     }
+  }
+
+  /**
+   * Санту збито: феєрверк, а тоді рівень — рівно стільки досвіду, скільки бракує до наступного.
+   * Чекаємо, бо вікно рівня одразу затемнило б феєрверк (патч 2026-12-25).
+   */
+  onSantaKilled(x, y) {
+    const scene = this.scene;
+    fireworks(scene, x, y);
+    scene.time.delayedCall(FIREWORKS_MS, () => {
+      if (!scene.dead) scene.gainXp(xpToLevelUp(scene.progression.xp, xpToNext(scene.progression.level)), false, 'santa');
+    });
   }
 
   /** Подарунок біому (зима й фідбек-14 етап 3) на траєкторії стрибка; не біля боса. */

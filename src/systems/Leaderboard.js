@@ -50,7 +50,8 @@ export function loadNick(storage) {
  */
 export function autoNick(id) {
   const n = parseInt(String(id).slice(0, 6), 16);
-  return `Гравець-${String(Number.isFinite(n) ? n % 10000 : 0).padStart(4, '0')}`;
+  const digits = String(Number.isFinite(n) ? n % 10000 : 0).padStart(4, '0');
+  return L(`Гравець-${digits}`, `Player-${digits}`);
 }
 
 /**

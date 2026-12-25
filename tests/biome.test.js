@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import {
-  createGiftState, createSantaState, giftConfig, giftXp, giftDue, giftX, rollGift, penguinHp, roarReaches, santaDue, wrapAxis, xpToLevelUp,
+  createGiftState, createSantaState, giftConfig, giftXp, giftDue, giftX, rollGift, roarReaches, santaDue, wrapAxis, xpToLevelUp,
 } from '../src/systems/Biome.js';
 import { createSpawnState, dueSpawns } from '../src/systems/Spawner.js';
 import { spawnIntervalMs } from '../src/systems/Difficulty.js';
@@ -72,7 +72,7 @@ describe('подарунки біомів (фідбек-14 етап 3)', () => {
     expect(giftConfig('winter')).toMatchObject({ sprite: 'gift', everyMs: BALANCE.winter.gift.everyMs, weights: BALANCE.winter.gift.weights });
     expect(giftConfig('cave')).toBeNull();
   });
-  test.each(['bamboo', 'lava', 'grass', 'hell'])('%s — свій спрайт, рідше за зиму, без Шагів', (biome) => {
+  test.each(['bamboo', 'lava', 'grass', 'hell'])('%s — свій спрайт, рідше за зиму, без Кроків', (biome) => {
     const cfg = giftConfig(biome);
     expect(cfg.sprite).toBe(B.kinds[biome].sprite);
     expect(cfg.everyMs).toBeGreaterThan(BALANCE.winter.gift.everyMs);
@@ -90,6 +90,10 @@ describe('подарунки біомів (фідбек-14 етап 3)', () => {
   test('фідбек-17: досвід з подарунків — 10% рівня', () => {
     expect(BALANCE.winter.gift.xpShare).toBe(0.1);
     expect(giftXp(222)).toBe(22);
+  });
+  test('патч 2026-12-25: у зимі досвід з подарунка +15%, в інших біомах — як був', () => {
+    expect(giftXp(1000, giftConfig('winter').xpMul)).toBe(115);
+    for (const b of ['bamboo', 'lava', 'grass', 'hell']) expect(giftConfig(b).xpMul).toBe(undefined);
   });
   test('розклад біому — за його everyMs і firstMs', () => {
     const cfg = giftConfig('lava');
@@ -121,10 +125,7 @@ describe('подарунки', () => {
 });
 
 describe('пінгвіни', () => {
-  test('HP 3–4', () => {
-    expect(penguinHp(() => 0)).toBe(3);
-    expect(penguinHp(() => 0.99)).toBe(4);
-  });
+  test('патч 2026-12-25: рівно 4 HP', () => expect(BALANCE.enemies.penguin).toMatchObject({ hp: 4 }));
 });
 
 describe('аура ведмедя (етап 10; колишнє ричання)', () => {

@@ -21,7 +21,7 @@ export default class BossIntroScene extends Phaser.Scene {
     const img = this.add.image(width / 2, height * 0.4, sprite, frame).setScale(scale * 0.6).setAlpha(0);
     this.tweens.add({ targets: img, scale, alpha: 1, duration: 350, ease: 'Back.easeOut' });
     const title = this.add.text(width / 2, height * 0.6, name.toUpperCase(), { ...textStyle(68, '#ffd84a'), stroke: '#000', strokeThickness: 6 }).setOrigin(0.5);
-    const fit = fitScale(title.width, width * 0.92); // фідбек-17: довге ім'я («Велетенський павучара») не влазило
+    const fit = fitScale(title.width, width * 0.92); // фідбек-17: довге ім'я («Велетенська павучиха») не влазило
     title.setScale(0.6 * fit);
     this.tweens.add({ targets: title, scale: fit, duration: 300, ease: 'Back.easeOut' });
     this.add.text(width / 2, height * 0.66, subtitle, textStyle(40, '#cfe8cf')).setOrigin(0.5);

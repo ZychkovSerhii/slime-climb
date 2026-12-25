@@ -95,18 +95,17 @@ export function fanAngles(aim, count, spreadDeg) {
   return Array.from({ length: count }, (_, i) => aim + (i - (count - 1) / 2) * d);
 }
 
-/**
- * Куди повзе личинка-стрілець: на keepPx від гравця в бік, де вона зараз, але не нижче (player.y − minAbovePx)
- * і в межах коридору b — плювок завжди згори, від нього рятує стрибок.
- */
-export function spitterTarget(player, self, b) {
+/** Висота, на якій повзає личинка-стрілець: k (0…1) — місце у верхній смузі екрана bandTop…bandBottom. */
+export function spitterY(height, k) {
   const S = BALANCE.enemies.slugSpitter;
-  let dx = self.x - player.x;
-  let dy = Math.min(self.y - player.y, -S.minAbovePx);
-  const d = Math.hypot(dx, dy) || 1;
-  dx /= d;
-  dy /= d;
-  const x = Math.min(Math.max(player.x + dx * S.keepPx, b.minX), b.maxX);
-  const y = Math.min(player.y + dy * S.keepPx, player.y - S.minAbovePx);
-  return { x, y: Math.max(y, 60) };
+  return height * (S.bandTop + (S.bandBottom - S.bandTop) * k);
+}
+
+/**
+ * Куди повзе личинка-стрілець (патч 2026-12-25): уздовж своєї висоти y до стіни з боку dir (−1 | 1), біля стіни
+ * розвертається. За гравцем не йде. Повертає { x, y, dir }.
+ */
+export function spitterTarget(self, dir, y, b) {
+  const next = dir > 0 && self.x >= b.maxX - 4 ? -1 : dir < 0 && self.x <= b.minX + 4 ? 1 : dir;
+  return { x: next > 0 ? b.maxX : b.minX, y, dir: next };
 }

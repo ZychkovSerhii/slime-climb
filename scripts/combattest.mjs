@@ -1,4 +1,4 @@
-// Страховка бою (рефакторинг Combat): кожна основна зброя з повною прокачкою, шляпа до максимуму (дві), «Ядовита морда» і «Павутина».
+// Страховка бою (рефакторинг Combat): кожна основна зброя з повною прокачкою, шляпа до максимуму (дві), «Отруйна морда» і «Павутина».
 // Поруч зі слизаком ставимо безсмертних кажанів і дивимось: зброя стріляє / рубає, снаряди влучають з ефектами трофеїв,
 // шляпи й міні-сокира б'ють, вигляд зброї правильний, кадри йдуть, помилок немає.
 // Бот playtest зазвичай грає стартовим пострілом без трофеїв, тож сокиру, дробовик, чакру, шляпи й міні-сокиру не ходить.
@@ -10,12 +10,12 @@ import { BALANCE } from '../src/config/balance.js';
 const WU = BALANCE.weaponUpgrades;
 // стільки прокачок — і в сокири з'являється міні-сокира; етап 14 — у кожної зброї відкрито останню віху поведінки
 // фідбек-10: сокира до bloodAt (хвиля з waveAt), чакра до homingAt, блискавка до blastAt (≥ overloadAt)
-const UPGRADES = { axe: WU.axe.bloodAt, chakra: WU.chakra.homingAt, shotgun: WU.shotgun.ricochetAt, lightning: WU.lightning.blastAt, fire: WU.fire.explodeAt, boomerang: WU.boomerang.shieldAt, acid: WU.acid.bigAt }; // кислота — до останньої віхи (дві краплі, калюжа, липкість, велика)
+const UPGRADES = { axe: WU.axe.bloodAt, chakra: WU.chakra.homingAt, shotgun: WU.shotgun.ricochetAt, lightning: WU.lightning.blastAt, fire: WU.fire.explodeAt, boomerang: WU.boomerang.shieldAt, acid: WU.acid.bigAt, star: WU.star.masterAt }; // кислота — до останньої віхи (дві краплі, калюжа, липкість, велика)
 // шляпа до maxPicks — тоді їх дві
 // і сюрикени до maxPicks (фідбек-6 п.8)
 const SHURIKENS = BALANCE.skills.shuriken;
 const LOOT = `${Array(BALANCE.skills.hat.maxPicks).fill('hat').join(',')},${Array(SHURIKENS.maxPicks).fill('shuriken').join(',')},loot:venom,loot:web`;
-const WEAPONS = ['start', 'axe', 'chakra', 'shotgun', 'lightning', 'fire', 'boomerang', 'acid'];
+const WEAPONS = ['start', 'axe', 'chakra', 'shotgun', 'lightning', 'fire', 'boomerang', 'acid', 'star'];
 const NO_PROJECTILES = new Set(['axe', 'lightning', 'boomerang']); // б'ють без снарядів гравця
 
 const server = await createServer({ server: { port: 5500 + Math.floor(Math.random() * 100) }, logLevel: 'error' });
@@ -55,7 +55,13 @@ for (const weapon of WEAPONS) {
       const { default: Bat } = await import('/src/entities/Bat.js');
       s.spawnEnemies = () => {}; // лише наші кажани
       s.health = { ...s.health, invulnerableUntil: Number.MAX_SAFE_INTEGER };
-      const a = { shots: 0, swings: 0, venomTint: 0, webShots: 0, hitsFx: 0, hits: 0, familiarHits: 0, ringHits: 0, zaps: 0, throws: 0, maxBoomerangs: 0, burnHits: 0, bounceShots: 0, chainHits: 0, overloads: 0, homingShots: 0, waves: 0 };
+      const a = { shots: 0, swings: 0, venomTint: 0, webShots: 0, hitsFx: 0, hits: 0, familiarHits: 0, ringHits: 0, zaps: 0, throws: 0, maxBoomerangs: 0, burnHits: 0, bounceShots: 0, chainHits: 0, overloads: 0, homingShots: 0, waves: 0, marks: 0, starBounces: 0, bigStars: 0 };
+      const bounce = s.combat.star.bounce.bind(s.combat.star);
+      s.combat.star.bounce = (...x) => {
+        const ok = bounce(...x);
+        if (ok) a.starBounces++;
+        return ok;
+      };
       // етап 14: розряди й кидки — без снарядів
       const zap = s.combat.fireLightning.bind(s.combat);
       s.combat.fireLightning = (...x) => {
@@ -86,6 +92,7 @@ for (const weapon of WEAPONS) {
         if (p.texture?.key === 'webShot') a.webShots++;
         if (p.tintTopLeft === 0x9cff3a) a.venomTint++;
         if (p.bounceMul) a.bounceShots++;
+        if (p.pierce && p.texture?.key === 'starFire') a.bigStars++;
         if (p.homing) a.homingShots++;
         if (p.texture?.key === 'axeWave') a.waves++;
         return shotAdd(p, ...rest);
@@ -135,6 +142,7 @@ for (const weapon of WEAPONS) {
       for (let i = 0; i < 60; i++) {
         place();
         a.maxPuddles = Math.max(a.maxPuddles ?? 0, s.combat.acid.puddles.filter((p) => p.active).length); // контент-18
+        if (bats.some((b) => b.markFlame)) a.marks++; // патч 2026-12-25
         await wait(100);
       }
       const f0 = window.game.loop.frame;
@@ -168,6 +176,12 @@ for (const weapon of WEAPONS) {
       if (r.shots < 3) bad.push(`крапель кислоти ${r.shots}`);
       if (r.maxPuddles < 1) bad.push('немає калюжі (puddleAt)');
       if (r.venomTint !== r.shots) bad.push(`кислотних пострілів ${r.venomTint} з ${r.shots}`);
+      if (r.marks < 1) bad.push('немає мітки кислоти (markEvery)');
+    } else if (weapon === 'star') {
+      if (r.shots < 3) bad.push(`сюрикенів ${r.shots}`);
+      if (r.starBounces < 2) bad.push(`відскоків ${r.starBounces}`);
+      if (r.bigStars < 1) bad.push('немає великого сюрикена');
+      if (r.burnHits < 2) bad.push(`підпалів ${r.burnHits}`);
     } else if (weapon === 'fire') {
       if (r.shots < 3) bad.push(`вогняних куль ${r.shots}`);
       if (r.burnHits < 2) bad.push(`підпалів ${r.burnHits}`);
@@ -205,4 +219,4 @@ if (failures.length) {
   console.log(`\ncombattest: ПРОВАЛ\n${failures.join('\n')}`);
   process.exit(1);
 }
-console.log('\ncombattest: OK — 8 зброй (з віхами поведінки), шляпи, міні-сокира, трофеї на снарядах, помилок немає');
+console.log('\ncombattest: OK — 9 зброй (з віхами поведінки), шляпи, міні-сокира, трофеї на снарядах, помилок немає');

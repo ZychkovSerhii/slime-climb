@@ -41,7 +41,7 @@ export default class AchievementsScene extends Phaser.Scene {
     const cx = width / 2;
     const fixed = [
       this.add.text(cx, height * 0.06, L('Досягнення', 'Achievements'), textStyle(64, '#9cff57')).setOrigin(0.5),
-      this.add.text(cx, height * 0.12, L(`Шаги: ${this.meta.steps}`, `Gold: ${this.meta.steps}`), textStyle(40, '#ffd84a')).setOrigin(0.5),
+      this.add.text(cx, height * 0.12, L(`Кроки: ${this.meta.steps}`, `Gold: ${this.meta.steps}`), textStyle(40, '#ffd84a')).setOrigin(0.5),
     ];
 
     const list = [];

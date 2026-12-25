@@ -1,4 +1,4 @@
-// Чиста логіка унікальних карток Колі (етап 9, §9.4) і бонусу Шагів за боса без трофеїв (§0). Без Phaser.
+// Чиста логіка унікальних карток Колі (етап 9, §9.4) і бонусу Кроків за боса без трофеїв (§0). Без Phaser.
 import { BALANCE } from '../config/balance.js';
 
 // Трофеї-5: нові — config/balanceLootKolya.js, game/loot/KolyaLootFx.js, systems/loot/kolya.js
@@ -10,8 +10,8 @@ export function larvaDamage() {
 }
 
 /**
- * §0: усі унікальні картки боса вже взяті (offered порожній) — бос дає ще lootStepsBonus від своїх Шагів.
- * Повертає скільки Шагів додати.
+ * §0: усі унікальні картки боса вже взяті (offered порожній) — бос дає ще lootStepsBonus від своїх Кроків.
+ * Повертає скільки Кроків додати.
  */
 export function lootStepsBonus(bossSteps, offered) {
   return offered.length ? 0 : Math.round(bossSteps * BALANCE.lootStepsBonus);

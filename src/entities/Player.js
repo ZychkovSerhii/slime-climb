@@ -42,10 +42,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.play(animKey(key, this.isJumping ? 'jump' : 'idle'));
   }
 
-  /** Окуляри з магазину (патч 2026-12-21): key — спрайт або null. Ідуть за слизаком і за трансформаціями. */
-  setAccessory(key) {
-    if (!this.accessory) this.accessory = new AccessoryView(this.scene, this, key);
-    else this.accessory.setKey(key);
+  /** Аксесуари з магазину: { слот: спрайт } (патч 2026-12-25). Ідуть за слизаком і за трансформаціями. */
+  setAccessories(worn) {
+    if (!this.accessories) this.accessories = new AccessoryView(this.scene, this, worn);
+    else this.accessories.setWorn(worn);
   }
 
   /** Прилип до сітки (фідбек-14 4б): тап зі стіни не стрибає. */

@@ -7,6 +7,7 @@ import { outlineAlpha, outlineColor } from '../systems/Outline.js';
 import { slowLook } from '../systems/SlowLook.js';
 import { slowMul } from '../systems/Weapons.js';
 import { haloFor } from '../art/halo.js';
+import { rimFor, rimKey } from '../art/rim.js';
 
 // боси: свої блоки балансу, трішки сповільнюються, не «замерзають» (див. takeHit)
 // kolyaPart — уламок Колі: HP задає сам бос при поділі
@@ -16,7 +17,7 @@ const TRAIT_TINT = BALANCE.traits.tint;
 const TRAIT_TYPES = new Set(Object.keys(BALANCE.traits).filter((k) => k !== 'tint' && k !== 'outline'));
 
 const SLOW_TINT = 0x6fa8ff;
-const POISON_TINT = 0x7dff6a; // фідбек-15: «Ядовита морда» — отруєний ворог зелений
+const POISON_TINT = 0x7dff6a; // фідбек-15: «Отруйна морда» — отруєний ворог зелений
 const ICE_TINT = 0xa8ecff; // «Крижана атака»: ворог блідо-блакитний, «у кризі»
 const ICE_ANIM_SPEED = 0.25; // і рухи майже завмирають
 const ROOT_TINT = 0xe8e8e8; // приклеєний павутиною — білястий
@@ -53,6 +54,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.acidSlowUntil = 0; // контент-18: липка калюжа кислоти — окремо від криги й отрути, щоб не множитись щотіку
     this.acidSlowFactor = 1;
     this.acidTickAt = null; // контент-18: коли востаннє била калюжа кислоти (одне вікно тіку на ворога)
+    this.acidMark = null; // патч 2026-12-25: мітка Кислотного плювача — номер пострілу, що її наклав
+    this.markFlame = null;
     this.rotUntil = 0; // трофеї-5: «Гниль» (ZombieLootFx) — поле одразу в конструкторі, щоб форма об'єкта не мінялась у бою
     this.scrollsWithWorld = true;
     this.invulnerable = false;
@@ -77,12 +80,16 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.outline = scene.add.image(x, y, this.texture.key, this.frame.name).setDepth(this.depth - 0.01)
         .setTint(outlineColor(scene.biome)).setTintMode(Phaser.TintModes.FILL);
     }
+    // огляд 2026-12-22: світлий контур темних ворогів (art/rim.js) — одразу за спрайтом, перед контуром посилення
+    this.rimCfg = rimFor(type);
+    this.rim = this.rimCfg && scene.add.image(x, y, rimKey(this.texture.key), this.frame.name).setDepth(this.depth - 0.005)
+      .setTint(this.rimCfg.color);
     // фідбек-14, етап 5: сяйво-силует дрібних ворогів на всіх колах (art/halo.js), під контуром
     this.haloCfg = haloFor(type);
     this.halo = this.haloCfg && scene.add.image(x, y, this.texture.key, this.frame.name).setDepth(this.depth - 0.02)
       .setTint(this.haloCfg.color).setTintMode(Phaser.TintModes.FILL);
     // контур і сяйво — після кроку фізики, інакше відстають від ворога на кадр (~12 px у швидкої Іскри)
-    if (this.outline || this.halo) scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncMarks, this);
+    if (this.outline || this.halo || this.rim) scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncMarks, this);
   }
 
   /**
@@ -125,7 +132,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
   preUpdate(time, delta) {
     super.preUpdate(time, delta);
     const now = this.scene.nowMs;
-    // отрута «Ядовитої морди»: шкода тиками раз на секунду
+    // отрута «Отруйної морди»: шкода тиками раз на секунду
     if (this.dot) {
       const r = stepDot(this.dot, now);
       this.dot = r.state;
@@ -137,7 +144,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.burn = r.state;
       if (r.damage > 0) {
         this.scene.events.emit('burn:tick', this); // перекидання вогню (Combat)
-        this.takeHit(r.damage, null, now, 'fire');
+        this.takeHit(r.damage, null, now, this.burnFx?.src ?? 'fire'); // src — вогняний сюрикен
         if (!this.active) return;
       }
       if (!this.burn) this.burnFx = null;
@@ -151,6 +158,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       }
     }
     this.syncFlame();
+    this.syncMark();
     // під сповільненням ворог тонується синім, приклеєний павутиною — білим
     // лише від влучань: множник кола/складності (loopSpeed) синім не фарбує
     const slowed = slowLook({ now, rootUntil: this.rootUntil, iceUntil: this.iceUntil, slowUntil: this.slowUntil, slowFactor: this.slowFactor, poisonUntil: this.poisonUntil });
@@ -187,15 +195,23 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.syncMarks();
   }
 
-  /** Контур посилення і сяйво-силует — копії поточного кадру спрайта позаду нього. */
+  /**
+   * Контур посилення, світлий контур і сяйво-силует — копії поточного кадру спрайта позаду нього.
+   * Працює і для неактивного ворога: перед босом він тане (GameScene.fadeOut), і позначки мають танути з ним.
+   */
   syncMarks() {
-    if (!this.active) return;
     if (this.outline) {
       const O = BALANCE.traits.outline;
-      this.outline.setTexture(this.texture.key, this.frame.name).setPosition(this.x, this.y)
+      // за світлим контуром контур посилення лежить ширшим кільцем — інакше його не видно
+      this.outline.setTexture(this.rim ? rimKey(this.texture.key) : this.texture.key, this.frame.name).setPosition(this.x, this.y)
         .setScale(this.scaleX * O.scale, this.scaleY * O.scale).setRotation(this.rotation).setFlip(this.flipX, this.flipY)
         .setDepth(this.depth - 0.01).setVisible(this.visible && this.alpha > 0.3)
         .setAlpha(outlineAlpha(this.scene.time.now) * this.alpha);
+    }
+    if (this.rim) {
+      this.rim.setTexture(rimKey(this.texture.key), this.frame.name).setPosition(this.x, this.y)
+        .setScale(this.scaleX, this.scaleY).setRotation(this.rotation).setFlip(this.flipX, this.flipY)
+        .setDepth(this.depth - 0.005).setVisible(this.visible).setAlpha(this.rimCfg.alpha * this.alpha);
     }
     if (this.halo) {
       const H = this.haloCfg;
@@ -218,7 +234,23 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  /** Мітка кислоти: зелений вогник над головою (патч 2026-12-25). */
+  syncMark() {
+    const on = this.acidMark !== null;
+    if (on && !this.markFlame) this.markFlame = this.scene.add.image(this.x, this.y, 'acidFlame').setDepth(this.depth + 1);
+    else if (!on && this.markFlame) {
+      this.markFlame.destroy();
+      this.markFlame = null;
+    }
+    if (this.markFlame) {
+      const flick = 1 + 0.12 * Math.sin(this.scene.nowMs / 70);
+      this.markFlame.setPosition(this.x, this.y - this.displayHeight / 2 - 12).setScale(1.5, 1.5 * flick);
+    }
+  }
+
   destroy(fromScene) {
+    this.markFlame?.destroy();
+    this.markFlame = null;
     this.flame?.destroy();
     this.flame = null;
     this.frost?.destroy();
@@ -227,6 +259,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.outline = null;
     this.halo?.destroy();
     this.halo = null;
+    this.rim?.destroy();
+    this.rim = null;
     this.scene?.events.off(Phaser.Scenes.Events.POST_UPDATE, this.syncMarks, this);
     super.destroy(fromScene);
   }

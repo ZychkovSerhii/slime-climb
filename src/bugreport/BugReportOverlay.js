@@ -75,7 +75,7 @@ export function createBugReport(parent = document.body, { url = LEADERBOARD_URL,
   const msg = el('div', 'br-msg');
   body.append(
     el('h1', null, L('Повідомити про баг', 'Report a bug')),
-    el('p', null, L('Разом із текстом підуть: стан забігу, останні 30 секунд подій, модель телефону. Ні ніка, ні імені.', 'Sent with the text: run state, the last 30 seconds of events, phone model. No nick, no name.')),
+    el('p', null, L('Разом із текстом підуть: стан забігу, останні 30 секунд подій, модель телефона. Ні ніка, ні імені.', 'Sent with the text: run state, the last 30 seconds of events, phone model. No nick, no name.')),
     text, count, shotLabel, img, buttons, msg,
   );
   root.append(body);

@@ -1,10 +1,59 @@
-// Туманна левиця (бамбук, фідбек-11): та сама форма й кадри, що в 'lion', але попеляста з зеленуватим відливом —
+// Туманна левиця (бамбук, фідбек-11): форма й кадри 'lion', з патча 2026-12-25 — у тигрячому забарвленні (руда, у смугах),
 // щоб не плутати з печерною. Повертається кодом Lion.js так само.
-import { C } from '../palette.js';
 import lion from './lion.js';
 
 export default {
   ...lion,
   key: 'lionBamboo',
-  palette: { ...lion.palette, b: C.lionMist, d: C.lionMistShade, B: C.lionMistLight, q: C.bambooDark },
+  palette: { ...lion.palette, b: 0xf08428, d: 0xb8501a, B: 0xffa040, s: 0x2a1712 },
+  frames: {
+    run1: [
+      '.........kk...',
+      '........kddkk.',
+      '.......kbbbbbk',
+      'k......kbBebbb',
+      'nk.kkkkkbbbbbn',
+      'kskBsBBsbbbbbk',
+      '.kbsbbsbbbbbk.',
+      '.kbsbbsbbbbk..',
+      '.ksbbsbbsbdk..',
+      '.ksdkkkkkdbk..',
+      '.kbk.....kbk..',
+      'ksdk....kddk..',
+      '.kk......kk...',
+      '..............',
+    ],
+    run2: [
+      '.........kk...',
+      '........kddkk.',
+      '.......kbbbbbk',
+      'k......kbBebbb',
+      'nk.kkkkkbbbbbn',
+      'kskBsBBsbbbbbk',
+      '.kbsbbsbbbbbk.',
+      '.kbsbbsbbbbk..',
+      '.ksbbsbbsbdk..',
+      '..kbdkkksdk...',
+      '..kbk...kbk...',
+      '..kdsk..kddk..',
+      '...kk....kk...',
+      '..............',
+    ],
+    bite: [
+      '........kddkk.',
+      '.......kbbbbbk',
+      'k......kbBebbb',
+      'nk.kkkkkbbbbww',
+      'kskBsBBsbbbqkk',
+      '.kbbsbbsbbbbww',
+      '.kbsbbsbbbbbkk',
+      'kdbkkkkkkkbdk.',
+      'kbk.......kbdk',
+      '.k.........kdk',
+      '............k.',
+      '..............',
+      '..............',
+      '..............',
+    ],
+  },
 };

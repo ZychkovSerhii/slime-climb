@@ -9,7 +9,8 @@ import { heal } from '../systems/Health.js';
 import { perkAt } from '../systems/CardText.js';
 import { weaponUpgrades } from '../systems/Progression.js';
 import { hatStats, hitEffects, playerShotTexture } from '../systems/Skills.js';
-import { shotSprite } from '../systems/Meta.js';
+import { shotSprite, wornSprites } from '../systems/Meta.js';
+import { hatLook } from '../systems/Accessories.js';
 import { interceptPoint, pickNearest } from '../systems/Targeting.js';
 import { sfx } from '../systems/Audio.js';
 import Familiar from '../entities/Familiar.js';
@@ -19,12 +20,17 @@ import ShurikenRing from '../entities/ShurikenRing.js';
 import Boomerang from '../entities/Boomerang.js';
 import LightningBolt from '../entities/LightningBolt.js';
 import AcidWeapon from './AcidWeapon.js';
+import CritHits from './CritHits.js';
+import StarWeapon, { starTexture } from './StarWeapon.js';
 import { L, tn } from '../i18n/index.js';
 
-const VENOM_SHOT_TINT = 0x9cff3a; // постріли з «Ядовитою мордою» — кислотні
+const VENOM_SHOT_TINT = 0x9cff3a; // постріли з «Отруйною мордою» — кислотні
 // шляпа на голові слизака: центр шляпи відносно центру слизака і зсув другої шляпи
 const HAT_Y = -15;
 const HAT_STACK = 12;
+// патч 2026-12-25: на голові вже солом'яний — вдягнутий у магазині літає над ним
+const WORN_HAT_Y = -42;
+const WORN_HAT_STACK = 20;
 
 /**
  * Бій гравця (scene.combat): автоатака основної зброї (постріл, сокира, чакра, дробовик), вигляд зброї,
@@ -45,6 +51,8 @@ export default class Combat {
     this.shots = 0;
     this.fireShots = 0; // контент-18: лічильник пострілів вогняного жезла (куля-вибух)
     this.acid = new AcidWeapon(scene, this); // контент-18: кислотний плювач і його калюжі
+    this.star = new StarWeapon(scene, this); // патч 2026-12-25: зброя «Сюрикен»
+    this.crits = new CritHits(scene); // патч 2026-12-25: критичні удари
     this.ring = new ShurikenRing(scene); // фідбек-6 п.8
     this.boomerangs = []; // етап 14
     // фідбек-10: лічильники розрядів блискавки (перевантаження) і розмахів сокири (хвиля), «Кровожерність»
@@ -64,24 +72,25 @@ export default class Combat {
     const scene = this.scene;
     scene.physics.add.overlap(scene.playerProjectiles, scene.enemies, (proj, enemy) => {
       // крізь невразливого боса снаряди пролітають
-      if (scene.paused || !proj.active || !enemy.active || enemy.invulnerable || proj.skip === enemy) return;
+      if (scene.paused || !proj.active || !enemy.active || enemy.invulnerable || proj.skip === enemy || proj.star?.seen.has(enemy)) return;
       if (proj.pierce) {
         // фідбек-10: хвиля сокири пробиває — кожного ворога раз
         // контент-18: остання (пробивна) куля чакри не розколюється (return вище) — так задумано: менше шкоди/с у чакри
         if (proj.hitSet.has(enemy)) return;
         proj.hitSet.add(enemy);
-        enemy.takeHit(proj.damage, proj.fx, scene.nowMs, proj.src);
+        enemy.takeHit(this.crits.damage(enemy, proj.damage), proj.fx, scene.nowMs, proj.src);
         if (enemy.active) sfx('hit');
         return;
       }
       // контент-18: дробовик упритул — за відстанню від стрільця до цілі в момент влучання
       const c = proj.close;
       const mul = c ? shotgunCloseMul(c.upgrades, Math.hypot(enemy.x - c.shooter.x, enemy.y - c.shooter.y)) : 1;
-      enemy.takeHit(proj.damage * mul, proj.fx, scene.nowMs, proj.src);
+      const marked = proj.acid ? this.acid.takeMark(proj, enemy) : false;
+      enemy.takeHit(this.crits.damage(enemy, proj.damage * mul, marked), proj.fx, scene.nowMs, proj.src);
       if (proj.ball) this.ballBlast(proj, enemy);
       if (proj.acid) this.acid.burst(proj, enemy);
       if (proj.split) this.splitChakra(proj, enemy);
-      proj.destroy();
+      if (!proj.star || !this.star.bounce(proj, enemy)) proj.destroy();
       if (enemy.active) sfx('hit');
     });
     // контент-18: чакра з parryAt — куля, що торкнулась ворожого снаряда, збиває його й зникає (пробивна — летить далі)
@@ -164,17 +173,20 @@ export default class Combat {
   /** Основна зброя змінилась: вигляд, звук, плашка. */
   onMainWeapon(main) {
     this.weaponView.setMain(main);
+    if (main === 'axe') this.weaponView.setTier(axeTier(weaponUpgrades(this.scene.progression, main))); // узяв прокачану знову
+    if (main === 'star') this.weaponView.setHeld(starTexture(weaponUpgrades(this.scene.progression, main)));
+    this.syncMiniAxes();
     this.fireState = createFireState();
     sfx('weaponReady');
     this.scene.events.emit('hud:banner', { text: L(`Нова зброя:\n${BALANCE.weapons[main].name}`, `New weapon:\n${tn(BALANCE.weapons[main].name)}`), ms: 1800 });
   }
 
-  /** Етап 14: перемкнули слот — вигляд зброї, коротка затримка пострілу (перемиканням не скинути перезарядку). */
-  onSwitch(main, delayMs) {
-    this.weaponView.setMain(main);
-    this.fireState = { ...createFireState(), cooldownMs: Math.max(this.fireState.cooldownMs, delayMs) };
-    sfx('reverse');
-    this.scene.floatText(tn(main ? BALANCE.weapons[main].name : 'Стандартна атака'), '#ffd84a');
+  /** Міні-сокири-помічниці живуть, лише поки сокира в руках (патч 2026-12-25); узяв її знову — повертаються. */
+  syncMiniAxes() {
+    const { main } = this.scene.progression.arsenal;
+    const count = main === 'axe' ? miniAxeCount(main, weaponUpgrades(this.scene.progression, main)) : 0;
+    while (this.miniAxes.length > count) this.miniAxes.pop().destroy();
+    for (let i = this.miniAxes.length; i < count; i++) this.addMiniAxe(i);
   }
 
   /** Прокачка основної зброї: банер; на miniAxeAt у сокири — міні-сокира-помічниця. */
@@ -185,7 +197,8 @@ export default class Combat {
     const perk = perkAt(weaponId, n); // фідбек-10: нова здібність — у плашці
     scene.events.emit('hud:banner', { text: `${tn(BALANCE.weapons[weaponId].name)}\n+${n}${perk ? `\n★ ${perk.text}` : ''}`, ms: perk ? 2400 : 1200 });
     if (weaponId === 'axe') this.weaponView.setTier(axeTier(n));
-    for (let i = this.miniAxes.length; i < miniAxeCount(weaponId, n); i++) this.addMiniAxe(i);
+    if (weaponId === 'star') this.weaponView.setHeld(starTexture(n));
+    this.syncMiniAxes();
   }
 
   /** Міні-сокира-помічниця номер i (друга — вище й із запізненням, щоб не бити в унісон). */
@@ -284,6 +297,10 @@ export default class Combat {
       if (view) this.weaponView.aim(angle);
       return;
     }
+    if (main === 'star') {
+      this.star.toss(origin, angle, damage, upgrades, fx, view);
+      return;
+    }
     const angles = main === 'shotgun' ? shotgunAngles(angle, upgrades) : [angle];
     const fire = main === 'fire';
     const shotFx = fire ? { ...fx, burn: burnStats(damage, upgrades) } : fx;
@@ -342,9 +359,9 @@ export default class Combat {
     const chain = chainTargets(target, targets, st.targets);
     const points = [{ x: origin.x, y: origin.y }, ...chain.map((t) => ({ x: t.x, y: t.y }))];
     const src = view ? 'lightning' : 'clones'; // статистика шкоди: клони «Я КОЛЯ» окремо
-    chain.forEach((t, i) => t.takeHit(chainDamage(dmg, i), fx, scene.nowMs, src));
+    chain.forEach((t, i) => t.takeHit(this.crits.damage(t, chainDamage(dmg, i)), fx, scene.nowMs, src));
     // контент-18: «Громовідвід» — проти однієї цілі другий удар, якщо вона ще жива (урок 6)
-    if (lightningRodHits(upgrades, chain.length) && target.active && target.hp > 0) target.takeHit(dmg * A.rodMul, fx, scene.nowMs, src);
+    if (lightningRodHits(upgrades, chain.length) && target.active && target.hp > 0) target.takeHit(this.crits.damage(target, dmg * A.rodMul), fx, scene.nowMs, src);
     const end = points[points.length - 1];
     if (st.blast) {
       for (const t of inRadius(end, this.visibleEnemies(), A.blastPx)) t.takeHit(dmg * A.blastMul, null, scene.nowMs, src);
@@ -379,7 +396,7 @@ export default class Combat {
     let kills = 0;
     for (const t of targets) {
       if (!t.active || t.invulnerable) continue;
-      t.takeHit(damage, hitEffects(scene.weapon.slow, scene.progression.relics), scene.nowMs, view ? 'axe' : 'clones');
+      t.takeHit(this.crits.damage(t, damage), hitEffects(scene.weapon.slow, scene.progression.relics), scene.nowMs, view ? 'axe' : 'clones');
       if (t.active && t.hp > 0) hitAlive = true;
       else kills++;
     }
@@ -442,12 +459,17 @@ export default class Combat {
     const scene = this.scene;
     const st = hatStats(scene.progression.picks.hat ?? 0);
     const H = BALANCE.skills.hat;
+    const worn = wornSprites(scene.meta);
+    const look = hatLook(worn.hat, st.count);
+    scene.player.setAccessories({ ...worn, hat: look.head });
+    const swapped = look.flying !== 'hat';
+    const [baseY, stack] = swapped ? [WORN_HAT_Y, WORN_HAT_STACK] : [HAT_Y, HAT_STACK];
     while (this.hats.length < st.count) {
       const i = this.hats.length;
       this.hats.push(
         new Familiar(scene, {
-          texture: 'hat',
-          offset: { x: 0, y: HAT_Y - i * HAT_STACK }, // друга — на першій
+          texture: look.flying,
+          offset: { x: 0, y: baseY - i * stack }, // друга — на першій
           speed: H.speed,
           restMs: H.restMs,
           spin: true,

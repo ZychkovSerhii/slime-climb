@@ -49,6 +49,7 @@ import slug from './slug.js';
 import larva from './larva.js';
 import slimeKolya from './slimeKolya.js';
 import batBamboo from './batBamboo.js';
+import batWinter from './batWinter.js'; // патч 2026-12-25
 import lionBamboo from './lionBamboo.js';
 
 import wallLava from './wallLava.js';
@@ -115,7 +116,7 @@ import lavaBear from './lavaBear.js'; // фідбек-13
 
 export const HD_SPRITES = [slime, wall, spike, bat, plant, lion, heart, heartArmor, projectile, spider, smallSpider, webShot, slimeSpider, shotgun, axe, hat, frost, chakraVeins,
   wallIce, icicle, elf, bear, penguin, santa, gift, giftBomb, giftBamboo, giftLava, giftGrass, giftHell, shkodko, sack, slimeShkodko, wagon, loco,
-  wallBamboo, stake, ninja, smoke, lantern, kolya, slug, larva, slimeKolya, batBamboo, lionBamboo,
+  wallBamboo, stake, ninja, smoke, lantern, kolya, slug, larva, slimeKolya, batBamboo, batWinter, lionBamboo,
   wallLava, basalt, puddle, lavaDrop, beam, spark, batLava, salamander, kazan, lid, bubble, ladle, slimeKazan, hotSpring,
   wallGrass, thornBush, hairySpider, archer, puffball, zombie, hen, flesh, heartRot, sun, moon,
   skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18

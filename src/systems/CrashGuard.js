@@ -10,7 +10,7 @@ const MAX_LEN = 900;
 
 /** Короткий текст помилки для екрана й скриншота: повідомлення + перші рядки стека без адреси сторінки. */
 export function crashText(error, { maxLines = MAX_STACK_LINES } = {}) {
-  const msg = String(error?.message ?? error ?? 'невідома помилка');
+  const msg = String(error?.message ?? error ?? L('невідома помилка', 'unknown error'));
   const stack = String(error?.stack ?? '')
     .split('\n')
     .map((l) => l.trim().replace(/https?:\/\/[^/\s)]+\//g, ''))
@@ -61,7 +61,7 @@ export function installCrashGuard({ frame, version = '', win = globalThis.window
     h.style.cssText = 'font-size:26px;color:#ff8a8a;font-weight:bold';
     h.textContent = L('Гра зламалась', 'The game crashed');
     const note = doc.createElement('div');
-    note.textContent = L('Зроби скриншот цього екрана — за ним знайдемо причину. Рекорд і Шаги збережені.', 'Take a screenshot of this screen — it helps us find the cause. Your record and gold are saved.');
+    note.textContent = L('Зроби скриншот цього екрана — за ним знайдемо причину. Рекорд і Кроки збережені.', 'Take a screenshot of this screen — it helps us find the cause. Your record and gold are saved.');
     const pre = doc.createElement('pre');
     pre.style.cssText = 'max-width:100%;max-height:45vh;overflow:auto;text-align:left;font:12px/1.3 monospace;background:#000a;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:0';
     pre.textContent = `${version}\n${text}`.trim();

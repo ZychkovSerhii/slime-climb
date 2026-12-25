@@ -60,7 +60,7 @@ export default class KolyaLootFx extends LootPart {
     const gulp = scene.add.circle(p.x, p.y, 30, 0xb7e36a, 0.5).setStrokeStyle(3, 0x6f9a2e, 0.9).setDepth(p.depth + 1);
     scene.tweens.add({ targets: gulp, alpha: 0, scale: 0.4, duration: 300, onComplete: () => gulp.destroy() });
     sfx('burp');
-    scene.floatText(L('Ням! Ик!', 'Yum! Burp!'), '#c8f07a');
+    scene.floatText(L('Ням! Гик!', 'Yum! Burp!'), '#c8f07a');
     return true;
   }
 

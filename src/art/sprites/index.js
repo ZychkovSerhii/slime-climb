@@ -9,6 +9,7 @@ import heart from './heart.js';
 import heartArmor from './heartArmor.js';
 import bat from './bat.js';
 import batBamboo from './batBamboo.js';
+import batWinter from './batWinter.js'; // патч 2026-12-25
 import batLava from './batLava.js';
 import hotSpring from './hotSpring.js';
 import plant from './plant.js';
@@ -102,6 +103,11 @@ import fireball from './fireball.js';
 import staffAcid from './staffAcid.js';
 import acidBlob from './acidBlob.js';
 import acidPuddle from './acidPuddle.js';
+// патч 2026-12-25: зброя «Сюрикен», мітка кислоти, спалах криту
+import starShuriken from './starShuriken.js';
+import starFire from './starFire.js';
+import critStar from './critStar.js';
+import acidFlame from './acidFlame.js';
 import axeWave from './axeWave.js';
 import boomerang from './boomerang.js';
 import wallGrass from './wallGrass.js';
@@ -131,8 +137,9 @@ import stalactite from './stalactite.js';
 import lavaBear from './lavaBear.js'; // фідбек-13
 import { ICONS } from './icons.js'; // патч 2026-12-21: іконки меню
 import { GLASSES } from './glasses.js'; // патч 2026-12-21: окуляри з магазину
+import { WEAR } from './wear.js'; // патч 2026-12-25: ніс клоуна, шарфи, капелюхи
 
-export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
+export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batWinter, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
   skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
   skinSanta, skinElf, skinDeer, shotSanta, shotElf, shotDeer,
   wallIce, icicle, elf, candy, bear, penguin, santa, gift, snowflake,
@@ -142,10 +149,10 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   traitStar,
   wallLava, basalt, salamander, beam, spark, sparkling, lavaDrop, kazan, lid, magma, bubble, puddle, ladle, slimeKazan, ember,
   orbitShuriken, snowball, lionBamboo, lavaBall,
-  staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, fireball, boomerang, axeWave,
+  staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, starShuriken, starFire, critStar, acidFlame, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
   wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh,
-  ...ICONS, ...GLASSES];
+  ...ICONS, ...GLASSES, ...WEAR];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;
