@@ -1,7 +1,7 @@
 // Патч 2026-12-21, етап Г: логіка магазину без Phaser. Дві вкладки: скіни й аксесуари.
 // Тап по картці — примірка (вибір); кнопка під примірочною — дія над вибраним (shopAction).
 import { BALANCE } from '../config/balance.js';
-import { buyAccessory, buySkin, equipSkin, toggleAccessory } from './Meta.js';
+import { buyAccessory, buySkin, equipSkin, isWorn, toggleAccessory } from './Meta.js';
 
 export const SHOP_TABS = ['skins', 'acc'];
 
@@ -13,7 +13,7 @@ export function shopItems(tab) {
 /** Стан товару: 'worn' (вдягнено), 'owned' (куплено), 'locked' (не куплено). */
 export function itemState(meta, tab, id) {
   if (tab === 'acc') {
-    if (meta.acc === id) return 'worn';
+    if (isWorn(meta, id)) return 'worn';
     return (meta.ownedAcc ?? []).includes(id) ? 'owned' : 'locked';
   }
   if (meta.skin === id) return 'worn';
@@ -22,7 +22,7 @@ export function itemState(meta, tab, id) {
 
 /**
  * Що зробить кнопка під примірочною для вибраного товару:
- * 'buy' (вистачає Кроків), 'poor' (не вистачає), 'wear' (куплене — вдягнути), 'off' (вдягнуті окуляри — зняти),
+ * 'buy' (вистачає Кроків), 'poor' (не вистачає), 'wear' (куплене — вдягнути), 'off' (вдягнутий аксесуар — зняти),
  * 'worn' (вдягнутий скін — нічого).
  */
 export function shopAction(meta, tab, id) {

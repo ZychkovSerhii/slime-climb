@@ -13,7 +13,7 @@ const SHADE_ALPHA = 0.45;
 const MAX_DT = 50; // після згорнутої вкладки не стрибати на секунди вперед
 
 export default class MenuDemoView {
-  constructor(scene, skinKey, accKey = null) {
+  constructor(scene, skinKey, worn = {}) {
     const { width, height } = scene.scale;
     const w = BALANCE.wallWidth;
     this.scene = scene;
@@ -26,7 +26,7 @@ export default class MenuDemoView {
     this.spikeImgs = [];
     this.slime = scene.add.sprite(0, 0, skinKey).setScale(SLIME_SCALE).setDepth(-2);
     this.slime.play(animKey(skinKey, 'idle'));
-    this.glasses = new AccessoryView(scene, this.slime, accKey); // патч 2026-12-21, етап Г: окуляри з магазину
+    this.accessories = new AccessoryView(scene, this.slime, worn); // аксесуари з магазину
     this.shade = scene.add.rectangle(width / 2, height / 2, width, height, 0x000000, SHADE_ALPHA).setDepth(-1); // інтерфейс меню — на глибині 0 і вище
     const half = BALANCE.spikeHeight / 2;
     this.view = { slimeY: height * 0.72, topY: -half, bottomY: height + half };

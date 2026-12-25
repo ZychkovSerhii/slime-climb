@@ -193,6 +193,13 @@ export const EN_NAMES = {
   'Модні окуляри': 'Fashion Glasses',
   'Потужні окуляри': 'Power Shades',
   'Вогняні окуляри': 'Fire Glasses',
+  'Ніс клоуна': 'Clown Nose',
+  'Шарф зі слизаком': 'Slime Scarf',
+  'Шарф зі сніжинкою': 'Snowflake Scarf',
+  'Шарф із блискавкою': 'Lightning Scarf',
+  'Чорний капелюх': 'Black Fedora',
+  'Зелений циліндр': 'Green Top Hat',
+  'Капелюх-восьмиклинник': 'Newsboy Cap',
   Аксесуари: 'Accessories',
 
   // досягнення: назви

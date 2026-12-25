@@ -9,7 +9,8 @@ import { heal } from '../systems/Health.js';
 import { perkAt } from '../systems/CardText.js';
 import { weaponUpgrades } from '../systems/Progression.js';
 import { hatStats, hitEffects, playerShotTexture } from '../systems/Skills.js';
-import { shotSprite } from '../systems/Meta.js';
+import { shotSprite, wornSprites } from '../systems/Meta.js';
+import { hatLook } from '../systems/Accessories.js';
 import { interceptPoint, pickNearest } from '../systems/Targeting.js';
 import { sfx } from '../systems/Audio.js';
 import Familiar from '../entities/Familiar.js';
@@ -27,6 +28,9 @@ const VENOM_SHOT_TINT = 0x9cff3a; // постріли з «Отруйною мо
 // шляпа на голові слизака: центр шляпи відносно центру слизака і зсув другої шляпи
 const HAT_Y = -15;
 const HAT_STACK = 12;
+// патч 2026-12-25: на голові вже солом'яний — вдягнутий у магазині літає над ним
+const WORN_HAT_Y = -42;
+const WORN_HAT_STACK = 20;
 
 /**
  * Бій гравця (scene.combat): автоатака основної зброї (постріл, сокира, чакра, дробовик), вигляд зброї,
@@ -455,12 +459,17 @@ export default class Combat {
     const scene = this.scene;
     const st = hatStats(scene.progression.picks.hat ?? 0);
     const H = BALANCE.skills.hat;
+    const worn = wornSprites(scene.meta);
+    const look = hatLook(worn.hat, st.count);
+    scene.player.setAccessories({ ...worn, hat: look.head });
+    const swapped = look.flying !== 'hat';
+    const [baseY, stack] = swapped ? [WORN_HAT_Y, WORN_HAT_STACK] : [HAT_Y, HAT_STACK];
     while (this.hats.length < st.count) {
       const i = this.hats.length;
       this.hats.push(
         new Familiar(scene, {
-          texture: 'hat',
-          offset: { x: 0, y: HAT_Y - i * HAT_STACK }, // друга — на першій
+          texture: look.flying,
+          offset: { x: 0, y: baseY - i * stack }, // друга — на першій
           speed: H.speed,
           restMs: H.restMs,
           spin: true,

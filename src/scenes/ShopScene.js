@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { browserStorage } from '../systems/HighScore.js';
-import { accessorySprite, loadMeta, saveMeta, skinSprite } from '../systems/Meta.js';
+import { loadMeta, saveMeta, skinSprite, wornSprites } from '../systems/Meta.js';
 import { applyShop, itemState, shopAction, shopItems } from '../systems/Shop.js';
 import { accessoryOffset } from '../systems/Accessories.js';
 import { sfx } from '../systems/Audio.js';
@@ -29,21 +29,25 @@ export default class ShopScene extends Phaser.Scene {
     this.adBusy = false;
     this.meta = loadMeta(this.storage);
     this.tab = 'skins';
-    this.sel = { skins: this.meta.skin, acc: this.meta.acc ?? shopItems('acc')[0].id };
+    this.sel = { skins: this.meta.skin, acc: Object.values(this.meta.acc)[0] ?? shopItems('acc')[0].id };
     this.draw();
   }
 
-  /** Що приміряємо: вибраний скін (на вкладці скінів) і вибрані окуляри (на вкладці аксесуарів) або вдягнуті. */
+  /** Що приміряємо: вибраний скін (на вкладці скінів) або вдягнутий; вдягнуті аксесуари й поверх них вибраний (на вкладці аксесуарів). */
   tryOn() {
     const skin = this.tab === 'skins' ? shopItems('skins').find((s) => s.id === this.sel.skins).sprite : skinSprite(this.meta);
-    const acc = this.tab === 'acc' ? shopItems('acc').find((a) => a.id === this.sel.acc).sprite : accessorySprite(this.meta);
-    return { skin, acc };
+    const worn = wornSprites(this.meta);
+    if (this.tab === 'acc') {
+      const item = shopItems('acc').find((a) => a.id === this.sel.acc);
+      worn[item.slot] = item.sprite;
+    }
+    return { skin, worn };
   }
 
   /** Перемалювати весь екран (після купівлі, вибору чи вкладки). */
   draw() {
     this.children.removeAll(true);
-    this.glasses?.destroy();
+    this.accessories?.destroy();
     const { width, height } = this.scale;
     const cx = width / 2;
     this.add.text(cx, height * Y.title, L('Магазин', 'Shop'), textStyle(60, '#9cff57')).setOrigin(0.5);
@@ -59,10 +63,10 @@ export default class ShopScene extends Phaser.Scene {
   drawPreview(cx, height) {
     const g = this.add.graphics();
     g.fillStyle(0x000000, 0.35).fillRoundedRect(cx - 170, height * (Y.preview - 0.085), 340, height * 0.17, 24);
-    const { skin, acc } = this.tryOn();
+    const { skin, worn } = this.tryOn();
     const slime = this.add.sprite(cx, height * Y.preview, skin).setScale(PREVIEW_SCALE);
     slime.play(animKey(skin, 'idle'));
-    this.glasses = new AccessoryView(this, slime, acc);
+    this.accessories = new AccessoryView(this, slime, worn);
     const item = shopItems(this.tab).find((i) => i.id === this.sel[this.tab]);
     this.add.text(cx, height * Y.name, tn(item.name), textStyle(34)).setOrigin(0.5);
     const action = shopAction(this.meta, this.tab, item.id);
@@ -110,11 +114,13 @@ export default class ShopScene extends Phaser.Scene {
     const iconScale = Math.min(1.8, (h - 40) / 48);
     const iconY = y - 14;
     if (this.tab === 'acc') {
-      // окуляри показуємо на маленькому слизаку вдягнутого скіна
+      // аксесуар показуємо на маленькому слизаку вдягнутого скіна; дрібніше за скін, бо капелюх вищий за голову
       const skin = skinSprite(this.meta);
-      this.add.image(x, iconY, skin, 0).setScale(iconScale).setAlpha(0.85);
-      const o = accessoryOffset(skin, 0, false);
-      this.add.image(x + o.dx * iconScale, iconY + o.dy * iconScale, item.sprite, 0).setScale(iconScale);
+      const scale = iconScale * 0.8;
+      const slimeY = iconY + (item.slot === 'scarf' ? -8 : 6); // кінець шарфа звисає — не на ціну
+      this.add.image(x, slimeY, skin, 0).setScale(scale).setAlpha(0.85);
+      const o = accessoryOffset(skin, 0, false, item.slot, item.sprite);
+      this.add.image(x + o.dx * scale, slimeY + o.dy * scale, item.sprite, 0).setScale(scale);
     } else {
       this.add.image(x, iconY, item.sprite, 0).setScale(iconScale).setAlpha(state === 'locked' ? 0.75 : 1);
     }

@@ -3,6 +3,36 @@
 // старі лишаються тут як історія випусків.
 export const PATCH_NOTES = [
   {
+    // патч 2026-12-25; візуальні правки 2026-12-22 виходять разом із ним, тож згадані останнім пунктом
+    id: '2026-12-25-winter',
+    title: 'Сюрикен, крити й капелюхи',
+    items: [
+      'Нова зброя «Сюрикен»: влучає у ворога й відскакує в наступного.',
+      'Новий скіл «Критичний удар»: шанс завдати подвійної шкоди.',
+      'Кислотний плювач мітить ворога кожною 3-ю атакою. Наступний удар по ньому критичний.',
+      'Тепер у руках одна зброя: вкачав іншу — вона замінює стару.',
+      'Санта прилітає частіше, кидає подарунки, а збитий вибухає феєрверком.',
+      'Нові аксесуари: ніс клоуна, три шарфи й три капелюхи. Окуляри, ніс, шарф і капелюх носяться разом.',
+      'Узимку більше досвіду з подарунків, у тумані менше ворогів, потяги повільніші, а личинка-стрілець тримається вгорі екрана.',
+      'Нові малюнки: туманна левиця, зимова миша, Олень, монети й кнопка налаштувань.',
+      'Гра показує, хто тебе вбив, а удар по тобі помітніший.',
+    ],
+    en: {
+      title: 'Shuriken, crits and hats',
+      items: [
+        'New weapon, Shuriken: it hits an enemy and bounces to the next one.',
+        'New skill, Critical Hit: a chance to deal double damage.',
+        'The Acid Spitter marks an enemy with every 3rd attack. The next hit on it is critical.',
+        'You now hold one weapon: fully unlock another and it replaces the old one.',
+        'Santa comes more often, drops gifts and goes out in fireworks when you shoot him down.',
+        'New accessories: a clown nose, three scarves and three hats. Wear glasses, a nose, a scarf and a hat together.',
+        'Winter gifts give more XP, the misty biome has fewer enemies, trains are slower and the larva shooter stays near the top.',
+        'New art: the misty lioness, the winter bat, the Deer, coins and the settings button.',
+        'The game shows who killed you, and hits on you are easier to notice.',
+      ],
+    },
+  },
+  {
     // візуальні правки з огляду 2026-12-22 + вичитка текстів; баланс і збереження ті самі — PROGRESS_VERSION лишився 5
     id: '2026-12-23-visual',
     title: 'Краще видно, хто б\'є',

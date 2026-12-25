@@ -6,9 +6,9 @@ import { applyShop, itemState, shopAction, shopItems } from '../src/systems/Shop
 const rich = () => ({ ...emptyMeta(), steps: 1000 });
 
 describe('магазин', () => {
-  test('вкладки: скіни й аксесуари (4 окуляри)', () => {
+  test('вкладки: скіни й аксесуари (окуляри, ніс, шарфи, капелюхи)', () => {
     expect(shopItems('skins').length).toBeGreaterThan(10);
-    expect(shopItems('acc').map((a) => a.id)).toEqual(['nerd', 'fashion', 'power', 'fire']);
+    expect(shopItems('acc').map((a) => a.id)).toEqual(['nerd', 'fashion', 'power', 'fire', 'clown', 'scarfSlime', 'scarfSnow', 'scarfBolt', 'fedora', 'topHat', 'cap']);
   });
   test('нові скіни Санта 500, Ельф 300, Олень 500 є у вкладці скінів', () => {
     const price = Object.fromEntries(shopItems('skins').map((s) => [s.id, s.price]));
@@ -26,10 +26,10 @@ describe('магазин', () => {
   });
   test('окуляри: купити, потім та сама кнопка знімає й знову вдягає', () => {
     const m1 = applyShop(rich(), 'acc', 'power').meta;
-    expect(m1.acc).toBe('power');
+    expect(m1.acc).toEqual({ eyes: 'power' });
     expect(shopAction(m1, 'acc', 'power')).toBe('off');
     const m2 = applyShop(m1, 'acc', 'power').meta;
-    expect(m2.acc).toBe(null);
+    expect(m2.acc).toEqual({});
     expect(shopAction(m2, 'acc', 'power')).toBe('wear');
   });
   test('бідному нічого не змінюється', () => {

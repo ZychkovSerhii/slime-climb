@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { browserStorage, loadHighScore } from '../systems/HighScore.js';
-import { accessorySprite, loadMeta, skinSprite, unclaimedCount } from '../systems/Meta.js';
+import { loadMeta, skinSprite, unclaimedCount, wornSprites } from '../systems/Meta.js';
 import { playMusic } from '../systems/Audio.js';
 import { badge, iconButton, textStyle } from './ui.js';
 import { codex, codexOpen } from '../codex/index.js';
@@ -43,7 +43,7 @@ export default class MenuScene extends Phaser.Scene {
     const best = loadHighScore(storage);
     const meta = loadMeta(storage);
 
-    new MenuDemoView(this, skinSprite(meta), accessorySprite(meta));
+    new MenuDemoView(this, skinSprite(meta), wornSprites(meta));
 
     this.add.text(cx, height * 0.3, 'Slime Climb', textStyle(96, '#9cff57')).setOrigin(0.5).setStroke('#0b1610', 10);
     const record = best > 0 ? L(`Рекорд ${best}`, `Best ${best}`) : L('Рекорду ще немає', 'No record yet');

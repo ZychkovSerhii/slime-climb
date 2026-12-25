@@ -1,13 +1,17 @@
-// Патч 2026-12-21, етап Г: де на скіні очі — туди сідають окуляри. Без Phaser.
-// Зсув — у px від центру спрайта 48×48 (HD-кадр), коли слизак дивиться праворуч (на лівій стіні, flipX = false).
+// Де на скіні сидять аксесуари (патч 2026-12-21 — окуляри; 2026-12-25 — ніс, шарф, капелюх). Без Phaser.
+// Зсув — у px від центру спрайта 48×48 (HD-кадр) до центру аксесуара, коли слизак дивиться праворуч (flipX = false).
 // Підібрано на око по кожному скіну (сцена магазину показує всі); новий скін без запису — як у слизака (тест нагадає).
 const at = (dx, dy) => ({ dx, dy });
 const same = (dx, dy, jump = at(dx, dy)) => ({ idle1: at(dx, dy), idle2: at(dx, dy), jump });
+const body = (a, b, jump) => ({ idle1: at(...a), idle2: at(...b), jump: at(...jump) });
+
+/** Слоти: з кожного можна носити одне, разом — усе. Порядок — знизу вгору (капелюх поверх усього). */
+export const ACC_SLOTS = ['scarf', 'nose', 'eyes', 'hat'];
 
 export const ACCESSORY_EYES = {
-  slime: { idle1: at(5, -2), idle2: at(5, 0), jump: at(3, -4) },
+  slime: body([5, -2], [5, 0], [3, -4]),
   skinAssassin: same(4, -2, at(0, -2)),
-  skinCommander: { idle1: at(5, 0), idle2: at(5, 2), jump: at(2, 0) },
+  skinCommander: body([5, 0], [5, 2], [2, 0]),
   skinBee: same(0, -2),
   skinRaccoon: same(0, -2),
   skinKozak: same(0, -6),
@@ -15,22 +19,54 @@ export const ACCESSORY_EYES = {
   skinMurzik: same(0, -2, at(2, -6)),
   skinAstronaut: same(0, -2),
   // Санта, Ельф, Олень перефарбовані з HD-слизака — очі там само
-  skinSanta: { idle1: at(5, -2), idle2: at(5, 0), jump: at(3, -4) },
-  skinElf: { idle1: at(5, -2), idle2: at(5, 0), jump: at(3, -4) },
-  skinDeer: { idle1: at(5, -2), idle2: at(5, 0), jump: at(3, -4) },
+  skinSanta: body([5, -2], [5, 0], [3, -4]),
+  skinElf: body([5, -2], [5, 0], [3, -4]),
+  skinDeer: body([5, -2], [5, 0], [3, -4]),
   // трансформації (трофеї босів)
-  slimeSpider: { idle1: at(5, -2), idle2: at(5, 0), jump: at(2, -6) },
-  slimeShkodko: { idle1: at(5, -2), idle2: at(5, 0), jump: at(2, -6) },
+  slimeSpider: body([5, -2], [5, 0], [2, -6]),
+  slimeShkodko: body([5, -2], [5, 0], [2, -6]),
   slimeKolya: same(2, 2),
   slimeKazan: same(0, -2),
 };
 
+export const ACCESSORY_NOSE = {
+  slime: body([5, 4], [5, 6], [3, 2]),
+  skinBee: same(0, 4),
+  skinKozak: same(0, -4),
+  skinAstronaut: same(0, 0),
+};
+export const ACCESSORY_HAT = {
+  slime: body([0, -22], [0, -17], [0, -26]),
+  slimeKolya: same(0, -33), // очі на стебельцях — капелюх над ними
+};
+/** Солом'яний капелюх забігу (спрайт hat) має порожній низ полотна — садимо нижче, щоб не висів над головою. */
+const NUDGE = { hat: 5 };
+export const ACCESSORY_SCARF = {
+  slime: { idle1: at(0, 21), idle2: at(0, 21), jump: { ...at(0, 17), sx: 0.84 } }, // у стрибку тіло вужче
+};
+
+/**
+ * Капелюх-аксесуар і картка «Солом'яний капелюх» (патч 2026-12-25): узяв картку — солом'яний сідає на голову,
+ * а літає й б'є вже вдягнутий у магазині. Без аксесуара все як було: солом'яний літає, на голові нічого.
+ * wornHat — спрайт вдягнутого капелюха або null; picks — скільки разів узято картку. Повертає ключі спрайтів.
+ */
+export function hatLook(wornHat, picks) {
+  if (wornHat && picks > 0) return { head: 'hat', flying: wornHat };
+  return { head: wornHat ?? null, flying: 'hat' };
+}
+
+const TABLES = { eyes: ACCESSORY_EYES, nose: ACCESSORY_NOSE, hat: ACCESSORY_HAT, scarf: ACCESSORY_SCARF };
+
 // Кадри в Phaser — числа в порядку запису спрайта; у всіх скінів однаково (tests/meta.test.js, «спрайти скінів»).
 const FRAME_NAMES = ['idle1', 'idle2', 'jump'];
 
-/** Зсув окулярів для скіна skinKey на кадрі frame (назва або номер); flipX — слизак дзеркальний (дивиться ліворуч). */
-export function accessoryOffset(skinKey, frame, flipX) {
-  const eyes = ACCESSORY_EYES[skinKey] ?? ACCESSORY_EYES.slime;
-  const o = eyes[typeof frame === 'number' ? FRAME_NAMES[frame] : frame] ?? eyes.idle1;
-  return { dx: flipX ? -o.dx : o.dx, dy: o.dy };
+/**
+ * Де аксесуар: { dx, dy, sx } (sx — стиск по ширині) для слота slot для скіна skinKey на кадрі frame (назва або номер); flipX — слизак дзеркальний (дивиться ліворуч);
+ * sprite — ключ спрайта аксесуара (для NUDGE).
+ */
+export function accessoryOffset(skinKey, frame, flipX, slot = 'eyes', sprite = null) {
+  const table = TABLES[slot];
+  const spots = table[skinKey] ?? table.slime;
+  const o = spots[typeof frame === 'number' ? FRAME_NAMES[frame] : frame] ?? spots.idle1;
+  return { dx: flipX ? -o.dx : o.dx, dy: o.dy + (NUDGE[sprite] ?? 0), sx: o.sx ?? 1 };
 }

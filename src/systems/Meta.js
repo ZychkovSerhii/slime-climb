@@ -8,11 +8,19 @@ const M = BALANCE.meta;
 
 /** Порожній стан нового гравця. */
 export function emptyMeta() {
-  // ownedAcc / acc — аксесуари (патч 2026-12-21): куплені окуляри й вдягнуті (null — без окулярів)
-  return { steps: 0, owned: ['slime'], skin: 'slime', ownedAcc: [], acc: null, kills: {}, achievements: {} };
+  // ownedAcc — куплені аксесуари; acc — вдягнуті: { слот: id } (патч 2026-12-25; слоти — systems/Accessories.js)
+  return { steps: 0, owned: ['slime'], skin: 'slime', ownedAcc: [], acc: {}, kills: {}, achievements: {} };
 }
 
 const isCount = (n) => Number.isInteger(n) && n >= 0;
+
+/** Вдягнуте: лише куплене й лише у свій слот. До патча 2026-12-25 acc був одним id окулярів — переносимо в слот. */
+function normalizeWorn(raw, owned) {
+  const ids = typeof raw === 'string' ? [raw] : Object.values(raw && typeof raw === 'object' ? raw : {});
+  const worn = {};
+  for (const id of ids) if (owned.includes(id)) worn[accessoryById(id).slot] = id;
+  return worn;
+}
 
 /** Приводить будь-що (зламаний JSON, старі версії, підроблені значення) до коректного стану. */
 export function normalizeMeta(raw) {
@@ -24,7 +32,7 @@ export function normalizeMeta(raw) {
   if (m.owned.includes(raw.skin)) m.skin = raw.skin;
   const accIds = new Set(M.accessories.map((a) => a.id));
   if (Array.isArray(raw.ownedAcc)) m.ownedAcc = [...new Set(raw.ownedAcc.filter((id) => accIds.has(id)))];
-  if (m.ownedAcc.includes(raw.acc)) m.acc = raw.acc;
+  m.acc = normalizeWorn(raw.acc, m.ownedAcc);
   if (raw.kills && typeof raw.kills === 'object') {
     for (const [k, v] of Object.entries(raw.kills)) if (isCount(v)) m.kills[k] = v;
   }
@@ -124,25 +132,32 @@ export function accessoryById(id) {
   return M.accessories.find((a) => a.id === id);
 }
 
-/** Ключ спрайта вдягнутих окулярів або null. */
-export function accessorySprite(meta) {
-  return accessoryById(meta.acc)?.sprite ?? null;
+/** Чи вдягнуто аксесуар id. */
+export function isWorn(meta, id) {
+  return meta.acc?.[accessoryById(id)?.slot] === id;
 }
 
-/** Купівля аксесуара (патч 2026-12-21). Купленого одразу вдягаємо. Повертає { meta, ok, reason }, як buySkin. */
+/** Спрайти вдягнутого: { слот: ключ спрайта }. */
+export function wornSprites(meta) {
+  return Object.fromEntries(Object.entries(meta.acc ?? {}).map(([slot, id]) => [slot, accessoryById(id).sprite]));
+}
+
+/** Купівля аксесуара (патч 2026-12-21). Купленого одразу вдягаємо замість того, що було в його слоті. Повертає { meta, ok, reason }, як buySkin. */
 export function buyAccessory(meta, id) {
   const acc = accessoryById(id);
   if (!acc) return { meta, ok: false, reason: 'unknown' };
   const owned = meta.ownedAcc ?? [];
   if (owned.includes(id)) return { meta, ok: false, reason: 'owned' };
   if (meta.steps < acc.price) return { meta, ok: false, reason: 'poor' };
-  return { meta: { ...meta, steps: meta.steps - acc.price, ownedAcc: [...owned, id], acc: id }, ok: true };
+  return { meta: { ...meta, steps: meta.steps - acc.price, ownedAcc: [...owned, id], acc: { ...meta.acc, [acc.slot]: id } }, ok: true };
 }
 
 /** Вдягнути куплений аксесуар; той самий ще раз — зняти. Некуплений — стан без змін. */
 export function toggleAccessory(meta, id) {
   if (!(meta.ownedAcc ?? []).includes(id)) return meta;
-  return { ...meta, acc: meta.acc === id ? null : id };
+  const { slot } = accessoryById(id);
+  const { [slot]: before, ...rest } = meta.acc;
+  return { ...meta, acc: before === id ? rest : { ...rest, [slot]: id } };
 }
 
 /** Забрати нагороду отриманого досягнення. Повертає { meta, reward } (0 — нічого забирати). */

@@ -13,7 +13,8 @@
 | Світлий контур темних ворогів (кажани, ліхтарик, ніндзя): колір за типом, товщина; текстури `rim:<key>` будуються із сітки спрайта. PNG-заміна такого спрайта контур не змінить | `rim.js` |
 | Готові PNG замість намальованого | `png/<key>.png` |
 | Зброя на слизакові: `axe`, `shotgun`, вени чакри `chakraVeins`, `staffAcid` (посох «Кислотного плювача», контент-18), його снаряд `acidBlob` і калюжа `acidPuddle` | `sprites/<key>.js`; розмах сокири малює `entities/WeaponView.js` |
-| Солом'яна шляпа `hat`, кірка льоду `frost` (поверх замороженого ворога, масштабується під його розмір) | `sprites/<key>.js` |
+| Аксесуари: окуляри `accNerd`…, ніс `accNose`, шарфи `accScarf*`, капелюхи `accFedora`, `accTopHat`, `accCap` (кадр `acc`; де сидять — `systems/Accessories.js`) | `sprites/glasses.js`, `sprites/wear.js` |
+| Солом'яний капелюх `hat`, кірка льоду `frost` (поверх замороженого ворога, масштабується під його розмір) | `sprites/<key>.js` |
 | Бос 2: `shkodko` (кадри `dance1/dance2/laugh/stun`), подарунок-бомба `giftBomb`, потяг `loco` і `wagon` (`sprites/train.js`; паровоз дивиться ліворуч) | `sprites/<key>.js` |
 | Бамбук (етап 9): стіна `wallBamboo`, кілок `stake` (той самий розмір, що `wall`/`spike`), `ninja` (`idle/throw`), дим `smoke`, `shuriken`, `lantern` (`glow1/glow2/blink`) | `sprites/<key>.js` |
 | Бос 3 «Слимак Коля»: `kolya` (`crawl1/crawl2/squeeze/breathe/eat`), малі слимаки `slug` (`biter1/2`, `spitter1/2`), крапля `slimeSpit`; трофеї `larva`, скін `slimeKolya` (як `slime`) | `sprites/<key>.js` |
