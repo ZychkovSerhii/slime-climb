@@ -16,6 +16,7 @@ export const PATCH_NOTES = [
       'Узимку більше досвіду з подарунків, у тумані менше ворогів, потяги повільніші, а личинка-стрілець тримається вгорі екрана.',
       'Нові малюнки: туманна левиця, зимова миша, Олень, монети й кнопка налаштувань.',
       'Гра показує, хто тебе вбив, а удар по тобі помітніший.',
+      'Нова версія — новий старт: рекорд, Кроки, скіни, досягнення й таблиця лідерів починаються з нуля.',
     ],
     en: {
       title: 'Shuriken, crits and hats',
@@ -29,6 +30,7 @@ export const PATCH_NOTES = [
         'Winter gifts give more XP, the misty biome has fewer enemies, trains are slower and the larva shooter stays near the top.',
         'New art: the misty lioness, the winter bat, the Deer, coins and the settings button.',
         'The game shows who killed you, and hits on you are easier to notice.',
+        'New version, fresh start: best score, gold, skins, achievements and the leaderboard begin from zero.',
       ],
     },
   },
