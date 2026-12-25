@@ -35,11 +35,11 @@ export function pickUpGift(scene, gift) {
   const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Кроків поза зимою)
   // патч 2026-12-21, «Дзвіночок»: ще xpShare рівня досвіду за кожен подарунок — одним gainXp з бонусом подарунка
   const extraXp = bellXp(scene.progression.relics, xpToNext(scene.progression.level));
-  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp);
+  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp, gift.xpMul);
 }
 
-/** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає). */
-function giftBonus(scene, kind, extraXp = 0) {
+/** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає), xpMul — множник досвіду біому. */
+function giftBonus(scene, kind, extraXp = 0, xpMul = 1) {
   const G = BALANCE.winter.gift;
   if (kind === 'steps') {
     const steps = giftSteps(rand);
@@ -53,7 +53,7 @@ function giftBonus(scene, kind, extraXp = 0) {
     scene.health = heal(scene.health, 1, scene.maxLives);
     scene.floatText(L('+1 життя', '+1 life'), '#ff7a8a');
   } else {
-    const xp = giftXp(xpToNext(scene.progression.level)) + extraXp;
+    const xp = giftXp(xpToNext(scene.progression.level), xpMul) + extraXp;
     scene.floatText(L(`+${xp} досвіду`, `+${xp} XP`), '#b4e06a');
     scene.gainXp(xp, false, 'gift'); // після напису: новий рівень ставить гру на паузу
     return;

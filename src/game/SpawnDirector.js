@@ -3,7 +3,7 @@ import { scrollSpeed } from '../systems/Difficulty.js';
 import { createSpawnState, dueSpawns, resumeSpawns } from '../systems/Spawner.js';
 import { afterBossSpawnMul, enemiesHeld, hazardsSuppressed } from '../systems/BossPlanner.js';
 import { bellGiftMul } from '../systems/ShkodkoLoot.js';
-import { createGiftState, createSantaState, giftConfig, giftDue, giftX, penguinHp, santaDue } from '../systems/Biome.js';
+import { createGiftState, createSantaState, giftConfig, giftDue, giftX, santaDue } from '../systems/Biome.js';
 import { ninjaInterval, otherSide, spikesBlock } from '../systems/WallWalkers.js';
 import { ninjaDodgeWindow, ninjaY } from '../systems/Bamboo.js';
 import { createSpikeState, planSpikes, prefillStartWorld, reserveFree, skipSpikes } from '../systems/SpikePlanner.js';
@@ -307,10 +307,10 @@ export default class SpawnDirector {
   spawnPenguins() {
     const scene = this.scene;
     const side = otherSide(scene.player.side);
-    scene.spawnEnemy(new Penguin(scene, side, penguinHp(rand)));
+    scene.spawnEnemy(new Penguin(scene, side));
     const t = scene.loop >= BALANCE.scaling.enhancedFromLoop ? BALANCE.traits.penguin : null;
     if (t) scene.time.delayedCall(t.pairGapMs, () => {
-      if (!scene.dead && !hazardsSuppressed(scene.stage)) scene.spawnEnemy(new Penguin(scene, side, penguinHp(rand)));
+      if (!scene.dead && !hazardsSuppressed(scene.stage)) scene.spawnEnemy(new Penguin(scene, side));
     });
   }
 

@@ -1,6 +1,6 @@
 // Предмети для довідника: сердечко, гаряче джерело, подарунки біомів. Числа — з BALANCE.
 import { BALANCE } from '../config/balance.js';
-import { L, tn } from '../i18n/index.js';
+import { L, isEn, tn } from '../i18n/index.js';
 
 const pct = (x) => Math.round(x * 100);
 
@@ -66,11 +66,18 @@ function biomeGiftEntry(biome) {
   };
 }
 
+/** Скільки % рівня дає зимовий подарунок з досвідом — рядком з комою чи крапкою за мовою. */
+export function winterXpPct() {
+  const G = BALANCE.winter.gift;
+  return String(Math.round(G.xpShare * G.xpMul * 1000) / 10).replace('.', isEn() ? '.' : ',');
+}
+
 /** Зимовий подарунок (фідбек-3; патч 2026-12-21, етап Д — свій запис, як у подарунків інших біомів). Єдиний дає Кроки. */
 function winterGiftEntry() {
   const G = BALANCE.winter.gift;
   const w = G.weights;
   const total = w.xp + w.steps + w.shield + w.life;
+  const xpPct = winterXpPct();
   return {
     id: 'gift:winter',
     category: 'character',
@@ -80,8 +87,8 @@ function winterGiftEntry() {
     desc: L('Подарунок біому «Зима». Летить посеред проходу — торкнися в стрибку. Єдиний подарунок, що дає Кроки.', 'The gift of the «Winter» biome. Flies in the middle of the passage — touch it mid-jump. The only gift that gives gold.'),
     facts: [
       L(
-        `Досвід (${pct(G.xpShare)}% рівня) — ${pct(w.xp / total)}%, ${G.stepsMin}–${G.stepsMax} Кроків — ${pct(w.steps / total)}%, щит на ${G.shieldMs / 1000} с — ${pct(w.shield / total)}%, +1 життя — ${pct(w.life / total)}%`,
-        `XP (${pct(G.xpShare)}% of a level) — ${pct(w.xp / total)}%, ${G.stepsMin}–${G.stepsMax} gold — ${pct(w.steps / total)}%, a ${G.shieldMs / 1000} s shield — ${pct(w.shield / total)}%, +1 life — ${pct(w.life / total)}%`,
+        `Досвід (${xpPct}% рівня) — ${pct(w.xp / total)}%, ${G.stepsMin}–${G.stepsMax} Кроків — ${pct(w.steps / total)}%, щит на ${G.shieldMs / 1000} с — ${pct(w.shield / total)}%, +1 життя — ${pct(w.life / total)}%`,
+        `XP (${xpPct}% of a level) — ${pct(w.xp / total)}%, ${G.stepsMin}–${G.stepsMax} gold — ${pct(w.steps / total)}%, a ${G.shieldMs / 1000} s shield — ${pct(w.shield / total)}%, +1 life — ${pct(w.life / total)}%`,
       ),
       L('З повними життями замість життя — інший бонус', 'With full lives, another bonus instead of a life'),
       L(`Приблизно раз на ${Math.round(G.everyMs / 1000)} с; у бою з босом немає`, `About every ${Math.round(G.everyMs / 1000)} s; none in boss fights`),

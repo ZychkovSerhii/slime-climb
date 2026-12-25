@@ -1,12 +1,12 @@
 import { mayShoot } from '../game/FireRule.js';
 import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
-import { kolyaBounds, spitterTarget } from '../systems/KolyaPlanner.js';
+import { kolyaBounds, spitterTarget, spitterY } from '../systems/KolyaPlanner.js';
 import { sfx } from '../systems/Audio.js';
 import { animKey } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
 import SlimeSpit from './SlimeSpit.js';
-import { fxInt } from '../systems/Rng.js';
+import { fxInt, rand } from '../systems/Rng.js';
 
 const BITER = BALANCE.enemies.slugBiter;
 const SPITTER = BALANCE.enemies.slugSpitter;
@@ -15,7 +15,7 @@ const WINDUP_TINT = 0xfff07a;
 
 /**
  * Малий слимак Колі (фаза 80%, §9.2). kind 'biter' (кусака) — повзе по повітрю на гравця;
- * 'spitter' (личинка-стрілець) — тримається на keepPx над гравцем і плює раз на spitMs (перед плювком блимає).
+ * 'spitter' (личинка-стрілець) — повзає від стіни до стіни у верхній смузі екрана й плює раз на spitMs (перед плювком блимає).
  * kolyaMinion — на поділі й після смерті Колі такі зникають.
  */
 export default class Slug extends Enemy {
@@ -26,6 +26,8 @@ export default class Slug extends Enemy {
     this.scrollsWithWorld = false;
     this.nextSpitAt = scene.nowMs + SPITTER.firstSpitMs;
     this.windup = false;
+    this.bandK = rand(); // своя висота у верхній смузі — личинки не злипаються
+    this.crawlDir = rand() < 0.5 ? -1 : 1;
     this.play({ key: animKey('slug', kind), startFrame: fxInt(0, 1) });
   }
 
@@ -43,7 +45,8 @@ export default class Slug extends Enemy {
       return;
     }
     const b = kolyaBounds(scene.scale.width, this.displayWidth / 2, p.baseY);
-    const t = spitterTarget(p, this, b);
+    const t = spitterTarget(this, this.crawlDir, spitterY(scene.scale.height, this.bandK), b);
+    this.crawlDir = t.dir;
     const d = Phaser.Math.Distance.Between(this.x, this.y, t.x, t.y);
     if (d > 4) scene.physics.velocityFromRotation(Phaser.Math.Angle.Between(this.x, this.y, t.x, t.y), Math.min(SPITTER.speed * mul, d * 4), this.body.velocity);
     else this.body.setVelocity(0, 0);

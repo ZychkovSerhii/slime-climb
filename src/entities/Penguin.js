@@ -11,14 +11,13 @@ const WARN_TINT = 0xfff07a;
  * Пінгвін (етап 10, §10.3): з'являється вгорі біля стіни side, блимає warnMs (стоїть, нешкідливий), потім ковзає
  * на пузі по прямій у точку, де гравець у момент старту, на slideSpeed. Ухилитися — стрибнути на іншу стіну.
  * Вилетів за край — wraps разів з'являється згори біля протилежної стіни і знову атакує (з попередженням).
- * hp — 3–4 (Biome.penguinHp) з множником біому.
+ * HP — BALANCE.enemies.penguin.hp з множником біому.
  */
 export default class Penguin extends Enemy {
-  constructor(scene, side, hp) {
+  constructor(scene, side) {
     const tex = scene.textures.getFrame('penguin');
     super(scene, 0, CFG.edgeY, 'penguin', 'penguin');
     this.halfW = tex.width / 2;
-    this.setBaseHp(hp);
     this.scrollsWithWorld = false;
     this.dir = new Phaser.Math.Vector2(0, 1);
     this.play({ key: animKey('penguin', 'slide'), startFrame: fxInt(0, 1) });

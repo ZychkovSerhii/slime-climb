@@ -61,13 +61,6 @@ export function giftX(rng, laneMin, laneMax) {
   return laneMin + pad + rng() * (laneMax - laneMin - 2 * pad);
 }
 
-/** HP пінгвіна: випадково в [hp, hpMax]. */
-export function penguinHp(rng) {
-  const P = BALANCE.enemies.penguin;
-  return P.hp + Math.floor(rng() * (P.hpMax - P.hp + 1));
-}
-
-
 /** Розмір снігової кулі (фідбек-6 п.15) через ageMs після появи: від startScale лінійно до maxScale за growMs. */
 export function snowballScale(ageMs) {
   const S = BALANCE.enemies.snowball;
@@ -107,7 +100,7 @@ export function giftSteps(rng) {
   return stepsMin + Math.floor(rng() * (stepsMax - stepsMin + 1));
 }
 
-/** Досвід з подарунка: частка xpShare від потрібного на поточному рівні, щонайменше 1. */
-export function giftXp(need) {
-  return Math.max(1, Math.round(need * W.gift.xpShare));
+/** Досвід з подарунка: частка xpShare від потрібного на поточному рівні, щонайменше 1. mul — множник біому (giftConfig.xpMul). */
+export function giftXp(need, mul = 1) {
+  return Math.max(1, Math.round(need * W.gift.xpShare * mul));
 }

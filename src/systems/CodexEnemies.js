@@ -46,7 +46,6 @@ export const ENEMIES = {
   penguin: () => ({
     name: 'Пінгвін',
     biome: 'winter',
-    hp: `${E.penguin.hp}–${E.penguin.hpMax}`,
     speed: E.penguin.slideSpeed,
     desc: L(`З'являється вгорі біля стіни, де тебе немає, блимає ${sec(E.penguin.warnMs)} с і ковзає на пузі прямо туди, де ти був.`, `Appears at the top by the wall you are not on, blinks for ${sec(E.penguin.warnMs)} s and slides on its belly to where you were.`),
     facts: [L(`Вилетів за край — ще ${E.penguin.wraps} раз атакує з іншого боку`, `Flew off the edge — attacks from the other side ${E.penguin.wraps} more time(s)`), L('Ухиляйся стрибком на іншу стіну', 'Dodge by jumping to the other wall')],
@@ -89,7 +88,7 @@ export const ENEMIES = {
     name: 'Личинка-стрілець',
     biome: 'bamboo',
     speed: E.slugSpitter.speed,
-    desc: L(`Малий слимак боса «${BALANCE.kolya.name}». Тримається над тобою на ${E.slugSpitter.keepPx} px і плює слизом.`, `A little slug of «${tn(BALANCE.kolya.name)}». Keeps ${E.slugSpitter.keepPx} px above you and spits slime.`),
+    desc: L(`Малий слимак боса «${BALANCE.kolya.name}». Повзає від стіни до стіни вгорі екрана і плює слизом.`, `A little slug of «${tn(BALANCE.kolya.name)}». Crawls from wall to wall at the top of the screen and spits slime.`),
     facts: [L(`Плювок раз на ${sec(E.slugSpitter.spitMs)} с, перед ним блимає жовтим`, `A spit every ${sec(E.slugSpitter.spitMs)} s, blinks yellow before it`)],
   }),
   // ---- Лавові надра і Пан Казан (етап 11)

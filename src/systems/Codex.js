@@ -13,7 +13,7 @@ import { BOSS_LOOT_IDS, lootBossName, lootOffer } from './BossLoot.js'; // тр�
 import { NEW_LOOT_CODEX } from './loot/index.js';
 import { ENEMIES } from './CodexEnemies.js';
 import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
-import { WALL_ITEMS } from './CodexItems.js';
+import { WALL_ITEMS, winterXpPct } from './CodexItems.js';
 import { looks } from './CodexLooks.js'; // скіни й аксесуари
 import { TRAIT_TEXT } from './CodexTraits.js';
 import { L, isEn, tn } from '../i18n/index.js';
@@ -543,7 +543,7 @@ function biomes() {
       facts: [
         L(`Вороги: ${names(['elf', 'penguin', 'snowball'])}, ${W.bat.name}; міні-бос «${BB.name}»`, `Enemies: ${names(['elf', 'penguin', 'snowball'])}, ${tn(W.bat.name)}; mini-boss «${tn(BB.name)}»`),
         L('Пастки: бурульки, льодяники', 'Traps: icicles, lollipops'),
-        L(`Подарунок: випадково досвід (${pct(W.gift.xpShare)}% рівня), ${W.gift.stepsMin}–${W.gift.stepsMax} Кроків, щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`, `Gift: random XP (${pct(W.gift.xpShare)}% of a level), ${W.gift.stepsMin}–${W.gift.stepsMax} gold, a ${sec(W.gift.shieldMs)} s shield or rarely +1 life`),
+        L(`Подарунок: випадково досвід (${winterXpPct()}% рівня), ${W.gift.stepsMin}–${W.gift.stepsMax} Кроків, щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`, `Gift: random XP (${winterXpPct()}% of a level), ${W.gift.stepsMin}–${W.gift.stepsMax} gold, a ${sec(W.gift.shieldMs)} s shield or rarely +1 life`),
         L(`Після Шкодька — ${BIOMES.bamboo}`, `After Shkodko — ${tn(BIOMES.bamboo)}`),
       ],
     }),

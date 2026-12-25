@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import {
   afterPartDeath, createLungeClock, eatHeal, endLunge, fanAngles, kolyaBounds, kolyaHpFloor, kolyaMode, kolyaPhase,
-  snakePos, splitHp, spitterTarget, tryLunge,
+  snakePos, splitHp, spitterTarget, spitterY, tryLunge,
 } from '../src/systems/KolyaPlanner.js';
 import { bossHp } from '../src/systems/Cycle.js';
 
@@ -105,16 +105,15 @@ describe('Коля: рух і атаки', () => {
     expect(fanAngles(1, 1, 15)).toEqual([1]);
   });
 
-  test('личинка-стрілець тримає дистанцію і завжди вище за гравця', () => {
-    const S = BALANCE.enemies.slugSpitter;
-    const player = { x: 100, y: 896 };
-    for (const self of [{ x: 600, y: 900 }, { x: 110, y: 1200 }, { x: 400, y: 200 }]) {
-      const t = spitterTarget(player, self, b);
-      expect(t.y).toBeLessThanOrEqual(player.y - S.minAbovePx);
-      expect(t.x).toBeGreaterThanOrEqual(b.minX);
-      expect(t.x).toBeLessThanOrEqual(b.maxX);
+  test('патч 2026-12-25: личинка-стрілець повзає у верхніх 20% екрана від стіни до стіни', () => {
+    for (const k of [0, 0.5, 1]) {
+      expect(spitterY(1280, k)).toBeGreaterThan(0);
+      expect(spitterY(1280, k)).toBeLessThanOrEqual(1280 * 0.2);
     }
-    const far = spitterTarget(player, { x: 400, y: 200 }, b);
-    expect(Math.hypot(far.x - player.x, far.y - player.y)).toBeGreaterThanOrEqual(S.keepPx - 1);
+    const y = spitterY(1280, 0.5);
+    expect(spitterTarget({ x: 300 }, 1, y, b)).toEqual({ x: b.maxX, y, dir: 1 });
+    expect(spitterTarget({ x: b.maxX }, 1, y, b)).toEqual({ x: b.minX, y, dir: -1 });
+    expect(spitterTarget({ x: b.minX }, -1, y, b)).toEqual({ x: b.maxX, y, dir: 1 });
+    expect(BALANCE.enemies.slugSpitter.hp).toBe(63);
   });
 });

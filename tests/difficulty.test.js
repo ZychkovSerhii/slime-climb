@@ -17,14 +17,14 @@ describe('spawnIntervalMs', () => {
   test('is linear in between', () => expect(spawnIntervalMs('bat', 90)).toBe(3150));
 });
 
-test('бамбук: інтервали ×0,9 від зими, патч 2026-12-21: ÷0,95 (ворогів −5%)', async () => {
+test('бамбук: інтервали ×0,9 від зими, патчі 2026-12-21 і 12-25: ÷(0,95 × 0,93)', async () => {
   const { BALANCE } = await import('../src/config/balance.js');
   const { spawnIntervalMs } = await import('../src/systems/Difficulty.js');
   const W = BALANCE.winter.spawnBaseMs;
   const B = BALANCE.bamboo.spawnBaseMs;
-  expect(B.lantern).toBe(Math.round((W.elf * 0.9) / 0.95));
-  expect(B.bat).toBe(Math.round((W.bat * 0.9) / 0.95));
-  expect(B.ninja).toBe(Math.round((W.penguin * 0.9) / 0.95));
+  expect(B.lantern).toBe(Math.round((W.elf * 0.9) / (0.95 * 0.93)));
+  expect(B.bat).toBe(Math.round((W.bat * 0.9) / (0.95 * 0.93)));
+  expect(B.ninja).toBe(Math.round((W.penguin * 0.9) / (0.95 * 0.93)));
   expect(spawnIntervalMs('ninja', 0, 'bamboo')).toBe(B.ninja);
 });
 
