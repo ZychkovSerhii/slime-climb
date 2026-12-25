@@ -102,6 +102,11 @@ import fireball from './fireball.js';
 import staffAcid from './staffAcid.js';
 import acidBlob from './acidBlob.js';
 import acidPuddle from './acidPuddle.js';
+// патч 2026-12-25: зброя «Сюрикен», мітка кислоти, спалах криту
+import starShuriken from './starShuriken.js';
+import starFire from './starFire.js';
+import critStar from './critStar.js';
+import acidFlame from './acidFlame.js';
 import axeWave from './axeWave.js';
 import boomerang from './boomerang.js';
 import wallGrass from './wallGrass.js';
@@ -142,7 +147,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   traitStar,
   wallLava, basalt, salamander, beam, spark, sparkling, lavaDrop, kazan, lid, magma, bubble, puddle, ladle, slimeKazan, ember,
   orbitShuriken, snowball, lionBamboo, lavaBall,
-  staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, fireball, boomerang, axeWave,
+  staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, starShuriken, starFire, critStar, acidFlame, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
   wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh,
   ...ICONS, ...GLASSES];

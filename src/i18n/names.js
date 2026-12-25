@@ -134,6 +134,7 @@ export const EN_NAMES = {
   "Солом'яний капелюх": 'Straw Hat',
   Сюрикени: 'Shurikens',
   Напівкровка: 'Half-blood',
+  'Критичний удар': 'Critical Hit',
   Невидимість: 'Invisibility',
   'Додаткове життя': 'Extra Life',
   'Швидкість атаки': 'Attack Speed',

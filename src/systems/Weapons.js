@@ -162,6 +162,11 @@ export function acidBig(upgrades, n) {
   return upgrades >= U.acid.bigAt && n > 0 && n % U.acid.bigEvery === 0;
 }
 
+/** Патч 2026-12-25: чи n-а атака (з 1) мітить ворога. */
+export function acidMarks(n) {
+  return n > 0 && n % BALANCE.weapons.acid.markEvery === 0;
+}
+
 /** Шкода бризок сусідам від прямого удару damage. */
 export function splashDamage(damage) {
   return damage * BALANCE.weapons.acid.splashMul;

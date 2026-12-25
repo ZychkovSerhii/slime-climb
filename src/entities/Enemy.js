@@ -54,6 +54,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.acidSlowUntil = 0; // контент-18: липка калюжа кислоти — окремо від криги й отрути, щоб не множитись щотіку
     this.acidSlowFactor = 1;
     this.acidTickAt = null; // контент-18: коли востаннє била калюжа кислоти (одне вікно тіку на ворога)
+    this.acidMark = null; // патч 2026-12-25: мітка Кислотного плювача — номер пострілу, що її наклав
+    this.markFlame = null;
     this.rotUntil = 0; // трофеї-5: «Гниль» (ZombieLootFx) — поле одразу в конструкторі, щоб форма об'єкта не мінялась у бою
     this.scrollsWithWorld = true;
     this.invulnerable = false;
@@ -142,7 +144,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.burn = r.state;
       if (r.damage > 0) {
         this.scene.events.emit('burn:tick', this); // перекидання вогню (Combat)
-        this.takeHit(r.damage, null, now, 'fire');
+        this.takeHit(r.damage, null, now, this.burnFx?.src ?? 'fire'); // src — вогняний сюрикен
         if (!this.active) return;
       }
       if (!this.burn) this.burnFx = null;
@@ -156,6 +158,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       }
     }
     this.syncFlame();
+    this.syncMark();
     // під сповільненням ворог тонується синім, приклеєний павутиною — білим
     // лише від влучань: множник кола/складності (loopSpeed) синім не фарбує
     const slowed = slowLook({ now, rootUntil: this.rootUntil, iceUntil: this.iceUntil, slowUntil: this.slowUntil, slowFactor: this.slowFactor, poisonUntil: this.poisonUntil });
@@ -231,7 +234,23 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  /** Мітка кислоти: зелений вогник над головою (патч 2026-12-25). */
+  syncMark() {
+    const on = this.acidMark !== null;
+    if (on && !this.markFlame) this.markFlame = this.scene.add.image(this.x, this.y, 'acidFlame').setDepth(this.depth + 1);
+    else if (!on && this.markFlame) {
+      this.markFlame.destroy();
+      this.markFlame = null;
+    }
+    if (this.markFlame) {
+      const flick = 1 + 0.12 * Math.sin(this.scene.nowMs / 70);
+      this.markFlame.setPosition(this.x, this.y - this.displayHeight / 2 - 12).setScale(1.5, 1.5 * flick);
+    }
+  }
+
   destroy(fromScene) {
+    this.markFlame?.destroy();
+    this.markFlame = null;
     this.flame?.destroy();
     this.flame = null;
     this.frost?.destroy();

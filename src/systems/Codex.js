@@ -9,6 +9,7 @@ import { enemyLoop2Fact, plural } from './CodexFacts.js';
 import { cardText, LOOT_TEXT, UPGRADE_BASE, WEAPON_DESC, weaponPerks } from './CardText.js';
 import { CARD_IDS, weaponCard } from './Progression.js';
 import { invisStats, lootCard } from './Skills.js';
+import { critStats } from './Crit.js';
 import { BOSS_LOOT_IDS, lootBossName, lootOffer } from './BossLoot.js'; // трофеї-5
 import { NEW_LOOT_CODEX } from './loot/index.js';
 import { ENEMIES } from './CodexEnemies.js';
@@ -97,7 +98,7 @@ function weapons() {
     desc: L('Куля в найближчого ворога. З нею починається кожен забіг.', 'A bullet at the nearest enemy. Every run starts with it.'),
     facts: [L(`Постріл раз на ${sec(BALANCE.fireIntervalMs)} с (картками — до ${sec(BALANCE.minFireIntervalMs)} с)`, `A shot every ${sec(BALANCE.fireIntervalMs)} s (with cards down to ${sec(BALANCE.minFireIntervalMs)} s)`)],
   });
-  const sprites = { axe: 'axe', chakra: 'chakraVeins', shotgun: 'shotgun', lightning: 'staffBolt', fire: 'staffFire', boomerang: 'boomerang', acid: 'staffAcid' };
+  const sprites = { axe: 'axe', chakra: 'chakraVeins', shotgun: 'shotgun', lightning: 'staffBolt', fire: 'staffFire', boomerang: 'boomerang', acid: 'staffAcid', star: 'starShuriken' };
   const damage = Object.fromEntries(Object.entries(BALANCE.weapons).map(([id, w]) => [id, BALANCE.projectileDamage * (w.damageMul ?? 1)]));
   // фідбек-10: у довіднику була лише шкода прокачки — тепер усе, що дає кожна прокачка, і всі здібності за рівнями
   const U = BALANCE.weaponUpgrades;
@@ -112,6 +113,8 @@ function weapons() {
     if (id === 'axe') out.push(L(`Радіус ${pct(w.radiusFrac)}% ширини екрана (з прокачкою — до ${pct(U.axe.radiusMaxFrac)}%); новий вигляд з ${U.axe.tiers.filter(Boolean).join(', ')}-ї прокачки`, `Radius ${pct(w.radiusFrac)}% of the screen width (upgraded up to ${pct(U.axe.radiusMaxFrac)}%); new look at upgrades ${U.axe.tiers.filter(Boolean).join(', ')}`));
     if (id === 'chakra') out.push(L(`Пауза між пострілами черги ${sec(w.burstGapMs)} с`, `Pause between burst shots ${sec(w.burstGapMs)} s`));
     if (id === 'acid') out.push(L(`Крапля летить ${w.speed} px/с; бризки в радіусі ${w.splashPx} px (з прокачкою — до ${U.acid.splashMaxPx} px) ×${num(w.splashMul)} шкоди`, `The drop flies at ${w.speed} px/s; splash radius ${w.splashPx} px (upgraded up to ${U.acid.splashMaxPx} px) ×${num(w.splashMul)} damage`));
+    if (id === 'acid') out.push(L(`Мітка — зелений вогник над ворогом: наступне влучання краплею по ньому критичне (+${pct(critStats().mul - 1)}% шкоди)`, `The mark is a green flame above the enemy: the next drop that hits it is critical (+${pct(critStats().mul - 1)}% damage)`));
+    if (id === 'star') out.push(L(`Відскакує в найближчого ще не влученого до ${w.bouncePx} px; кожен відскок ×${num(w.bounceMul)} від попереднього`, `Bounces to the nearest enemy not hit yet within ${w.bouncePx} px; each bounce ×${num(w.bounceMul)} of the previous`));
     if (id === 'fire') out.push(L(`Горіння: ×${num(w.burnMul)} удару щосекунди`, `Burning: ×${num(w.burnMul)} of the hit every second`));
     return out;
   };
@@ -140,7 +143,7 @@ function weapons() {
   return [start, ...list];
 }
 
-const SKILL_SPRITES = { slow: 'frost', hat: 'hat', shuriken: 'orbitShuriken', extraLife: 'heart', invisibility: 'slime', halfblood: 'slimeSpider' };
+const SKILL_SPRITES = { slow: 'frost', hat: 'hat', shuriken: 'orbitShuriken', crit: 'critStar', extraLife: 'heart', invisibility: 'slime', halfblood: 'slimeSpider' };
 
 function skills() {
   return CARD_IDS.map((id) => {
@@ -159,6 +162,11 @@ function skills() {
       facts.push(L(`До ${R.maxPicks} взять: сюрикенів ${R.counts.join(' → ')}, шкода ${R.damage.join(' → ')}`, `Up to ${R.maxPicks} picks: shurikens ${R.counts.join(' → ')}, damage ${R.damage.join(' → ')}`));
       facts.push(L(`Шкода росте з біомом, як HP ворогів; картка «Шкода» її не посилює`, `Damage grows with the biome, like enemy HP; «Damage» does not boost it`));
       facts.push(L(`Одного ворога ріже не частіше ніж раз на ${sec(R.hitCdMs)} с${R.bossMul < 1 ? '; боса — слабше' : ', боса — так само'}`, `Cuts one enemy at most once per ${sec(R.hitCdMs)} s${R.bossMul < 1 ? '; bosses weaker' : ', bosses the same'}`));
+    }
+    if (id === 'crit') {
+      const C = BALANCE.skills.crit;
+      facts.push(L(`До ${C.maxPicks} взять: кожне +${pct(C.chanceStep)}% шансу і +${pct(C.bonusStep)}% критичної шкоди`, `Up to ${C.maxPicks} picks: each +${pct(C.chanceStep)}% chance and +${pct(C.bonusStep)}% critical damage`));
+      facts.push(L('Критують лише прямі влучання: горіння, отрута, калюжі, бризки й вибухи — ні', 'Only direct hits can crit: burning, poison, puddles, splash and blasts cannot'));
     }
     if (id === 'damage') {
       damage = BALANCE.cards.damageFirst;

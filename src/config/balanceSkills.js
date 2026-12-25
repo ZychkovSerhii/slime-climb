@@ -17,6 +17,9 @@ export const SKILLS = {
   // радіус 190 (було 155; «збільшити» без числа — ще +~25%, крок 3 px на взяття — [Claude])
   shuriken: { name: 'Сюрикени', counts: [2, 3, 4, 5, 6], damage: [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41], maxPicks: 14,
     radiusPx: 190, radiusStep: 3, turnsPerSec: 0.55, hitPx: 20, hitCdMs: 450, bossMul: 1, scale: 1.7 },
+  // патч 2026-12-25 (числа Сергія): крит — +bonus шкоди з шансом chance; кожне наступне взяття +chanceStep шансу й +bonusStep шкоди.
+  // Лише прямі влучання (game/CritHits.js). maxPicks — [Claude]: на 10-му 52% шансу й +190%
+  crit: { name: 'Критичний удар', chance: 0.07, chanceStep: 0.05, bonus: 1, bonusStep: 0.1, maxPicks: 10 },
   extraLife: { maxLives: 6 }, // фідбек-15: було 5
   // фідбек-8: «Напівкровка» — раз за забіг, з'являється, коли вже є хоч одна трансформація
   halfblood: { name: 'Напівкровка', maxPicks: 1 },

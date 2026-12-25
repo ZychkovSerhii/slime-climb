@@ -2,6 +2,7 @@
 import { BALANCE } from '../config/balance.js';
 import { cardUpgrade, cardWeapon, damageCardBonus, iceStats } from './Progression.js';
 import { LOOT_SKIP, cardLoot, hatStats, invisStats, maxLivesFor, shurikenStats } from './Skills.js';
+import { critStats } from './Crit.js';
 import { weaponTitle } from './Arsenal.js';
 import { NEW_LOOT_TEXT } from './loot/index.js'; // трофеї-5: нові картки босів
 import { L, isEn, ord, tn } from '../i18n/index.js'; // патч 2026-12-21: мова UK/EN
@@ -14,7 +15,8 @@ export const WEAPON_DESC = {
   lightning: (w) => L(`розряд перескакує на ${w.targets} ворогів,\nкожен перескок слабший — проти натовпу`, `a bolt jumps to ${w.targets} enemies,\neach jump weaker — for crowds`),
   fire: (w) => L(`вогняна куля: ворог горить ${w.burnMs / 1000} с —\nпроти товстих і босів`, `fireball: the enemy burns for ${w.burnMs / 1000} s —\nfor tanks and bosses`),
   boomerang: (w) => L(`летить і повертається, пробиває\nвсіх на лінії туди й назад`, `flies out and back, piercing\neveryone in line both ways`),
-  acid: (w) => L(`крапля кислоти: бризки ×${num(w.splashMul)} шкоди\nвсім навколо (${w.splashPx} px) — проти натовпу`, `acid drop: splash ×${num(w.splashMul)} damage\nto everyone around (${w.splashPx} px) — for crowds`),
+  acid: (w) => L(`крапля з бризками (×${num(w.splashMul)} шкоди довкола);\nкожна ${w.markEvery}-тя мітить: наступна по ворогу ×2`, `a splashing drop (×${num(w.splashMul)} damage around);\nevery ${ord(w.markEvery)} marks: the next hit there is ×2`),
+  star: (w) => L(`влучив — летить у сусіднього ворога\nз −${pct(1 - w.bounceMul)}% шкоди; темп не міняється`, `on hit it flies to another enemy\nfor −${pct(1 - w.bounceMul)}% damage; same attack rate`),
 };
 
 /** Картка зброї: назва з прогресом, опис і що станеться після взяття. */
@@ -35,6 +37,8 @@ const num = (x) => String(Math.round(x * 100) / 100).replace('.', isEn() ? '.' :
 
 /** Контент-18: скільки здібностей має кожна зброя (сторож — tests/weaponPerks.test.js). */
 export const PERKS_PER_WEAPON = 5;
+/** Винятки: у Сюрикена 4 рубежі — так у відгуку Сергія (на 10-му одразу дві зміни). */
+export const PERKS_EXCEPT = { star: 4 };
 
 /**
  * Фідбек-10: нові здібності зброї за рівнем прокачки — одне джерело для карток і довідника.
@@ -85,6 +89,13 @@ export function weaponPerks(weaponId) {
       [a.stickyAt, L(`липка калюжа: вороги в ній повільніші на ${pct(1 - a.stickySlow)}% (боси — на ${pct(1 - a.stickyBossSlow)}%)`, `sticky puddle: enemies in it are ${pct(1 - a.stickySlow)}% slower (bosses ${pct(1 - a.stickyBossSlow)}%)`)],
       [a.bigAt, L(`кожна ${a.bigEvery}-та крапля — велика (×${num(a.bigMul)} шкоди і бризок)`, `every ${ord(a.bigEvery)} drop is big (×${num(a.bigMul)} damage and splash)`)],
     ],
+    // патч 2026-12-25: рівні — як у тексті Сергія, на masterAt одразу дві зміни
+    star: () => [
+      [a.bouncesAt, L(`відскакує до ${a.bounces} ворогів`, `bounces to up to ${a.bounces} enemies`)],
+      [a.bigAt, L(`кожна ${a.bigEvery}-та атака — великий сюрикен: ×${num(a.bigMul)} шкоди, летить крізь ворогів`, `every ${ord(a.bigEvery)} attack is a big shuriken: ×${num(a.bigMul)} damage, flies through enemies`)],
+      [a.fireAt, L(`вогняні сюрикени: ${num(a.burnDps)} шкоди/с ${num(a.burnMs / 1000)} с`, `fire shurikens: ${num(a.burnDps)} damage/s for ${num(a.burnMs / 1000)} s`)],
+      [a.masterAt, L(`великий — кожна ${a.masterBigEvery}-та атака, відскоки до ${a.masterBounces} ворогів`, `a big one every ${ord(a.masterBigEvery)} attack, bounces to up to ${a.masterBounces} enemies`)],
+    ],
     chakra: () => [
       [a.splitAt, L(`кожна ${a.splitEvery}-та куля розколюється надвоє (×${num(a.splitMul)} шкоди)`, `every ${ord(a.splitEvery)} shot splits in two (×${num(a.splitMul)} damage)`)],
       [a.homingAt, L('кулі черги самонаводяться на ціль', 'burst shots home in on the target')],
@@ -114,6 +125,7 @@ export const UPGRADE_BASE = {
   fire: (U) => L(`+${num(U.fire.damageAdd)} шкоди, горіння +${pct(U.fire.burnStep)}%\nі на ${num(U.fire.burnMsStep / 1000)} с довше, атака +${pct(U.fire.speedStep - 1)}%`, `+${num(U.fire.damageAdd)} damage, burning +${pct(U.fire.burnStep)}%\nand ${num(U.fire.burnMsStep / 1000)} s longer, attack +${pct(U.fire.speedStep - 1)}%`),
   boomerang: (U) => L(`+${num(U.boomerang.damageAdd)} шкоди, далі на ${pct(U.boomerang.rangeStep - 1)}%,\nшвидкість атаки +${pct(U.boomerang.speedStep - 1)}%`, `+${num(U.boomerang.damageAdd)} damage, ${pct(U.boomerang.rangeStep - 1)}% farther,\nattack speed +${pct(U.boomerang.speedStep - 1)}%`),
   acid: (U) => L(`+${num(U.acid.damageAdd)} шкоди, бризки +${pct(U.acid.splashStep - 1)}% (до ${U.acid.splashMaxPx} px),\nатака +${pct(U.acid.speedStep - 1)}%; після +${U.acid.poisonAt} отрута сильніша`, `+${num(U.acid.damageAdd)} damage, splash +${pct(U.acid.splashStep - 1)}% (up to ${U.acid.splashMaxPx} px),\nattack +${pct(U.acid.speedStep - 1)}%; after +${U.acid.poisonAt} the poison grows`),
+  star: (U) => L(`+${num(U.star.damageAdd)} шкоди,\nшвидкість атаки +${pct(U.star.speedStep - 1)}%`, `+${num(U.star.damageAdd)} damage,\nattack speed +${pct(U.star.speedStep - 1)}%`),
   chakra: (U) => L(`+${num(U.damageAdd)} шкоди, швидкість атаки +${pct(U.chakra.speedStep - 1)}%,\n+1 постріл у черзі кожні ${U.chakra.burstEvery} прокачки (до ${U.chakra.burstMax})`, `+${num(U.damageAdd)} damage, attack speed +${pct(U.chakra.speedStep - 1)}%,\n+1 burst shot every ${U.chakra.burstEvery} upgrades (up to ${U.chakra.burstMax})`),
 };
 
@@ -225,6 +237,10 @@ export function cardText(id, picks, arsenal) {
       const st = shurikenStats(n);
       const more = n > 1 && st.count > shurikenStats(n - 1).count ? L(`${st.count}-й сюрикен!\n`, `shuriken #${st.count}!\n`) : '';
       return { title: `${tn(BALANCE.skills.shuriken.name)}${n > 1 ? ` ${n}` : ''}`, desc: `${more}${L(`${st.count} крутяться довкола тебе й ріжуть\nкожного, кого зачеплять: ${st.damage} шкоди`, `${st.count} spin around you and cut\nanyone they touch: ${st.damage} damage`)}` };
+    }
+    case 'crit': {
+      const st = critStats(n);
+      return { title: `${tn(BALANCE.skills.crit.name)}${n > 1 ? ` ${n}` : ''}`, desc: L(`${pct(st.chance)}% шанс на +${pct(st.mul - 1)}% шкоди:\nзброя, капелюх, кільце сюрикенів`, `${pct(st.chance)}% chance of +${pct(st.mul - 1)}% damage:\nweapon, hat, shuriken ring`) };
     }
     case 'halfblood':
       return { title: tn(BALANCE.skills.halfblood.name), desc: L('трансформації більше не скасовують\nодна одну: можна бути і павуком, і Шкодьком…', 'transformations no longer cancel\neach other: be a spider and Shkodko at once…') };

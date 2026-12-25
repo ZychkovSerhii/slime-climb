@@ -3,7 +3,7 @@ import { BALANCE } from '../config/balance.js';
 import { cardLoot, maxLivesFor } from './Skills.js';
 import { createSlots, weaponReady } from './Arsenal.js';
 
-export const CARD_IDS = ['attackSpeed', 'damage', 'slow', 'invisibility', 'hat', 'shuriken', 'extraLife', 'halfblood'];
+export const CARD_IDS = ['attackSpeed', 'damage', 'slow', 'invisibility', 'hat', 'shuriken', 'crit', 'extraLife', 'halfblood'];
 export const WEAPON_IDS = Object.keys(BALANCE.weapons);
 const WEAPON_PREFIX = 'weapon:';
 const UPGRADE_PREFIX = 'upgrade:';
@@ -66,6 +66,7 @@ export function availableCards(p) {
     if (id === 'extraLife') return maxLivesFor(p.picks.extraLife) < BALANCE.skills.extraLife.maxLives;
     if (id === 'hat') return (p.picks.hat ?? 0) < BALANCE.skills.hat.maxPicks;
     if (id === 'shuriken') return (p.picks.shuriken ?? 0) < BALANCE.skills.shuriken.maxPicks;
+    if (id === 'crit') return (p.picks.crit ?? 0) < BALANCE.skills.crit.maxPicks;
     if (id === 'halfblood') return canOfferHalfblood(p); // фідбек-8: лише коли вже є трансформація
     return true;
   });

@@ -5,9 +5,9 @@ const HOLD_DX = 22; // наскільки зброя в руках зсунут�
 const HOLD_DY = 6;
 const ORBIT = 0.72; // сокира під час розмаху летить по колу на цій частці радіуса
 const VEIN_PULSE_MS = 420;
-const HOLD_SCALE = { axe: 1.3, shotgun: 1.15, staffFire: 1.1, staffBolt: 1.1, staffAcid: 1.1, boomerang: 1.2 }; // у руках трохи більші за полотно, щоб їх було видно на телефоні
+const HOLD_SCALE = { axe: 1.3, shotgun: 1.15, staffFire: 1.1, staffBolt: 1.1, staffAcid: 1.1, boomerang: 1.2, starShuriken: 1.2, starFire: 1.2 }; // у руках трохи більші за полотно, щоб їх було видно на телефоні
 // що в руках (етап 14 — жезли й бумеранг); чакра — вени на тілі, стандартна атака — нічого
-const HELD = { axe: 'axe', shotgun: 'shotgun', fire: 'staffFire', lightning: 'staffBolt', acid: 'staffAcid', boomerang: 'boomerang' };
+const HELD = { axe: 'axe', shotgun: 'shotgun', fire: 'staffFire', lightning: 'staffBolt', acid: 'staffAcid', boomerang: 'boomerang', star: 'starShuriken' };
 const AIMED = new Set(['shotgun', 'fire', 'lightning', 'acid']); // повертаються стволом / навершям у ціль
 
 /**
@@ -45,6 +45,11 @@ export default class WeaponView {
     if (this.main !== 'axe' || tier === this.tier) return;
     this.tier = tier;
     this.held.setFrame(tier);
+  }
+
+  /** Інший вигляд зброї в руках (вогняний сюрикен). */
+  setHeld(tex) {
+    this.held.setTexture(tex, 0).setScale(HOLD_SCALE[tex]);
   }
 
   /** Напрямок у бік екрана: з лівої стіни — вправо. */

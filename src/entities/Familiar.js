@@ -73,7 +73,7 @@ export default class Familiar extends Phaser.GameObjects.Sprite {
         return;
       }
       if (move(t.x, t.y) || Phaser.Math.Distance.Between(this.x, this.y, t.x, t.y) < HIT_PX) {
-        t.takeHit(this.o.damage(), null, now, this.o.src);
+        t.takeHit(scene.combat.crits.damage(t, this.o.damage()), null, now, this.o.src);
         scene.onFamiliarHit?.(t);
         this.state = 'back';
       }

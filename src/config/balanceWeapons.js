@@ -35,7 +35,10 @@ export const WEAPONS = {
     turnRadPerSec: 9 }, // фідбек-11: туди доворачує на ціль — раніше часто пролітав повз
   // контент-18: Кислотний плювач — площа: крапля шкодить і сусідам (splashPx, ×splashMul), з прокачкою лишає калюжу на стіні.
   // Ніша — натовп поруч; не сильніша за чакру (спец. шкода по одному гірша: intervalMul 1,3, бризки ×0,5). [Claude]
-  acid: { name: 'Кислотний плювач', steps: 2, damageMul: 1, intervalMul: 1, /* патч 2026-12-21: «як у стандартної» (було 1,3) */ speed: 572, /* як projectileSpeed (було 620) */ splashPx: 70, splashMul: 0.5 },
+  acid: { name: 'Кислотний плювач', steps: 2, damageMul: 1, intervalMul: 1, /* патч 2026-12-21: «як у стандартної» (було 1,3) */ speed: 572, /* як projectileSpeed (було 620) */ splashPx: 70, splashMul: 0.5,
+    markEvery: 3 }, // патч 2026-12-25: кожна markEvery-та атака мітить ворога, наступне влучання по ньому — крит (systems/Crit.js)
+  // патч 2026-12-25: Сюрикен (id star) — темп стартового пострілу; влучив — летить у нового ворога до bouncePx з ×bounceMul шкоди.
+  star: { name: 'Сюрикен', steps: 2, damageMul: 1, intervalMul: 1, bounces: 1, bounceMul: 0.5, bouncePx: 340 }, // [Claude] steps, bouncePx
 };
 
 // Прокачка основної зброї (фідбек-2). Коли зброя стала основною, інші зброї більше не пропонуються,
@@ -94,6 +97,10 @@ export const WEAPON_UPGRADES = {
     poisonAt: 2, poison: { slow: 0.15, slowStep: 0.01, slowMax: 0.4, dps: 1, dpsStep: 0.25, durationMs: 2000 },
     puddleAt: 5, puddleMs: 2000, puddleDpsMul: 0.6,
     puddleBossMul: 0.5, puddlePx: 60, puddleTickMs: 500, twinAt: 8, twinDeg: 12, stickyAt: 11, stickySlow: 0.8, stickyBossSlow: 0.95, bigAt: 14, bigEvery: 4, bigMul: 2 }, // [Claude] контент-18
+  // сюрикен (числа Сергія): з bouncesAt — до bounces відскоків; з bigAt кожна bigEvery-та атака — великий (×bigMul, крізь ворогів);
+  // з fireAt — вогняні (burnDps шкоди/с на burnMs); з masterAt — великий кожна masterBigEvery-та атака й до masterBounces відскоків
+  star: { damageAdd: 0.3, speedStep: 1.06, bouncesAt: 3, bounces: 3, bigAt: 5, bigEvery: 6, bigMul: 3, fireAt: 8, burnDps: 4, burnMs: 3000,
+    masterAt: 10, masterBigEvery: 5, masterBounces: 4 },
   // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
   // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
   chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60,

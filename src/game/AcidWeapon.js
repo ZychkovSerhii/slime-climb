@@ -1,5 +1,5 @@
 import { BALANCE } from '../config/balance.js';
-import { acidBig, acidPoison, acidStats, inRadius, splashDamage, withAcidPoison } from '../systems/Weapons.js';
+import { acidBig, acidMarks, acidPoison, acidStats, inRadius, splashDamage, withAcidPoison } from '../systems/Weapons.js';
 import { sfx } from '../systems/Audio.js';
 import AcidBlob from '../entities/AcidBlob.js';
 import AcidPuddle from '../entities/AcidPuddle.js';
@@ -34,7 +34,7 @@ export default class AcidWeapon {
     for (const a of angles) {
       const blob = new AcidBlob(scene, origin.x, origin.y, {
         damage: dmg, fx, src: view ? 'acid' : 'clones',
-        acid: { splashPx: st.splashPx, puddle: st.puddle, sticky: st.sticky, big, damage: dmg },
+        acid: { splashPx: st.splashPx, puddle: st.puddle, sticky: st.sticky, big, damage: dmg, shot: this.shots, mark: acidMarks(this.shots) },
       });
       if (scene.progression.relics.includes('venom')) blob.setTint(VENOM_TINT); // «Отруйна морда»: той самий зелений відтінок, що в решти пострілів
       scene.playerProjectiles.add(blob);
@@ -43,10 +43,18 @@ export default class AcidWeapon {
     if (view) sfx('shoot');
   }
 
+  /** Патч 2026-12-25: чи крапля б'є по мітці (мітку знято). Друга крапля того самого пострілу власну мітку не зриває. */
+  takeMark(blob, hit) {
+    if (hit.acidMark === null || hit.acidMark === blob.acid.shot) return false;
+    hit.acidMark = null;
+    return true;
+  }
+
   /** Крапля влучила в hit: бризки по живих навколо (без самого hit) і калюжа. Снаряд знищує Combat. */
   burst(blob, hit) {
     const scene = this.scene;
     const { splashPx, puddle, sticky, damage } = blob.acid;
+    if (blob.acid.mark && hit.active && hit.hp > 0) hit.acidMark = blob.acid.shot;
     const near = this.combat.visibleEnemies().filter((t) => t !== hit && t.active && t.hp > 0);
     for (const t of inRadius(blob, near, splashPx)) t.takeHit(splashDamage(damage), null, scene.nowMs, blob.src);
     if (puddle) this.addPuddle(blob.x, blob.y, damage, sticky, blob.src);
