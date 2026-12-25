@@ -30,7 +30,6 @@ export default class BugJournal {
       'player:hurt': safe((n, src) => add('hit', { src: src ?? hitSource(scene), n: n ?? 1 })),
       'enemy:killed': safe((e) => add('kill', { type: e?.type ?? '?' })),
       'levelup:picked': safe((id) => add('card', { id })),
-      'weapon:switch': safe(() => add('swap')),
       'skill:form': safe((id) => add('form', { id })),
       'skill:invis': safe(() => add('invis')),
       postupdate: safe(() => this.step()),

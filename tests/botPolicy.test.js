@@ -31,16 +31,10 @@ test('weapon:<id>: бере свою зброю або її прокачку, і
   expect(pickCard(['weapon:axe', 'attackSpeed'], 'weapon:boomerang', Math.random)).toBe('attackSpeed');
 });
 
-test('weapon:acid: бере кислоту, її прокачку й слот', () => {
+test('weapon:acid: бере кислоту і її прокачку', () => {
   expect(pickCard(['damage', 'weapon:acid', 'hat'], 'weapon:acid', Math.random)).toBe('weapon:acid');
   expect(pickCard(['upgrade:acid', 'damage'], 'weapon:acid', Math.random)).toBe('upgrade:acid');
   expect(pickCard(['weapon:fire', 'attackSpeed'], 'weapon:acid', Math.random)).toBe('attackSpeed');
-  expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'weapon:acid', Math.random, 'acid')).toBe('slot:0');
-});
-
-test('вікно слота: своя зброя — ставимо в слот, чужа — «Не брати»', () => {
-  expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'weapon:boomerang', Math.random, 'boomerang')).toBe('slot:0');
-  expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'meta', Math.random, 'axe')).toBe('slot:keep');
 });
 
 test('безсмертя: удар, що вбив би (і −3 від Пшикача), — життів вистачає пережити', () => {
@@ -58,12 +52,12 @@ test('«Не брати» у вікні трофеїв бот не обирає 
 
 // етап «кнопки» (2026-12-04): люди беруть extraLife 1–3 рази й невидимість раз (D1, 7 забігів v3+)
 test('meta бере extraLife до 2 разів і невидимість раз', () => {
-  expect(pickCard(['damage', 'extraLife'], 'meta', Math.random, null, {})).toBe('extraLife');
-  expect(pickCard(['damage', 'extraLife'], 'meta', Math.random, null, { extraLife: 1 })).toBe('extraLife');
-  expect(pickCard(['damage', 'extraLife'], 'meta', Math.random, null, { extraLife: 2 })).toBe('damage');
-  expect(pickCard(['damage', 'invisibility'], 'meta', Math.random, null, {})).toBe('invisibility');
-  expect(pickCard(['damage', 'invisibility'], 'meta', Math.random, null, { invisibility: 1 })).toBe('damage');
-  expect(pickCard(['extraLife', 'b'], 'random', () => 0.99, null, {})).toBe('b');
+  expect(pickCard(['damage', 'extraLife'], 'meta', Math.random, {})).toBe('extraLife');
+  expect(pickCard(['damage', 'extraLife'], 'meta', Math.random, { extraLife: 1 })).toBe('extraLife');
+  expect(pickCard(['damage', 'extraLife'], 'meta', Math.random, { extraLife: 2 })).toBe('damage');
+  expect(pickCard(['damage', 'invisibility'], 'meta', Math.random, {})).toBe('invisibility');
+  expect(pickCard(['damage', 'invisibility'], 'meta', Math.random, { invisibility: 1 })).toBe('damage');
+  expect(pickCard(['extraLife', 'b'], 'random', () => 0.99, {})).toBe('b');
 });
 
 test('невидимість — лише коли удару не уникнути і мало сердець або бос', () => {
@@ -86,17 +80,13 @@ test('human: без зброї бере першу запропоновану, �
 
 test('human: обрану зброю веде до кінця — чужу зброю не бере', () => {
   const picks = { 'weapon:chakra': 1 };
-  expect(pickCard(['weapon:lightning', 'weapon:chakra', 'damage'], 'human', Math.random, null, picks)).toBe('weapon:chakra');
-  expect(pickCard(['weapon:lightning', 'damage'], 'human', Math.random, null, picks)).toBe('damage');
+  expect(pickCard(['weapon:lightning', 'weapon:chakra', 'damage'], 'human', Math.random, picks)).toBe('weapon:chakra');
+  expect(pickCard(['weapon:lightning', 'damage'], 'human', Math.random, picks)).toBe('damage');
 });
 
 test('human: прокачка своєї зброї важливіша за урон; extraLife/невидимість — як meta', () => {
   const picks = { 'weapon:chakra': 2 };
-  expect(pickCard(['damage', 'upgrade:chakra'], 'human', Math.random, null, picks)).toBe('upgrade:chakra');
-  expect(pickCard(['upgrade:chakra', 'extraLife'], 'human', Math.random, null, picks)).toBe('extraLife');
-  expect(pickCard(['upgrade:chakra', 'extraLife'], 'human', Math.random, null, { ...picks, extraLife: 2 })).toBe('upgrade:chakra');
-});
-
-test('human: вікно слота — залишити (друга зброя вже в руках)', () => {
-  expect(pickCard(['slot:0', 'slot:1', 'slot:keep'], 'human', Math.random, 'fire', { 'weapon:chakra': 2 })).toBe('slot:keep');
+  expect(pickCard(['damage', 'upgrade:chakra'], 'human', Math.random, picks)).toBe('upgrade:chakra');
+  expect(pickCard(['upgrade:chakra', 'extraLife'], 'human', Math.random, picks)).toBe('extraLife');
+  expect(pickCard(['upgrade:chakra', 'extraLife'], 'human', Math.random, { ...picks, extraLife: 2 })).toBe('upgrade:chakra');
 });

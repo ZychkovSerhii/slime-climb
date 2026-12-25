@@ -24,7 +24,6 @@ const META = ['damage', 'attackSpeed', 'slow'];
 // Як люди (D1, 7 забігів v3+ на f29f062…59a2086): extraLife беруть у 4 з 7 забігів по 1–3 рази, невидимість — по разу.
 // Скільки взяти з meta — [Claude]: медіана людей. Ліміт рахуємо за картками, що вже взяті (picks гри).
 const META_SKILLS = { extraLife: 2, invisibility: 1 };
-const isSlot = (c) => c.startsWith('slot:');
 
 // human (2026-12-07): людські забіги, що пройшли коло, — друга зброя з повною прокачкою (D1: блискавка ×10 дала 90% шкоди,
 // чакра ×17). Користувач: «спасала імба-збірка, коли противники не встигали зблизитися». Пріоритет, коли запропоновано
@@ -39,15 +38,14 @@ export function humanWeapon(picks = {}) {
 
 /**
  * Яку картку взяти. strategy: 'meta' | 'random' | 'weapon:<id>' | 'human' (сам обирає зброю й веде її).
- * pending — зброя, для якої відкрилось вікно «Куди поставити?» (картки 'slot:0' | 'slot:1' | 'slot:keep').
  * picks — скільки разів кожну картку вже взято (progression.picks).
  */
-export function pickCard(cards, strategy, r, pending = null, picks = {}) {
+export function pickCard(cards, strategy, r, picks = {}) {
   // «Не брати» у вікні трофеїв бот не обирає — щоб звіти лишались порівнянними зі старими
   if (cards.length > 1 && cards.includes('lootSkip')) cards = cards.filter((c) => c !== 'lootSkip');
   if (strategy === 'human') {
     const own = humanWeapon(picks);
-    if (!own && !cards.some(isSlot)) {
+    if (!own) {
       const w = HUMAN_WEAPONS.find((id) => cards.includes(`weapon:${id}`));
       if (w) return `weapon:${w}`;
     }
@@ -58,17 +56,11 @@ export function pickCard(cards, strategy, r, pending = null, picks = {}) {
       if (rest.length) cards = rest; // лише чужа зброя у вікні — брати доведеться її
     }
     const skill = Object.keys(META_SKILLS).find((c) => cards.includes(c) && (picks[c] ?? 0) < META_SKILLS[c]);
-    if (cards.some(isSlot)) return cards.includes('slot:keep') ? 'slot:keep' : cards[0];
     if (skill) return skill;
     if (own && cards.includes(`upgrade:${own}`)) return `upgrade:${own}`;
     return META.find((c) => cards.includes(c)) ?? cards[0];
   }
   const want = strategy.startsWith('weapon:') ? strategy.slice('weapon:'.length) : null;
-  if (cards.some(isSlot)) {
-    if (want) return pending === want ? cards.find((c) => c !== 'slot:keep') ?? cards[0] : 'slot:keep';
-    if (strategy === 'random') return cards[Math.floor(r() * cards.length)];
-    return cards.includes('slot:keep') ? 'slot:keep' : cards[0];
-  }
   if (strategy === 'random') return cards[Math.min(cards.length - 1, Math.floor(r() * cards.length))];
   if (want) {
     const own = cards.find((c) => c === `weapon:${want}` || c === `upgrade:${want}`);

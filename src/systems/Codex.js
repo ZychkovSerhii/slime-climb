@@ -128,7 +128,7 @@ function weapons() {
         L(`Відкривається за ${w.steps} ${plural(w.steps, 'картку', 'картки', 'карток')}`, `Unlocks after ${w.steps} card${w.steps === 1 ? '' : 's'}`),
         ...(id === 'chakra' ? [] : [tempo(w)]),
         ...extraFacts(id, w),
-        L('Два слоти: стандартна атака й зброя; нова — замість слота на твій вибір, перемикання кнопкою', 'Two slots: the standard attack and a weapon; a new one replaces a slot of your choice, switch with a button'),
+        L('Зброя в руках одна: вкачана до кінця замінює стару (стартовий постріл теж)', 'You hold one weapon: a fully unlocked one replaces the old one (the starter shot too)'),
         id === 'chakra'
           ? L(`Кожна прокачка (без межі): +${num(U.damageAdd)} шкоди, швидкість атаки +${pct(U.chakra.speedStep - 1)}%; рівень зберігається, навіть якщо зброю викинули`, `Each upgrade (no cap): +${num(U.damageAdd)} damage, attack speed +${pct(U.chakra.speedStep - 1)}%; the level is kept even if the weapon is dropped`)
           : L(`Кожна прокачка (без межі): ${oneLine(UPGRADE_BASE[id](U))}; рівень зберігається, навіть якщо зброю викинули`, `Each upgrade (no cap): ${oneLine(UPGRADE_BASE[id](U))}; the level is kept even if the weapon is dropped`),

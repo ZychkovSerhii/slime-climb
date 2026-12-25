@@ -273,7 +273,7 @@ if (CHECK) {
         import('/src/systems/CardText.js'), import('/src/systems/Progression.js'), import('/src/systems/BossLoot.js'), import('/src/config/balance.js'),
       ]);
       const weapons = Object.keys(BALANCE.weapons);
-      const ids = [...CARD_IDS, ...weapons.flatMap((w) => [`weapon:${w}`, `upgrade:${w}`]), ...Object.values(BOSS_LOOT_IDS).flat().map((id) => `loot:${id}`), 'lootSkip', 'slot:0', 'slot:keep'];
+      const ids = [...CARD_IDS, ...weapons.flatMap((w) => [`weapon:${w}`, `upgrade:${w}`]), ...Object.values(BOSS_LOOT_IDS).flat().map((id) => `loot:${id}`), 'lootSkip'];
       const ctx = document.createElement('canvas').getContext('2d');
       ctx.font = '26px sans-serif';
       const wide = new Set();
@@ -281,7 +281,7 @@ if (CHECK) {
       for (const id of ids) {
         for (let n = 0; n <= 15; n++) {
           const upgrades = { axe: n, [id.slice(8)]: n };
-          for (const line of cardText(id, { [id]: n }, { slots: ['start', 'axe'], pending: 'fire', progress: {}, upgrades }).desc.split('\n')) {
+          for (const line of cardText(id, { [id]: n }, { slots: ['chakra'], main: 'chakra', progress: Object.fromEntries(weapons.map((w) => [w, n % BALANCE.weapons[w].steps])), upgrades }).desc.split('\n')) {
             lines++;
             const w = Math.round(ctx.measureText(line).width);
             if (w > 600) wide.add(`${id} ${w} px «${line}»`);

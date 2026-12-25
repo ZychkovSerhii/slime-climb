@@ -10,7 +10,6 @@ import { weaponJumpMul } from '../systems/Weapons.js';
 import { clampDelta } from '../systems/Time.js';
 import { applyDamage, createHealth, heal, levelUpGrace, tempHeartLeft } from '../systems/Health.js';
 import { LOOT_SKIP, breakArmor, cardLoot, createInvis, isInvisible, jumpMul, maxLivesFor, stepArmor } from '../systems/Skills.js';
-import { cardSlot } from '../systems/Arsenal.js';
 import { inPauseButton } from '../systems/Layout.js';
 import { heightPoints, killPoints } from '../systems/Score.js';
 import { accessorySprite, loadMeta, recordKill, saveMeta, skinSprite } from '../systems/Meta.js';
@@ -248,11 +247,6 @@ export default class GameScene extends Phaser.Scene {
    * 2 звичайні картки + зброя (rollLevelUp запам'ятовує, яку зброю запропонували).
    */
   launchLevelUp() {
-    const slotPick = this.buttons.slotWindow(); // етап 14: вкачана зброя чекає слота — спершу це
-    if (slotPick) {
-      this.scene.launch('LevelUp', slotPick);
-      return;
-    }
     if (this.lootCards) {
       this.scene.launch('LevelUp', { cards: [...this.lootCards, LOOT_SKIP], title: this.lootTitle ?? L(`Трофей: ${BALANCE.boss.name}`, `Trophy: ${tn(BALANCE.boss.name)}`) });
       return;
@@ -283,10 +277,10 @@ export default class GameScene extends Phaser.Scene {
 
   onCardPicked(id) {
     if (cardLoot(id) || id === LOOT_SKIP) this.lootCards = null;
-    else if (cardSlot(id) === null) this.levelUpQueue = Math.max(this.levelUpQueue - 1, 0);
+    else this.levelUpQueue = Math.max(this.levelUpQueue - 1, 0);
     if (id !== LOOT_SKIP) this.applyPicked(id);
     this.emitHud();
-    if (this.levelUpQueue > 0 || this.lootCards || this.progression.arsenal.pending) {
+    if (this.levelUpQueue > 0 || this.lootCards) {
       this.launchLevelUp();
       return;
     }
@@ -522,7 +516,6 @@ export default class GameScene extends Phaser.Scene {
       armor: this.armor ? (this.armor.on ? 'on' : 'off') : null,
       temp: tempHeartLeft(this.health, this.nowMs, BALANCE.zombie.flesh.tempMs), // біом 5: тимчасове серце
       invis: this.buttons.invisHud(),
-      slots: this.buttons.switchHud(),
       forms: this.forms.hud(),
       level: this.progression.level,
       xp: this.progression.xp,
@@ -530,7 +523,7 @@ export default class GameScene extends Phaser.Scene {
       steps: this.runSteps,
     };
     const inv = s.invis ? `${s.invis.active}|${Math.floor(s.invis.charge * 40)}` : '';
-    const key = `${Math.floor(s.timeSec)}|${s.score}|${s.lives}|${s.maxLives}|${s.armor}|${Math.ceil(s.temp * 15)}|${inv}|${s.level}|${s.xp}|${s.steps}|${s.slots?.active}|${s.forms?.map((f) => `${f.active}${Math.floor(f.charge * 40)}`).join()}`;
+    const key = `${Math.floor(s.timeSec)}|${s.score}|${s.lives}|${s.maxLives}|${s.armor}|${Math.ceil(s.temp * 15)}|${inv}|${s.level}|${s.xp}|${s.steps}|${s.forms?.map((f) => `${f.active}${Math.floor(f.charge * 40)}`).join()}`;
     if (key === this.lastHud) return;
     this.lastHud = key;
     this.events.emit('hud:update', s);

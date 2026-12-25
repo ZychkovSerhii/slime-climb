@@ -1,6 +1,6 @@
-// Страховка етапу 14: два слоти зброї й заряджений стрибок — справжніми тапами по канвасу.
-// 1) ?weapon=axe: сокира в слоті 2, кнопка зброї видна; тап по ній перемикає слот і НЕ стрибає.
-// 2) дробовик вкачано до кінця → вікно «Куди поставити?» з трьома картками; тап по першій — дробовик замість стандартної.
+// Страховка зброї в руках (патч 2026-12-25: зброя одна) й зарядженого стрибка — справжніми тапами по канвасу.
+// 1) ?weapon=axe: сокира в руках, кнопки перемикання немає: тап на її старому місці — звичайний стрибок.
+// 2) дробовик вкачано до кінця → він одразу замінює сокиру, вікна вибору немає, міні-сокира зникає; картка каже, що замінить.
 // 3) утримання пальця: слизак сідає вище й сповзає; заряд на кулдауні, шкала видна; друге утримання — без підйому.
 // Використання: node scripts/slotstest.mjs
 import { createServer } from 'vite';
@@ -51,57 +51,49 @@ try {
     s.health = { ...s.health, invulnerableUntil: Number.MAX_SAFE_INTEGER };
   });
 
-  // 1) кнопка зброї
-  const st1 = await page.evaluate(async () => {
+  // 1) одна зброя, без кнопки
+  const st1 = await page.evaluate(() => {
     const s = window.game.scene.getScene('Game');
-    const { switchButton } = await import('/src/systems/Layout.js');
-    return { slots: s.progression.arsenal.slots, main: s.progression.arsenal.main, hud: s.buttons.switchHud(), btn: switchButton(s.scale.width, s.scale.height) };
+    return { slots: s.progression.arsenal.slots, main: s.progression.arsenal.main, w: s.scale.width, h: s.scale.height };
   });
-  check(st1.main === 'axe' && st1.slots[1] === 'axe', `сокира в слоті 2 і в руках (${JSON.stringify(st1.slots)})`);
-  check(Boolean(st1.hud), 'кнопка зброї видна');
+  check(st1.main === 'axe' && JSON.stringify(st1.slots) === '["axe"]', `сокира в руках (${JSON.stringify(st1.slots)})`);
   await page.waitForTimeout(600);
-  const p1 = await toPage(st1.btn.x, st1.btn.y);
+  const p1 = await toPage(st1.w - 110, st1.h - 290); // тут була кнопка «⇄»
   await page.mouse.click(p1.x, p1.y);
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(80);
   const st2 = await page.evaluate(() => {
     const s = window.game.scene.getScene('Game');
-    return { main: s.progression.arsenal.main, jumping: s.player.isJumping, view: s.combat.weaponView.main };
+    return { main: s.progression.arsenal.main, jumping: s.player.isJumping };
   });
-  check(st2.main === null && st2.view === null, `тап по кнопці перемкнув на стандартну атаку (main=${st2.main})`);
-  check(!st2.jumping, 'тап по кнопці — не стрибок');
-  await page.mouse.click(p1.x, p1.y);
-  await page.waitForTimeout(200);
-  check((await page.evaluate(() => window.game.scene.getScene('Game').progression.arsenal.main)) === 'axe', 'другий тап — знову сокира');
+  check(st2.jumping && st2.main === 'axe', 'на місці старої кнопки тап — звичайний стрибок');
+  await page.waitForTimeout(900);
 
-  // 2) вікно вибору слота
-  await page.evaluate((steps) => {
+  // 2) нова зброя замінює стару
+  const win = await page.evaluate(async (steps) => {
+    const { cardText } = await import('/src/systems/CardText.js');
     const s = window.game.scene.getScene('Game');
+    for (let i = 0; i < 5; i++) s.applyPicked('upgrade:axe');
+    const minis = s.combat.miniAxes.length;
     s.setPaused(true);
     s.levelUpOpen = true;
     s.levelUpQueue = 1;
     for (let i = 0; i < steps - 1; i++) s.applyPicked('weapon:shotgun');
+    const before = s.progression.arsenal.main;
+    const text = cardText('weapon:shotgun', {}, s.progression.arsenal).desc;
     s.onCardPicked('weapon:shotgun');
+    return { minis, before, text };
   }, BALANCE.weapons.shotgun.steps);
-  await page.waitForTimeout(900);
-  const win = await page.evaluate(() => {
-    const s = window.game.scene.getScene('Game');
-    const lu = window.game.scene.getScene('LevelUp');
-    const texts = lu.children.list.filter((o) => o.type === 'Text').map((o) => o.text);
-    return { active: window.game.scene.isActive('LevelUp'), pending: s.progression.arsenal.pending, texts };
-  });
-  check(win.active && win.pending === 'shotgun', 'вікно «Куди поставити?» відкрилось для дробовика');
-  check(win.texts.some((t) => t.includes('Замість: Стандартна атака')) && win.texts.some((t) => t.includes('Не брати')), `картки слотів (${win.texts.filter((t) => t.length < 40).join(' | ')})`);
-  const H = await page.evaluate(() => window.game.scale.height);
-  // перша картка: CARD h 200, gap 30, три картки по центру
-  const p2 = await toPage(360, H / 2 - 230);
-  await page.mouse.click(p2.x, p2.y);
-  await page.waitForTimeout(900);
+  check(win.minis === 1 && win.before === 'axe', `до останньої картки в руках сокира, міні-сокир ${win.minis}`);
+  check(win.text.includes('замінить: Сокира Рагнара'), `картка попереджає: ${win.text.split('\n').pop()}`);
+  await page.waitForTimeout(500);
   const st3 = await page.evaluate(() => {
     const s = window.game.scene.getScene('Game');
-    return { slots: s.progression.arsenal.slots, main: s.progression.arsenal.main, paused: s.paused, lu: window.game.scene.isActive('LevelUp') };
+    const a = s.progression.arsenal;
+    return { slots: a.slots, main: a.main, view: s.combat.weaponView.main, axeUp: a.upgrades.axe, minis: s.combat.miniAxes.length, paused: s.paused, lu: window.game.scene.isActive('LevelUp') };
   });
-  check(JSON.stringify(st3.slots) === '["shotgun","axe"]' && st3.main === 'shotgun', `дробовик замість стандартної (${JSON.stringify(st3.slots)})`);
-  check(!st3.paused && !st3.lu, 'гра йде далі');
+  check(JSON.stringify(st3.slots) === '["shotgun"]' && st3.main === 'shotgun' && st3.view === 'shotgun', `дробовик замість сокири (${JSON.stringify(st3)})`);
+  check(st3.minis === 0 && st3.axeUp === 5, 'міні-сокира зникла, рівень прокачки сокири збережено');
+  check(!st3.paused && !st3.lu, 'гра йде далі без вікна вибору');
 
   // 3) заряджений стрибок
   await page.waitForTimeout(BALANCE.tapGuardMs + 200);

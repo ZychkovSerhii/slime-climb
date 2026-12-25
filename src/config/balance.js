@@ -439,9 +439,8 @@ export const BALANCE = deepFreeze({
 
   weapons: WEAPONS, weaponUpgrades: WEAPON_UPGRADES, // зброя й прокачка — config/balanceWeapons.js
 
-  // Етап 14: два слоти зброї. newWeaponChance — частка вікон, де 3-тя картка нова зброя, а не прокачка зброї в слоті;
-  // switchDelayMs — затримка пострілу після перемикання (щоб перемиканням не скидати перезарядку). Припущення.
-  slots: { newWeaponChance: 0.4, switchDelayMs: 300 },
+  // Частка вікон рівня, де 3-тя картка — нова зброя, а не прокачка зброї в руках. Припущення.
+  newWeaponChance: 0.4,
 
   skills: SKILLS, // скіли — config/balanceSkills.js
 

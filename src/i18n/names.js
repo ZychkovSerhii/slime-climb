@@ -122,22 +122,15 @@ export const EN_NAMES = {
   // зброя
   'Стартовий постріл': 'Starter Shot',
   'Сокира Рагнара': "Ragnar's Axe",
-  Сокира: 'Axe',
   'Ворота чакри': 'Chakra Gates',
-  Чакра: 'Chakra',
   'Дробовик Хулігана': "Hooligan's Shotgun",
-  Дробовик: 'Shotgun',
   'Жезл блискавки': 'Lightning Staff',
-  Блискавка: 'Lightning',
   'Вогняний жезл': 'Fire Staff',
-  Вогонь: 'Fire',
   Бумеранг: 'Boomerang',
   'Кислотний плювач': 'Acid Spitter',
-  Кислота: 'Acid',
 
   // скіли й картки рівня
   'Стандартна атака': 'Standard Attack',
-  порожньо: 'empty',
   "Солом'яний капелюх": 'Straw Hat',
   Сюрикени: 'Shurikens',
   Напівкровка: 'Half-blood',

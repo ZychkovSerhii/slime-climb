@@ -164,17 +164,19 @@ export default class Combat {
   /** Основна зброя змінилась: вигляд, звук, плашка. */
   onMainWeapon(main) {
     this.weaponView.setMain(main);
+    if (main === 'axe') this.weaponView.setTier(axeTier(weaponUpgrades(this.scene.progression, main))); // узяв прокачану знову
+    this.syncMiniAxes();
     this.fireState = createFireState();
     sfx('weaponReady');
     this.scene.events.emit('hud:banner', { text: L(`Нова зброя:\n${BALANCE.weapons[main].name}`, `New weapon:\n${tn(BALANCE.weapons[main].name)}`), ms: 1800 });
   }
 
-  /** Етап 14: перемкнули слот — вигляд зброї, коротка затримка пострілу (перемиканням не скинути перезарядку). */
-  onSwitch(main, delayMs) {
-    this.weaponView.setMain(main);
-    this.fireState = { ...createFireState(), cooldownMs: Math.max(this.fireState.cooldownMs, delayMs) };
-    sfx('reverse');
-    this.scene.floatText(tn(main ? BALANCE.weapons[main].name : 'Стандартна атака'), '#ffd84a');
+  /** Міні-сокири-помічниці живуть, лише поки сокира в руках (патч 2026-12-25); узяв її знову — повертаються. */
+  syncMiniAxes() {
+    const { main } = this.scene.progression.arsenal;
+    const count = main === 'axe' ? miniAxeCount(main, weaponUpgrades(this.scene.progression, main)) : 0;
+    while (this.miniAxes.length > count) this.miniAxes.pop().destroy();
+    for (let i = this.miniAxes.length; i < count; i++) this.addMiniAxe(i);
   }
 
   /** Прокачка основної зброї: банер; на miniAxeAt у сокири — міні-сокира-помічниця. */
@@ -185,7 +187,7 @@ export default class Combat {
     const perk = perkAt(weaponId, n); // фідбек-10: нова здібність — у плашці
     scene.events.emit('hud:banner', { text: `${tn(BALANCE.weapons[weaponId].name)}\n+${n}${perk ? `\n★ ${perk.text}` : ''}`, ms: perk ? 2400 : 1200 });
     if (weaponId === 'axe') this.weaponView.setTier(axeTier(n));
-    for (let i = this.miniAxes.length; i < miniAxeCount(weaponId, n); i++) this.addMiniAxe(i);
+    this.syncMiniAxes();
   }
 
   /** Міні-сокира-помічниця номер i (друга — вище й із запізненням, щоб не бити в унісон). */

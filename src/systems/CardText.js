@@ -2,7 +2,7 @@
 import { BALANCE } from '../config/balance.js';
 import { cardUpgrade, cardWeapon, damageCardBonus, iceStats } from './Progression.js';
 import { LOOT_SKIP, cardLoot, hatStats, invisStats, maxLivesFor, shurikenStats } from './Skills.js';
-import { KEEP_SLOTS, cardSlot, slotName } from './Arsenal.js';
+import { weaponTitle } from './Arsenal.js';
 import { NEW_LOOT_TEXT } from './loot/index.js'; // трофеї-5: нові картки босів
 import { L, isEn, ord, tn } from '../i18n/index.js'; // патч 2026-12-21: мова UK/EN
 
@@ -23,8 +23,9 @@ function weaponText(weaponId, arsenal) {
   const done = arsenal?.progress?.[weaponId] ?? 0;
   const next = done + 1;
   const pips = '■'.repeat(next) + '□'.repeat(w.steps - next);
-  const full = arsenal?.slots?.every(Boolean);
-  const ready = full ? L('готова — обереш, який слот замінити', 'ready — choose a slot to replace') : L('готова — стане в другий слот', 'ready — goes into the second slot');
+  const old = weaponTitle(arsenal?.main ?? null);
+  // патч 2026-12-25: зброя в руках одна — картка каже, що саме зникне
+  const ready = L(`★ замінить: ${old}`, `★ replaces: ${tn(old)}`);
   const outcome = next >= w.steps ? ready : `${pips} ${next}/${w.steps}`;
   return { title: `${tn(w.name)}  ${done}/${w.steps}`, desc: `${WEAPON_DESC[weaponId](w)}\n${outcome}` };
 }
@@ -198,19 +199,7 @@ export function lootText(id) {
   return { ...t, title: tn(t.title) };
 }
 
-/** Етап 14: картки вікна «Куди поставити?» — заміна слота або «Не брати». */
-function slotText(slot, arsenal) {
-  const w = arsenal?.pending;
-  const name = w ? tn(BALANCE.weapons[w].name) : '';
-  if (slot === KEEP_SLOTS) return { title: tn('Не брати'), desc: L(`слоти лишаються як є,\n«${name}» можна знайти знову`, `slots stay as they are,\nyou can find «${name}» again`) };
-  const old = arsenal?.slots?.[slot];
-  const up = old && arsenal?.upgrades?.[old] ? L(`\nрівень прокачки +${arsenal.upgrades[old]} збережеться`, `\nupgrade level +${arsenal.upgrades[old]} is kept`) : '';
-  return { title: L(`Замість: ${tn(slotName(old))}`, `Replace: ${tn(slotName(old))}`), desc: L(`слот ${slot + 1} → «${name}»${up}`, `slot ${slot + 1} → «${name}»${up}`) };
-}
-
 export function cardText(id, picks, arsenal) {
-  const slot = cardSlot(id);
-  if (slot !== null) return slotText(slot, arsenal);
   const weaponId = cardWeapon(id);
   if (weaponId) return weaponText(weaponId, arsenal);
   const upId = cardUpgrade(id);

@@ -1,7 +1,7 @@
 import { canOfferHalfblood } from './Forms.js';
 import { BALANCE } from '../config/balance.js';
 import { cardLoot, maxLivesFor } from './Skills.js';
-import { cardSlot, createSlots, placePending, slotWeapons, weaponReady } from './Arsenal.js';
+import { createSlots, weaponReady } from './Arsenal.js';
 
 export const CARD_IDS = ['attackSpeed', 'damage', 'slow', 'invisibility', 'hat', 'shuriken', 'extraLife', 'halfblood'];
 export const WEAPON_IDS = Object.keys(BALANCE.weapons);
@@ -40,7 +40,7 @@ export function createProgression() {
     // зброя з прогресом: progress — кроки кожної, main — основна (null — стартовий постріл),
     // lastOffered — зброя з попереднього вікна рівня (не пропонується двічі поспіль)
     // upgrades — скільки разів прокачано кожну зброю, коли вона вже основна (фідбек-2)
-    // етап 14: slots / active / pending — два слоти (systems/Arsenal.js); main — зброя активного слота
+    // slots — [зброя в руках] (systems/Arsenal.js); main — вона ж, null для стандартної атаки
     arsenal: { progress: {}, main: null, lastOffered: null, lastTaken: null, upgrades: {}, ...createSlots() },
     // унікальні картки павучихи, взяті за забіг ('armor', 'venom', …)
     relics: [],
@@ -109,8 +109,7 @@ export function isWeaponMaxed(p, weaponId) {
  * Якщо лишилась одна зброя — її пропонуємо й підряд.
  */
 export function rollWeapon(p, rng) {
-  const inSlots = p.arsenal.slots ?? [];
-  const open = WEAPON_IDS.filter((id) => !isWeaponMaxed(p, id) && !inSlots.includes(id));
+  const open = WEAPON_IDS.filter((id) => !isWeaponMaxed(p, id) && id !== p.arsenal.main);
   if (!open.length) return null;
   if (p.arsenal.lastTaken && open.includes(p.arsenal.lastTaken)) return p.arsenal.lastTaken;
   const pool = open.length > 1 ? open.filter((id) => id !== p.arsenal.lastOffered) : open;
@@ -123,21 +122,18 @@ export function weaponUpgrades(p, weaponId) {
 }
 
 /**
- * 3-тя картка вікна рівня (етап 14, два слоти). Узяв зброю й вона ще не вкачана — пропонуємо її ж.
- * Інакше, якщо в слотах уже є зброя: з імовірністю newWeaponChance — нова зброя (rollWeapon), решта часу —
- * прокачка однієї зі зброї в слотах. Без зброї в слотах — нова зброя. Повертає id картки або null.
+ * 3-тя картка вікна рівня. Узяв зброю й вона ще не вкачана — пропонуємо її ж. Інакше, якщо зброя в руках уже є:
+ * з імовірністю newWeaponChance — нова зброя (rollWeapon), решта часу — прокачка зброї в руках.
+ * Зі стандартною атакою — нова зброя. Повертає id картки або null.
  */
 export function rollThird(p, rng) {
   const a = p.arsenal;
-  const owned = slotWeapons(a);
-  const continuing = a.lastTaken && !isWeaponMaxed(p, a.lastTaken) && !a.slots.includes(a.lastTaken);
-  if (continuing || !owned.length || rng() < BALANCE.slots.newWeaponChance) {
+  const continuing = a.lastTaken && !isWeaponMaxed(p, a.lastTaken) && a.lastTaken !== a.main;
+  if (continuing || !a.main || rng() < BALANCE.newWeaponChance) {
     const w = rollWeapon(p, rng);
     if (w) return weaponCard(w);
   }
-  if (!owned.length) return null;
-  const w = owned[Math.min(Math.floor(rng() * owned.length), owned.length - 1)];
-  return weaponUpgrades(p, w) < BALANCE.weaponUpgrades.max ? upgradeCard(w) : null;
+  return a.main && weaponUpgrades(p, a.main) < BALANCE.weaponUpgrades.max ? upgradeCard(a.main) : null;
 }
 
 /**
@@ -176,8 +172,6 @@ export function iceStats(n) {
 
 /** Застосовує картку до зброї. Не змінює вхід. */
 export function applyCard(p, id) {
-  const slot = cardSlot(id);
-  if (slot !== null) return { ...p, arsenal: placePending(p.arsenal, slot) };
   const weaponId = cardWeapon(id);
   if (weaponId) return applyWeaponCard(p, weaponId, id);
   const upId = cardUpgrade(id);
@@ -199,7 +193,7 @@ export function applyCard(p, id) {
   return { ...p, weapon: w, picks: { ...p.picks, [id]: (p.picks[id] ?? 0) + 1 } };
 }
 
-/** Крок прогресу зброї; повний прогрес — у вільний слот або вибір слота (етап 14, Arsenal.weaponReady). */
+/** Крок прогресу зброї; повний прогрес — зброя стає в руки замість старої (Arsenal.weaponReady). */
 function applyWeaponCard(p, weaponId, cardId) {
   const steps = BALANCE.weapons[weaponId].steps;
   const done = Math.min(weaponProgress(p, weaponId) + 1, steps);

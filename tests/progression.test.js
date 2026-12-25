@@ -155,7 +155,7 @@ describe('weapon cards (stage 4a)', () => {
     }
   });
 
-  test('етап 14: перша вкачана зброя — у вільний слот 2 і в руки; друга чекає вибору слота', () => {
+  test('патч 2026-12-25: вкачана зброя одразу замінює стартову атаку, а наступна — її', () => {
     const steps = (id) => BALANCE.weapons[id].steps;
     let p = createProgression();
     p = applyCard(p, weaponCard('chakra'));
@@ -163,11 +163,11 @@ describe('weapon cards (stage 4a)', () => {
     expect(weaponProgress(p, 'chakra')).toBe(1);
     expect(p.arsenal.main).toBeNull();
     for (let i = 1; i < steps('chakra'); i++) p = applyCard(p, weaponCard('chakra'));
-    expect(p.arsenal.slots).toEqual(['start', 'chakra']);
+    expect(p.arsenal.slots).toEqual(['chakra']);
     expect(p.arsenal.main).toBe('chakra');
     for (let i = 1; i < steps('shotgun'); i++) p = applyCard(p, weaponCard('shotgun'));
-    expect(p.arsenal.pending).toBe('shotgun');
-    expect(p.arsenal.main).toBe('chakra'); // до вибору нічого не змінилось
+    expect(p.arsenal.main).toBe('shotgun');
+    expect(p.arsenal.slots).toEqual(['shotgun']);
   });
   test('a taken, not finished weapon is offered again in the next window', () => {
     let p = createProgression();
@@ -199,10 +199,9 @@ describe('weapon cards (stage 4a)', () => {
   });
 
   test('all weapons maxed: no weapon cards, the 3rd card upgrades the main one', () => {
-    let p = createProgression();
-    for (const id of WEAPON_IDS) {
-      for (let i = 0; i < BALANCE.weapons[id].steps; i++) p = applyCard(p, weaponCard(id));
-    }
+    let p = applyCard(createProgression(), weaponCard('axe'));
+    const progress = Object.fromEntries(WEAPON_IDS.map((id) => [id, BALANCE.weapons[id].steps]));
+    p = { ...p, arsenal: { ...p.arsenal, progress } };
     expect(rollWeapon(p, Math.random)).toBeNull();
     // основна — остання вкачана: 3-тя картка — її прокачка
     const { cards } = rollLevelUp(p, seq(0, 0, 0));
@@ -300,58 +299,44 @@ test('етап 11: Казан — досвід 120, очки й Кроки з BA
   expect(BALANCE.meta.stepsPerKill.kazan).toBe(35); // фідбек-14: було 150
 });
 
-describe('два слоти (етап 14)', () => {
+describe('одна зброя в руках (патч 2026-12-25)', () => {
   const maxed = (p, id) => {
     for (let i = 0; i < BALANCE.weapons[id].steps; i++) p = applyCard(p, weaponCard(id));
     return p;
   };
-  const both = () => maxed(maxed(createProgression(), 'axe'), 'shotgun');
 
-  test('на старті: стандартна атака й порожній слот, перемикатись нема на що', async () => {
-    const { canSwitch } = await import('../src/systems/Arsenal.js');
+  test('на старті — стандартна атака', () => {
     const a = createProgression().arsenal;
-    expect(a.slots).toEqual(['start', null]);
-    expect(canSwitch(a)).toBe(false);
-  });
-
-  test('перемикання між стандартною атакою й зброєю', async () => {
-    const { switchSlot } = await import('../src/systems/Arsenal.js');
-    let a = maxed(createProgression(), 'axe').arsenal;
-    expect(a.main).toBe('axe');
-    a = switchSlot(a);
+    expect(a.slots).toEqual(['start']);
     expect(a.main).toBeNull();
-    a = switchSlot(a);
-    expect(a.main).toBe('axe');
   });
 
-  test('гравець сам обирає слот: можна замінити стандартну атаку', async () => {
-    const { slotCard } = await import('../src/systems/Arsenal.js');
-    const p = applyCard(both(), slotCard(0));
-    expect(p.arsenal.slots).toEqual(['shotgun', 'axe']);
-    expect(p.arsenal.main).toBe('shotgun');
-    expect(p.arsenal.pending).toBeNull();
-  });
-
-  test('викинута зброя губить прогрес відкриття, але не рівень прокачки', async () => {
-    const { slotCard } = await import('../src/systems/Arsenal.js');
+  test('замінена зброя губить прогрес відкриття, але не рівень прокачки; її можна знайти знову', () => {
     let p = maxed(createProgression(), 'axe');
     p = applyCard(p, upgradeCard('axe'));
-    p = applyCard(maxed(p, 'shotgun'), slotCard(1));
-    expect(p.arsenal.slots).toEqual(['start', 'shotgun']);
+    p = maxed(p, 'shotgun');
+    expect(p.arsenal.slots).toEqual(['shotgun']);
+    expect(p.arsenal.main).toBe('shotgun');
     expect(weaponProgress(p, 'axe')).toBe(0);
     expect(weaponUpgrades(p, 'axe')).toBe(1);
-    expect(rollWeapon({ ...p, arsenal: { ...p.arsenal, lastOffered: null } }, () => 0)).not.toBe('shotgun');
+    p = maxed(p, 'axe');
+    expect(p.arsenal.main).toBe('axe');
+    expect(weaponUpgrades(p, 'axe')).toBe(1);
   });
 
-  test('«Не брати»: слоти ті самі, прогрес цієї зброї скинуто', async () => {
-    const { slotCard, KEEP_SLOTS } = await import('../src/systems/Arsenal.js');
-    const p = applyCard(both(), slotCard(KEEP_SLOTS));
-    expect(p.arsenal.slots).toEqual(['start', 'axe']);
-    expect(p.arsenal.pending).toBeNull();
-    expect(weaponProgress(p, 'shotgun')).toBe(0);
+  test('недокачана зброя нічого не замінює', () => {
+    const p = applyCard(maxed(createProgression(), 'axe'), weaponCard('chakra'));
+    expect(p.arsenal.main).toBe('axe');
   });
 
-  test('прокачка — лише зброї зі слотів', () => {
+  test('остання картка зброї каже, що вона замінить', async () => {
+    const { cardText } = await import('../src/systems/CardText.js');
+    const p = maxed(createProgression(), 'axe');
+    expect(cardText('weapon:boomerang', {}, p.arsenal).desc).toContain('замінить: Сокира Рагнара');
+    expect(cardText('weapon:boomerang', {}, createProgression().arsenal).desc).toContain('замінить: Стандартна атака');
+  });
+
+  test('прокачка — лише зброї в руках', () => {
     const p = maxed(createProgression(), 'axe');
     for (let i = 0; i < 50; i++) {
       const c = rollLevelUp(p, Math.random).cards[2];

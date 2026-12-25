@@ -560,7 +560,7 @@ export async function installBot(opts = {}) {
     const lu = g.scene.getScene('LevelUp');
     if (!lu.sys.isActive()) return;
     const cards = lu.sys.settings.data.cards;
-    const pick = pickCard(cards, picks, botRand, s.progression.arsenal?.pending ?? null, s.progression.picks); // трофеї павучихи — перший
+    const pick = pickCard(cards, picks, botRand, s.progression.picks); // трофеї павучихи — перший
     const rects = lu.children.list.filter((o) => o.type === 'Rectangle' && o.input && o.width < g.scale.width);
     const idx = cards.indexOf(pick);
     if (rects[idx]) {

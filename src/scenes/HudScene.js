@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import { formatTime } from '../systems/Format.js';
 import { isDefault, presetName, tuning } from '../systems/Tuning.js';
-import { PAUSE_BUTTON_SIZE, formButton, invisButton, parseCssPx, pauseButton, safeTopGamePx, switchButton } from '../systems/Layout.js';
+import { PAUSE_BUTTON_SIZE, formButton, invisButton, parseCssPx, pauseButton, safeTopGamePx } from '../systems/Layout.js';
 import { bossLabel, fitScale } from '../systems/BossIntro.js';
 import { L, tn } from '../i18n/index.js';
 import { stepsWord } from '../systems/Meta.js';
@@ -88,7 +88,6 @@ export default class HudScene extends Phaser.Scene {
     this.rotY = top + 14;
     this.tweens.add({ targets: this.rotHeart, angle: { from: -9, to: 9 }, duration: 90, yoyo: true, repeat: -1 });
     this.createInvisButton();
-    this.createSwitchButton();
     this.createFormButtons();
     this.pauseGfx = this.add.graphics().setDepth(5);
     this.drawPause();
@@ -117,7 +116,6 @@ export default class HudScene extends Phaser.Scene {
       this.banner.setPosition(w / 2, this.scale.height * 0.38);
       this.updateBoss(this.lastBoss);
       this.drawInvis(this.lastInvis);
-      this.drawSwitch(this.lastSlots);
       this.drawForms(this.lastForms);
     };
     this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
@@ -215,33 +213,6 @@ export default class HudScene extends Phaser.Scene {
     this.invisZone.on('pointerdown', () => this.scene.get('Game').events.emit('skill:invis'));
   }
 
-  /** Етап 14: кнопка зброї — видно, коли зайняті обидва слоти; підпис — що в руках зараз. */
-  createSwitchButton() {
-    this.switchGfx = this.add.graphics().setDepth(5);
-    this.switchLabel = this.add
-      .text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '18px', fontStyle: 'bold', color: '#ffffff', align: 'center', wordWrap: { width: 96 } })
-      .setOrigin(0.5)
-      .setDepth(6)
-      .setVisible(false);
-    this.switchZone = this.add.zone(0, 0, 1, 1).setInteractive().setDepth(6);
-    this.switchZone.input.enabled = false;
-    this.switchZone.on('pointerdown', () => this.scene.get('Game').events.emit('weapon:switch'));
-  }
-
-  drawSwitch(slots) {
-    this.lastSlots = slots;
-    this.switchGfx.clear();
-    const on = !!slots;
-    this.switchLabel.setVisible(on);
-    this.switchZone.input.enabled = on;
-    if (!on) return;
-    const b = switchButton(this.scale.width, this.scale.height);
-    this.switchZone.setPosition(b.x, b.y).setSize(2 * b.r + 24, 2 * b.r + 24);
-    this.switchGfx.fillStyle(0x40301a, 0.75).fillCircle(b.x, b.y, b.r);
-    this.switchGfx.lineStyle(6, 0xffb84a, 1).strokeCircle(b.x, b.y, b.r - 3);
-    this.switchLabel.setPosition(b.x, b.y).setText(`⇄\n${slots.other}`);
-  }
-
   /** Фідбек-8: кнопки трансформацій (рій / потяг / клони) зліва внизу; з «Напівкровкою» — до трьох стовпчиком. */
   createFormButtons() {
     this.formBtns = [0, 1, 2].map(() => {
@@ -301,8 +272,7 @@ export default class HudScene extends Phaser.Scene {
     this.invisLabel.setAlpha(ready || inv.active ? 1 : 0.5);
   }
 
-  update_({ timeSec, score, lives, maxLives = BALANCE.maxLives, armor = null, temp = 0, invis = null, slots = null, forms = null, level, xp, xpToNext, steps = 0 }) {
-    this.drawSwitch(slots);
+  update_({ timeSec, score, lives, maxLives = BALANCE.maxLives, armor = null, temp = 0, invis = null, forms = null, level, xp, xpToNext, steps = 0 }) {
     this.drawForms(forms);
     this.timeText.setText(formatTime(timeSec));
     this.stepsText.setText(steps > 0 ? `+${steps} ${stepsWord(steps)}` : '');

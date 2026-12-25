@@ -95,13 +95,13 @@ describe('картки рівня англійською — без кирили
     ...CARD_IDS,
     ...Object.keys(BALANCE.weapons).filter((w) => w !== 'start').flatMap((w) => [`weapon:${w}`, `upgrade:${w}`]),
     ...Object.values(BOSS_LOOT_IDS).flat().map((id) => `loot:${id}`),
-    'lootSkip', 'slot:0', 'slot:keep',
+    'lootSkip',
   ];
   test.each(ids)('%s', (id) => {
     globalThis.localStorage = mem();
     setLang('en');
     resetLangCache();
-    const arsenal = { slots: ['start', 'axe'], pending: 'fire', progress: {}, upgrades: { axe: 4 } };
+    const arsenal = { slots: ['axe'], main: 'axe', progress: {}, upgrades: { axe: 4 } };
     for (const n of [0, 1, 4, 7, 13]) {
       const t = cardText(id, { [id]: n }, { ...arsenal, upgrades: { axe: n, [id.slice(8)]: n } });
       const all = [t.title, t.desc, t.perk, t.hint].filter(Boolean).join(' | ');
