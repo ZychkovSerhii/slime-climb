@@ -113,7 +113,9 @@ export const BALANCE = deepFreeze({
     // Санта: шанс chancePerMin щохвилини в зимі, пролітає поперек екрана на висоті y, гравця не б'є.
     // hp 5 = «5 влучань» лише стартовою зброєю; сокира чи дробовик зіб'ють швидше — [рішення], так і має бути.
     // Нагорода: Кроки (meta.stepsPerKill.santa) і рівень (досвід до наступного рівня).
-    santa: { hp: 5, xp: 0, points: 300, speed: 170, y: 210, wraps: 2, chancePerMin: 0.1 },
+    santa: { hp: 5, xp: 0, points: 300, speed: 170, y: 210, wraps: 2, chancePerMin: 0.25, // патч 2026-12-25: 25% (було 10%)
+      // за появу кидає min…max подарунків: перший через firstMs, далі раз на everyMs; weights, firstMs, everyMs — [Claude]
+      drops: { min: 2, max: 5, firstMs: 900, everyMs: 1500, weights: { steps: 45, xp: 35, shield: 20 }, stepsMin: 5, stepsMax: 15, xpMin: 2, xpMax: 5 } },
     // Вагон потяга Шкодька (етап 6b): окреме HP; паровоз невразливий
     wagon: { hp: 50, xp: 2, points: 60 }, // патч 2026-12-25: 50 (було 58); фідбек-9: +40 (було 18; фідбек-6 п.18: ×3 від 6)
     // ---- Туманний бамбук (етап 9, специфікація §9.1)

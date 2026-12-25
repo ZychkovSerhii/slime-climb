@@ -35,17 +35,27 @@ export function pickUpGift(scene, gift) {
   const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Кроків поза зимою)
   // патч 2026-12-21, «Дзвіночок»: ще xpShare рівня досвіду за кожен подарунок — одним gainXp з бонусом подарунка
   const extraXp = bellXp(scene.progression.relics, xpToNext(scene.progression.level));
+  if (gift.santa) {
+    giveBonus(scene, gift.santa.kind, gift.santa.amount, extraXp); // патч 2026-12-25: подарунок Санти — вміст відомий наперед
+    return;
+  }
   giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp, gift.xpMul);
 }
 
 /** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає), xpMul — множник досвіду біому. */
 function giftBonus(scene, kind, extraXp = 0, xpMul = 1) {
-  const G = BALANCE.winter.gift;
+  const amount = kind === 'steps' ? giftSteps(rand) : kind === 'xp' ? giftXp(xpToNext(scene.progression.level), xpMul) : 0;
+  giveBonus(scene, kind, amount, extraXp);
+}
+
+/** Видати бонус kind (steps | shield | life | xp) розміром amount з написом над слизаком. */
+function giveBonus(scene, kind, amount, extraXp) {
   if (kind === 'steps') {
-    const steps = giftSteps(rand);
+    const steps = amount;
     scene.gainSteps(steps, 'gift');
     scene.floatText(`+${steps} ${stepsWord(steps)}`, '#f2c440');
   } else if (kind === 'shield') {
+    const G = BALANCE.winter.gift;
     scene.health = { ...scene.health, invulnerableUntil: Math.max(scene.health.invulnerableUntil, scene.nowMs + G.shieldMs) };
     scene.showShield(G.shieldMs);
     scene.floatText(L('Щит!', 'Shield!'), '#9fe0ff');
@@ -53,7 +63,7 @@ function giftBonus(scene, kind, extraXp = 0, xpMul = 1) {
     scene.health = heal(scene.health, 1, scene.maxLives);
     scene.floatText(L('+1 життя', '+1 life'), '#ff7a8a');
   } else {
-    const xp = giftXp(xpToNext(scene.progression.level), xpMul) + extraXp;
+    const xp = amount + extraXp;
     scene.floatText(L(`+${xp} досвіду`, `+${xp} XP`), '#b4e06a');
     scene.gainXp(xp, false, 'gift'); // після напису: новий рівень ставить гру на паузу
     return;

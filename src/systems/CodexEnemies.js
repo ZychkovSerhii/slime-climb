@@ -61,8 +61,9 @@ export const ENEMIES = {
     name: 'Санта',
     biome: 'winter',
     speed: E.santa.speed,
-    desc: L('Пролітає поперек екрана й тебе не б\'є. Зіб\'єш — отримаєш рівень і Кроки.', 'Flies across the screen and does not hurt you. Shoot him down for a level and gold.'),
-    facts: [L(`Шанс появи: ${pct(E.santa.chancePerMin)}% щохвилини`, `Spawn chance: ${pct(E.santa.chancePerMin)}% every minute`)],
+    desc: L('Пролітає поперек екрана, тебе не б\'є й кидає подарунки. Зіб\'єш — феєрверк, рівень і Кроки.', 'Flies across the screen, does not hurt you and drops gifts. Shoot him down for fireworks, a level and gold.'),
+    facts: [L(`Шанс появи: ${pct(E.santa.chancePerMin)}% щохвилини`, `Spawn chance: ${pct(E.santa.chancePerMin)}% every minute`),
+      L(`Кидає ${E.santa.drops.min}–${E.santa.drops.max} подарунків: ${E.santa.drops.stepsMin}–${E.santa.drops.stepsMax} Кроків, ${E.santa.drops.xpMin}–${E.santa.drops.xpMax} досвіду або щит`, `Drops ${E.santa.drops.min}–${E.santa.drops.max} gifts: ${E.santa.drops.stepsMin}–${E.santa.drops.stepsMax} gold, ${E.santa.drops.xpMin}–${E.santa.drops.xpMax} XP or a shield`)],
   }),
   // ---- Туманний бамбук і Коля (етап 9)
   ninja: () => ({

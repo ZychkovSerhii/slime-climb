@@ -2,6 +2,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
 import { critStats, isCrit } from '../src/systems/Crit.js';
+import { santaDrop, santaDropCount } from '../src/systems/SantaGifts.js';
 import { starBig, starBounces, starBurn, starNext } from '../src/systems/StarWeapon.js';
 import { acidMarks, upgradeIntervalMul, weaponDamageAdd } from '../src/systems/Weapons.js';
 import { applyCard, availableCards, createProgression } from '../src/systems/Progression.js';
@@ -68,5 +69,30 @@ describe('зброя «Сюрикен»', () => {
     const from = { x: 0, y: 0 };
     expect(starNext(from, [far, dead, b, a], new Set([a]))).toBe(b);
     expect(starNext(from, [far, a], new Set([a]))).toBeNull();
+  });
+});
+
+describe('Санта: подарунки', () => {
+  const D = BALANCE.enemies.santa.drops;
+  const edge = [0, 0.2, 0.5, 0.8, 0.999999];
+  test('шанс появи 25% щохвилини', () => expect(BALANCE.enemies.santa.chancePerMin).toBe(0.25));
+  test('2–5 за появу', () => {
+    expect(santaDropCount(() => 0)).toBe(2);
+    expect(santaDropCount(() => 0.999999)).toBe(5);
+    expect(new Set(edge.map((r) => santaDropCount(() => r))).size).toBeGreaterThan(2);
+  });
+  test('вміст: Кроки 5–15, досвід 2–5 або щит', () => {
+    const seen = {};
+    for (let i = 0; i < 100; i++) {
+      for (const r of edge) {
+        const rolls = [i / 100, r];
+        const g = santaDrop(() => rolls.shift());
+        (seen[g.kind] ??= new Set()).add(g.amount);
+      }
+    }
+    expect(Object.keys(seen).sort()).toEqual(['shield', 'steps', 'xp']);
+    expect([Math.min(...seen.steps), Math.max(...seen.steps)]).toEqual([D.stepsMin, D.stepsMax]);
+    expect([Math.min(...seen.xp), Math.max(...seen.xp)]).toEqual([D.xpMin, D.xpMax]);
+    expect([D.stepsMin, D.stepsMax, D.xpMin, D.xpMax]).toEqual([5, 15, 2, 5]);
   });
 });

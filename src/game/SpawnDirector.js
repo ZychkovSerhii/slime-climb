@@ -3,7 +3,9 @@ import { scrollSpeed } from '../systems/Difficulty.js';
 import { createSpawnState, dueSpawns, resumeSpawns } from '../systems/Spawner.js';
 import { afterBossSpawnMul, enemiesHeld, hazardsSuppressed } from '../systems/BossPlanner.js';
 import { bellGiftMul } from '../systems/ShkodkoLoot.js';
-import { createGiftState, createSantaState, giftConfig, giftDue, giftX, santaDue } from '../systems/Biome.js';
+import { createGiftState, createSantaState, giftConfig, giftDue, giftX, santaDue, xpToLevelUp } from '../systems/Biome.js';
+import { xpToNext } from '../systems/Progression.js';
+import { FIREWORKS_MS, fireworks } from './Fireworks.js';
 import { ninjaInterval, otherSide, spikesBlock } from '../systems/WallWalkers.js';
 import { ninjaDodgeWindow, ninjaY } from '../systems/Bamboo.js';
 import { createSpikeState, planSpikes, prefillStartWorld, reserveFree, skipSpikes } from '../systems/SpikePlanner.js';
@@ -433,6 +435,18 @@ export default class SpawnDirector {
       sfx('hohoho'); // фідбек-8: Санта з'явився — «йо-хо-хо»
       scene.events.emit('hud:banner', { text: L('Санта!', 'Santa!'), ms: 1200 });
     }
+  }
+
+  /**
+   * Санту збито: феєрверк, а тоді рівень — рівно стільки досвіду, скільки бракує до наступного.
+   * Чекаємо, бо вікно рівня одразу затемнило б феєрверк (патч 2026-12-25).
+   */
+  onSantaKilled(x, y) {
+    const scene = this.scene;
+    fireworks(scene, x, y);
+    scene.time.delayedCall(FIREWORKS_MS, () => {
+      if (!scene.dead) scene.gainXp(xpToLevelUp(scene.progression.xp, xpToNext(scene.progression.level)), false, 'santa');
+    });
   }
 
   /** Подарунок біому (зима й фідбек-14 етап 3) на траєкторії стрибка; не біля боса. */

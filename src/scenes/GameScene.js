@@ -3,7 +3,6 @@ import { BALANCE } from '../config/balance.js';
 import { scrollSpeed } from '../systems/Difficulty.js';
 import { biomeIndex, firstSegment } from '../systems/Cycle.js';
 import { createStatus, isPoisoned, isRoared, isSlimed, isStuck, playerSpeedMul, poison, roar, slime, stick } from '../systems/Status.js';
-import { xpToLevelUp } from '../systems/Biome.js';
 import { loadSettings } from '../systems/Settings.js';
 import { addXp, applyCard, cardUpgrade, createProgression, killXp, rollLevelUp, weaponCard, xpToNext } from '../systems/Progression.js';
 import { weaponJumpMul } from '../systems/Weapons.js';
@@ -162,10 +161,10 @@ export default class GameScene extends Phaser.Scene {
       sfx('kill');
       this.killScore += killPoints(type);
       this.onMetaKill(type, BOSS_OF_KILL[type] ? 'boss' : 'kill');
-      // Санта дає рівень: рівно стільки досвіду, скільки бракує до наступного
-      const xp = type === 'santa' ? xpToLevelUp(this.progression.xp, xpToNext(this.progression.level)) : killXp(type, { biome: this.biomeIdx });
+      const xp = killXp(type, { biome: this.biomeIdx });
       if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type, obj, xp); // фідбек-14 Б2: досвід і трофей — після анімації смерті
-      else this.gainXp(xp, false, type === 'santa' ? 'santa' : 'kill');
+      else if (type === 'santa') this.spawner.onSantaKilled(x, y); // рівень — після феєрверку
+      else this.gainXp(xp, false, 'kill');
     };
     const onPicked = (id) => this.onCardPicked(id);
     const onRage = () => this.bosses.onRage();
