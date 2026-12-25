@@ -96,3 +96,7 @@ describe('Санта: подарунки', () => {
     expect([D.stepsMin, D.stepsMax, D.xpMin, D.xpMax]).toEqual([5, 15, 2, 5]);
   });
 });
+
+test('Сюрикен: кожен відскок −50% шкоди (число з патча)', () => {
+  expect(BALANCE.weapons.star.bounceMul).toBe(0.5);
+});
