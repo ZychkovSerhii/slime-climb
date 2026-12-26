@@ -47,6 +47,8 @@ import { rand } from '../systems/Rng.js';
 import { L } from '../i18n/index.js';
 import { livesUk } from '../systems/Format.js';
 
+const LAVA_BALL_PAST_PX = 120; // на стільки куля має бути нижче за слизака, щоб стіна вважалась вільною [Claude]
+
 /**
  * Що й коли з'являється: шипи, звичайні вороги за розкладом, черга «ходоків» (ніндзя, саламандра, лавова крапля),
  * пінгвіни, Санта й подарунки зими, сердечка, уламки іскри. Увесь стан спавну живе тут (scene.spawner).
@@ -65,7 +67,7 @@ export default class SpawnDirector {
     this.walkerSeq = 0;
     this.walkerQueue = []; // ніндзя, що чекають, поки на їхній стіні розійдуться шипи (етап 9)
     this.dropAt = Infinity; // наступна лавова крапля (мс гри)
-    this.salamanderWaiting = false; // саламандра чекає, поки звільниться стіна (фідбек-6)
+    this.lavaWaiting = []; // 'salamander' і 'ball' чекають, поки звільниться стіна (фідбек-6; куля — патч 2026-12-26b)
     this.santaState = null;
     this.giftState = null;
     this.giftCfg = null; // подарунок поточного біому (giftConfig) або null
@@ -82,7 +84,7 @@ export default class SpawnDirector {
     // фідбек-14 етап 3: подарунок є в зимі й (свій) у бамбуку, лаві, траві, пеклі
     this.giftCfg = giftConfig(biome);
     this.giftState = this.giftCfg ? createGiftState(startSec * 1000, this.giftCfg) : null;
-    this.salamanderWaiting = false;
+    this.lavaWaiting = [];
     this.dropAt = biome === 'lava' ? this.scene.nowMs + BALANCE.lava.drop.firstMs + BALANCE.boss.calmSec * 1000 : Infinity;
   }
 
@@ -294,12 +296,13 @@ export default class SpawnDirector {
 
   /**
    * Снігова куля (зима) або лавова (фідбек-11) — на стіні, де гравця немає. Лавова не котиться, поки на стінах крапля
-   * чи саламандра (одна стіна має лишатися вільною); пропускає цей раз.
+   * чи саламандра (одна стіна має лишатися вільною): стає в чергу lavaWaiting. Патч 2026-12-26b: раніше пропускала цей раз,
+   * а стіна зайнята майже завжди — за 90 с з 8 спроб не з'являлась жодна.
    */
   spawnSnowball() {
     const scene = this.scene;
     const lava = scene.biome === 'lava';
-    if (lava && this.lavaWallBusy) return;
+    if (lava && this.waitForLavaWall('ball')) return;
     scene.spawnEnemy(new Snowball(scene, otherSide(scene.player.side), lava ? this.biomeSkin('ball') : {}));
   }
 
@@ -335,21 +338,50 @@ export default class SpawnDirector {
     const scene = this.scene;
     // фідбек-6: краплі (раз на ~7 с) займали стіни майже завжди, і саламандра за 80 с з'являлась один раз.
     // Тепер зайнято — вона чекає своєї черги, а наступна крапля поступається їй (spawnLavaDrop).
-    if (this.lavaWallBusy) {
-      this.salamanderWaiting = true;
-      return;
-    }
-    this.salamanderWaiting = false;
+    if (this.waitForLavaWall('salamander')) return;
     const S = BALANCE.enemies.salamander;
     const y = scene.scale.height * (S.minYFrac + rand() * (S.maxYFrac - S.minYFrac));
     this.walkerQueue.push({ type: 'salamander', y, until: scene.nowMs + BALANCE.wallWalk.maxWaitMs, id: `walk${++this.walkerSeq}` });
   }
 
-  /** Активна лавова крапля або саламандра (жива чи в черзі): вони не з'являються одночасно (§11.2, ruling плану). */
+  /** Стіна лави зайнята або хтось уже чекає — who стає в чергу (по одному кожного виду). false — можна з'являтись. */
+  waitForLavaWall(who) {
+    // саламандра може чекати, доки розійдуться шипи, вже поки куля котиться (вийде, коли та мине гравця — stepNinja)
+    const busy = who === 'salamander' ? this.lavaWalkerBusy : this.lavaWallBusy;
+    if (!busy && !this.lavaWaiting.length) return false;
+    if (!this.lavaWaiting.includes(who)) this.lavaWaiting.push(who);
+    return true;
+  }
+
+  /** Стіна звільнилась: перший у черзі з'являється, крапля зсувається. Повертає, чи хтось вийшов. */
+  stepLavaWaiting() {
+    if (!this.lavaWaiting.length || hazardsSuppressed(this.scene.stage)) return false;
+    const [who, ...rest] = this.lavaWaiting;
+    if (who === 'ball' ? this.lavaWallBusy : this.lavaWalkerBusy) return false;
+    this.lavaWaiting = [];
+    if (who === 'ball') this.spawnSnowball();
+    else this.requestSalamander();
+    this.lavaWaiting = rest;
+    if (who === 'salamander') this.dropAt = Math.max(this.dropAt, this.scene.nowMs + BALANCE.lava.drop.everyMs / 2);
+    return true;
+  }
+
+  /** Лавова куля ще вище за гравця (фідбек-11). Проминула — стіна вільна (патч 2026-12-26b), хоч куля ще на екрані. */
+  get lavaBallComing() {
+    const pastY = this.scene.player.baseY + LAVA_BALL_PAST_PX;
+    return this.scene.enemies.getChildren().some((e) => e.active && e.lavaBall && e.y < pastY);
+  }
+
+  /** Стіну тримає крапля, саламандра (живі чи в черзі) або куля: вони не з'являються одночасно (§11.2, ruling плану). */
   get lavaWallBusy() {
+    return this.lavaBallComing || this.lavaWalkerBusy;
+  }
+
+  /** Активна лавова крапля або саламандра (жива чи в черзі). */
+  get lavaWalkerBusy() {
     const scene = this.scene;
     return scene.hazards.getChildren().some((h) => h.active && h.lavaDrop)
-      || scene.enemies.getChildren().some((e) => e.active && (e.salamander || e.lavaBall)) // фідбек-11: і лавова куля
+      || scene.enemies.getChildren().some((e) => e.active && e.salamander)
       || this.walkerQueue.some((q) => q.type === 'salamander' || q.type === 'drop');
   }
 
@@ -360,11 +392,7 @@ export default class SpawnDirector {
    */
   spawnLavaDrop() {
     const scene = this.scene;
-    if (this.salamanderWaiting && !this.lavaWallBusy && !hazardsSuppressed(scene.stage)) {
-      this.requestSalamander(); // саламандра чекала — її черга, крапля зсувається
-      this.dropAt = Math.max(this.dropAt, scene.nowMs + BALANCE.lava.drop.everyMs / 2);
-      return;
-    }
+    if (this.stepLavaWaiting()) return; // саламандра чи куля чекала — її черга
     if (scene.nowMs < this.dropAt) return;
     if (!dropsAllowed(scene.bossActive) || hazardsSuppressed(scene.stage) || this.lavaWallBusy) return;
     const dropSideNow = dropSide(rand, { left: false, right: false });
@@ -406,6 +434,7 @@ export default class SpawnDirector {
       this.spikeState = reserveFree(this.spikeState, side, 0, -1, scene.distancePx, q.id);
       return false;
     }
+    if (q.type === 'salamander' && this.lavaBallComing) return true; // шипи розійшлись, але куля ще котиться
     this.spikeState = reserveFree(this.spikeState, side, iv.from, iv.to, scene.distancePx, q.id); // ніндзя з'явився — лише його вікно
     if (q.type === 'drop') scene.hazards.add(new LavaDrop(scene, q.dropSide));
     else scene.spawnEnemy(q.type === 'salamander' ? new Salamander(scene, otherSide(side), q.y) : new Ninja(scene, side, q.y));

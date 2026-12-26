@@ -300,10 +300,13 @@ const SCENARIOS = {
       sp.spawnState = { ...sp.spawnState, nextAt: { snowball: 0 } };
       sp.spawnSnowball();
       if (balls().length) bad.push('лавова куля з\'явилась, поки крапля в черзі');
+      if (!sp.lavaWaiting.includes('ball')) bad.push('лавова куля не стала в чергу'); // патч 2026-12-26b
       sp.walkerQueue = [];
       for (const e of scene.enemies.getChildren().slice()) if (e.salamander) e.destroy();
       for (const h of scene.hazards.getChildren().slice()) if (h.lavaDrop) h.destroy();
-      sp.spawnSnowball();
+      sp.dropAt = Infinity;
+      sp.lavaWaiting = ['ball'];
+      sp.spawnLavaDrop(); // стіна вільна — її черга
       const ball = balls()[0];
       if (!ball) bad.push('лавова куля не з\'явилась');
       else {
@@ -347,7 +350,7 @@ const SCENARIOS = {
         for (const e of scene.enemies.getChildren().slice()) if (e.salamander) e.destroy();
         noSpikes();
         sp.walkerQueue = [];
-        sp.salamanderWaiting = false;
+        sp.lavaWaiting = [];
       };
       wipe();
       sp.requestSalamander();
@@ -370,10 +373,10 @@ const SCENARIOS = {
       const drop = scene.hazards.getChildren().find((h) => h.active && h.lavaDrop);
       if (!drop) bad.push('крапля не з\'явилась');
       sp.requestSalamander(); // стіна зайнята краплею — має чекати
-      if (!sp.salamanderWaiting) bad.push('саламандра не чекає, поки летить крапля');
+      if (!sp.lavaWaiting.includes('salamander')) bad.push('саламандра не чекає, поки летить крапля');
       drop?.destroy();
       sp.spawnLavaDrop(); // її черга
-      if (sp.walkerQueue[0]?.type !== 'salamander' || sp.salamanderWaiting) bad.push('саламандра не дочекалась черги');
+      if (sp.walkerQueue[0]?.type !== 'salamander' || sp.lavaWaiting.length) bad.push('саламандра не дочекалась черги');
       sp.walkerQueue = [];
       sp.splitSpark(180, 200);
       if (count('Sparkling') < 1) bad.push('іскра не розпалась');
