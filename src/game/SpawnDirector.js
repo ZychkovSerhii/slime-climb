@@ -238,7 +238,7 @@ export default class SpawnDirector {
     const scene = this.scene;
     if (type === 'pigZombie') {
       const side = otherSide(scene.player.side);
-      const h = scene.textures.getFrame('pigZombie').height;
+      const h = scene.textures.getFrame('pigZombie').height * BALANCE.enemies.pigZombie.scale;
       const n = pigGroupSize(rand, scene.loop >= BALANCE.scaling.enhancedFromLoop);
       const pack = []; // спільна лють посиленої групи (PigZombie.enrage)
       for (let i = 0; i < n; i++) {
