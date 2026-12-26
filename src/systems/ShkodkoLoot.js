@@ -94,7 +94,7 @@ export function bellGiftMul(relics) {
   return relics.includes('bell') ? K.bell.giftEveryMul : 1;
 }
 
-/** «Дзвіночок»: скільки Кроків додає кожен підібраний подарунок. */
+/** «Дзвіночок»: скільки Шагів додає кожен підібраний подарунок. */
 export function bellExtraSteps(relics) {
   return relics.includes('bell') ? K.bell.extraSteps : 0;
 }

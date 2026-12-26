@@ -8,7 +8,7 @@ function skins() {
     category: 'skin',
     name: s.name,
     sprite: s.sprite,
-    desc: s.price ? L(`Можна купити в магазині за ${s.price} Кроків.`, `Bought in the shop for ${s.price} gold.`) : L('Стартовий скін.', 'The starter skin.'),
+    desc: s.price ? L(`Можна купити в магазині за ${s.price} Шагів.`, `Bought in the shop for ${s.price} gold.`) : L('Стартовий скін.', 'The starter skin.'),
     facts: [L('Лише вигляд: на гру не впливає', 'Looks only: does not affect the game')],
   }));
 }
@@ -28,7 +28,7 @@ function accessories() {
     category: 'skin',
     name: a.name,
     sprite: a.sprite,
-    desc: L(`Аксесуар: можна купити в магазині за ${a.price} Кроків і вдягти на будь-який скін.`, `Accessory: bought in the shop for ${a.price} gold, worn with any skin.`),
+    desc: L(`Аксесуар: можна купити в магазині за ${a.price} Шагів і вдягти на будь-який скін.`, `Accessory: bought in the shop for ${a.price} gold, worn with any skin.`),
     facts: [L('Лише вигляд: на гру не впливає', 'Looks only: does not affect the game'), ...SLOT_FACTS()[a.slot]],
   }));
 }

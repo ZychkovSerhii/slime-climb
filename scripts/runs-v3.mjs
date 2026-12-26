@@ -1,5 +1,5 @@
 // Розділи звіту забігів із полів запису v3 (фідбек-14 етап 1, systems/RunRecord.js): коло × біом, бої з босами,
-// Кроки й досвід за джерелом, моменти «1 життя», окремий забіг (--rid). Записи без цих полів (v2) пропускаються.
+// Шаги й досвід за джерелом, моменти «1 життя», окремий забіг (--rid). Записи без цих полів (v2) пропускаються.
 const BIOME_ORDER = ['cave', 'winter', 'bamboo', 'lava', 'grass', 'hell'];
 
 const median = (xs) => {
@@ -85,7 +85,7 @@ export function bossSection(rows) {
   return `${lines.join('\n')}\n`;
 }
 
-/** Кроки й досвід: за забіг і за хвилину, звідки; моменти «1 життя»; форми й невидимість. */
+/** Шаги й досвід: за забіг і за хвилину, звідки; моменти «1 життя»; форми й невидимість. */
 export function economySection(rows) {
   const rs = rows.filter((r) => r.v >= 3);
   if (!rs.length) return '';
@@ -97,22 +97,22 @@ export function economySection(rows) {
   const forms = rs.reduce((a, r) => add(a, r.forms), {});
   const invis = sum(rs.map((r) => r.invis));
   return `${[
-    '## Кроки, досвід, «1 життя»',
+    '## Шаги, досвід, «1 життя»',
     '',
-    `Кроки за забіг: медіана ${fmt(median(steps))}, за хвилину ${fmt(median(perMin), 1)} (забігів: ${rs.length}). Звідки (усього): ${top(stepsFrom, 6)}.`,
+    `Шаги за забіг: медіана ${fmt(median(steps))}, за хвилину ${fmt(median(perMin), 1)} (забігів: ${rs.length}). Звідки (усього): ${top(stepsFrom, 6)}.`,
     `Досвід звідки (усього): ${top(xpFrom, 6)}.`,
     `Моменти «1 життя»: ${oneHp.n ?? 0}; вилікувались ${oneHp.healed ?? 0}, загинули ${oneHp.died ?? 0}; на 1 житті форм ${oneHp.form ?? 0}, невидимостей ${oneHp.invis ?? 0}.`,
     `Форми (усього): ${top(forms, 6)}; невидимість: ${invis}.`,
   ].join('\n')}\n`;
 }
 
-/** Один забіг (--rid): підсумок, біоми з ударами, боси, картки, Кроки. */
+/** Один забіг (--rid): підсумок, біоми з ударами, боси, картки, Шаги. */
 export function runDetail(r) {
   if (!r) return 'Забіг не знайдено.\n';
   const lines = [
     `# Забіг ${r.rid} (збірка ${r.build ?? '?'}, ${r.variant ?? '?'}, запис v${r.v ?? 2})`,
     '',
-    `${r.outcome === 'quit' ? 'Кинутий' : `Загинув від «${r.killer ?? '?'}»`} на ${fmt(r.t)} с: ${r.biome ?? '?'}, коло ${(r.loop ?? 0) + 1}, рівень ${r.maxLevel ?? '?'}, Кроків ${r.steps ?? '?'}, fps ${r.fps ?? '—'}.`,
+    `${r.outcome === 'quit' ? 'Кинутий' : `Загинув від «${r.killer ?? '?'}»`} на ${fmt(r.t)} с: ${r.biome ?? '?'}, коло ${(r.loop ?? 0) + 1}, рівень ${r.maxLevel ?? '?'}, Шагів ${r.steps ?? '?'}, fps ${r.fps ?? '—'}.`,
     `Зброя: ${(r.slots ?? []).filter(Boolean).join(' + ') || '—'}. Удари: ${top(r.hits ?? {}, 8)}.`,
   ];
   if (r.biomes) {
@@ -129,7 +129,7 @@ export function runDetail(r) {
   const cards = Array.isArray(r.cards) ? r.cards.reduce((a, c) => add(a, { [c]: 1 }), {}) : r.cards ?? {};
   lines.push(`Картки (${sum(Object.values(cards))}): ${top(cards, 12)}.`);
   if (r.v >= 3) {
-    lines.push(`Кроки звідки: ${top(r.stepsFrom ?? {}, 6)}; досвід звідки: ${top(r.xpFrom ?? {}, 6)}.`);
+    lines.push(`Шаги звідки: ${top(r.stepsFrom ?? {}, 6)}; досвід звідки: ${top(r.xpFrom ?? {}, 6)}.`);
     const o = r.oneHp ?? {};
     lines.push(`«1 життя»: ${o.n ?? 0} разів, вилікувався ${o.healed ?? 0}, форм ${o.form ?? 0}, невидимостей ${o.invis ?? 0}; форми: ${top(r.forms ?? {}, 6)}; невидимість ${r.invis ?? 0}.`);
   }

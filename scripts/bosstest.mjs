@@ -1,6 +1,6 @@
 // Страховка босів (рефакторинг BossDirector): кожен бос проходить увесь шлях — підготовка (карта чиститься) → плашка →
 // поява й представлення (пауза) → бій → миші ведмедя → смерть → прислужники й ворожі кулі зникають → наступний відрізок
-// кола → вікно трофеїв (у ведмедя його немає) → гра йде далі. Окремо: ?intro=1 і «трофеї вже твої» (+Кроки).
+// кола → вікно трофеїв (у ведмедя його немає) → гра йде далі. Окремо: ?intro=1 і «трофеї вже твої» (+Шаги).
 // Бота сюди не досить: з 1-го рівня він Шкодька, Колю й Казана не вбиває. Боса тут б'ємо напряму (takeHit).
 // Звук v2: на кожному кроці — чи грає потрібна музика (представлення, тема боса, лють, фанфара → біом).
 // Баланс, атаки босів і час бою цей скрипт НЕ перевіряє.
@@ -78,7 +78,7 @@ async function bossPath({ boss, next, loot, bonus, skip }) {
     if (!scene.lootCards?.length) bad.push('трофеїв не запропоновано');
     else if (!String(scene.lootTitle).startsWith('Трофей: ')) bad.push(`заголовок трофеїв: ${scene.lootTitle}`);
   } else if (scene.lootCards) bad.push('трофеї запропоновано, а не мали');
-  if (bonus && scene.runSteps - steps0 < bonus) bad.push(`Кроків додалось ${scene.runSteps - steps0}, чекали щонайменше ${bonus}`);
+  if (bonus && scene.runSteps - steps0 < bonus) bad.push(`Шагів додалось ${scene.runSteps - steps0}, чекали щонайменше ${bonus}`);
 
   const relics0 = JSON.stringify(scene.progression.relics);
   const picked = await pickCards(30000, skip);
@@ -105,7 +105,7 @@ const SCENARIOS = {
   'Мрець (трофей «Армія мерців») → трава з порталом (біом 6)': { query: '?zombie=1', args: { boss: 'zombie', next: { boss: null, biome: 'grass' }, loot: true } },
   'Плаксій (5 трофеїв) → печера наступного кола': { query: '?plaksiy=1', args: { boss: 'plaksiy', next: { boss: 'spider', biome: 'cave', loop: 1 }, loot: true } },
   'павучиха, «Не брати» трофей → зима': { query: '?boss=1', args: { boss: 'spider', next: { boss: 'bear', biome: 'winter' }, loot: true, skip: true } },
-  'павучиха, усі трофеї вже взяті → +Кроки': {
+  'павучиха, усі трофеї вже взяті → +Шаги': {
     query: '?boss=1&cards=loot:armor,loot:venom,loot:oksana,loot:web,loot:form',
     args: { boss: 'spider', next: { boss: 'bear', biome: 'winter' }, loot: true, bonus: 1 },
   },

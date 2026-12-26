@@ -81,7 +81,7 @@ describe('Санта: подарунки', () => {
     expect(santaDropCount(() => 0.999999)).toBe(5);
     expect(new Set(edge.map((r) => santaDropCount(() => r))).size).toBeGreaterThan(2);
   });
-  test('вміст: Кроки 5–15, досвід 2–5 або щит', () => {
+  test('вміст: Шаги 5–15, досвід 2–5 або щит', () => {
     const seen = {};
     for (let i = 0; i < 100; i++) {
       for (const r of edge) {

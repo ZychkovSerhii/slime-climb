@@ -72,7 +72,7 @@ describe('подарунки біомів (фідбек-14 етап 3)', () => {
     expect(giftConfig('winter')).toMatchObject({ sprite: 'gift', everyMs: BALANCE.winter.gift.everyMs, weights: BALANCE.winter.gift.weights });
     expect(giftConfig('cave')).toBeNull();
   });
-  test.each(['bamboo', 'lava', 'grass', 'hell'])('%s — свій спрайт, рідше за зиму, без Кроків', (biome) => {
+  test.each(['bamboo', 'lava', 'grass', 'hell'])('%s — свій спрайт, рідше за зиму, без Шагів', (biome) => {
     const cfg = giftConfig(biome);
     expect(cfg.sprite).toBe(B.kinds[biome].sprite);
     expect(cfg.everyMs).toBeGreaterThan(BALANCE.winter.gift.everyMs);

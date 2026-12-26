@@ -16,7 +16,7 @@ describe('аксесуари в мета-прогресі', () => {
     expect(emptyMeta().acc).toEqual({});
     expect(wornSprites(emptyMeta())).toEqual({});
   });
-  test('купівля знімає Кроки і вдягає; вдруге — owned; бідному — poor', () => {
+  test('купівля знімає Шаги і вдягає; вдруге — owned; бідному — poor', () => {
     const r = buyAccessory(rich(), 'nerd');
     expect(r.ok).toBe(true);
     expect(r.meta.steps).toBe(1700);

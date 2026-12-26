@@ -28,7 +28,7 @@ import SettingsScene from './scenes/SettingsScene.js'; // патч 2026-12-21: �
 
 // статистика забігів: модель і Android з нативного плагіна — раз на старті (не кидає; до відповіді — браузерна частина)
 loadDeviceInfo();
-// нова версія гри — рекорд і Кроки з нуля (до будь-якої сцени: меню вже покаже 0)
+// нова версія гри — рекорд і Шаги з нуля (до будь-якої сцени: меню вже покаже 0)
 resetProgressOnNewVersion(browserStorage(), PROGRESS_VERSION);
 
 export const GAME_WIDTH = 720;

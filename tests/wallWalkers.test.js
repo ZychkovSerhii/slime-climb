@@ -65,7 +65,7 @@ describe('feedback-3: gift bonus', () => {
     expect(n.life).toBeLessThan(n.shield);
     for (let i = 0; i < 2000; i++) expect(rollGift(rng, { livesFull: true })).not.toBe('life');
   });
-  test('фідбек-14: Кроки з подарунка — випадково 4–10, кожне значення можливе', () => {
+  test('фідбек-14: Шаги з подарунка — випадково 4–10, кожне значення можливе', () => {
     expect(giftSteps(() => 0)).toBe(4);
     expect(giftSteps(() => 0.999999)).toBe(10);
     const rng = lcg(7);

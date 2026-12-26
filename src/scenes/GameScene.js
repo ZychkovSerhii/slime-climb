@@ -70,7 +70,7 @@ export default class GameScene extends Phaser.Scene {
     this.lootTitle = null; // заголовок вікна трофеїв: чий трофей
     this.kazanBoil = null; // «Я КАЗАН»: { usedAtLevel } (етап 11)
     this.killScore = 0;
-    // мета-прогрес (етап 5): Кроки й лічильники пишуться в сховище одразу при вбивстві — закритий посеред забігу застосунок їх не губить
+    // мета-прогрес (етап 5): Шаги й лічильники пишуться в сховище одразу при вбивстві — закритий посеред забігу застосунок їх не губить
     this.storage = browserStorage();
     // режим налаштувань: множники читаються один раз на забіг (до створення будь-якого ворога)
     setTuning(loadTuning(this.storage));
@@ -488,7 +488,7 @@ export default class GameScene extends Phaser.Scene {
     this.biomes.enter(biome, instant);
   }
 
-  /** Кроки за забіг: у гаманець (meta) і в лічильник забігу; from (gift, boss, loot…) — для статистики. */
+  /** Шаги за забіг: у гаманець (meta) і в лічильник забігу; from (gift, boss, loot…) — для статистики. */
   gainSteps(n, from) {
     this.meta = { ...this.meta, steps: this.meta.steps + n };
     this.runSteps += n;
@@ -496,7 +496,7 @@ export default class GameScene extends Phaser.Scene {
     this.events.emit('run:steps', n, from);
   }
 
-  /** Вбивство для мета-прогресу: Кроки, лічильник, досягнення (тост у HUD). from — kill | boss (статистика). */
+  /** Вбивство для мета-прогресу: Шаги, лічильник, досягнення (тост у HUD). from — kill | boss (статистика). */
   onMetaKill(type, from = 'kill') {
     const r = recordKill(this.meta, type);
     this.meta = r.meta;

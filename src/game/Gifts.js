@@ -24,7 +24,7 @@ export function pickUpGift(scene, gift) {
   }
   sfx('gift');
   gift.onCollect?.(); // подарунковий дощ Шкодька рахує зібрані
-  // трофеї-5, «Дзвіночок»: кожен звичайний подарунок (не дощ Шкодька) дає ще кілька Кроків
+  // трофеї-5, «Дзвіночок»: кожен звичайний подарунок (не дощ Шкодька) дає ще кілька Шагів
   const bell = gift.xp === undefined ? bellExtraSteps(scene.progression.relics) : 0;
   if (bell) scene.gainSteps(bell, 'gift');
   // подарунковий дощ Шкодька дає фіксований досвід; звичайний зимовий подарунок — випадковий бонус (фідбек-3)
@@ -32,7 +32,7 @@ export function pickUpGift(scene, gift) {
     scene.gainXp(gift.xp, true, 'rain'); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
     return;
   }
-  const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Кроків поза зимою)
+  const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Шагів поза зимою)
   // патч 2026-12-21, «Дзвіночок»: ще xpShare рівня досвіду за кожен подарунок — одним gainXp з бонусом подарунка
   const extraXp = bellXp(scene.progression.relics, xpToNext(scene.progression.level));
   if (gift.santa) {

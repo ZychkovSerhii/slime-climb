@@ -1,7 +1,7 @@
 // Страховка боса 6 «Плаксій» (пекло): справжній бій у браузері, без бота.
 // Перевіряє: висить над гравцем (не перекриває прохід), ривки вбік у межах коридору на швидкості ТЗ, крик перед пострілом,
 // куля влучає й підпалює, стрибок рятує, сильний удар не проскакує 55%, крик: невразливий, сталактити падають і б'ють,
-// НІКОЛИ не на обидві стіни разом, кінець крику — лють (музика), смерть — +Кроки, каміння зникає, печера наступного кола.
+// НІКОЛИ не на обидві стіни разом, кінець крику — лють (музика), смерть — +Шаги, каміння зникає, печера наступного кола.
 // Баланс і тривалість бою НЕ перевіряє. Використання: node scripts/plaksiytest.mjs (~1,5 хв)
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -136,13 +136,13 @@ async function fight() {
     if (A.currentMusic() !== 'ragePlaksiy') bad.push(`музика люті ${A.currentMusic()}`);
   }
 
-  // 7) смерть: Кроки, каміння й кулі зникають, печера наступного кола
+  // 7) смерть: Шаги, каміння й кулі зникають, печера наступного кола
   const steps0 = scene.runSteps;
   const kills0 = scene.meta.kills.plaksiy ?? 0;
   b.takeHit(100000, null, scene.nowMs);
   await wait(100);
   if (b.active) bad.push('Плаксій не загинув');
-  if (scene.runSteps - steps0 < BALANCE.meta.stepsPerKill.plaksiy) bad.push(`Кроків +${scene.runSteps - steps0}`);
+  if (scene.runSteps - steps0 < BALANCE.meta.stepsPerKill.plaksiy) bad.push(`Шагів +${scene.runSteps - steps0}`);
   if ((scene.meta.kills.plaksiy ?? 0) !== kills0 + 1) bad.push('вбивство не пораховано');
   if (scene.seg.biome !== 'cave' || scene.seg.loop !== 1) bad.push(`після Плаксія ${scene.seg.biome}, коло ${scene.seg.loop}`);
   await wait(900);

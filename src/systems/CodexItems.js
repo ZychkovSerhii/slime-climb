@@ -42,7 +42,7 @@ function hotSpringEntry() {
 
 const BIOME_NAMES = { bamboo: 'Туманний бамбук', lava: 'Лавові надра', grass: "Трав'яні пагорби", hell: 'Пекло' };
 
-/** Подарунок біому (фідбек-14 етап 3, BALANCE.biomeGift): аналог зимового подарунка, без Кроків. */
+/** Подарунок біому (фідбек-14 етап 3, BALANCE.biomeGift): аналог зимового подарунка, без Шагів. */
 function biomeGiftEntry(biome) {
   return () => {
     const B = BALANCE.biomeGift;
@@ -72,7 +72,7 @@ export function winterXpPct() {
   return String(Math.round(G.xpShare * G.xpMul * 1000) / 10).replace('.', isEn() ? '.' : ',');
 }
 
-/** Зимовий подарунок (фідбек-3; патч 2026-12-21, етап Д — свій запис, як у подарунків інших біомів). Єдиний дає Кроки. */
+/** Зимовий подарунок (фідбек-3; патч 2026-12-21, етап Д — свій запис, як у подарунків інших біомів). Єдиний дає Шаги. */
 function winterGiftEntry() {
   const G = BALANCE.winter.gift;
   const w = G.weights;
@@ -84,10 +84,10 @@ function winterGiftEntry() {
     name: 'Подарунок',
     sprite: 'gift',
     biome: 'winter',
-    desc: L('Подарунок біому «Зима». Летить посеред проходу — торкнися в стрибку. Єдиний подарунок, що дає Кроки.', 'The gift of the «Winter» biome. Flies in the middle of the passage — touch it mid-jump. The only gift that gives gold.'),
+    desc: L('Подарунок біому «Зима». Летить посеред проходу — торкнися в стрибку. Єдиний подарунок, що дає Шаги.', 'The gift of the «Winter» biome. Flies in the middle of the passage — touch it mid-jump. The only gift that gives gold.'),
     facts: [
       L(
-        `Досвід (${xpPct}% рівня) — ${pct(w.xp / total)}%, ${G.stepsMin}–${G.stepsMax} Кроків — ${pct(w.steps / total)}%, щит на ${G.shieldMs / 1000} с — ${pct(w.shield / total)}%, +1 життя — ${pct(w.life / total)}%`,
+        `Досвід (${xpPct}% рівня) — ${pct(w.xp / total)}%, ${G.stepsMin}–${G.stepsMax} Шагів — ${pct(w.steps / total)}%, щит на ${G.shieldMs / 1000} с — ${pct(w.shield / total)}%, +1 життя — ${pct(w.life / total)}%`,
         `XP (${xpPct}% of a level) — ${pct(w.xp / total)}%, ${G.stepsMin}–${G.stepsMax} gold — ${pct(w.steps / total)}%, a ${G.shieldMs / 1000} s shield — ${pct(w.shield / total)}%, +1 life — ${pct(w.life / total)}%`,
       ),
       L('З повними життями замість життя — інший бонус', 'With full lives, another bonus instead of a life'),
