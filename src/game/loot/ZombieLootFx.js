@@ -1,6 +1,7 @@
 // Трофеї-5: ефекти нових карток Мерця-Велетня (secondHeart, rot, stench, boneArmor). Хуки — game/loot/LootPart.js; числа — config/balanceLootZombie.js.
 import { BALANCE } from '../../config/balance.js';
 import LootPart from './LootPart.js';
+import StenchGas from './StenchGas.js';
 import { heal } from '../../systems/Health.js';
 import { maxLivesFor } from '../../systems/Skills.js';
 import { stepTicker } from '../../systems/Ticker.js';
@@ -12,7 +13,7 @@ export default class ZombieLootFx extends LootPart {
     super(scene);
     this.heartBiome = null; // «Останній шанс» — biomeIdx, де вже спрацював (раз за біом)
     this.stenchTick = null; // «Сморід»: таймер (stepTicker)
-    this.stenchAura = null; // «Сморід»: коло довкола слизака
+    this.stenchGas = null; // «Сморід»: зелений газ зі слизака (патч 2026-12-26b, було коло)
   }
 
   /** «Кістяний панцир»: нове серце понад стелю і одразу +heal. Далі GameScene.applyPicked враховує бонус через boneArmorBonus. */
@@ -44,16 +45,13 @@ export default class ZombieLootFx extends LootPart {
     return this.has('rot') ? rotMul(enemy.rotUntil, this.scene.nowMs, enemy.isBoss) : 1;
   }
 
-  /** «Сморід»: аура рухається зі слизаком, раз на tickMs б'є всіх живих видимих у радіусі. */
+  /** «Сморід»: газ рухається зі слизаком, раз на tickMs б'є всіх живих видимих у радіусі. */
   step() {
     if (!this.has('stench')) return;
     const sc = this.scene;
     const K = BALANCE.zombieLoot.stench;
-    if (!this.stenchAura) {
-      this.stenchAura = sc.add.circle(sc.player.x, sc.player.y, K.radiusPx, 0x6bbf3a, 0.1).setStrokeStyle(2, 0x8bd44a, 0.3);
-      sc.tweens.add({ targets: this.stenchAura, alpha: { from: 1, to: 0.55 }, duration: 700, yoyo: true, repeat: -1 });
-    }
-    this.stenchAura.setPosition(sc.player.x, sc.player.y).setDepth(sc.player.depth - 1);
+    this.stenchGas ??= new StenchGas(sc, K.radiusPx);
+    this.stenchGas.step();
     const r = stepTicker(this.stenchTick, sc.nowMs, K.tickMs);
     this.stenchTick = r.state;
     if (!r.count) return;

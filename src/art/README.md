@@ -14,6 +14,7 @@
 | Зброя на слизакові: `axe`, `shotgun`, вени чакри `chakraVeins`, `staffAcid` (посох «Кислотного плювача», контент-18), його снаряд `acidBlob` і калюжа `acidPuddle` | `sprites/<key>.js`; розмах сокири малює `entities/WeaponView.js` |
 | Аксесуари: окуляри `accNerd`…, ніс `accNose`, шарфи `accScarf*`, капелюхи `accFedora`, `accTopHat`, `accCap` (кадр `acc`; де сидять — `systems/Accessories.js`) | `sprites/glasses.js`, `sprites/wear.js` |
 | Аксесуари на вуха (патч 2026-12-26): навушники `accPhonesBlack/White/Pink` (дуга спільна, міняються палітра й емблема), вуха `accElfEars` | `sprites/ears.js` |
+| Клуб газу трофея «Сморід»: `gasPuff` (сірий, колір дає tint; рух — `game/loot/StenchGas.js`) | `sprites/gasPuff.js` |
 | Рука Мерця-Велетня для удару по стіні: `zombieHand` (кадри `air`, `slam`; рух, пил і тріщини — `entities/ZombieHand.js`) | `sprites/zombieHand.js` |
 | Бог із катсцени після пекла: `god` (кадри `calm`, `laugh`; сцена — `scenes/FinaleScene.js`) | `sprites/god.js` |
 | Солом'яний капелюх `hat`, кірка льоду `frost` (поверх замороженого ворога, масштабується під його розмір) | `sprites/<key>.js` |
