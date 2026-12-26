@@ -46,6 +46,7 @@ export const WEAPONS = {
 // [рішення] max 5 для всіх (у фідбеку рубіж 5 названо лише для сокири); швидкість — множник інтервалу атаки.
 // Етап 10 (§10.6, рішення користувача): прокачка без межі для всієї зброї; стелі — радіус сокири radiusMaxFrac ширини
 // екрана й інтервал атаки minFireIntervalMs, далі росте лише шкода. tiers — з яких прокачок новий вигляд сокири.
+// Патч 2026-12-26b: critAt — з цієї прокачки зброя сама критує: шанс critChance на +critBonus шкоди (як у скіла «Критичний удар»).
 export const WEAPON_UPGRADES = {
   max: Infinity,
   damageAdd: 0.35,
@@ -56,9 +57,11 @@ export const WEAPON_UPGRADES = {
     // фідбек-10 (вибір користувача): з waveAt кожен waveEvery-й розмах пускає хвилю в найближчого ворога поза радіусом
     // (шкода ×waveMul розмаху, летить waveSpeed, пробиває всіх на лінії); з bloodAt кожні bloodKills вбивств сокирою — +1 життя,
     // не частіше bloodCdMs (з повними життями лічильник чекає)
-    waveAt: 9, waveEvery: 3, waveMul: 0.5, waveSpeed: 900, bloodAt: 12, bloodKills: 10, bloodCdMs: 60000,
+    // патч 2026-12-26b: хвиля з 8-ї, кожен 4-й розмах (було 9-ї, 3-й); кровожерність з 10-ї раз на 35 с (було 12-ї, 60 с);
+    // друга міні-сокира з 12-ї (було 15-ї); з 14-ї — крит
+    waveAt: 8, waveEvery: 4, waveMul: 0.5, waveSpeed: 900, bloodAt: 10, bloodKills: 10, bloodCdMs: 35000,
     // контент-18: з heavyAt кожен heavyEvery-й розмах важкий (×heavyMul); з twinMiniAt — друга міні-сокира
-    heavyAt: 3, heavyEvery: 4, heavyMul: 1.5, twinMiniAt: 15 }, // [Claude] контент-18
+    heavyAt: 3, heavyEvery: 4, heavyMul: 1.5, twinMiniAt: 12, critAt: 14, critChance: 0.07, critBonus: 1.5 }, // [Claude] контент-18
   // дробовик: +5% швидкості атаки; на extraAt — ще 2 кулі під ±extraDeg («нижче» від бічних).
   // фідбек-6 (нерф): своя damageAdd на кулю (куль 3–5, тож спільні +0,35 давали до +1,75 за прокачку),
   // швидкість +5% (було +8%), додаткові кулі з 6-ї прокачки (було з 3-ї)
@@ -67,21 +70,24 @@ export const WEAPON_UPGRADES = {
     ricochetAt: 8, ricochetMul: 0.5,
     // контент-18: упритул (ближче closePx) ×closeMul; з igniteAt кожна igniteEvery-та дробина підпалює (горіння ×igniteMul);
     // з doubleAt кожен doubleEvery-й постріл — дуплет (повтор через doubleGapMs)
-    closeAt: 3, closePx: 160, closeMul: 1.3, igniteAt: 11, igniteEvery: 3, igniteMul: 0.5, doubleAt: 14, doubleEvery: 5, doubleGapMs: 120 }, // [Claude] контент-18
+    closeAt: 3, closePx: 160, closeMul: 1.3, igniteAt: 11, igniteEvery: 3, igniteMul: 0.5, doubleAt: 14, doubleEvery: 5, doubleGapMs: 120, critAt: 14, critChance: 0.07, critBonus: 1.4 }, // [Claude] контент-18
   // етап 14 (припущення): блискавка +1 перескок на moreAt; з stunAt вражені застигають на stunMs (боси — ні);
   // з blastAt у кінці ланцюга вибух радіусом blastPx на ×blastMul шкоди
   // фідбек-10: «вражені застигають» з 5-ї прокачки прибрано (вороги не долітали — імба); замість — «Перевантаження»
   // (вибір користувача): з overloadAt кожен overloadEvery-й розряд б'є ×overloadMul по всьому ланцюгу (≈+20% шкоди/с)
   lightning: { speedStep: 1.04, damageAdd: 0.25, moreAt: [3, 6], overloadAt: 5, overloadEvery: 5, overloadMul: 2, blastAt: 9, blastPx: 110, blastMul: 0.6,
       // контент-18: «Громовідвід» — коли ланцюг із однієї цілі, другий удар у ту саму ціль ×rodMul
-      rodAt: 12, rodMul: 0.8 }, // [Claude] контент-18
+      rodAt: 12, rodMul: 0.8, // [Claude] контент-18
+      // патч 2026-12-26b [Claude]: «Кульова блискавка» — кожен ballEvery-й розряд лишає кулю на ballMs, вона раз на ballTickMs
+      // б'є найближчого до ballPx на ×ballMul шкоди розряду. 4 удари × 0,35 на 6 розрядів ≈ +10–13% шкоди/с, як крит інших зброй
+      ballAt: 14, ballEvery: 6, ballMs: 1800, ballTickMs: 450, ballMul: 0.35, ballPx: 260 },
   // вогонь: горіння сильніше на burnStep і довше на burnMsStep за прокачку; з spreadAt раз на тик вогонь
   // перекидається на найближчого ворога до spreadPx; з explodeAt ворог, що згорів, вибухає (explodePx, ×explodeMul тику)
   // правка 2026-11-18: перекинутий вогонь горить слабше — ×spreadMul від джерела (і далі по ланцюгу)
   fire: { speedStep: 1.05, /* патч 2026-12-25: +5% (було +4%) */ damageAdd: 0.35, burnStep: 0.1, /* патч 2026-12-26: було 0,3 і 0,08 */ burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2,
     // контент-18: з stackAt горіння стакується до stackMax; з ballAt кожен ballEvery-й постріл — куля, що вибухає при влучанні
     // (радіус ballPx, ×ballMul удару); з bossBurnAt горіння на босі ×bossBurnMul
-    stackAt: 6, stackMax: 2, ballAt: 11, ballEvery: 4, ballPx: 90, ballMul: 1, bossBurnAt: 14, bossBurnMul: 1.5 }, // [Claude] контент-18
+    stackAt: 6, stackMax: 2, ballAt: 11, ballEvery: 4, ballPx: 90, ballMul: 1, bossBurnAt: 14, bossBurnMul: 1.5, critAt: 14, critChance: 0.07, critBonus: 1.5 }, // [Claude] контент-18
   // бумеранг: далі на rangeStep за прокачку (до rangeMaxPx); з twinAt — два під ±twinDeg; з shieldAt, повернувшись,
   // крутиться над слизаком shieldMs радіусом shieldPx і б'є кожного не частіше shieldCdMs
   boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25
@@ -100,7 +106,7 @@ export const WEAPON_UPGRADES = {
   // сюрикен (числа Сергія): з bouncesAt — до bounces відскоків; з bigAt кожна bigEvery-та атака — великий (×bigMul, крізь ворогів);
   // з fireAt — вогняні (burnDps шкоди/с на burnMs); з masterAt — великий кожна masterBigEvery-та атака й до masterBounces відскоків
   star: { damageAdd: 0.35, /* патч 2026-12-26: було 0,3 */ speedStep: 1.06, bouncesAt: 3, bounces: 3, bigAt: 5, bigEvery: 6, bigMul: 3, fireAt: 8, burnDps: 4, burnMs: 3000,
-    masterAt: 10, masterBigEvery: 5, masterBounces: 4 },
+    masterAt: 10, masterBigEvery: 5, masterBounces: 4, critAt: 12, critChance: 0.07, critBonus: 1.4 },
   // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
   // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
   chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60,

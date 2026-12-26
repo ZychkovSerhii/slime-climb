@@ -7,7 +7,7 @@ export const HELL_ENEMIES = {
   // Будь-яка шкода → лють: вереск і ривок rageSpeed (ТЗ «+500» = 200 + 500 [Claude]) до висоти гравця й далі за екран
   // (не паркується навпроти — інакше та стіна була б зайнята, а на своїй ідуть лавові пульси).
   // Меч [Claude]: коли гравець на ТІЙ САМІЙ стіні й ближче reachPx по висоті — замах windupMs (блимає), удар, якщо ще поруч.
-  pigZombie: { hp: 45, /* фідбек-17: було 30 */ xp: 4, points: 40, speed: 200, rageSpeed: 700, groupMin: 1, groupMax: 4, gapPx: 70,
+  pigZombie: { scale: 1.2, /* патч 2026-12-26b: +20% [Claude: рядок без назви стояв перед Свинорилом] */ hp: 42, /* патч 2026-12-26b: було 45 (фідбек-17: 30) */ xp: 4, points: 40, speed: 200, rageSpeed: 700, groupMin: 1, groupMax: 4, gapPx: 84, /* 70 × scale */
     reachPx: 95, windupMs: 380, cdMs: 1100, gruntMs: 2600 },
   // Вогняний дух: летить згори (speed, ТЗ 500) у точку у верхній частині екрана, спалахує flareMs, стоїть standMs (ТЗ 1 с)
   // і випускає volley куль (ТЗ 3) з паузою volleyGapMs у точку гравця; далі reloadMs летить у нову точку. За lifeMs іде вгору.
@@ -58,7 +58,7 @@ export const PLAKSIY = {
   // крик (ТЗ + рішення користувача): screamMs невразливий, усе трясеться, на гравця падають сталактити й каміння.
   // [Claude]: кожні everyMs — тріщина на стелі над стіною warnMs, потім камінь падає fallSpeed. 0,7 — над стіною гравця.
   // На обидві стіни разом не падає ніколи: серія до streak каменів над однією стіною, далі чекає, поки обидві вільні.
-  scream: { ms: 15000, everyMs: 750, warnMs: 650, fallSpeed: 950, ownWallChance: 0.7, passPx: 90, streak: 2 },
+  scream: { ms: 15000, everyMs: 750, warnMs: 650, fallSpeed: 1235, /* патч 2026-12-26b: +30% (було 950) */ ownWallChance: 0.7, passPx: 90, streak: 2 },
   rage: { shotMul: 0.65, speedMul: 1.2 }, // після крику [Claude]
   enhanced: { followMs: 450 }, // з 2-го кола (+1 атака): друга куля через followMs у нову точку гравця
   debugAtSec: 6, // ?plaksiy=1

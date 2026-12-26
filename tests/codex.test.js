@@ -119,7 +119,7 @@ test('фідбек-14 4б: кожен бос має рядок про нову �
   expect(bosses.length).toBeGreaterThan(0);
   for (const b of bosses) {
     expect(BOSS_LOOP_TEXT[b.id], b.id).toBeTypeOf('function');
-    expect(b.facts.at(-1)).toMatch(/^З 2-го кола — /);
+    expect(b.facts.at(-1)).toMatch(/^(З 2-го кола — |Від половини HP, а з 2-го кола — одразу, )/);
   }
 });
 

@@ -18,7 +18,7 @@ export default class Rider extends HairySpider {
     this.rider = true;
     this.maxHp = this.hp;
     this.nextShotAt = scene.nowMs + A.firstShotMs;
-    this.archerImg = scene.add.image(this.x, this.y, 'archer').setDepth(this.depth + 0.5).setScale(0.8);
+    this.archerImg = scene.add.image(this.x, this.y, 'archer').setDepth(this.depth + 0.5).setScale(0.8 * A.scale);
   }
 
   preUpdate(time, delta) {

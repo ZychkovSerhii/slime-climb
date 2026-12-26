@@ -223,6 +223,12 @@ export function isOverload(upgrades, n) {
   return upgrades >= L.overloadAt && n > 0 && n % L.overloadEvery === 0;
 }
 
+/** Патч 2026-12-26b: чи n-й (з 1) розряд лишає кульову блискавку. */
+export function leavesBall(upgrades, n) {
+  const L = U.lightning;
+  return upgrades >= L.ballAt && n > 0 && n % L.ballEvery === 0;
+}
+
 /** Фідбек-10: перша ціль блискавки — лише ближче rangePx до слизака (раніше будь-хто на екрані, і ще не видимих угорі). */
 export function lightningInRange(origin, targets, rangePx = BALANCE.weapons.lightning.rangePx) {
   return targets.filter((t) => (t.x - origin.x) ** 2 + (t.y - origin.y) ** 2 <= rangePx * rangePx);

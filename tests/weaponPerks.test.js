@@ -21,9 +21,9 @@ describe('контент-18: сторож «5 здібностей»', () => {
     });
   }
   test('старі здібності сокири й дробовика на місці', () => {
-    expect(weaponPerks('axe').map((p) => p.at)).toEqual(expect.arrayContaining([5, 9, 12]));
+    expect(weaponPerks('axe').map((p) => p.at)).toEqual(expect.arrayContaining([5, 8, 10]));
     expect(weaponPerks('shotgun').map((p) => p.at)).toEqual(expect.arrayContaining([5, 8]));
-    expect(weaponPerks('axe').map((p) => p.at)).toEqual([3, 5, 9, 12, 15]);
+    expect(weaponPerks('axe').map((p) => p.at)).toEqual([3, 5, 8, 10, 12, 14]);
     expect(weaponPerks('shotgun').map((p) => p.at)).toEqual([3, 5, 8, 11, 14]);
   });
 });
@@ -35,9 +35,9 @@ describe('контент-18: сокира', () => {
     expect(axeHeavy(3, 3)).toBe(false);
     expect(axeHeavy(3, 8)).toBe(true);
   });
-  test('друга міні-сокира з 15-ї', () => {
-    expect(miniAxeCount('axe', 14)).toBe(1);
-    expect(miniAxeCount('axe', 15)).toBe(2);
+  test('друга міні-сокира з 12-ї (патч 2026-12-26b)', () => {
+    expect(miniAxeCount('axe', 11)).toBe(1);
+    expect(miniAxeCount('axe', 12)).toBe(2);
     expect(miniAxeCount('axe', 4)).toBe(0);
     expect(miniAxeCount('shotgun', 20)).toBe(0);
   });
@@ -142,7 +142,7 @@ describe('контент-18: чакра', () => {
 });
 
 describe('контент-18: блискавка', () => {
-  test('перки 3/5/6/9/12', () => expect(weaponPerks('lightning').map((p) => p.at)).toEqual([3, 5, 6, 9, 12]));
+  test('перки 3/5/6/9/12/14', () => expect(weaponPerks('lightning').map((p) => p.at)).toEqual([3, 5, 6, 9, 12, 14]));
   test('громовідвід: другий удар лише по одній цілі з 12-ї', () => {
     expect(lightningRodHits(11, 1)).toBe(0);
     expect(lightningRodHits(12, 1)).toBe(1);

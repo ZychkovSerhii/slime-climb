@@ -17,14 +17,16 @@ const RAGE_TINT = 0xff8a7a;
 export default class PigZombie extends Enemy {
   constructor(scene, side, y) {
     const tex = scene.textures.getFrame('pigZombie');
-    const x = side === 'left' ? BALANCE.wallWidth + tex.width / 2 : scene.scale.width - BALANCE.wallWidth - tex.width / 2;
+    const halfW = (tex.width * CFG.scale) / 2;
+    const x = side === 'left' ? BALANCE.wallWidth + halfW : scene.scale.width - BALANCE.wallWidth - halfW;
     super(scene, x, y, 'pigZombie', 'pigZombie');
+    this.setScale(CFG.scale);
     this.side = side;
     this.pig = true;
     this.scrollsWithWorld = false;
     this.setFlipX(side === 'right');
     this.raging = false;
-    // спокійний не шкодить дотиком [Claude]: група з 4 займає стіну на ~280 px, і разом із лавою на іншій стіні
+    // спокійний не шкодить дотиком [Claude]: група з 4 займає стіну на ~340 px, і разом із лавою на іншій стіні
     // удар був би неминучий. Б'є лише тесак — з попередженням, від якого рятує стрибок. Розлючений — шкодить і дотиком.
     this.harmless = true;
     this.dir = 1;

@@ -179,7 +179,7 @@ function skills() {
     }
     if (id === 'invisibility') {
       const best = invisStats(99);
-      facts.push(L(`Перезарядка з кожним взяттям коротша, до ${sec(best.cooldownMs)} с`, `Each pick shortens the cooldown, down to ${sec(best.cooldownMs)} s`));
+      facts.push(L(`Кожне взяття: +${sec(BALANCE.skills.invisibility.durStepMs)} с дії і −${sec(BALANCE.skills.invisibility.cdStepMs)} с перезарядки (не менше ${sec(best.cooldownMs)} с)`, `Each pick: +${sec(BALANCE.skills.invisibility.durStepMs)} s of effect and −${sec(BALANCE.skills.invisibility.cdStepMs)} s of cooldown (no less than ${sec(best.cooldownMs)} s)`));
     }
     if (id === 'halfblood') facts.push(L('Раз за забіг; з\'являється, коли вже є хоч одна трансформація', 'Once per run; appears when you already have a transformation'));
     if (id === 'attackSpeed') facts.push(L(`Не частіше ніж раз на ${sec(BALANCE.minFireIntervalMs)} с`, `At most once per ${sec(BALANCE.minFireIntervalMs)} s`));
@@ -267,7 +267,7 @@ function enemies() {
       sprite: BALANCE.bamboo.lion.sprite,
       biome: 'bamboo',
       hp: BALANCE.bamboo.lion.hp,
-      speed: E.lion.speed,
+      speed: BALANCE.bamboo.lion.speed,
       desc: L(`Смугаста, наче тигриця, родичка печерної левиці. Міцніша за неї. ${ENEMIES.lion().desc}`, `A striped, tiger-like cousin of the cave lioness, only tougher. ${ENEMIES.lion().desc}`),
       facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), ...ENEMIES.lion().facts, L(`Досвід: ${E.lion.xp}, Шаги: ${BALANCE.meta.stepsPerKill.lion}`, `XP: ${E.lion.xp}, gold: ${BALANCE.meta.stepsPerKill.lion}`), enemyLoop2Fact(BALANCE.bamboo.lion.hp, 'bamboo', 'bambooLion')],
     }),

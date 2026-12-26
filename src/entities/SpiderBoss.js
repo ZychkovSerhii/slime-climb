@@ -7,7 +7,7 @@ import Swarm from './Swarm.js';
 import { animKey } from '../art/sprites/index.js';
 import { rand } from '../systems/Rng.js';
 import { bossName } from '../systems/BossIntro.js';
-import { loopAttackDue } from '../systems/WallZone.js';
+import { loopAttackDue, loopAttackOpen } from '../systems/WallZone.js';
 
 const B = BALANCE.boss;
 const NET = BALANCE.bossLoop.web; // фідбек-14 4б: сітка з 2-го кола
@@ -37,6 +37,7 @@ export default class SpiderBoss extends Enemy {
     this.rage = false;
     this.swarmDone = false;
     this.attackNo = 0;
+    this.netNo = 0;
 
     this.web = scene.add.graphics().setDepth(this.depth - 1);
     this.shadow = scene.add.image(0, 0, 'shadow').setVisible(false);
@@ -223,7 +224,9 @@ export default class SpiderBoss extends Enemy {
   /** Наступна атака: кожна spit.every-та — плювок павутиною, решта — удар. */
   nextAttack() {
     this.attackNo += 1;
-    if (this.enhanced && loopAttackDue(this.attackNo, NET.every)) this.aimNet();
+    // патч 2026-12-26b: на 1-му колі сітка — від половини HP; лік сіток іде від миті, коли вони відкрились
+    if (loopAttackOpen(this.enhanced, this.hp / this.maxHp)) this.netNo += 1;
+    if (loopAttackDue(this.netNo, NET.every)) this.aimNet();
     else if (isSpitAttack(this.attackNo, this.rage, this.enhanced)) this.spit();
     else this.startTelegraph();
   }
@@ -246,7 +249,7 @@ export default class SpiderBoss extends Enemy {
   }
 
   /**
-   * Фідбек-14 4б (коло ≥ 1): сітка. NET.warnMs на стіні гравця видно білу тінь, потім сітка летить у цю точку.
+   * Фідбек-14 4б: сітка (коло ≥ 1; патч 2026-12-26b: на 1-му — від половини HP). NET.warnMs на стіні гравця видно білу тінь, потім сітка летить у цю точку.
    * Влучила — слизак прилипає на stuckMs (GameScene.stickPlayer), шкоди немає. Рятує стрибок на іншу стіну.
    */
   aimNet() {

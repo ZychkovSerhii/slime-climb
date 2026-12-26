@@ -1,4 +1,6 @@
 // Фідбек-14 етап 4б: смуга небезпеки вздовж стіни (гарячий слід ведмедя, слиз Колі, гейзер Казана, сльози Плаксія). Без Phaser.
+import { BALANCE } from '../config/balance.js';
+
 // Зона: { side, yFrom, yTo, bornAt, warnMs, ms, rise? } — мс гри, px екрана. Спершу warnMs попередження (не діє),
 // далі ms діє. rise (px/s) — гейзер: діюча частина росте від yTo вгору, верх = yTo − rise·t, але не вище yFrom.
 
@@ -41,6 +43,13 @@ export function floodZones({ dry, y, gapPx, top, bottom, bornAt, warnMs, ms }) {
     { ...base, side: dry, yFrom: top, yTo: y - gapPx / 2 },
     { ...base, side: dry, yFrom: y + gapPx / 2, yTo: bottom },
   ].filter((z) => z.yTo > z.yFrom);
+}
+
+/**
+ * Патч 2026-12-26b: чи доступна боссові його «атака 2-го кола» — на колі ≥ 1 завжди, на 1-му — коли HP впало до firstLoopAt.
+ */
+export function loopAttackOpen(enhanced, hpFrac) {
+  return enhanced || hpFrac <= BALANCE.bossLoop.firstLoopAt;
 }
 
 /** Чи нова атака на цьому номері атаки (з 1): перша атака бою — нова, далі кожна every-та. */

@@ -10,7 +10,7 @@ describe('invisibility', () => {
   test('stats grow with picks: +2 s duration, −5 s cooldown', () => {
     expect(invisStats(0)).toBeNull();
     expect(invisStats(1)).toEqual({ durationMs: 8000, cooldownMs: 60000 });
-    expect(invisStats(3)).toEqual({ durationMs: 14000, cooldownMs: 58000 }); // фідбек-15
+    expect(invisStats(3)).toEqual({ durationMs: 10000, cooldownMs: 54000 }); // патч 2026-12-26b: +1 с / −3 с
     expect(invisStats(50).cooldownMs).toBe(BALANCE.skills.invisibility.cdMinMs);
   });
   test('activation, duration and cooldown', () => {

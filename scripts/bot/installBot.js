@@ -183,7 +183,7 @@ export async function installBot(opts = {}) {
     }
     tracker.frame(s.elapsedSec, items);
   }
-  const BALANCE_FALL = 950; // BALANCE.plaksiy.scream.fallSpeed (бот не імпортує баланс)
+  const BALANCE_FALL = 1235; // BALANCE.plaksiy.scream.fallSpeed (бот не імпортує баланс)
   function threats() {
     const p = s.player;
     // бомба Шкодька, що лежить, — небезпека розміром з радіус вибуху (стоїть і їде зі світом)

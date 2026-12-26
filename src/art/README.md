@@ -10,11 +10,12 @@
 | Фон біому | печера `backgrounds/slimeCave.js`, зима `backgrounds/winterNight.js` (параметри в `CFG`) |
 | Зима: стіна `wallIce`, бурулька `icicle` (той самий розмір, що `wall`/`spike`), `elf` (на крильцях, кадри `fly1/fly2`), `candy`, `bear` (кадр `rear` — ричить), `penguin`, `santa`, `gift`, `snowflake` | `sprites/<key>.js` |
 | Етап 10: `traitStar` (з етапу 11 — лише текстура-заглушка для `BearAura`; посилених ворогів позначає контур — копія спрайта, див. `systems/Outline.js`); сокира `axe` — кадри `hold`, `tier1…tier4` (вигляд за прокачками 0/3/6/9/12+); сердечко на стіні — той самий `heart`, що в HUD; ведмідь-міні-бос — той самий `bear` ×3 | `sprites/<key>.js` |
-| Світлий контур темних ворогів (ліхтарик, ніндзя): колір за типом, товщина; текстури `rim:<key>` будуються із сітки спрайта. PNG-заміна такого спрайта контур не змінить | `rim.js` |
 | Готові PNG замість намальованого | `png/<key>.png` |
 | Зброя на слизакові: `axe`, `shotgun`, вени чакри `chakraVeins`, `staffAcid` (посох «Кислотного плювача», контент-18), його снаряд `acidBlob` і калюжа `acidPuddle` | `sprites/<key>.js`; розмах сокири малює `entities/WeaponView.js` |
 | Аксесуари: окуляри `accNerd`…, ніс `accNose`, шарфи `accScarf*`, капелюхи `accFedora`, `accTopHat`, `accCap` (кадр `acc`; де сидять — `systems/Accessories.js`) | `sprites/glasses.js`, `sprites/wear.js` |
 | Аксесуари на вуха (патч 2026-12-26): навушники `accPhonesBlack/White/Pink` (дуга спільна, міняються палітра й емблема), вуха `accElfEars` | `sprites/ears.js` |
+| Клуб газу трофея «Сморід»: `gasPuff` (сірий, колір дає tint; рух — `game/loot/StenchGas.js`) | `sprites/gasPuff.js` |
+| Рука Мерця-Велетня для удару по стіні: `zombieHand` (кадри `air`, `slam`; рух, пил і тріщини — `entities/ZombieHand.js`) | `sprites/zombieHand.js` |
 | Бог із катсцени після пекла: `god` (кадри `calm`, `laugh`; сцена — `scenes/FinaleScene.js`) | `sprites/god.js` |
 | Солом'яний капелюх `hat`, кірка льоду `frost` (поверх замороженого ворога, масштабується під його розмір) | `sprites/<key>.js` |
 | Бос 2: `shkodko` (кадри `dance1/dance2/laugh/stun`), подарунок-бомба `giftBomb`, потяг `loco` і `wagon` (`sprites/train.js`; паровоз дивиться ліворуч) | `sprites/<key>.js` |

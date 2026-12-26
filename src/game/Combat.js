@@ -2,7 +2,7 @@ import { BALANCE } from '../config/balance.js';
 import { fireIntervalMul } from '../systems/Status.js';
 import {
   attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, fireBall, chainDamage, chainTargets, chakraHoming, chakraParry, chakraPierceLast, chakraSplit, lightningRodHits, chakraBurst, chakraCanParry,
-  axeHeavy, createFireState, inRadius, isOverload, lightningInRange, lightningStats, miniAxeCount, shotgunAngles, shotgunCloseMul, shotgunDouble, shotgunIgnites, shotgunRicochet, stepBloodlust,
+  axeHeavy, createFireState, inRadius, isOverload, leavesBall, lightningInRange, lightningStats, miniAxeCount, shotgunAngles, shotgunCloseMul, shotgunDouble, shotgunIgnites, shotgunRicochet, stepBloodlust,
   stepFire,
 } from '../systems/Weapons.js';
 import { heal } from '../systems/Health.js';
@@ -20,6 +20,7 @@ import ShurikenRing from '../entities/ShurikenRing.js';
 import Boomerang from '../entities/Boomerang.js';
 import LightningBolt from '../entities/LightningBolt.js';
 import AcidWeapon from './AcidWeapon.js';
+import BallLightning from './BallLightning.js';
 import CritHits from './CritHits.js';
 import StarWeapon, { starTexture } from './StarWeapon.js';
 import { L, tn } from '../i18n/index.js';
@@ -55,6 +56,7 @@ export default class Combat {
     this.boomerangs = []; // етап 14
     // фідбек-10: лічильники розрядів блискавки (перевантаження) і розмахів сокири (хвиля), «Кровожерність»
     this.zaps = 0;
+    this.balls = []; // патч 2026-12-26b: кульові блискавки
     this.swings = 0;
     this.blood = { kills: 0, lastAt: null };
     this.weaponView = new WeaponView(scene, scene.player);
@@ -76,7 +78,7 @@ export default class Combat {
         // контент-18: остання (пробивна) куля чакри не розколюється (return вище) — так задумано: менше шкоди/с у чакри
         if (proj.hitSet.has(enemy)) return;
         proj.hitSet.add(enemy);
-        enemy.takeHit(this.crits.damage(enemy, proj.damage), proj.fx, scene.nowMs, proj.src);
+        enemy.takeHit(this.crits.damage(enemy, proj.damage, proj.src), proj.fx, scene.nowMs, proj.src);
         if (enemy.active) sfx('hit');
         return;
       }
@@ -84,7 +86,7 @@ export default class Combat {
       const c = proj.close;
       const mul = c ? shotgunCloseMul(c.upgrades, Math.hypot(enemy.x - c.shooter.x, enemy.y - c.shooter.y)) : 1;
       const marked = proj.acid ? this.acid.takeMark(proj, enemy) : false;
-      enemy.takeHit(this.crits.damage(enemy, proj.damage * mul, marked), proj.fx, scene.nowMs, proj.src);
+      enemy.takeHit(this.crits.damage(enemy, proj.damage * mul, proj.src, marked), proj.fx, scene.nowMs, proj.src);
       if (proj.ball) this.ballBlast(proj, enemy);
       if (proj.acid) this.acid.burst(proj, enemy);
       if (proj.split) this.splitChakra(proj, enemy);
@@ -357,15 +359,16 @@ export default class Combat {
     const chain = chainTargets(target, targets, st.targets);
     const points = [{ x: origin.x, y: origin.y }, ...chain.map((t) => ({ x: t.x, y: t.y }))];
     const src = view ? 'lightning' : 'clones'; // статистика шкоди: клони «Я КОЛЯ» окремо
-    chain.forEach((t, i) => t.takeHit(this.crits.damage(t, chainDamage(dmg, i)), fx, scene.nowMs, src));
+    chain.forEach((t, i) => t.takeHit(this.crits.damage(t, chainDamage(dmg, i), src), fx, scene.nowMs, src));
     // контент-18: «Громовідвід» — проти однієї цілі другий удар, якщо вона ще жива (урок 6)
-    if (lightningRodHits(upgrades, chain.length) && target.active && target.hp > 0) target.takeHit(this.crits.damage(target, dmg * A.rodMul), fx, scene.nowMs, src);
+    if (lightningRodHits(upgrades, chain.length) && target.active && target.hp > 0) target.takeHit(this.crits.damage(target, dmg * A.rodMul, src), fx, scene.nowMs, src);
     const end = points[points.length - 1];
     if (st.blast) {
       for (const t of inRadius(end, this.visibleEnemies(), A.blastPx)) t.takeHit(dmg * A.blastMul, null, scene.nowMs, src);
     }
     new LightningBolt(scene, points, st.blast ? A.blastPx : 0, overload);
     if (!view) return;
+    if (leavesBall(upgrades, this.zaps)) this.balls.push(new BallLightning(scene, this, end, damage * A.ballMul));
     this.weaponView.aim(Math.atan2(target.y - origin.y, target.x - origin.x));
     sfx('zap');
   }
@@ -390,11 +393,12 @@ export default class Combat {
       this.weaponView.swing(radius);
       sfx('axe');
     }
+    const src = view ? 'axe' : 'clones';
     let hitAlive = false;
     let kills = 0;
     for (const t of targets) {
       if (!t.active || t.invulnerable) continue;
-      t.takeHit(this.crits.damage(t, damage), hitEffects(scene.weapon.slow, scene.progression.relics), scene.nowMs, view ? 'axe' : 'clones');
+      t.takeHit(this.crits.damage(t, damage, src), hitEffects(scene.weapon.slow, scene.progression.relics), scene.nowMs, src);
       if (t.active && t.hp > 0) hitAlive = true;
       else kills++;
     }
@@ -446,6 +450,7 @@ export default class Combat {
     this.acid.step(dt);
     for (const f of this.hats) f.step(dt);
     this.ring.step();
+    if (this.balls.length) this.balls = this.balls.filter((b) => b.step());
     if (this.boomerangs.length) {
       const targets = this.visibleEnemies();
       this.boomerangs = this.boomerangs.filter((b) => b.step(dt, targets));

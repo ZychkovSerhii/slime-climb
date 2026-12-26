@@ -3,6 +3,11 @@ import { BALANCE } from '../config/balance.js';
 
 const S = BALANCE.shkodko;
 
+/** Скільки подарунків-бомб у залпі: з 2-го кола (enhanced) — на loopLess менше (патч 2026-12-26b). */
+export function volleyCount(enhanced) {
+  return S.volley.count - (enhanced ? S.volley.loopLess : 0);
+}
+
 /**
  * Фаза за часткою HP. Фази не відкочуються: prev — поточна фаза (1…4), лікування дощем її не знижує.
  * 'train' і 'rage' (після потяга) керує сам бос, ця функція рахує лише 1–4.

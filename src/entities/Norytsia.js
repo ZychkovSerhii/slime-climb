@@ -20,7 +20,8 @@ export default class Norytsia extends Enemy {
     super(scene, 0, 0, 'norytsia', 'norytsia');
     this.norytsia = true;
     this.scrollsWithWorld = true; // нора їде зі світом: так вона доходить до висоти гравця
-    this.halfW = tex.width / 2;
+    this.setScale(CFG.scale);
+    this.halfW = (tex.width * CFG.scale) / 2;
     this.emergesLeft = this.trait?.emerges ?? 1;
     this.stage = 'hide';
     this.stageAt = scene.nowMs;

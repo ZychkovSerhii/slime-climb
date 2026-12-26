@@ -27,7 +27,7 @@ export default class KazanLootFx extends LootPart {
   }
 
   onBossKilled(_type) {
-    if (this.has('borscht')) this.eatBorscht();
+    if (this.has('borscht')) this.eatBorscht(this.scene.maxLives); // патч 2026-12-26b: усі втрачені життя
   }
 
   // ---------- «Пара з казана» ----------
@@ -92,9 +92,9 @@ export default class KazanLootFx extends LootPart {
   }
 
   // ---------- «Борщ з казана» ----------
-  eatBorscht() {
+  eatBorscht(amount = undefined) {
     const scene = this.scene;
-    const r = borschtHeal(scene.health.lives, scene.maxLives);
+    const r = borschtHeal(scene.health.lives, scene.maxLives, amount);
     if (!r.healed) return;
     scene.health = heal(scene.health, r.healed, scene.maxLives);
     scene.floatText(L(`+${r.healed} ❤ Борщ`, `+${r.healed} ❤ Borscht`), '#ff7a7a');

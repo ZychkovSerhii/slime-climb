@@ -37,8 +37,11 @@ const num = (x) => String(Math.round(x * 100) / 100).replace('.', isEn() ? '.' :
 
 /** Контент-18: скільки здібностей має кожна зброя (сторож — tests/weaponPerks.test.js). */
 export const PERKS_PER_WEAPON = 5;
-/** Винятки: у Сюрикена 4 рубежі — так у відгуку Сергія (на 10-му одразу дві зміни). */
-export const PERKS_EXCEPT = { star: 4 };
+/** Винятки: патч 2026-12-26b додав Сокирі крит, а Жезлу блискавки — кульову блискавку окремими рубежами. */
+export const PERKS_EXCEPT = { axe: 6, lightning: 6 };
+
+/** Рубіж «зброя сама критує» (патч 2026-12-26b). */
+const critPerk = (a) => [a.critAt, L(`${pct(a.critChance)}% шанс на +${pct(a.critBonus)}% шкоди`, `${pct(a.critChance)}% chance of +${pct(a.critBonus)}% damage`)];
 
 /**
  * Фідбек-10: нові здібності зброї за рівнем прокачки — одне джерело для карток і довідника.
@@ -54,6 +57,7 @@ export function weaponPerks(weaponId) {
       [a.twinMiniAt, L('друга міні-сокира-помічниця', 'a second helper mini-axe')],
       [a.waveAt, L(`кожен ${a.waveEvery}-й розмах — ударна хвиля вдалину (×${num(a.waveMul)} шкоди розмаху, пробиває)`, `every ${ord(a.waveEvery)} swing sends a shockwave (×${num(a.waveMul)} swing damage, pierces)`)],
       [a.bloodAt, L(`кровожерність: ${a.bloodKills} вбивств сокирою — +1 життя (раз на ${a.bloodCdMs / 1000} с)`, `bloodlust: ${a.bloodKills} axe kills — +1 life (at most every ${a.bloodCdMs / 1000} s)`)],
+      critPerk(a),
     ],
     shotgun: () => [
       [a.closeAt, L(`упритул (ближче ${a.closePx} px) ×${num(a.closeMul)} шкоди`, `point-blank (closer than ${a.closePx} px) ×${num(a.closeMul)} damage`)],
@@ -61,12 +65,14 @@ export function weaponPerks(weaponId) {
       [a.ricochetAt, L(`рикошет від стін (×${num(a.ricochetMul)} шкоди)`, `ricochet off walls (×${num(a.ricochetMul)} damage)`)],
       [a.igniteAt, L(`кожна ${a.igniteEvery}-тя дробина підпалює (горіння вдвічі слабше за вогняне)`, `every ${ord(a.igniteEvery)} pellet sets on fire (half the Fire Staff's burn)`)],
       [a.doubleAt, L(`кожен ${a.doubleEvery}-й постріл — дуплет (другий через ${a.doubleGapMs} мс)`, `every ${ord(a.doubleEvery)} shot is a double (second after ${a.doubleGapMs} ms)`)],
+      critPerk(a),
     ],
     lightning: () => [
       ...a.moreAt.map((at) => [at, L('ще один перескок', 'one more jump')]),
       [a.overloadAt, L(`перевантаження: кожен ${a.overloadEvery}-й розряд ×${num(a.overloadMul)} шкоди`, `overload: every ${ord(a.overloadEvery)} bolt ×${num(a.overloadMul)} damage`)],
       [a.blastAt, L(`вибух у кінці ланцюга (×${num(a.blastMul)} шкоди)`, `blast at the end of the chain (×${num(a.blastMul)} damage)`)],
       [a.rodAt, L(`громовідвід: проти однієї цілі другий удар (×${num(a.rodMul)})`, `lightning rod: a lone target is hit twice (×${num(a.rodMul)})`)],
+      [a.ballAt, L(`кульова блискавка: кожен ${a.ballEvery}-й розряд лишає кулю на ${num(a.ballMs / 1000)} с, вона б'є найближчого (×${num(a.ballMul)} шкоди)`, `ball lightning: every ${ord(a.ballEvery)} bolt leaves a ball for ${num(a.ballMs / 1000)} s that zaps the nearest enemy (×${num(a.ballMul)} damage)`)],
     ],
     fire: () => [
       [a.spreadAt, L(`вогонь перекидається на сусіда (×${num(a.spreadMul)})`, `fire spreads to a neighbour (×${num(a.spreadMul)})`)],
@@ -74,6 +80,7 @@ export function weaponPerks(weaponId) {
       [a.explodeAt, L('згорілі вороги вибухають', 'burned enemies explode')],
       [a.ballAt, L(`кожен ${a.ballEvery}-й постріл — куля, що вибухає при влучанні (${a.ballPx} px)`, `every ${ord(a.ballEvery)} shot is a ball that explodes on hit (${a.ballPx} px)`)],
       [a.bossBurnAt, L(`горіння на босах ×${num(a.bossBurnMul)}`, `burning on bosses ×${num(a.bossBurnMul)}`)],
+      critPerk(a),
     ],
     boomerang: () => [
       [a.twinAt, L('два бумеранги', 'two boomerangs')],
@@ -95,6 +102,7 @@ export function weaponPerks(weaponId) {
       [a.bigAt, L(`кожна ${a.bigEvery}-та атака — великий сюрикен: ×${num(a.bigMul)} шкоди, летить крізь ворогів`, `every ${ord(a.bigEvery)} attack is a big shuriken: ×${num(a.bigMul)} damage, flies through enemies`)],
       [a.fireAt, L(`вогняні сюрикени: ${num(a.burnDps)} шкоди/с ${num(a.burnMs / 1000)} с`, `fire shurikens: ${num(a.burnDps)} damage/s for ${num(a.burnMs / 1000)} s`)],
       [a.masterAt, L(`великий — кожна ${a.masterBigEvery}-та атака, відскоки до ${a.masterBounces} ворогів`, `a big one every ${ord(a.masterBigEvery)} attack, bounces to up to ${a.masterBounces} enemies`)],
+      critPerk(a),
     ],
     chakra: () => [
       [a.splitAt, L(`кожна ${a.splitEvery}-та куля розколюється надвоє (×${num(a.splitMul)} шкоди)`, `every ${ord(a.splitEvery)} shot splits in two (×${num(a.splitMul)} damage)`)],
@@ -104,7 +112,10 @@ export function weaponPerks(weaponId) {
       [a.breathAt, L(`перезарядка черги на ${Math.round((1 - a.breathMul) * 100)}% швидша`, `burst reload ${Math.round((1 - a.breathMul) * 100)}% faster`)],
     ],
   }[weaponId];
-  return (list ? list() : []).map(([at, text]) => ({ at, text })).sort((x, y) => x.at - y.at);
+  // дві здібності на одній прокачці — один рубіж: «перша; друга»
+  const byAt = new Map();
+  for (const [at, text] of list ? list() : []) byAt.set(at, byAt.has(at) ? `${byAt.get(at)}; ${text}` : text);
+  return [...byAt].map(([at, text]) => ({ at, text })).sort((x, y) => x.at - y.at);
 }
 
 /** Здібність, що відкривається саме на прокачці n, або null. */

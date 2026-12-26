@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { BALANCE } from '../config/balance.js';
 import { attackNow, bearBatsDue, bearCfg, bearJumps, bearZone, crawlMs, rearDue, reenterSide } from '../systems/BearPlanner.js';
 import { otherSide } from '../systems/WallWalkers.js';
+import { loopAttackOpen } from '../systems/WallZone.js';
 import { sfx } from '../systems/Audio.js';
 import { animKey, frameOf } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
@@ -11,7 +12,7 @@ import Projectile from './Projectile.js';
 import WallZones from '../game/WallZones.js';
 
 const BB = BALANCE.bearBoss;
-const AV = BALANCE.bossLoop.avalanche; // фідбек-14 4б: білий з 2-го кола
+const AV = BALANCE.bossLoop.avalanche; // фідбек-14 4б: білий з 2-го кола; патч 2026-12-26b: на 1-му — від половини HP
 const HOT = BALANCE.bossLoop.hotTrail; // фідбек-14 4б: Вулканічний з 2-го кола
 const ICE_TOP = 150; // попередження під HUD (як у Плаксія)
 const ICICLE_W = 36;
@@ -45,6 +46,7 @@ export default class BearBoss extends Enemy {
     this.nextRearAt = scene.nowMs + BB.rearFirstMs;
     this.placeOnWall(otherSide(scene.player.side), -this.halfLen);
     this.zones = new WallZones(scene, (z) => z.kind === 'hot' && scene.hurtPlayer(1, 'lavaBearTrail'));
+    this.halfHit = false; // 1-ше коло: перша лавина — одразу, щойно HP впало до половини
     this.icicles = []; // { at, x } — бурульки, що от-от упадуть
     this.setAct('enter');
   }
@@ -119,6 +121,7 @@ export default class BearBoss extends Enemy {
         else if (this.y >= z.maxY) this.crawlDir = -1;
         this.body.setVelocity(0, this.crawlDir * BB.climbSpeed * mul);
         this.setFlipX(this.crawlDir > 0); // голова туди, куди повзе
+        if (!this.enhanced && !this.halfHit && this.hasLoopAttack) this.loopAttack();
         if (rearDue(now, this.nextRearAt, Boolean(this.aura?.active))) this.startRear(now);
         // фідбек-14 4б: поки слід чи бурульки ще діють, нову серію не починаємо — інакше втеча на іншу стіну
         // (від стрибка) може вести прямо в слід
@@ -153,13 +156,19 @@ export default class BearBoss extends Enemy {
     this.dropIcicles(now);
   }
 
+  /** Білий — і на 1-му колі від половини HP; Вулканічний — лише з 2-го кола. */
+  get hasLoopAttack() {
+    return this.cfg.texture === 'lavaBear' ? this.enhanced : loopAttackOpen(this.enhanced, this.hp / this.maxHp);
+  }
+
   /**
-   * Фідбек-14 4б (коло ≥ 1), після кожної серії стрибків і на початку бою: білий б'є лапою по стіні — над стіною
+   * Фідбек-14 4б (коло ≥ 1; білий на 1-му колі — від половини HP), після кожної серії стрибків і на початку бою: білий б'є лапою по стіні — над стіною
    * гравця тріскає (AV.warnMs) і падають AV.count бурульок; Вулканічний лишає на своїй стіні гарячий слід від себе
    * донизу (HOT.warnMs тліє, HOT.ms пече). Обидва — лише одна стіна, друга безпечна.
    */
   loopAttack() {
-    if (!this.enhanced) return;
+    if (!this.hasLoopAttack) return;
+    this.halfHit = true;
     const p = this.scene.player;
     const bottom = (p.baseY ?? p.y) + 60;
     if (this.cfg.texture === 'lavaBear') {

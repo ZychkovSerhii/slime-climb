@@ -1,4 +1,4 @@
-// Страховка візуальних правок (огляд 2026-12-22): контраст контуру ліхтарика й ніндзя (у кажанів контуру немає) з фоном, відгук на удар,
+// Страховка візуальних правок (огляд 2026-12-22): ворогів 1-го кола ніщо не підсвічує (контур — лише з 2-го), відгук на удар,
 // пауза «Тебе вбив: …» перед GAME OVER (UK/EN), згортання під час неї, накладання тексту в «Складності», «+1 Шаг».
 // Використання: node scripts/visualtest.mjs [--shots <папка>] [--shots-only]
 //   --shots — зберегти скріни; --shots-only — лише скріни й числа, без перевірок (знімки «до» на старому коді).
@@ -10,7 +10,6 @@ import { chromium } from 'playwright';
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 const SHOTS = arg('--shots');
 const CHECK = !process.argv.includes('--shots-only');
-const MIN_CONTRAST = 3;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 const server = await createServer({ server: { port: 5900 + Math.floor(Math.random() * 100) }, logLevel: 'error' });
@@ -69,82 +68,38 @@ async function close(page, what) {
   await page.context().close();
 }
 
-// ---- 1. Видимість: однакова розстановка ворогів, далі контраст контуру з фоном навколо (формула WCAG)
-const visibility = async ([biome, query]) => {
+// ---- 1. Позначка посилення: на 1-му колі навколо ворогів немає нічого, на 2-му — рівно один контур.
+// Рахуємо самі об'єкти сцени за спиною ворога (та сама точка, менша глибина): будь-яке нове «сяйво» теж попадеться.
+const marks = async ([biome, query]) => {
   const page = await open({ query });
   await startGame(page);
-  await page.evaluate(async (b) => {
+  const loop = query.includes('loop=1') ? 1 : 0;
+  const res = await page.evaluate(async (b) => {
     const s = window.game.scene.getScene('Game');
-    const [{ default: Bat }, { default: Lantern }, { default: Ninja }] = await Promise.all(['Bat', 'Lantern', 'Ninja'].map((n) => import(`/src/entities/${n}.js`)));
+    const mod = async (n) => (await import(`/src/entities/${n}.js`)).default;
+    const [Bat, Lantern, Ninja, Spark, Lion, Salamander] = await Promise.all(['Bat', 'Lantern', 'Ninja', 'Spark', 'Lion', 'Salamander'].map(mod));
     s.spawnEnemies = () => {};
     for (const e of s.enemies.getChildren().slice()) e.destroy();
-    const list = [new Bat(s, { biome: b, x: 230, y: 420 }), new Bat(s, { biome: b, x: 470, y: 560 }), new Lantern(s), new Ninja(s, 'left', 640), new Ninja(s, 'right', 860)];
+    s.health = { ...s.health, invulnerableUntil: Infinity };
+    const list = [new Bat(s, { biome: b, x: 230, y: 300 }), new Lantern(s), new Ninja(s, 'left', 640), new Spark(s), new Lion(s, 'right'), new Salamander(s, 'left', 120)];
     list.forEach((e) => s.spawnEnemy(e));
-    list[2].setPosition(360, 760);
-    list.slice(3).forEach((n) => { n.smoke?.destroy(); n.smoke = null; n.bornAt -= 599; });
-    window.__foes = list;
+    list[1].setPosition(360, 420);
+    list[3].setPosition(480, 520);
+    list[4].setPosition(620, 700);
+    list[2].smoke?.destroy();
+    list[2].smoke = null;
+    // контур стає на місце після кроку фізики: чекаємо кадри, а не мілісекунди (на повільній машині 60 мс — це 0 кадрів)
+    for (let i = 0; i < 3; i++) await new Promise((r) => s.events.once('postupdate', r));
+    return list.filter((e) => e.active).map((e) => ({ type: e.type, behind: s.children.list.filter((o) => o !== e && o.texture
+      && o.texture.key.endsWith(e.texture.key) && Math.hypot(o.x - e.x, o.y - e.y) < 30 && o.depth < e.depth).length }));
   }, biome.split('-')[0]);
-  await page.waitForTimeout(120);
-  await page.evaluate(() => {
-    const s = window.game.scene.getScene('Game');
-    [[230, 420], [470, 560], [360, 760]].forEach(([x, y], i) => window.__foes[i].setPosition(x, y));
-    window.__foes.forEach((e) => { if (e.ninja) e.setAlpha(1); e.syncMarks?.(); });
-    window.game.scene.pause('Game');
-    s.player.release();
-  });
-  await page.waitForTimeout(200);
-  const png = (await page.screenshot()).toString('base64');
-  await shot(page, `visibility-${biome}`);
-  const res = await page.evaluate(async (b64) => {
-    const g = window.game;
-    const img = new Image();
-    img.src = `data:image/png;base64,${b64}`;
-    await img.decode();
-    const c = document.createElement('canvas');
-    c.width = img.width; c.height = img.height;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(img, 0, 0);
-    const r = g.canvas.getBoundingClientRect();
-    const k = (r.width / g.scale.width) * (img.width / window.innerWidth);
-    const lum = (x, y) => {
-      const d = ctx.getImageData(Math.round(r.left * 2 + x * k), Math.round(r.top * 2 + y * k), 1, 1).data;
-      const [R, G, B] = [0, 1, 2].map((i) => { const v = d[i] / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-      return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-    };
-    const med = (a) => a.sort((p, q) => p - q)[a.length >> 1];
-    const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    return window.__foes.filter((e) => e.active).map((e) => {
-      const t = g.textures;
-      const rimKey = e.rim?.texture.key;
-      const at = (key, dx, dy) => {
-        const f = t.getFrame(key, e.frame.name);
-        const lx = Math.floor((e.flipX ? -dx : dx) + f.width / 2);
-        const ly = Math.floor(dy + f.height / 2);
-        return lx >= 0 && ly >= 0 && lx < f.width && ly < f.height && t.getPixelAlpha(lx, ly, key, e.frame.name) > 128;
-      };
-      const [body, rim, bg] = [[], [], []];
-      const [hw, hh] = [e.width / 2 + 14, e.height / 2 + 14];
-      for (let dy = -hh + 1; dy < hh; dy += 2) for (let dx = -hw + 1; dx < hw; dx += 2) {
-        const x = e.x + dx, y = e.y + dy;
-        const inBody = at(e.texture.key, dx, dy);
-        const inRim = rimKey && at(rimKey, dx, dy);
-        if (inBody) body.push(lum(x, y));
-        else if (inRim) rim.push(lum(x, y));
-        else if (x > 62 && x < g.scale.width - 62 && (Math.abs(dx) > hw - 6 || Math.abs(dy) > hh - 6)) bg.push(lum(x, y));
-      }
-      const B = med(bg);
-      return { type: `${e.type}@${Math.round(e.x)}`, body: +ratio(med(body), B).toFixed(2), rim: rim.length ? +ratio(med(rim), B).toFixed(2) : null };
-    });
-  }, png);
-  console.log(`видимість ${biome}: ${res.map((r) => `${r.type} тіло ${r.body} контур ${r.rim ?? '—'}`).join('; ')}`);
-  check(res.length === 5, `${biome}: на екрані ${res.length} ворогів замість 5`);
-  for (const r of res) if (r.type.startsWith('bat')) check(r.rim === null, `${biome}: у кажана знову світіння`); else check(r.rim >= MIN_CONTRAST, `${biome}: ${r.type} — контраст контуру ${r.rim} < ${MIN_CONTRAST}`);
-  await close(page, `видимість ${biome}`);
+  await shot(page, `marks-${biome}`);
+  console.log(`позначки ${biome}: ${res.map((r) => `${r.type} ${r.behind}`).join(', ')}`);
+  check(res.length === 6, `${biome}: на екрані ${res.length} ворогів замість 6`);
+  for (const r of res) check(r.behind === loop, `${biome}: ${r.type} — позначок ${r.behind}, чекали ${loop}`);
+  await close(page, `позначки ${biome}`);
 };
-await each([
-  ['cave', ''], ['winter', '?winter=1'], ['bamboo', '?bamboo=1'], ['lava', '?lava=1'], ['grass', '?grass=1'], ['hell', '?hell=1'],
-  ['bamboo-loop2', '?bamboo=1&loop=1'],
-], visibility);
+await each([['bamboo', '?bamboo=1'], ['lava', '?lava=1'], ['bamboo-loop2', '?bamboo=1&loop=1']], marks);
 
 // ---- 2. Удар і 3. смерть
 await each(['uk', 'en'], async (lang) => {

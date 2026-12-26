@@ -9,7 +9,8 @@ import { leaderboard, leaderboardOpen } from './leaderboard/index.js';
 import { patchNotes, patchNotesOpen } from './patchnotes/index.js';
 import { bugReport, bugReportOpen } from './bugreport/index.js';
 import { backAction } from './systems/Navigation.js';
-import { setAppBackground } from './systems/Audio.js';
+import { registerSample, setAppBackground } from './systems/Audio.js';
+import { SAMPLES } from './config/samples.js';
 import { loadDeviceInfo } from './systems/DeviceInfo.js';
 import { resetProgressOnNewVersion } from './systems/ProgressReset.js';
 import { PROGRESS_VERSION } from './config/progressVersion.js';
@@ -27,6 +28,8 @@ import FinaleScene from './scenes/FinaleScene.js'; // патч 2026-12-26: ка�
 import TuningScene from './scenes/TuningScene.js';
 import SettingsScene from './scenes/SettingsScene.js'; // патч 2026-12-21: налаштування за гаєчним ключем
 
+// записані звуки, якщо файли є (інакше — синтез)
+for (const [name, url] of Object.entries(SAMPLES)) registerSample(name, url);
 // статистика забігів: модель і Android з нативного плагіна — раз на старті (не кидає; до відповіді — браузерна частина)
 loadDeviceInfo();
 // нова версія гри — рекорд і Шаги з нуля (до будь-якої сцени: меню вже покаже 0)
