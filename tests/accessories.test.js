@@ -92,9 +92,9 @@ test('номер кадру Phaser = назва: 0 idle1, 1 idle2, 2 jump', () =
 });
 
 describe('капелюх-аксесуар і картка «Солом\'яний капелюх»', () => {
-  test('без картки — вдягнутий на голові; з карткою — на голові солом\'яний, а літає вдягнутий', () => {
+  test('без картки — вдягнутий на голові; з карткою — він літає, солом\'яного немає (патч 2026-12-26)', () => {
     expect(hatLook('accFedora', 0)).toEqual({ head: 'accFedora', flying: 'hat' });
-    expect(hatLook('accFedora', 1)).toEqual({ head: 'hat', flying: 'accFedora' });
+    expect(hatLook('accFedora', 1)).toEqual({ head: null, flying: 'accFedora' });
   });
   test('без аксесуара — як було: солом\'яний літає, на голові нічого', () => {
     expect(hatLook(undefined, 2)).toEqual({ head: null, flying: 'hat' });

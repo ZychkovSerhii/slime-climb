@@ -117,6 +117,25 @@ await run('train', '?shkodko=1', async () => {
   return out;
 });
 
+await run('hat', '', async () => {
+  const s = window.game.scene.getScene('Game');
+  const { accessoryOffset } = await import('/src/systems/Accessories.js');
+  const out = [];
+  s.spawnEnemies = () => {};
+  s.visibleEnemies = () => [];
+  s.health = { ...s.health, invulnerableUntil: Number.MAX_SAFE_INTEGER };
+  s.meta = { ...s.meta, ownedAcc: ['topHat'], acc: { hat: 'topHat' } };
+  s.applyPicked('hat');
+  await window.wait(300);
+  const p = s.player;
+  const shown = s.children.list.filter((o) => o.visible && ['hat', 'accTopHat'].includes(o.texture?.key));
+  if (shown.length !== 1 || shown[0].texture.key !== 'accTopHat') out.push(`капелюхів на екрані: ${shown.map((o) => o.texture.key)}`);
+  const o = accessoryOffset(p.texture.key, p.frame.name, p.flipX, 'hat', 'accTopHat');
+  const dy = shown[0].y - (p.y + o.dy * p.scaleY);
+  if (Math.abs(dy) > 12 || Math.abs(shown[0].x - p.x - o.dx * p.scaleX) > 3) out.push(`капелюх не на голові: dy ${dy}`);
+  return out;
+});
+
 await browser.close();
 await server.close();
 if (failures.length) {

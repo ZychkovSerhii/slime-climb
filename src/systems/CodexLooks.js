@@ -20,7 +20,7 @@ const SLOT_FACTS = () => ({
   scarf: [L('Один шарф за раз, з усім іншим — разом', 'One scarf at a time; goes with everything else')],
   phones: [L('Одні навушники за раз, з усім іншим — разом: дуга ховається під капелюх', 'One pair of headphones at a time; goes with everything else, the band hides under a hat')],
   ears: [L('Носяться з усім іншим, навіть з навушниками', 'Go with everything else, even headphones')],
-  hat: [L('Один капелюх за раз, з усім іншим — разом', 'One hat at a time; goes with everything else'), L(`Візьмеш у забігу «${tn("Солом'яний капелюх")}» — він сяде на голову, а цей літатиме замість нього`, `Pick «${tn("Солом'яний капелюх")}» in a run and it sits on your head while this one flies instead`)],
+  hat: [L('Один капелюх за раз, з усім іншим — разом', 'One hat at a time; goes with everything else'), L(`Візьмеш у забігу «${tn("Солом'яний капелюх")}» — замість солом'яного літатиме й битиме цей, а між ударами сидітиме на голові`, `Pick «${tn("Солом'яний капелюх")}» in a run and this one flies and hits instead, sitting on your head between hits`)],
 });
 
 /** Аксесуари з магазину — у тій самій категорії, що й скіни. */
