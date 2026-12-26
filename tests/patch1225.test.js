@@ -9,10 +9,10 @@ import { applyCard, availableCards, createProgression } from '../src/systems/Pro
 import { cardText } from '../src/systems/CardText.js';
 
 describe('критичний удар', () => {
-  test('1-й рівень 7% і +100%, далі +5% шансу і +10% шкоди', () => {
-    expect(critStats(1)).toEqual({ chance: 0.07, mul: 2 });
-    expect(critStats(2).chance).toBeCloseTo(0.12);
-    expect(critStats(2).mul).toBeCloseTo(2.1);
+  test('1-й рівень 7% і +130%, далі +7% шансу і +14% шкоди (патч 2026-12-26)', () => {
+    expect(critStats(1)).toEqual({ chance: 0.07, mul: 2.3 });
+    expect(critStats(2).chance).toBeCloseTo(0.14);
+    expect(critStats(2).mul).toBeCloseTo(2.44);
     expect(critStats(99)).toEqual(critStats(BALANCE.skills.crit.maxPicks));
   });
   test('без скіла: рандом не чіпаємо, мітка — крит ×2', () => {
@@ -28,7 +28,7 @@ describe('критичний удар', () => {
   });
   test('картка доступна до maxPicks', () => {
     let p = createProgression();
-    expect(cardText('crit', {}, null).desc).toContain('7% шанс на +100% шкоди');
+    expect(cardText('crit', {}, null).desc).toContain('7% шанс на +130% шкоди');
     for (let i = 0; i < BALANCE.skills.crit.maxPicks; i++) {
       expect(availableCards(p)).toContain('crit');
       p = applyCard(p, 'crit');
