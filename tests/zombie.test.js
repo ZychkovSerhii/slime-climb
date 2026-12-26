@@ -29,8 +29,8 @@ describe('Мрець-Велетень', () => {
     expect(zombieHpFloor(1000, { summoned: true, mounted: true })).toBe(0);
   });
 
-  test('після курки удари в 1,5 раза частіше', () => {
-    expect(strikeEveryMs(none) / strikeEveryMs({ henDead: true })).toBeCloseTo(1.5);
+  test('після курки удари в 1,65 раза частіше (патч 2026-12-26b; було 1,5)', () => {
+    expect(strikeEveryMs(none) / strikeEveryMs({ henDead: true })).toBeCloseTo(1.65);
   });
 
   test('удар рукою — смуга на стіні гравця; інша половина коридору вільна', () => {
