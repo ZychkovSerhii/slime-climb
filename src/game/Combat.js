@@ -2,7 +2,7 @@ import { BALANCE } from '../config/balance.js';
 import { fireIntervalMul } from '../systems/Status.js';
 import {
   attackDamage, axeRadius, spreadBurn, axeTier, axeWave, boomerangStats, boomerangTarget, burnStats, fireBall, chainDamage, chainTargets, chakraHoming, chakraParry, chakraPierceLast, chakraSplit, lightningRodHits, chakraBurst, chakraCanParry,
-  axeHeavy, createFireState, inRadius, isOverload, lightningInRange, lightningStats, miniAxeCount, shotgunAngles, shotgunCloseMul, shotgunDouble, shotgunIgnites, shotgunRicochet, stepBloodlust,
+  axeHeavy, createFireState, inRadius, isOverload, leavesBall, lightningInRange, lightningStats, miniAxeCount, shotgunAngles, shotgunCloseMul, shotgunDouble, shotgunIgnites, shotgunRicochet, stepBloodlust,
   stepFire,
 } from '../systems/Weapons.js';
 import { heal } from '../systems/Health.js';
@@ -20,6 +20,7 @@ import ShurikenRing from '../entities/ShurikenRing.js';
 import Boomerang from '../entities/Boomerang.js';
 import LightningBolt from '../entities/LightningBolt.js';
 import AcidWeapon from './AcidWeapon.js';
+import BallLightning from './BallLightning.js';
 import CritHits from './CritHits.js';
 import StarWeapon, { starTexture } from './StarWeapon.js';
 import { L, tn } from '../i18n/index.js';
@@ -55,6 +56,7 @@ export default class Combat {
     this.boomerangs = []; // етап 14
     // фідбек-10: лічильники розрядів блискавки (перевантаження) і розмахів сокири (хвиля), «Кровожерність»
     this.zaps = 0;
+    this.balls = []; // патч 2026-12-26b: кульові блискавки
     this.swings = 0;
     this.blood = { kills: 0, lastAt: null };
     this.weaponView = new WeaponView(scene, scene.player);
@@ -366,6 +368,7 @@ export default class Combat {
     }
     new LightningBolt(scene, points, st.blast ? A.blastPx : 0, overload);
     if (!view) return;
+    if (leavesBall(upgrades, this.zaps)) this.balls.push(new BallLightning(scene, this, end, damage * A.ballMul));
     this.weaponView.aim(Math.atan2(target.y - origin.y, target.x - origin.x));
     sfx('zap');
   }
@@ -447,6 +450,7 @@ export default class Combat {
     this.acid.step(dt);
     for (const f of this.hats) f.step(dt);
     this.ring.step();
+    if (this.balls.length) this.balls = this.balls.filter((b) => b.step());
     if (this.boomerangs.length) {
       const targets = this.visibleEnemies();
       this.boomerangs = this.boomerangs.filter((b) => b.step(dt, targets));

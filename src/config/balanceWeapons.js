@@ -77,7 +77,10 @@ export const WEAPON_UPGRADES = {
   // (вибір користувача): з overloadAt кожен overloadEvery-й розряд б'є ×overloadMul по всьому ланцюгу (≈+20% шкоди/с)
   lightning: { speedStep: 1.04, damageAdd: 0.25, moreAt: [3, 6], overloadAt: 5, overloadEvery: 5, overloadMul: 2, blastAt: 9, blastPx: 110, blastMul: 0.6,
       // контент-18: «Громовідвід» — коли ланцюг із однієї цілі, другий удар у ту саму ціль ×rodMul
-      rodAt: 12, rodMul: 0.8 }, // [Claude] контент-18
+      rodAt: 12, rodMul: 0.8, // [Claude] контент-18
+      // патч 2026-12-26b [Claude]: «Кульова блискавка» — кожен ballEvery-й розряд лишає кулю на ballMs, вона раз на ballTickMs
+      // б'є найближчого до ballPx на ×ballMul шкоди розряду. 4 удари × 0,35 на 6 розрядів ≈ +10–13% шкоди/с, як крит інших зброй
+      ballAt: 14, ballEvery: 6, ballMs: 1800, ballTickMs: 450, ballMul: 0.35, ballPx: 260 },
   // вогонь: горіння сильніше на burnStep і довше на burnMsStep за прокачку; з spreadAt раз на тик вогонь
   // перекидається на найближчого ворога до spreadPx; з explodeAt ворог, що згорів, вибухає (explodePx, ×explodeMul тику)
   // правка 2026-11-18: перекинутий вогонь горить слабше — ×spreadMul від джерела (і далі по ланцюгу)

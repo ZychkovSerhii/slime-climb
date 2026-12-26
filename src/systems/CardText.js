@@ -38,7 +38,7 @@ const num = (x) => String(Math.round(x * 100) / 100).replace('.', isEn() ? '.' :
 /** Контент-18: скільки здібностей має кожна зброя (сторож — tests/weaponPerks.test.js). */
 export const PERKS_PER_WEAPON = 5;
 /** Винятки: патч 2026-12-26b додав Сокирі крит, а Жезлу блискавки — кульову блискавку окремими рубежами. */
-export const PERKS_EXCEPT = { axe: 6 };
+export const PERKS_EXCEPT = { axe: 6, lightning: 6 };
 
 /** Рубіж «зброя сама критує» (патч 2026-12-26b). */
 const critPerk = (a) => [a.critAt, L(`${pct(a.critChance)}% шанс на +${pct(a.critBonus)}% шкоди`, `${pct(a.critChance)}% chance of +${pct(a.critBonus)}% damage`)];
@@ -72,6 +72,7 @@ export function weaponPerks(weaponId) {
       [a.overloadAt, L(`перевантаження: кожен ${a.overloadEvery}-й розряд ×${num(a.overloadMul)} шкоди`, `overload: every ${ord(a.overloadEvery)} bolt ×${num(a.overloadMul)} damage`)],
       [a.blastAt, L(`вибух у кінці ланцюга (×${num(a.blastMul)} шкоди)`, `blast at the end of the chain (×${num(a.blastMul)} damage)`)],
       [a.rodAt, L(`громовідвід: проти однієї цілі другий удар (×${num(a.rodMul)})`, `lightning rod: a lone target is hit twice (×${num(a.rodMul)})`)],
+      [a.ballAt, L(`кульова блискавка: кожен ${a.ballEvery}-й розряд лишає кулю на ${num(a.ballMs / 1000)} с, вона б'є найближчого (×${num(a.ballMul)} шкоди)`, `ball lightning: every ${ord(a.ballEvery)} bolt leaves a ball for ${num(a.ballMs / 1000)} s that zaps the nearest enemy (×${num(a.ballMul)} damage)`)],
     ],
     fire: () => [
       [a.spreadAt, L(`вогонь перекидається на сусіда (×${num(a.spreadMul)})`, `fire spreads to a neighbour (×${num(a.spreadMul)})`)],

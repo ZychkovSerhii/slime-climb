@@ -142,7 +142,7 @@ describe('контент-18: чакра', () => {
 });
 
 describe('контент-18: блискавка', () => {
-  test('перки 3/5/6/9/12', () => expect(weaponPerks('lightning').map((p) => p.at)).toEqual([3, 5, 6, 9, 12]));
+  test('перки 3/5/6/9/12/14', () => expect(weaponPerks('lightning').map((p) => p.at)).toEqual([3, 5, 6, 9, 12, 14]));
   test('громовідвід: другий удар лише по одній цілі з 12-ї', () => {
     expect(lightningRodHits(11, 1)).toBe(0);
     expect(lightningRodHits(12, 1)).toBe(1);

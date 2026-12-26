@@ -4,6 +4,7 @@ import { BALANCE } from '../src/config/balance.js';
 import { weaponPerks } from '../src/systems/CardText.js';
 import { critStats, isCrit, weaponCrit } from '../src/systems/Crit.js';
 import { volleyCount } from '../src/systems/ShkodkoPlanner.js';
+import { leavesBall } from '../src/systems/Weapons.js';
 import { loopAttackOpen } from '../src/systems/WallZone.js';
 import { strikeEveryMs } from '../src/systems/ZombiePlanner.js';
 
@@ -79,4 +80,13 @@ test('сокира: хвиля, кровожерність, друга міні-
   expect(A).toMatchObject({ waveAt: 8, waveEvery: 4, bloodAt: 10, bloodCdMs: 35000, twinMiniAt: 12 });
   expect(weaponCrit('axe', 13)).toBeNull();
   expect(weaponCrit('axe', 14)).toEqual({ chance: 0.07, bonus: 1.5 });
+});
+
+test('жезл блискавки з +14: кульова блискавка кожен 6-й розряд, помірна', () => {
+  const A = BALANCE.weaponUpgrades.lightning;
+  expect(leavesBall(13, 6)).toBe(false);
+  expect([1, 5, 6, 7, 12].map((n) => leavesBall(14, n))).toEqual([false, false, true, false, true]);
+  // внесок не більший за ~15% навіть проти однієї цілі (розряд + громовідвід)
+  const perCycle = Math.floor(A.ballMs / A.ballTickMs) * A.ballMul;
+  expect(perCycle / (A.ballEvery * (1 + A.rodMul))).toBeLessThan(0.15);
 });
