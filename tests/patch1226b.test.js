@@ -1,6 +1,7 @@
 // Патч 2026-12-26b: числа зі списку Сергія. Рішення — docs/patch-2026-12-26b-decisions.md.
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
+import { weaponPerks } from '../src/systems/CardText.js';
 import { critStats, isCrit, weaponCrit } from '../src/systems/Crit.js';
 import { volleyCount } from '../src/systems/ShkodkoPlanner.js';
 import { loopAttackOpen } from '../src/systems/WallZone.js';
@@ -60,4 +61,10 @@ test('крит зброї: рубежі, шанси додаються, множ
   expect(critStats(7, own).mul).toBeCloseTo(3.14, 9);
   expect(isCrit(0, false, () => 0.069, own)).toBe(true);
   expect(isCrit(0, false, () => 0.07, own)).toBe(false);
+});
+
+test('вогняний жезл з +14: 7% / +150%, разом із горінням на босах', () => {
+  expect(weaponCrit('fire', 13)).toBeNull();
+  expect(weaponCrit('fire', 14)).toEqual({ chance: 0.07, bonus: 1.5 });
+  expect(weaponPerks('fire').at(-1).text).toMatch(/горіння на босах.*; 7% шанс на \+150% шкоди/);
 });

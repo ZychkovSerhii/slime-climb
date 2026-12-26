@@ -82,7 +82,7 @@ export const WEAPON_UPGRADES = {
   fire: { speedStep: 1.05, /* патч 2026-12-25: +5% (було +4%) */ damageAdd: 0.35, burnStep: 0.1, /* патч 2026-12-26: було 0,3 і 0,08 */ burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2,
     // контент-18: з stackAt горіння стакується до stackMax; з ballAt кожен ballEvery-й постріл — куля, що вибухає при влучанні
     // (радіус ballPx, ×ballMul удару); з bossBurnAt горіння на босі ×bossBurnMul
-    stackAt: 6, stackMax: 2, ballAt: 11, ballEvery: 4, ballPx: 90, ballMul: 1, bossBurnAt: 14, bossBurnMul: 1.5 }, // [Claude] контент-18
+    stackAt: 6, stackMax: 2, ballAt: 11, ballEvery: 4, ballPx: 90, ballMul: 1, bossBurnAt: 14, bossBurnMul: 1.5, critAt: 14, critChance: 0.07, critBonus: 1.5 }, // [Claude] контент-18
   // бумеранг: далі на rangeStep за прокачку (до rangeMaxPx); з twinAt — два під ±twinDeg; з shieldAt, повернувшись,
   // крутиться над слизаком shieldMs радіусом shieldPx і б'є кожного не частіше shieldCdMs
   boomerang: { speedStep: 1.04, damageAdd: 0.3, // фідбек-10: було 0,25

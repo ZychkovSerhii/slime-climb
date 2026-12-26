@@ -77,6 +77,7 @@ export function weaponPerks(weaponId) {
       [a.explodeAt, L('згорілі вороги вибухають', 'burned enemies explode')],
       [a.ballAt, L(`кожен ${a.ballEvery}-й постріл — куля, що вибухає при влучанні (${a.ballPx} px)`, `every ${ord(a.ballEvery)} shot is a ball that explodes on hit (${a.ballPx} px)`)],
       [a.bossBurnAt, L(`горіння на босах ×${num(a.bossBurnMul)}`, `burning on bosses ×${num(a.bossBurnMul)}`)],
+      critPerk(a),
     ],
     boomerang: () => [
       [a.twinAt, L('два бумеранги', 'two boomerangs')],
