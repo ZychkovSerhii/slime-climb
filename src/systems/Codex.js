@@ -12,6 +12,7 @@ import { invisStats, lootCard } from './Skills.js';
 import { critStats } from './Crit.js';
 import { BOSS_LOOT_IDS, lootBossName, lootOffer } from './BossLoot.js'; // трофеї-5
 import { NEW_LOOT_CODEX } from './loot/index.js';
+import { lootFacts } from './CodexLoot.js'; // патч 2026-12-26: точні числа мішка й бомб
 import { ENEMIES } from './CodexEnemies.js';
 import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
 import { WALL_ITEMS, winterXpPct } from './CodexItems.js';
@@ -209,7 +210,7 @@ function loot() {
       sprite: extra?.sprite ?? LOOT_SPRITES[id] ?? null,
       damage,
       desc: oneLine(t.desc),
-      facts: [from],
+      facts: [...lootFacts(id), from],
     });
   };
   return [
