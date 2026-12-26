@@ -8,10 +8,25 @@ export function latestId(notes = PATCH_NOTES) {
   return notes[0]?.id ?? null;
 }
 
-/** Що показати у вікні: лише останнє оновлення (рішення користувача 2026-12-06), не всю історію. */
+/**
+ * Стрічка вікна: усі випуски, свіжий перший (патч 2026-12-26; доти, з 2026-12-06, показувався лише останній).
+ * Англійською — лише випуски з перекладом (поле en, з 2026-12-18): старі існують тільки українською. [Claude]
+ */
 export function notesToShow(notes = PATCH_NOTES) {
-  // патч 2026-12-21: англійською — переклад із поля en (є лише у свіжих випусках; старі показуються як є)
-  return notes.slice(0, 1).map((n) => (isEn() && n.en ? { ...n, title: n.en.title, items: n.en.items } : n));
+  if (!isEn()) return notes;
+  return notes.filter((n) => n.en).map((n) => ({ ...n, title: n.en.title, items: n.en.items }));
+}
+
+const MONTHS = {
+  uk: ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+
+/** Дата випуску з його id («2026-12-26-…» → «26 грудня 2026»); id без дати — порожньо. */
+export function noteDate(id) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(id ?? '');
+  if (!m) return '';
+  return `${Number(m[3])} ${MONTHS[isEn() ? 'en' : 'uk'][Number(m[2]) - 1]} ${m[1]}`;
 }
 
 /** Показати вікно? Так, якщо найновіший запис ще не бачили на цьому пристрої (і при першій установці теж). */
