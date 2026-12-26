@@ -141,6 +141,7 @@ import { ICONS } from './icons.js'; // патч 2026-12-21: іконки мен�
 import { GLASSES } from './glasses.js'; // патч 2026-12-21: окуляри з магазину
 import { WEAR } from './wear.js'; // патч 2026-12-25: ніс клоуна, шарфи, капелюхи
 import { EARS } from './ears.js'; // патч 2026-12-26: навушники й вуха ельфа
+import god from './god.js'; // патч 2026-12-26: катсцена після пекла
 
 export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batWinter, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
   skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
@@ -155,7 +156,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, starShuriken, starFire, critStar, acidFlame, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
   wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh,
-  ...ICONS, ...GLASSES, ...WEAR, ...EARS];
+  ...ICONS, ...GLASSES, ...WEAR, ...EARS, god];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;

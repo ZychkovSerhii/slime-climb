@@ -170,6 +170,7 @@ export default class GameScene extends Phaser.Scene {
     const onRage = () => this.bosses.onRage();
     const onIntroClosed = () => this.bosses.onIntroClosed();
     this.events.on('intro:closed', onIntroClosed);
+    this.events.on('finale:closed', () => this.bosses.onFinaleClosed()); // події сцени самі зникають із нею
     this.buttons.bind(Phaser.Scenes.Events.SHUTDOWN); // невидимість і перемикання зброї
     this.forms.bind(Phaser.Scenes.Events.SHUTDOWN);
     this.events.on('enemy:killed', onKilled);
@@ -182,6 +183,7 @@ export default class GameScene extends Phaser.Scene {
       this.events.off('intro:closed', onIntroClosed);
       this.scene.stop('LevelUp');
       this.scene.stop('BossIntro');
+      this.scene.stop('Finale');
       stopMusic();
     });
 
@@ -213,6 +215,7 @@ export default class GameScene extends Phaser.Scene {
     this.pause = new PauseController(this);
     // ?intro=1 — представлення павучихи одразу після старту (перевірка §9.3)
     if (q.get('intro') === '1') this.bosses.showIntro('spider', { music: false });
+    if (q.get('finale') === '1') this.bosses.startFinale(); // катсцена після пекла — одразу (перевірка)
     this.pause.watchVisibility();
     this.layoutWidth = this.scale.width;
     const onResize = () => this.relayout();
@@ -477,14 +480,14 @@ export default class GameScene extends Phaser.Scene {
   }
 
   /** Перехід у новий біом: розклад ворогів, бурульки, плавна зміна фону й стін, сніг. */
-  enterBiome(biome) {
+  enterBiome(biome, cut = false) {
     const from = this.biome;
     this.biome = biome;
     // після боса — перший ворог через enemiesSec від смерті боса (фідбек-13), решта — з проміжками розкладу біому
     const afterBoss = this.elapsedSec >= 0.5;
     const startSec = afterBoss ? (this.killedAtSec ?? this.elapsedSec) + (this.seg.after?.enemiesSec ?? BALANCE.boss.enemiesSec) : 0;
     this.spawner.onBiome(biome, startSec, afterBoss ? BALANCE.boss.afterFromMul : 1); // фідбек-8: перші вороги на 30% раніше
-    const instant = from === biome || this.elapsedSec < 0.5;
+    const instant = cut || from === biome || this.elapsedSec < 0.5;
     this.biomes.enter(biome, instant);
   }
 

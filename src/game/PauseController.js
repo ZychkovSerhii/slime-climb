@@ -156,7 +156,7 @@ export default class PauseController {
     this.hideAd();
     stopMusic();
     resumeAudio();
-    for (const key of ['Hud', 'LevelUp', 'BossIntro']) scene.scene.stop(key);
+    for (const key of ['Hud', 'LevelUp', 'BossIntro', 'Finale']) scene.scene.stop(key);
     scene.scene.start('Menu');
   }
 

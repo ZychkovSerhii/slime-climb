@@ -151,7 +151,24 @@ async function fight() {
   // перевіряємо лише, що трофеї запропоновано, і прибираємо їх (саме вікно трофеїв перевіряє bosstest)
   if (!(await until(() => scene.lootCards, 3000))) bad.push('трофеї Плаксія не запропоновано');
   else if (scene.lootCards.length !== 2 || !scene.lootCards.every((c) => PLAKSIY.includes(c))) bad.push(`трофеї ${scene.lootCards}`);
+  // патч 2026-12-26: доки трофеї не розібрано, катсцени немає; далі — катсцена (гра на паузі, ще пекло), потім печера
+  const g = window.game.scene;
+  await wait(200);
+  if (g.isActive('Finale')) bad.push('катсцена почалась раніше за вибір трофея');
   scene.lootCards = null;
+  if (!(await until(() => g.isActive('Finale'), 3000))) bad.push('катсцени після Плаксія немає');
+  else {
+    const f = g.getScene('Finale');
+    if (!scene.paused || scene.biome !== 'hell') bad.push(`під катсценою: пауза ${scene.paused}, біом ${scene.biome}`);
+    const seen = [];
+    await until(() => {
+      if (f.step && seen.at(-1) !== f.step.id) seen.push(f.step.id);
+      return !g.isActive('Finale');
+    }, 30000);
+    if (seen.join() !== 'zoom,won,exhale,dots,god,hello,laugh,lift,trials') bad.push(`кроки катсцени: ${seen}`);
+    if (f.broken !== 3) bad.push(`пробито стель: ${f.broken}`);
+    if (scene.paused || scene.introOpen) bad.push('після катсцени гра не пішла');
+  }
   if (!(await until(() => scene.biome === 'cave', 6000))) bad.push(`біом ${scene.biome}`);
   return bad;
 }

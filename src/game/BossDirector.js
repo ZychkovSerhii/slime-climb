@@ -2,11 +2,12 @@ import { BALANCE } from '../config/balance.js';
 import { bannerVisible } from '../systems/BossPlanner.js';
 import { nextSegment, runStage } from '../systems/Cycle.js';
 import { rollLoot } from '../systems/Skills.js';
-import { stepsForKill, stepsWord } from '../systems/Meta.js';
+import { skinSprite, stepsForKill, stepsWord, wornSprites } from '../systems/Meta.js';
 import { playMusic, sfx } from '../systems/Audio.js';
 import { lootStepsBonus } from '../systems/KolyaLoot.js';
 import { BOSS_LOOT_IDS, lootOffer } from '../systems/BossLoot.js';
 import { bossIntroInfo, bossName } from '../systems/BossIntro.js';
+import { FINALE_BOSS } from '../systems/Finale.js';
 import { biomeMusic, bossMusic, rageMusic } from '../systems/Music.js';
 import Bat from '../entities/Bat.js';
 import SpiderBoss from '../entities/SpiderBoss.js';
@@ -42,7 +43,8 @@ const BOSSES = {
 /**
  * Боси забігу (scene.bosses): етапи навколо боса (тиша → підготовка → бій), плашка, поява й представлення,
  * смерть боса з трофеями й наступним відрізком кола, очищення його атак, миші ведмедя.
- * Тут живуть лише bossSpawned, bannerShown, introMusic. Стан кола (seg, loop, stage, killedAtSec), introOpen,
+ * Катсцена після Плаксія (finale: null → 'wait' → 'ready' → 'open' → null): поки вона не скінчилась, гра лишається в пеклі.
+ * Тут живуть лише bossSpawned, bannerShown, introMusic, finale. Стан кола (seg, loop, stage, killedAtSec), introOpen,
  * bossActive, lootCards / lootTitle і fadeOut лишились у сцені: їх читають сутності, спавн, пауза й бот.
  * Від сцени бере: ці поля, elapsedSec, nowMs, health, biome, progression, meta, storage, runSteps, levelUpQueue,
  * pause, spawner, групи hazards / enemies / enemyProjectiles / pickups / bombs, методи spawnEnemy, fadeOut, setPaused,
@@ -54,14 +56,20 @@ export default class BossDirector {
     this.bossSpawned = false;
     this.bannerShown = false;
     this.introMusic = true;
+    this.finale = null;
   }
 
   /** Щокадру (на початку GameScene.update): етап забігу, зміна біому, плашка й поява боса. */
   step() {
     const scene = this.scene;
+    // трофеї й рівні вже розібрано (вікна ставлять паузу, і step не йде) — можна починати
+    if (this.finale === 'ready' && !scene.levelUpQueue && !scene.lootCards) {
+      this.startFinale();
+      return;
+    }
     const stage = runStage(scene.elapsedSec, scene.seg, scene.killedAtSec);
     if (stage !== scene.stage) this.onStage(stage);
-    if (scene.seg.biome !== scene.biome) scene.enterBiome(scene.seg.biome);
+    if (scene.seg.biome !== scene.biome && !this.finale) scene.enterBiome(scene.seg.biome);
     if (scene.seg.boss && !this.bannerShown && bannerVisible(scene.elapsedSec, scene.seg.atSec)) this.showBossBanner();
     if (stage === 'fight' && !this.bossSpawned) this.startBoss();
   }
@@ -90,6 +98,37 @@ export default class BossDirector {
       scene.openLevelUp();
       return;
     }
+    if (!scene.pause.overlayOpen) scene.setPaused(false);
+  }
+
+  /** Катсцена після пекла: гра на паузі, сцена Finale поверх неї. */
+  startFinale() {
+    const scene = this.scene;
+    const p = scene.player;
+    this.finale = 'open';
+    scene.introOpen = true;
+    scene.setPaused(true);
+    scene.scene.launch('Finale', {
+      hero: { x: p.x, y: p.y, flipX: p.flipX, texture: skinSprite(scene.meta), scale: Math.abs(p.scaleX), worn: wornSprites(scene.meta) },
+    });
+  }
+
+  /**
+   * Катсцена скінчилась. Біому «Випробування» ще немає (заглушка — напис у самій катсцені), тож далі, як і раніше,
+   * печера наступного кола — одразу, без проявлення: під катсценою пекло вже лишилось унизу.
+   */
+  onFinaleClosed() {
+    const scene = this.scene;
+    if (this.finale !== 'open') return;
+    this.finale = null;
+    scene.introOpen = false;
+    if (scene.seg.biome !== scene.biome) {
+      for (const group of [scene.enemies, scene.hazards, scene.enemyProjectiles]) for (const o of group.getChildren().slice()) scene.fadeOut(o, group);
+      scene.enterBiome(scene.seg.biome, true);
+      scene.events.emit('hud:banner', { text: L(`Коло ${scene.loop + 1}`, `Loop ${scene.loop + 1}`), ms: 1800 });
+    }
+    scene.health = { ...scene.health, invulnerableUntil: Math.max(scene.health.invulnerableUntil, scene.nowMs + BALANCE.bossIntro.graceMs) };
+    scene.inputBlockedUntil = scene.game.loop.time + BALANCE.tapGuardMs;
     if (!scene.pause.overlayOpen) scene.setPaused(false);
   }
 
@@ -148,9 +187,10 @@ export default class BossDirector {
     scene.loop = scene.seg.loop;
     this.bossSpawned = false;
     this.bannerShown = false;
+    if (BOSS_OF_KILL[type] === FINALE_BOSS) this.finale = 'wait';
     this.clearBossAttacks();
     if (scene.seg.biome === scene.biome) scene.spawner.resumeAfterBoss(); // фідбек-13: ведмеді — вороги того ж біому одразу після паузи
-    playMusic('victory', { next: biomeMusic(scene.seg.biome) }); // після фанфари — музика біому наступного відрізка
+    playMusic('victory', { next: biomeMusic(this.finale ? scene.biome : scene.seg.biome) }); // після фанфари — музика біому наступного відрізка
     // фідбек-14 Б2: спершу анімація смерті (гравець бачить, що бос загинув), трофей і досвід — після неї.
     // Таймер сцени стоїть на паузі разом із грою; bossKillGraceMs > bossDeathMs — у цей час гравця ніщо не б'є.
     playBossDeath(scene, obj);
@@ -159,6 +199,7 @@ export default class BossDirector {
       scene.events.emit('hud:boss', null);
       scene.loot.onBossKilled(type); // трофеї-5: «Борщ з казана» тощо (і на міні-босах)
       this.offerLoot(type, boss, name);
+      if (this.finale === 'wait') this.finale = 'ready';
       scene.gainXp(xp, true, 'boss');
     });
   }

@@ -23,6 +23,7 @@ import LevelUpScene from './scenes/LevelUpScene.js';
 import ShopScene from './scenes/ShopScene.js';
 import AchievementsScene from './scenes/AchievementsScene.js';
 import BossIntroScene from './scenes/BossIntroScene.js';
+import FinaleScene from './scenes/FinaleScene.js'; // патч 2026-12-26: катсцена після пекла
 import TuningScene from './scenes/TuningScene.js';
 import SettingsScene from './scenes/SettingsScene.js'; // патч 2026-12-21: налаштування за гаєчним ключем
 
@@ -49,7 +50,7 @@ const config = {
     mode: Phaser.Scale.EXPAND,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, MenuScene, GameScene, HudScene, DeathScene, GameOverScene, LevelUpScene, ShopScene, AchievementsScene, BossIntroScene, TuningScene, SettingsScene],
+  scene: [BootScene, MenuScene, GameScene, HudScene, DeathScene, GameOverScene, LevelUpScene, ShopScene, AchievementsScene, BossIntroScene, FinaleScene, TuningScene, SettingsScene],
 };
 
 export const game = new Phaser.Game(config);
