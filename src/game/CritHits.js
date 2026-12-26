@@ -1,4 +1,5 @@
-import { critStats, isCrit } from '../systems/Crit.js';
+import { critStats, isCrit, weaponCrit } from '../systems/Crit.js';
+import { weaponUpgrades } from '../systems/Progression.js';
 import { rand } from '../systems/Rng.js';
 
 const FX_MS = 260;
@@ -14,12 +15,18 @@ export default class CritHits {
     this.lastFx = -Infinity;
   }
 
-  /** Шкода удару по target: damage або damage × множник криту. marked — ворог з міткою кислоти. */
-  damage(target, damage, marked = false) {
-    const picks = this.scene.progression.picks.crit ?? 0;
-    if (!isCrit(picks, marked, rand)) return damage;
+  /**
+   * Шкода удару по target: damage або damage × множник криту. src — чим б'ємо (як у takeHit), marked — ворог з міткою кислоти.
+   * Свій крит зброї (патч 2026-12-26b) — лише влучанням самої зброї та клонів, що б'ють нею; капелюх і кільце — лише скіл.
+   */
+  damage(target, damage, src, marked = false) {
+    const p = this.scene.progression;
+    const picks = p.picks.crit ?? 0;
+    const { main } = p.arsenal;
+    const own = main && (src === main || src === 'clones') ? weaponCrit(main, weaponUpgrades(p, main)) : null;
+    if (!isCrit(picks, marked, rand, own)) return damage;
     this.flash(target);
-    return damage * critStats(picks).mul;
+    return damage * critStats(picks, own).mul;
   }
 
   flash(target) {

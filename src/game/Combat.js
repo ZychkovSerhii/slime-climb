@@ -76,7 +76,7 @@ export default class Combat {
         // контент-18: остання (пробивна) куля чакри не розколюється (return вище) — так задумано: менше шкоди/с у чакри
         if (proj.hitSet.has(enemy)) return;
         proj.hitSet.add(enemy);
-        enemy.takeHit(this.crits.damage(enemy, proj.damage), proj.fx, scene.nowMs, proj.src);
+        enemy.takeHit(this.crits.damage(enemy, proj.damage, proj.src), proj.fx, scene.nowMs, proj.src);
         if (enemy.active) sfx('hit');
         return;
       }
@@ -84,7 +84,7 @@ export default class Combat {
       const c = proj.close;
       const mul = c ? shotgunCloseMul(c.upgrades, Math.hypot(enemy.x - c.shooter.x, enemy.y - c.shooter.y)) : 1;
       const marked = proj.acid ? this.acid.takeMark(proj, enemy) : false;
-      enemy.takeHit(this.crits.damage(enemy, proj.damage * mul, marked), proj.fx, scene.nowMs, proj.src);
+      enemy.takeHit(this.crits.damage(enemy, proj.damage * mul, proj.src, marked), proj.fx, scene.nowMs, proj.src);
       if (proj.ball) this.ballBlast(proj, enemy);
       if (proj.acid) this.acid.burst(proj, enemy);
       if (proj.split) this.splitChakra(proj, enemy);
@@ -357,9 +357,9 @@ export default class Combat {
     const chain = chainTargets(target, targets, st.targets);
     const points = [{ x: origin.x, y: origin.y }, ...chain.map((t) => ({ x: t.x, y: t.y }))];
     const src = view ? 'lightning' : 'clones'; // статистика шкоди: клони «Я КОЛЯ» окремо
-    chain.forEach((t, i) => t.takeHit(this.crits.damage(t, chainDamage(dmg, i)), fx, scene.nowMs, src));
+    chain.forEach((t, i) => t.takeHit(this.crits.damage(t, chainDamage(dmg, i), src), fx, scene.nowMs, src));
     // контент-18: «Громовідвід» — проти однієї цілі другий удар, якщо вона ще жива (урок 6)
-    if (lightningRodHits(upgrades, chain.length) && target.active && target.hp > 0) target.takeHit(this.crits.damage(target, dmg * A.rodMul), fx, scene.nowMs, src);
+    if (lightningRodHits(upgrades, chain.length) && target.active && target.hp > 0) target.takeHit(this.crits.damage(target, dmg * A.rodMul, src), fx, scene.nowMs, src);
     const end = points[points.length - 1];
     if (st.blast) {
       for (const t of inRadius(end, this.visibleEnemies(), A.blastPx)) t.takeHit(dmg * A.blastMul, null, scene.nowMs, src);
@@ -390,11 +390,12 @@ export default class Combat {
       this.weaponView.swing(radius);
       sfx('axe');
     }
+    const src = view ? 'axe' : 'clones';
     let hitAlive = false;
     let kills = 0;
     for (const t of targets) {
       if (!t.active || t.invulnerable) continue;
-      t.takeHit(this.crits.damage(t, damage), hitEffects(scene.weapon.slow, scene.progression.relics), scene.nowMs, view ? 'axe' : 'clones');
+      t.takeHit(this.crits.damage(t, damage, src), hitEffects(scene.weapon.slow, scene.progression.relics), scene.nowMs, src);
       if (t.active && t.hp > 0) hitAlive = true;
       else kills++;
     }

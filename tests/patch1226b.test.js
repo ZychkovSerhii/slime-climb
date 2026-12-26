@@ -1,7 +1,7 @@
 // Патч 2026-12-26b: числа зі списку Сергія. Рішення — docs/patch-2026-12-26b-decisions.md.
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { critStats } from '../src/systems/Crit.js';
+import { critStats, isCrit, weaponCrit } from '../src/systems/Crit.js';
 import { volleyCount } from '../src/systems/ShkodkoPlanner.js';
 import { loopAttackOpen } from '../src/systems/WallZone.js';
 import { strikeEveryMs } from '../src/systems/ZombiePlanner.js';
@@ -47,4 +47,17 @@ test('скіл криту: стеля 49% шансу рівно на 7-му вз
   expect(maxPicks).toBe(7);
   expect(critStats(maxPicks).chance).toBeCloseTo(0.49, 9);
   expect(critStats(99).chance).toBeCloseTo(0.49, 9);
+});
+
+test('крит зброї: рубежі, шанси додаються, множник — більший', () => {
+  expect(weaponCrit('star', 11)).toBeNull();
+  expect(weaponCrit('star', 12)).toEqual({ chance: 0.07, bonus: 1.4 });
+  expect(weaponCrit('boomerang', 99)).toBeNull();
+  const own = weaponCrit('star', 12);
+  expect(critStats(0, own)).toEqual({ chance: 0.07, mul: 2.4 });
+  expect(critStats(1, own).chance).toBeCloseTo(0.14, 9);
+  expect(critStats(1, own).mul).toBeCloseTo(2.4, 9);
+  expect(critStats(7, own).mul).toBeCloseTo(3.14, 9);
+  expect(isCrit(0, false, () => 0.069, own)).toBe(true);
+  expect(isCrit(0, false, () => 0.07, own)).toBe(false);
 });

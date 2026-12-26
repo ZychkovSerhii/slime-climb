@@ -37,8 +37,11 @@ const num = (x) => String(Math.round(x * 100) / 100).replace('.', isEn() ? '.' :
 
 /** Контент-18: скільки здібностей має кожна зброя (сторож — tests/weaponPerks.test.js). */
 export const PERKS_PER_WEAPON = 5;
-/** Винятки: у Сюрикена 4 рубежі — так у відгуку Сергія (на 10-му одразу дві зміни). */
-export const PERKS_EXCEPT = { star: 4 };
+/** Винятки: патч 2026-12-26b додав Сокирі крит, а Жезлу блискавки — кульову блискавку окремими рубежами. */
+export const PERKS_EXCEPT = {};
+
+/** Рубіж «зброя сама критує» (патч 2026-12-26b). */
+const critPerk = (a) => [a.critAt, L(`${pct(a.critChance)}% шанс на +${pct(a.critBonus)}% шкоди`, `${pct(a.critChance)}% chance of +${pct(a.critBonus)}% damage`)];
 
 /**
  * Фідбек-10: нові здібності зброї за рівнем прокачки — одне джерело для карток і довідника.
@@ -95,6 +98,7 @@ export function weaponPerks(weaponId) {
       [a.bigAt, L(`кожна ${a.bigEvery}-та атака — великий сюрикен: ×${num(a.bigMul)} шкоди, летить крізь ворогів`, `every ${ord(a.bigEvery)} attack is a big shuriken: ×${num(a.bigMul)} damage, flies through enemies`)],
       [a.fireAt, L(`вогняні сюрикени: ${num(a.burnDps)} шкоди/с ${num(a.burnMs / 1000)} с`, `fire shurikens: ${num(a.burnDps)} damage/s for ${num(a.burnMs / 1000)} s`)],
       [a.masterAt, L(`великий — кожна ${a.masterBigEvery}-та атака, відскоки до ${a.masterBounces} ворогів`, `a big one every ${ord(a.masterBigEvery)} attack, bounces to up to ${a.masterBounces} enemies`)],
+      critPerk(a),
     ],
     chakra: () => [
       [a.splitAt, L(`кожна ${a.splitEvery}-та куля розколюється надвоє (×${num(a.splitMul)} шкоди)`, `every ${ord(a.splitEvery)} shot splits in two (×${num(a.splitMul)} damage)`)],
@@ -104,7 +108,10 @@ export function weaponPerks(weaponId) {
       [a.breathAt, L(`перезарядка черги на ${Math.round((1 - a.breathMul) * 100)}% швидша`, `burst reload ${Math.round((1 - a.breathMul) * 100)}% faster`)],
     ],
   }[weaponId];
-  return (list ? list() : []).map(([at, text]) => ({ at, text })).sort((x, y) => x.at - y.at);
+  // дві здібності на одній прокачці — один рубіж: «перша; друга»
+  const byAt = new Map();
+  for (const [at, text] of list ? list() : []) byAt.set(at, byAt.has(at) ? `${byAt.get(at)}; ${text}` : text);
+  return [...byAt].map(([at, text]) => ({ at, text })).sort((x, y) => x.at - y.at);
 }
 
 /** Здібність, що відкривається саме на прокачці n, або null. */

@@ -46,6 +46,7 @@ export const WEAPONS = {
 // [рішення] max 5 для всіх (у фідбеку рубіж 5 названо лише для сокири); швидкість — множник інтервалу атаки.
 // Етап 10 (§10.6, рішення користувача): прокачка без межі для всієї зброї; стелі — радіус сокири radiusMaxFrac ширини
 // екрана й інтервал атаки minFireIntervalMs, далі росте лише шкода. tiers — з яких прокачок новий вигляд сокири.
+// Патч 2026-12-26b: critAt — з цієї прокачки зброя сама критує: шанс critChance на +critBonus шкоди (як у скіла «Критичний удар»).
 export const WEAPON_UPGRADES = {
   max: Infinity,
   damageAdd: 0.35,
@@ -100,7 +101,7 @@ export const WEAPON_UPGRADES = {
   // сюрикен (числа Сергія): з bouncesAt — до bounces відскоків; з bigAt кожна bigEvery-та атака — великий (×bigMul, крізь ворогів);
   // з fireAt — вогняні (burnDps шкоди/с на burnMs); з masterAt — великий кожна masterBigEvery-та атака й до masterBounces відскоків
   star: { damageAdd: 0.35, /* патч 2026-12-26: було 0,3 */ speedStep: 1.06, bouncesAt: 3, bounces: 3, bigAt: 5, bigEvery: 6, bigMul: 3, fireAt: 8, burnDps: 4, burnMs: 3000,
-    masterAt: 10, masterBigEvery: 5, masterBounces: 4 },
+    masterAt: 10, masterBigEvery: 5, masterBounces: 4, critAt: 12, critChance: 0.07, critBonus: 1.4 },
   // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
   // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
   chakra: { speedStep: 1.04, burstEvery: 2 /* фідбек-17: було +1 за кожну */, burstMax: 10 /* фідбек-17: було 15 */, homingAt: 5, homingDegPerSec: 200, homingStopPx: 60,
