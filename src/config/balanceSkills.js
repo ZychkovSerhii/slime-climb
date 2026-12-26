@@ -20,8 +20,8 @@ export const SKILLS = {
     radiusPx: 190, radiusStep: 3, turnsPerSec: 0.55, hitPx: 20, hitCdMs: 450, bossMul: 1, scale: 1.7 },
   // патч 2026-12-25 (числа Сергія): крит — +bonus шкоди з шансом chance; кожне наступне взяття +chanceStep шансу й +bonusStep шкоди.
   // патч 2026-12-26: +130% шкоди (було +100%), за рівень +7% шансу (було 5) і +14% шкоди (було 10).
-  // Лише прямі влучання (game/CritHits.js). maxPicks — [Claude]: на 10-му 70% шансу й +256%
-  crit: { name: 'Критичний удар', chance: 0.07, chanceStep: 0.07, bonus: 1.3, bonusStep: 0.14, maxPicks: 10,
+  // Лише прямі влучання (game/CritHits.js). maxPicks 7 — патч 2026-12-26b: 7 × 7% = 49% (і +214%), далі картка не випадає (було 10 і 70%)
+  crit: { name: 'Критичний удар', chance: 0.07, chanceStep: 0.07, bonus: 1.3, bonusStep: 0.14, maxPicks: 7,
     markBonus: 1 }, // мітка кислоти без скіла — ×2, як була [Claude]
   extraLife: { maxLives: 6 }, // фідбек-15: було 5
   // фідбек-8: «Напівкровка» — раз за забіг, з'являється, коли вже є хоч одна трансформація
