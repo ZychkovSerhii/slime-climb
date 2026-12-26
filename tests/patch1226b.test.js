@@ -10,4 +10,8 @@ describe('Розміри, швидкості, HP', () => {
     expect(BALANCE.bamboo.lion.speed).toBe(130);
     expect(E.lion.speed).toBe(150);
   });
+  test('лучник і нориця +20%', () => {
+    expect(E.archer.scale).toBe(1.2);
+    expect(E.norytsia.scale).toBe(1.2);
+  });
 });

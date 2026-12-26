@@ -40,8 +40,10 @@ export function shootVolley(scene, owner) {
 export default class Archer extends Enemy {
   constructor(scene, side, y = null) {
     const tex = scene.textures.getFrame('archer');
-    const x = side === 'left' ? BALANCE.wallWidth + tex.width / 2 : scene.scale.width - BALANCE.wallWidth - tex.width / 2;
-    super(scene, x, y ?? -tex.height / 2, 'archer', 'archer');
+    const halfW = (tex.width * CFG.scale) / 2;
+    const x = side === 'left' ? BALANCE.wallWidth + halfW : scene.scale.width - BALANCE.wallWidth - halfW;
+    super(scene, x, y ?? (-tex.height * CFG.scale) / 2, 'archer', 'archer');
+    this.setScale(CFG.scale);
     this.side = side;
     this.archer = true;
     this.scrollsWithWorld = false;

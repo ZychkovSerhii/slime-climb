@@ -9,7 +9,7 @@ export const GRASS_ENEMIES = {
   hairySpider: { hp: 30, xp: 4, points: 40, speed: 359, lungeSpeed: 560, lungeYFrac: 0.55, windupMs: 400, returns: 1, scale: 1.3 },
   // Лучник у каптурі: ходить по стіні без гравця у верхній половині (minYFrac…maxYFrac), стріла раз на fireMs, перед нею
   // блимає windupMs; стріляє, лише коли вище за гравця на minAbovePx (як квітка — від стріли рятує стрибок). За lifeMs іде вгору.
-  archer: { hp: 25, xp: 4, points: 40, speed: 240, fireMs: 3000, /* фідбек-14: було 2000 */ firstShotMs: 700, windupMs: 300, arrowSpeed: 330,
+  archer: { scale: 1.2, /* патч 2026-12-26b: +20% (у списку було і 15%, і 20% — взято пізніший рядок) */ hp: 25, xp: 4, points: 40, speed: 240, fireMs: 3000, /* фідбек-14: було 2000 */ firstShotMs: 700, windupMs: 300, arrowSpeed: 330,
     minYFrac: 0.1, maxYFrac: 0.42, minAbovePx: 200, lifeMs: 11000 },
   // Лучник верхи на Волохані: hp разом; після spiderHp шкоди павук гине, лучник лишається з рештою HP (рішення користувача)
   rider: { hp: 60, spiderHp: 30, xp: 8, points: 80 },
@@ -19,7 +19,7 @@ export const GRASS_ENEMIES = {
     xp: 3, points: 30, speed: 550, /* фідбек-14: було 420 */ fusePx: 150, fuseMs: 900, creepSpeed: 110, radiusPx: 110, contactPx: 56, contactDamage: 3 },
   // Нориця (контент-18, низька загроза) [Claude]: кріт норить на стіні гравця, ВИЩЕ за нього на aboveMinPx…aboveMaxPx.
   // warnMs — тремтить земля (купка землі, не шкодить), upMs — виринає й кусає дотиком (лише на цій стадії), далі ховається. Один на екрані.
-  norytsia: { hp: 22, xp: 4, points: 40, warnMs: 600, upMs: 1200, aboveMinPx: 120, aboveMaxPx: 640, aboveJitter: 0.3, maxAlive: 1, biteReachPx: 70 }, // [Claude] контент-18: нора їде зі світом, above ≈ scroll×(warn+up/2) ±15%
+  norytsia: { scale: 1.2, /* патч 2026-12-26b: +20% */ hp: 22, xp: 4, points: 40, warnMs: 600, upMs: 1200, aboveMinPx: 120, aboveMaxPx: 640, aboveJitter: 0.3, maxAlive: 1, biteReachPx: 70 }, // [Claude] контент-18: нора їде зі світом, above ≈ scroll×(warn+up/2) ±15%
   // Малий мрець (Мрець-Велетень на 65%): згори на гравця; ближче homingStopPx перестає доворачувати
   zombieMini: { hp: 45, // фідбек-10: було 20
     xp: 2, points: 20, speed: 200, homingStopPx: 170 },
