@@ -1,13 +1,26 @@
 // Патч 2026-12-21, етап Г: логіка магазину без Phaser. Дві вкладки: скіни й аксесуари.
 // Тап по картці — примірка (вибір); кнопка під примірочною — дія над вибраним (shopAction).
 import { BALANCE } from '../config/balance.js';
+import { ACC_SLOTS } from './Accessories.js';
 import { buyAccessory, buySkin, equipSkin, isWorn, toggleAccessory } from './Meta.js';
 
 export const SHOP_TABS = ['skins', 'acc'];
 
-/** Товари вкладки: { id, name, price, sprite }. */
-export function shopItems(tab) {
-  return tab === 'acc' ? BALANCE.meta.accessories : BALANCE.meta.skins;
+/** Підкатегорії аксесуарів (патч 2026-12-26): slots — які слоти входять; icon — спрайт на кнопці. */
+export const ACC_GROUPS = [
+  { id: 'all', slots: ACC_SLOTS, icon: 'iconShop' },
+  { id: 'hats', slots: ['hat'], icon: 'accTopHat' },
+  { id: 'glasses', slots: ['eyes'], icon: 'accFire' },
+  { id: 'ears', slots: ['phones', 'ears'], icon: 'accPhonesWhite' },
+  { id: 'scarves', slots: ['scarf'], icon: 'accScarfSlime' },
+  { id: 'noses', slots: ['nose'], icon: 'accNose' },
+];
+
+/** Товари вкладки: { id, name, price, sprite }. group — підкатегорія аксесуарів (ACC_GROUPS); на скіни не діє. */
+export function shopItems(tab, group = 'all') {
+  if (tab !== 'acc') return BALANCE.meta.skins;
+  const { slots } = ACC_GROUPS.find((g) => g.id === group);
+  return BALANCE.meta.accessories.filter((a) => slots.includes(a.slot));
 }
 
 /** Стан товару: 'worn' (вдягнено), 'owned' (куплено), 'locked' (не куплено). */
