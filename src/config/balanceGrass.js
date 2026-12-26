@@ -52,7 +52,7 @@ export const ZOMBIE = {
   summon: { count: 10, perWave: 2, gapMs: 600 },
   flesh: { chance: 0.4, tempChance: 0.9, tempMs: 15000 }, // гнила плоть з малого мерця (ТЗ)
   hen: { hp: 230, speed: 700, dodgePx: 90, dodgeNearPx: 120, dodgeCdMs: 1200, swayPx: 150 },
-  after: { speedMul: 2, strikeMul: 1.5 }, // курка загинула: 240 і удари в 1,5 раза частіше (ТЗ)
+  after: { speedMul: 2, strikeMul: 1.65 }, // курка загинула (лють): 240 і удари в 1,65 раза частіше (патч 2026-12-26b: +10%; ТЗ — 1,5)
   debugAtSec: 6, // ?zombie=1
 };
 
