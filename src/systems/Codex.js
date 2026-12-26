@@ -179,7 +179,7 @@ function skills() {
     }
     if (id === 'invisibility') {
       const best = invisStats(99);
-      facts.push(L(`Перезарядка з кожним взяттям коротша, до ${sec(best.cooldownMs)} с`, `Each pick shortens the cooldown, down to ${sec(best.cooldownMs)} s`));
+      facts.push(L(`Кожне взяття: +${sec(BALANCE.skills.invisibility.durStepMs)} с дії і −${sec(BALANCE.skills.invisibility.cdStepMs)} с перезарядки (не менше ${sec(best.cooldownMs)} с)`, `Each pick: +${sec(BALANCE.skills.invisibility.durStepMs)} s of effect and −${sec(BALANCE.skills.invisibility.cdStepMs)} s of cooldown (no less than ${sec(best.cooldownMs)} s)`));
     }
     if (id === 'halfblood') facts.push(L('Раз за забіг; з\'являється, коли вже є хоч одна трансформація', 'Once per run; appears when you already have a transformation'));
     if (id === 'attackSpeed') facts.push(L(`Не частіше ніж раз на ${sec(BALANCE.minFireIntervalMs)} с`, `At most once per ${sec(BALANCE.minFireIntervalMs)} s`));
