@@ -10,7 +10,7 @@ export function backAction(activeSceneKeys, gamePaused, codexOpen = false, leade
   if (codexOpen) return 'closeCodex';
   if (leaderboardOpen) return 'closeLeaderboard';
   if (activeSceneKeys.includes('Game')) return gamePaused ? 'none' : 'pause';
-  if (['GameOver', 'Shop', 'Achievements', 'Tuning'].some((k) => activeSceneKeys.includes(k))) return 'menu';
+  if (['GameOver', 'Shop', 'Achievements', 'Tuning', 'Settings'].some((k) => activeSceneKeys.includes(k))) return 'menu';
   if (activeSceneKeys.includes('Menu')) return 'exit';
   return 'none';
 }

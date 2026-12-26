@@ -100,7 +100,7 @@ if (Capacitor.isNativePlatform()) {
     else if (action === 'closeLeaderboard') leaderboard().close();
     else if (action === 'pause') gameScene.pauseWithOverlay('back');
     else if (action === 'menu') {
-      for (const key of ['GameOver', 'Shop', 'Achievements', 'Tuning']) game.scene.stop(key);
+      for (const key of ['GameOver', 'Shop', 'Achievements', 'Tuning', 'Settings']) game.scene.stop(key);
       game.scene.start('Menu');
     } else if (action === 'exit') App.exitApp();
   });
