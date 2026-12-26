@@ -15,6 +15,7 @@
 | Зброя на слизакові: `axe`, `shotgun`, вени чакри `chakraVeins`, `staffAcid` (посох «Кислотного плювача», контент-18), його снаряд `acidBlob` і калюжа `acidPuddle` | `sprites/<key>.js`; розмах сокири малює `entities/WeaponView.js` |
 | Аксесуари: окуляри `accNerd`…, ніс `accNose`, шарфи `accScarf*`, капелюхи `accFedora`, `accTopHat`, `accCap` (кадр `acc`; де сидять — `systems/Accessories.js`) | `sprites/glasses.js`, `sprites/wear.js` |
 | Аксесуари на вуха (патч 2026-12-26): навушники `accPhonesBlack/White/Pink` (дуга спільна, міняються палітра й емблема), вуха `accElfEars` | `sprites/ears.js` |
+| Бог із катсцени після пекла: `god` (кадри `calm`, `laugh`; сцена — `scenes/FinaleScene.js`) | `sprites/god.js` |
 | Солом'яний капелюх `hat`, кірка льоду `frost` (поверх замороженого ворога, масштабується під його розмір) | `sprites/<key>.js` |
 | Бос 2: `shkodko` (кадри `dance1/dance2/laugh/stun`), подарунок-бомба `giftBomb`, потяг `loco` і `wagon` (`sprites/train.js`; паровоз дивиться ліворуч) | `sprites/<key>.js` |
 | Бамбук (етап 9): стіна `wallBamboo`, кілок `stake` (той самий розмір, що `wall`/`spike`), `ninja` (`idle/throw`), дим `smoke`, `shuriken`, `lantern` (`glow1/glow2/blink`) | `sprites/<key>.js` |
