@@ -13,13 +13,14 @@ const CFG = BALANCE.enemies.lion;
  * Промахнулась — летить далі за екран і returns разів (фідбек-2) повертається знизу на стіні, де гравця немає.
  */
 export default class Lion extends Enemy {
-  /** skin — текстура з тими ж кадрами (фідбек-11: 'lionBamboo' у бамбуку); baseHp — свій базовий HP або null; hpKey — ключ таблиці HP 2-го кола (фідбек-17). */
-  constructor(scene, side, { skin = 'lion', baseHp = null, hpKey = 'lion' } = {}) {
+  /** skin — текстура з тими ж кадрами (фідбек-11: 'lionBamboo' у бамбуку); baseHp — свій базовий HP або null; speed — свій біг; hpKey — ключ таблиці HP 2-го кола (фідбек-17). */
+  constructor(scene, side, { skin = 'lion', baseHp = null, hpKey = 'lion', speed = CFG.speed } = {}) {
     const { width, height } = scene.scale;
     const tex = scene.textures.getFrame(skin);
     const x = side === 'left' ? BALANCE.wallWidth + tex.height / 2 : width - BALANCE.wallWidth - tex.height / 2;
     super(scene, x, height + tex.width / 2, skin, 'lion');
     this.skin = skin;
+    this.runSpeed = speed;
     if (baseHp !== null) this.setBaseHp(baseHp, hpKey);
     this.side = side;
     this.scrollsWithWorld = false;
@@ -57,7 +58,7 @@ export default class Lion extends Enemy {
     const p = scene.player;
 
     if (!this.lunging && this.windupUntil === undefined) {
-      this.body.setVelocity(0, -CFG.speed * mul);
+      this.body.setVelocity(0, -this.runSpeed * mul);
       if (this.y <= p.baseY + CFG.lungeBelowPx) {
         this.windupUntil = scene.nowMs + CFG.windupMs;
         this.body.setVelocity(0, 0);

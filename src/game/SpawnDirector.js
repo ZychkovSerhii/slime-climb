@@ -284,12 +284,12 @@ export default class SpawnDirector {
   }
 
   /**
-   * Фідбек-10: свій скін і HP ворога в біомі (BALANCE.<біом>.lion / .ball) або {} — як у печері/зимі.
+   * Фідбек-10: свій скін, HP і (якщо задано) швидкість ворога в біомі (BALANCE.<біом>.lion / .ball) або {} — як у печері/зимі.
    * Фідбек-17: hpKey — ключ таблиці HP 2-го кола <біом><Тип> (bambooLion, lavaBall).
    */
   biomeSkin(type) {
     const b = BALANCE[this.scene.biome]?.[type];
-    return b ? { skin: b.sprite, baseHp: b.hp, hpKey: this.scene.biome + type[0].toUpperCase() + type.slice(1) } : {};
+    return b ? { skin: b.sprite, baseHp: b.hp, speed: b.speed, hpKey: this.scene.biome + type[0].toUpperCase() + type.slice(1) } : {};
   }
 
   /**

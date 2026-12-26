@@ -183,7 +183,7 @@ export const BALANCE = deepFreeze({
     spawnBaseMs: { lantern: Math.round((9700 * 0.9) / BAMBOO_FEWER), bat: Math.round((8750 * 0.9) / BAMBOO_FEWER), ninja: Math.round((13750 * 0.9) / BAMBOO_FEWER),
       lion: Math.round((6300 * 0.9 * 1.5) / BAMBOO_FEWER) }, // фідбек-11: левиця з печери ×0,9 — [Claude]; фідбек-12: ×1,5 рідше (на підлозі ×0,5 — раз на ~4,3 с, було ~2,3 с) — [Claude]
     // фідбек-11: своя левиця — та сама поведінка, свій колір (спрайт lionBamboo), HP 18 (× біом, як усім)
-    lion: { name: 'Туманна левиця', sprite: 'lionBamboo', hp: 18 },
+    lion: { name: 'Туманна левиця', sprite: 'lionBamboo', hp: 18, speed: 130 }, // патч 2026-12-26b: біг 130 (був 150, як у печері); ривок той самий
     // фідбек-9: своя миша (спрайт batBamboo), швидкість 480 числом (було 359 × 1,15 ≈ 413), HP 12 (було 4)
     bat: { name: 'Бамбукова летюча миша', sprite: 'batBamboo', hp: 12, speed: 480 },
     transitionMs: 1500,

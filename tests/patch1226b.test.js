@@ -6,4 +6,8 @@ const E = BALANCE.enemies;
 
 describe('Розміри, швидкості, HP', () => {
   test('подарунки більші', () => expect(BALANCE.giftScale).toBe(1.3));
+  test('туманна левиця біжить 130, печерна — як була', () => {
+    expect(BALANCE.bamboo.lion.speed).toBe(130);
+    expect(E.lion.speed).toBe(150);
+  });
 });

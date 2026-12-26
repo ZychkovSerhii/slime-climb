@@ -267,7 +267,7 @@ function enemies() {
       sprite: BALANCE.bamboo.lion.sprite,
       biome: 'bamboo',
       hp: BALANCE.bamboo.lion.hp,
-      speed: E.lion.speed,
+      speed: BALANCE.bamboo.lion.speed,
       desc: L(`Смугаста, наче тигриця, родичка печерної левиці. Міцніша за неї. ${ENEMIES.lion().desc}`, `A striped, tiger-like cousin of the cave lioness, only tougher. ${ENEMIES.lion().desc}`),
       facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), ...ENEMIES.lion().facts, L(`Досвід: ${E.lion.xp}, Шаги: ${BALANCE.meta.stepsPerKill.lion}`, `XP: ${E.lion.xp}, gold: ${BALANCE.meta.stepsPerKill.lion}`), enemyLoop2Fact(BALANCE.bamboo.lion.hp, 'bamboo', 'bambooLion')],
     }),
