@@ -168,6 +168,7 @@ let master = null;
 let sfxBus = null;
 let musicBus = null;
 let noiseBuf = null;
+const samples = {}; // записані звуки замість синтезу: name → { url, buffer, loading }
 let prefs = null; // { music, sfx } — true = вимкнено
 const lastPlayed = {};
 // той самий ефект не частіше ніж раз на стільки мс (постріли черги не зливаються в гул)
@@ -267,7 +268,36 @@ function ensureContext() {
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
   const data = noiseBuf.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  for (const s of Object.values(samples)) loadSample(s);
   return ctx;
+}
+
+const SAMPLE_VOL = 0.8;
+
+/** Записаний файл для ефекту name (патч 2026-12-26b, config/samples.js). Доки не завантажився чи зламаний — грає синтез. */
+export function registerSample(name, url) {
+  if (!url || !SOUNDS[name]) return;
+  samples[name] = { url, buffer: null, loading: false };
+  if (ctx) loadSample(samples[name]);
+}
+
+async function loadSample(sample) {
+  if (sample.loading || sample.buffer) return;
+  sample.loading = true;
+  try {
+    sample.buffer = await ctx.decodeAudioData(await (await fetch(sample.url)).arrayBuffer());
+  } catch (e) {
+    console.warn('звук не завантажився, лишається синтез:', e);
+  }
+}
+
+function playSample(buffer, start) {
+  const src = ctx.createBufferSource();
+  const gain = ctx.createGain();
+  gain.gain.value = SAMPLE_VOL;
+  src.buffer = buffer;
+  src.connect(gain).connect(sfxBus);
+  src.start(start);
 }
 
 function playTone(t, start, out = sfxBus) {
@@ -312,6 +342,7 @@ export function sfx(name) {
   if (nowMs - (lastPlayed[name] ?? -Infinity) < MIN_GAP_MS) return;
   lastPlayed[name] = nowMs;
   const start = c.currentTime + 0.005;
+  if (samples[name]?.buffer) return playSample(samples[name].buffer, start);
   for (const t of SOUNDS[name]) playTone(t, start + (t.at ?? 0) / 1000);
 }
 
