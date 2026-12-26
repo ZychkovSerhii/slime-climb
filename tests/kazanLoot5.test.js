@@ -56,6 +56,10 @@ describe('Борщ з казана', () => {
     expect(borschtHeal(2, 5)).toEqual({ lives: 2 + BALANCE.kazanLoot.borscht.heal, healed: BALANCE.kazanLoot.borscht.heal });
     expect(borschtHeal(5, 5)).toEqual({ lives: 5, healed: 0 });
   });
+  test('після боса — усі втрачені життя (патч 2026-12-26b)', () => {
+    expect(borschtHeal(1, 7, 7)).toEqual({ lives: 7, healed: 6 });
+    expect(borschtHeal(7, 7, 7)).toEqual({ lives: 7, healed: 0 });
+  });
   test('на межі — лікує лише різницю', () => {
     expect(borschtHeal(4, 5, 3)).toEqual({ lives: 5, healed: 1 });
   });
