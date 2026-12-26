@@ -30,7 +30,8 @@
     "plaksiytest": "node scripts/plaksiytest.mjs",
     "loot5test": "node scripts/loot5test.mjs",
     "visualtest": "node scripts/visualtest.mjs",
-    "patch1226test": "node scripts/patch1226test.mjs"
+    "patch1226test": "node scripts/patch1226test.mjs",
+    "shoptest": "node scripts/shoptest.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
