@@ -14,6 +14,11 @@ export const ACCESSORIES = [
   { id: 'fedora', name: 'Чорний капелюх', price: 500, slot: 'hat', sprite: 'accFedora' },
   { id: 'topHat', name: 'Зелений циліндр', price: 500, slot: 'hat', sprite: 'accTopHat' },
   { id: 'cap', name: 'Капелюх-восьмиклинник', price: 500, slot: 'hat', sprite: 'accCap' },
+  // патч 2026-12-26: навушники (на чашках блискавка, зірка, серце) і вуха ельфа — окремі слоти, носяться з усім і разом
+  { id: 'phonesBlack', name: 'Чорні навушники', price: 300, slot: 'phones', sprite: 'accPhonesBlack' },
+  { id: 'phonesWhite', name: 'Білі навушники', price: 300, slot: 'phones', sprite: 'accPhonesWhite' },
+  { id: 'phonesPink', name: 'Рожево-білі навушники', price: 300, slot: 'phones', sprite: 'accPhonesPink' },
+  { id: 'elfEars', name: 'Вуха ельфа', price: 300, slot: 'ears', sprite: 'accElfEars' },
 ];
 
 // Нові скіни етапу Г (ціни з фідбеку): Санта 500, Ельф 300, Олень 500. Додаються в кінець BALANCE.meta.skins.
@@ -21,4 +26,6 @@ export const SHOP_SKINS = [
   { id: 'santa', name: 'Санта', price: 500, sprite: 'skinSanta', shot: 'shotSanta' },
   { id: 'elf', name: 'Ельф', price: 300, sprite: 'skinElf', shot: 'shotElf' },
   { id: 'deer', name: 'Олень', price: 500, sprite: 'skinDeer', shot: 'shotDeer' },
+  // патч 2026-12-26: власний м'ясник (не герой чужої гри — правило «без чужих персонажів»)
+  { id: 'butcher', name: "М'ясник", price: 500, sprite: 'skinButcher', shot: 'shotButcher' },
 ];

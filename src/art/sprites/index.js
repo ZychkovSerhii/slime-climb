@@ -39,6 +39,8 @@ import shotAstronaut from './shotAstronaut.js';
 // патч 2026-12-21, етап Г: скіни Санта, Ельф, Олень і їхні постріли
 import skinSanta from './skinSanta.js';
 import skinElf from './skinElf.js';
+import skinButcher from './skinButcher.js'; // патч 2026-12-26
+import shotButcher from './shotButcher.js';
 import skinDeer from './skinDeer.js';
 import shotSanta from './shotSanta.js';
 import shotElf from './shotElf.js';
@@ -138,10 +140,12 @@ import lavaBear from './lavaBear.js'; // фідбек-13
 import { ICONS } from './icons.js'; // патч 2026-12-21: іконки меню
 import { GLASSES } from './glasses.js'; // патч 2026-12-21: окуляри з магазину
 import { WEAR } from './wear.js'; // патч 2026-12-25: ніс клоуна, шарфи, капелюхи
+import { EARS } from './ears.js'; // патч 2026-12-26: навушники й вуха ельфа
+import god from './god.js'; // патч 2026-12-26: катсцена після пекла
 
 export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batWinter, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
   skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
-  skinSanta, skinElf, skinDeer, shotSanta, shotElf, shotDeer,
+  skinSanta, skinElf, skinDeer, shotSanta, shotElf, shotDeer, skinButcher, shotButcher,
   wallIce, icicle, elf, candy, bear, penguin, santa, gift, snowflake,
   shkodko, giftBomb, giftBamboo, giftLava, giftGrass, giftHell, wagon, loco,
   slimeShkodko, sack,
@@ -152,7 +156,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, starShuriken, starFire, critStar, acidFlame, fireball, boomerang, axeWave,
   wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
   wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh,
-  ...ICONS, ...GLASSES, ...WEAR];
+  ...ICONS, ...GLASSES, ...WEAR, ...EARS, god];
 
 /** Ключ анімації в Phaser: 'slime:idle'. */
 export const animKey = (spriteKey, anim) => `${spriteKey}:${anim}`;

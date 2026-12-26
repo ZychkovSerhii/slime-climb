@@ -23,12 +23,13 @@ import LevelUpScene from './scenes/LevelUpScene.js';
 import ShopScene from './scenes/ShopScene.js';
 import AchievementsScene from './scenes/AchievementsScene.js';
 import BossIntroScene from './scenes/BossIntroScene.js';
+import FinaleScene from './scenes/FinaleScene.js'; // патч 2026-12-26: катсцена після пекла
 import TuningScene from './scenes/TuningScene.js';
 import SettingsScene from './scenes/SettingsScene.js'; // патч 2026-12-21: налаштування за гаєчним ключем
 
 // статистика забігів: модель і Android з нативного плагіна — раз на старті (не кидає; до відповіді — браузерна частина)
 loadDeviceInfo();
-// нова версія гри — рекорд і Кроки з нуля (до будь-якої сцени: меню вже покаже 0)
+// нова версія гри — рекорд і Шаги з нуля (до будь-якої сцени: меню вже покаже 0)
 resetProgressOnNewVersion(browserStorage(), PROGRESS_VERSION);
 
 export const GAME_WIDTH = 720;
@@ -49,7 +50,7 @@ const config = {
     mode: Phaser.Scale.EXPAND,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, MenuScene, GameScene, HudScene, DeathScene, GameOverScene, LevelUpScene, ShopScene, AchievementsScene, BossIntroScene, TuningScene, SettingsScene],
+  scene: [BootScene, MenuScene, GameScene, HudScene, DeathScene, GameOverScene, LevelUpScene, ShopScene, AchievementsScene, BossIntroScene, FinaleScene, TuningScene, SettingsScene],
 };
 
 export const game = new Phaser.Game(config);
@@ -100,7 +101,7 @@ if (Capacitor.isNativePlatform()) {
     else if (action === 'closeLeaderboard') leaderboard().close();
     else if (action === 'pause') gameScene.pauseWithOverlay('back');
     else if (action === 'menu') {
-      for (const key of ['GameOver', 'Shop', 'Achievements', 'Tuning']) game.scene.stop(key);
+      for (const key of ['GameOver', 'Shop', 'Achievements', 'Tuning', 'Settings']) game.scene.stop(key);
       game.scene.start('Menu');
     } else if (action === 'exit') App.exitApp();
   });

@@ -24,7 +24,7 @@ export function pickUpGift(scene, gift) {
   }
   sfx('gift');
   gift.onCollect?.(); // подарунковий дощ Шкодька рахує зібрані
-  // трофеї-5, «Дзвіночок»: кожен звичайний подарунок (не дощ Шкодька) дає ще кілька Кроків
+  // трофеї-5, «Дзвіночок»: кожен звичайний подарунок (не дощ Шкодька) дає ще кілька Шагів
   const bell = gift.xp === undefined ? bellExtraSteps(scene.progression.relics) : 0;
   if (bell) scene.gainSteps(bell, 'gift');
   // подарунковий дощ Шкодька дає фіксований досвід; звичайний зимовий подарунок — випадковий бонус (фідбек-3)
@@ -32,19 +32,19 @@ export function pickUpGift(scene, gift) {
     scene.gainXp(gift.xp, true, 'rain'); // фідбек-13: рівні з дощу Шкодька лікують завжди, як рівні за боса
     return;
   }
-  const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Кроків поза зимою)
+  const weights = gift.weights ?? undefined; // фідбек-14 етап 3: ваги біому (без Шагів поза зимою)
   // патч 2026-12-21, «Дзвіночок»: ще xpShare рівня досвіду за кожен подарунок — одним gainXp з бонусом подарунка
   const extraXp = bellXp(scene.progression.relics, xpToNext(scene.progression.level));
   if (gift.santa) {
     giveBonus(scene, gift.santa.kind, gift.santa.amount, extraXp); // патч 2026-12-25: подарунок Санти — вміст відомий наперед
     return;
   }
-  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp, gift.xpMul);
+  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp, gift.xpRange);
 }
 
-/** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає), xpMul — множник досвіду біому. */
-function giftBonus(scene, kind, extraXp = 0, xpMul = 1) {
-  const amount = kind === 'steps' ? giftSteps(rand) : kind === 'xp' ? giftXp(xpToNext(scene.progression.level), xpMul) : 0;
+/** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає), xpRange — межі частки рівня (зима). */
+function giftBonus(scene, kind, extraXp = 0, xpRange = undefined) {
+  const amount = kind === 'steps' ? giftSteps(rand) : kind === 'xp' ? giftXp(xpToNext(scene.progression.level), xpRange, rand) : 0;
   giveBonus(scene, kind, amount, extraXp);
 }
 

@@ -107,7 +107,7 @@ describe('weapon upgrades (feedback-2)', () => {
   test('per-weapon damage per upgrade on top of the weapon multiplier', () => {
     expect(W.attackDamage('axe', 1, 0)).toBe(4);
     expect(W.attackDamage('axe', 1, 2)).toBeCloseTo(5.2); // фідбек-10: сокира +0,6 за прокачку
-    expect(W.attackDamage('shotgun', 2, 1)).toBeCloseTo(2.3); // фідбек-13: дробовик +0,3 на кулю
+    expect(W.attackDamage('shotgun', 2, 1)).toBeCloseTo(2.35); // патч 2026-12-26: дробовик +0,35 на кулю
     expect(W.attackDamage(null, 2, 3)).toBe(2); // стартовий постріл не прокачується
   });
   test('axe: bigger radius, faster swings, mini axe at 5', () => {

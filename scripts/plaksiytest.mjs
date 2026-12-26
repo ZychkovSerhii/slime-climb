@@ -1,7 +1,7 @@
 // Страховка боса 6 «Плаксій» (пекло): справжній бій у браузері, без бота.
 // Перевіряє: висить над гравцем (не перекриває прохід), ривки вбік у межах коридору на швидкості ТЗ, крик перед пострілом,
 // куля влучає й підпалює, стрибок рятує, сильний удар не проскакує 55%, крик: невразливий, сталактити падають і б'ють,
-// НІКОЛИ не на обидві стіни разом, кінець крику — лють (музика), смерть — +Кроки, каміння зникає, печера наступного кола.
+// НІКОЛИ не на обидві стіни разом, кінець крику — лють (музика), смерть — +Шаги, каміння зникає, печера наступного кола.
 // Баланс і тривалість бою НЕ перевіряє. Використання: node scripts/plaksiytest.mjs (~1,5 хв)
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -136,13 +136,13 @@ async function fight() {
     if (A.currentMusic() !== 'ragePlaksiy') bad.push(`музика люті ${A.currentMusic()}`);
   }
 
-  // 7) смерть: Кроки, каміння й кулі зникають, печера наступного кола
+  // 7) смерть: Шаги, каміння й кулі зникають, печера наступного кола
   const steps0 = scene.runSteps;
   const kills0 = scene.meta.kills.plaksiy ?? 0;
   b.takeHit(100000, null, scene.nowMs);
   await wait(100);
   if (b.active) bad.push('Плаксій не загинув');
-  if (scene.runSteps - steps0 < BALANCE.meta.stepsPerKill.plaksiy) bad.push(`Кроків +${scene.runSteps - steps0}`);
+  if (scene.runSteps - steps0 < BALANCE.meta.stepsPerKill.plaksiy) bad.push(`Шагів +${scene.runSteps - steps0}`);
   if ((scene.meta.kills.plaksiy ?? 0) !== kills0 + 1) bad.push('вбивство не пораховано');
   if (scene.seg.biome !== 'cave' || scene.seg.loop !== 1) bad.push(`після Плаксія ${scene.seg.biome}, коло ${scene.seg.loop}`);
   await wait(900);
@@ -151,7 +151,24 @@ async function fight() {
   // перевіряємо лише, що трофеї запропоновано, і прибираємо їх (саме вікно трофеїв перевіряє bosstest)
   if (!(await until(() => scene.lootCards, 3000))) bad.push('трофеї Плаксія не запропоновано');
   else if (scene.lootCards.length !== 2 || !scene.lootCards.every((c) => PLAKSIY.includes(c))) bad.push(`трофеї ${scene.lootCards}`);
+  // патч 2026-12-26: доки трофеї не розібрано, катсцени немає; далі — катсцена (гра на паузі, ще пекло), потім печера
+  const g = window.game.scene;
+  await wait(200);
+  if (g.isActive('Finale')) bad.push('катсцена почалась раніше за вибір трофея');
   scene.lootCards = null;
+  if (!(await until(() => g.isActive('Finale'), 3000))) bad.push('катсцени після Плаксія немає');
+  else {
+    const f = g.getScene('Finale');
+    if (!scene.paused || scene.biome !== 'hell') bad.push(`під катсценою: пауза ${scene.paused}, біом ${scene.biome}`);
+    const seen = [];
+    await until(() => {
+      if (f.step && seen.at(-1) !== f.step.id) seen.push(f.step.id);
+      return !g.isActive('Finale');
+    }, 30000);
+    if (seen.join() !== 'zoom,won,exhale,dots,god,hello,laugh,lift,trials') bad.push(`кроки катсцени: ${seen}`);
+    if (f.broken !== 3) bad.push(`пробито стель: ${f.broken}`);
+    if (scene.paused || scene.introOpen) bad.push('після катсцени гра не пішла');
+  }
   if (!(await until(() => scene.biome === 'cave', 6000))) bad.push(`біом ${scene.biome}`);
   return bad;
 }

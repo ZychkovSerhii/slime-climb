@@ -140,7 +140,7 @@ export default class PauseController {
     this.banner = null;
   }
 
-  /** Закінчити забіг з паузи: рекорд і результат для таблиці лідерів зберігаються (Кроки й лічильники вже записані при вбивствах), далі — меню. */
+  /** Закінчити забіг з паузи: рекорд і результат для таблиці лідерів зберігаються (Шаги й лічильники вже записані при вбивствах), далі — меню. */
   quitToMenu() {
     const scene = this.scene;
     // уже мертвий (GAME OVER не відкрився) — усе одно виходимо: «У меню» не має бути глухим кутом (фідбек-6)
@@ -156,7 +156,7 @@ export default class PauseController {
     this.hideAd();
     stopMusic();
     resumeAudio();
-    for (const key of ['Hud', 'LevelUp', 'BossIntro']) scene.scene.stop(key);
+    for (const key of ['Hud', 'LevelUp', 'BossIntro', 'Finale']) scene.scene.stop(key);
     scene.scene.start('Menu');
   }
 

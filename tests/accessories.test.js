@@ -10,13 +10,14 @@ const rich = () => ({ ...emptyMeta(), steps: 2000 });
 describe('аксесуари в мета-прогресі', () => {
   test('ціни: окуляри з фідбеку, ніс 500 і шарфи 300 з патча 2026-12-25', () => {
     const price = Object.fromEntries(BALANCE.meta.accessories.map((a) => [a.id, a.price]));
-    expect(price).toEqual({ fashion: 500, nerd: 300, power: 500, fire: 500, clown: 500, scarfSlime: 300, scarfSnow: 300, scarfBolt: 300, fedora: 500, topHat: 500, cap: 500 });
+    expect(price).toEqual({ fashion: 500, nerd: 300, power: 500, fire: 500, clown: 500, scarfSlime: 300, scarfSnow: 300, scarfBolt: 300, fedora: 500, topHat: 500, cap: 500,
+      phonesBlack: 300, phonesWhite: 300, phonesPink: 300, elfEars: 300 }); // патч 2026-12-26
   });
   test('новий гравець — без аксесуарів', () => {
     expect(emptyMeta().acc).toEqual({});
     expect(wornSprites(emptyMeta())).toEqual({});
   });
-  test('купівля знімає Кроки і вдягає; вдруге — owned; бідному — poor', () => {
+  test('купівля знімає Шаги і вдягає; вдруге — owned; бідному — poor', () => {
     const r = buyAccessory(rich(), 'nerd');
     expect(r.ok).toBe(true);
     expect(r.meta.steps).toBe(1700);
@@ -41,6 +42,11 @@ describe('аксесуари в мета-прогресі', () => {
     m = toggleAccessory(m, 'clown');
     expect(m.acc).toEqual({ eyes: 'nerd', scarf: 'scarfSnow', hat: 'topHat' });
     expect(normalizeMeta(JSON.parse(JSON.stringify(m)))).toEqual(m);
+  });
+  test('патч 2026-12-26: навушники й вуха ельфа носяться разом з усім іншим', () => {
+    let m = { ...emptyMeta(), steps: 9000 };
+    for (const id of ['nerd', 'fedora', 'elfEars', 'phonesBlack', 'phonesPink']) m = buyAccessory(m, id).meta;
+    expect(m.acc).toEqual({ eyes: 'nerd', hat: 'fedora', ears: 'elfEars', phones: 'phonesPink' });
   });
   test('слот кожного аксесуара відомий', () => {
     expect(BALANCE.meta.accessories.filter((a) => !ACC_SLOTS.includes(a.slot))).toEqual([]);
@@ -86,9 +92,9 @@ test('номер кадру Phaser = назва: 0 idle1, 1 idle2, 2 jump', () =
 });
 
 describe('капелюх-аксесуар і картка «Солом\'яний капелюх»', () => {
-  test('без картки — вдягнутий на голові; з карткою — на голові солом\'яний, а літає вдягнутий', () => {
+  test('без картки — вдягнутий на голові; з карткою — він літає, солом\'яного немає (патч 2026-12-26)', () => {
     expect(hatLook('accFedora', 0)).toEqual({ head: 'accFedora', flying: 'hat' });
-    expect(hatLook('accFedora', 1)).toEqual({ head: 'hat', flying: 'accFedora' });
+    expect(hatLook('accFedora', 1)).toEqual({ head: null, flying: 'accFedora' });
   });
   test('без аксесуара — як було: солом\'яний літає, на голові нічого', () => {
     expect(hatLook(undefined, 2)).toEqual({ head: null, flying: 'hat' });

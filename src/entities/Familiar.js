@@ -11,7 +11,8 @@ const HIT_PX = 18;
  */
 export default class Familiar extends Phaser.GameObjects.Sprite {
   /**
-   * @param {object} o { texture, anim, offset: {x, y}, speed, restMs, damage: () => number, tint, scale, spin, src } (src — джерело в статистиці шкоди)
+   * @param {object} o { texture, anim, offset: {x, y}, speed, restMs, damage: () => number, tint, scale, spin, src, home } (src — джерело в
+   * статистиці шкоди; home(this) → { x, y } — своє місце спокою замість offset)
    */
   constructor(scene, o) {
     super(scene, scene.player.x + o.offset.x, scene.player.y + o.offset.y, o.texture);
@@ -56,13 +57,15 @@ export default class Familiar extends Phaser.GameObjects.Sprite {
     };
 
     if (this.state === 'home') {
-      this.setPosition(this.homeX, this.homeY).setRotation(0);
+      const seat = this.o.home?.(this);
+      this.setPosition(seat?.x ?? this.homeX, seat?.y ?? this.homeY).setRotation(0);
       if (now < this.readyAt) return;
       const targets = scene.visibleEnemies();
       if (!targets.length) return;
       this.target = Phaser.Utils.Array.GetFirst(
         targets.slice().sort((a, b) => Phaser.Math.Distance.Between(this.x, this.y, a.x, a.y) - Phaser.Math.Distance.Between(this.x, this.y, b.x, b.y)),
       );
+      this.setAlpha(1);
       this.state = 'fly';
       return;
     }
@@ -80,7 +83,8 @@ export default class Familiar extends Phaser.GameObjects.Sprite {
       return;
     }
     // back
-    if (move(this.homeX, this.homeY)) {
+    const seat = this.o.home?.(this);
+    if (move(seat?.x ?? this.homeX, seat?.y ?? this.homeY)) {
       this.state = 'home';
       this.readyAt = now + this.o.restMs;
     }

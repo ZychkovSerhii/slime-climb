@@ -72,7 +72,7 @@ describe('подарунки біомів (фідбек-14 етап 3)', () => {
     expect(giftConfig('winter')).toMatchObject({ sprite: 'gift', everyMs: BALANCE.winter.gift.everyMs, weights: BALANCE.winter.gift.weights });
     expect(giftConfig('cave')).toBeNull();
   });
-  test.each(['bamboo', 'lava', 'grass', 'hell'])('%s — свій спрайт, рідше за зиму, без Кроків', (biome) => {
+  test.each(['bamboo', 'lava', 'grass', 'hell'])('%s — свій спрайт, рідше за зиму, без Шагів', (biome) => {
     const cfg = giftConfig(biome);
     expect(cfg.sprite).toBe(B.kinds[biome].sprite);
     expect(cfg.everyMs).toBeGreaterThan(BALANCE.winter.gift.everyMs);
@@ -92,8 +92,9 @@ describe('подарунки біомів (фідбек-14 етап 3)', () => {
     expect(giftXp(222)).toBe(22);
   });
   test('патч 2026-12-25: у зимі досвід з подарунка +15%, в інших біомах — як був', () => {
-    expect(giftXp(1000, giftConfig('winter').xpMul)).toBe(115);
-    for (const b of ['bamboo', 'lava', 'grass', 'hell']) expect(giftConfig(b).xpMul).toBe(undefined);
+    const { xpRange } = giftConfig('winter'); // патч 2026-12-26: 11,5–19% рівня
+    expect([0, 0.5, 1].map((r) => giftXp(1000, xpRange, () => r))).toEqual([115, 153, 190]);
+    for (const b of ['bamboo', 'lava', 'grass', 'hell']) expect(giftConfig(b).xpRange).toBe(undefined);
   });
   test('розклад біому — за його everyMs і firstMs', () => {
     const cfg = giftConfig('lava');

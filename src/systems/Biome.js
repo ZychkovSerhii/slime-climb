@@ -32,7 +32,7 @@ export function santaDue(state, tSec, rng, suppressed = false) {
 
 /**
  * Подарунок біому (фідбек-14 етап 3): зимовий — BALANCE.winter.gift, інші — BALANCE.biomeGift (свій спрайт, рідше,
- * без Кроків). Повертає { everyMs, jitter, firstMs, weights, sprite, name } або null (у біомі подарунків немає).
+ * без Шагів). Повертає { everyMs, jitter, firstMs, weights, sprite, name } або null (у біомі подарунків немає).
  */
 export function giftConfig(biome) {
   if (biome === 'winter') return { ...W.gift, sprite: 'gift', name: 'Подарунок' };
@@ -94,13 +94,17 @@ export function rollGift(rng, { livesFull = false, weights: base = W.gift.weight
   return 'xp';
 }
 
-/** Кроки з подарунка: випадково від stepsMin до stepsMax включно (фідбек-14: було рівно 4). */
+/** Шаги з подарунка: випадково від stepsMin до stepsMax включно (фідбек-14: було рівно 4). */
 export function giftSteps(rng) {
   const { stepsMin, stepsMax } = W.gift;
   return stepsMin + Math.floor(rng() * (stepsMax - stepsMin + 1));
 }
 
-/** Досвід з подарунка: частка xpShare від потрібного на поточному рівні, щонайменше 1. mul — множник біому (giftConfig.xpMul). */
-export function giftXp(need, mul = 1) {
-  return Math.max(1, Math.round(need * W.gift.xpShare * mul));
+/**
+ * Досвід з подарунка, щонайменше 1: частка від потрібного на поточному рівні — xpShare або, коли є range [min, max]
+ * (giftConfig.xpRange, зима), випадкова в цих межах.
+ */
+export function giftXp(need, range = null, rng = null) {
+  const share = range ? range[0] + (range[1] - range[0]) * rng() : W.gift.xpShare;
+  return Math.max(1, Math.round(need * share));
 }

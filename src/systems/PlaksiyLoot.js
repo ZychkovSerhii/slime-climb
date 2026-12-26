@@ -42,6 +42,12 @@ export function mercyMul(enemy, damage, baseMul, K) {
   return Math.max(baseMul, (enemy.hp + 1e-6) / damage); // 1e-6: щоб похибка float не лишила ворога з hp ~ 1e-15
 }
 
+/** «Хусточка»: множник шкоди за життями — 1, damageMul на передостанньому, lastMul на останньому (кожух — ще одне життя). */
+export function hankyMul(lives, armorOn, K = BALANCE.plaksiyLoot.hanky) {
+  if (!hankyActive(lives, armorOn, K.lastLives)) return 1;
+  return lives + (armorOn ? 1 : 0) === 1 ? K.lastMul : K.damageMul;
+}
+
 /** «Хусточка»: діє на останніх lastLives життях (патч 2026-12-21: 2, було 1); чорний кожух — це ще одне життя. */
 export function hankyActive(lives, armorOn, lastLives = BALANCE.plaksiyLoot.hanky.lastLives) {
   return lives >= 1 && lives + (armorOn ? 1 : 0) <= lastLives;

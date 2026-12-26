@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { PATCH_NOTES } from '../src/config/patchNotes.js';
-import { latestId, markPatchNotesSeen, notesToShow, shouldShowPatchNotes } from '../src/systems/PatchNotes.js';
+import { latestId, markPatchNotesSeen, noteDate, notesToShow, shouldShowPatchNotes } from '../src/systems/PatchNotes.js';
 import { backAction } from '../src/systems/Navigation.js';
 
 const mem = () => {
@@ -34,8 +34,12 @@ test('«Назад» спершу закриває «Що нового»', () =>
   expect(backAction(['Menu'], false, false, false, true)).toBe('closePatchNotes');
 });
 
-test('«Що нового» показує лише останнє оновлення, а не всю історію', () => {
+test('«Що нового» — стрічка всіх випусків, свіжий перший (патч 2026-12-26)', () => {
   expect(PATCH_NOTES.length).toBeGreaterThan(1);
-  expect(notesToShow()).toEqual([PATCH_NOTES[0]]);
+  expect(notesToShow()).toEqual(PATCH_NOTES);
+  expect(noteDate('2026-12-26-shop')).toBe('26 грудня 2026');
+  for (const n of PATCH_NOTES) expect(noteDate(n.id), n.id).not.toBe('');
+  expect(PATCH_NOTES[0].en).toBeTruthy(); // свіжий випуск завжди з перекладом
+
   expect(notesToShow([])).toEqual([]);
 });

@@ -161,15 +161,20 @@ export const LOOT_TEXT = {
     return { title: 'Дупа павучихи', desc: L(`павутина раз приклеює ворога на ${num(w.rootMs / 1000)} с\n(боса — на ${num(w.bossRootMs / 1000)} с раз на ${num(w.bossCdMs / 1000)} с),\n${num(w.damage)} шкоди раз на ${num(w.tickMs / 1000)} с`, `web glues an enemy once for ${num(w.rootMs / 1000)} s\n(a boss for ${num(w.bossRootMs / 1000)} s every ${num(w.bossCdMs / 1000)} s),\n${num(w.damage)} damage every ${num(w.tickMs / 1000)} s`) };
   },
   form: () => ({ title: 'Ти став павуком', desc: L(`скін павука, стрибок на ${Math.round((BALANCE.bossLoot.form.jumpSpeedMul - 1) * 100)}% швидший;\nкнопка «Рій»: ${BALANCE.forms.swarm.count} павучків на ворогів, раз на ${BALANCE.forms.cdMs / 1000} с`, `spider skin, jumps ${Math.round((BALANCE.bossLoot.form.jumpSpeedMul - 1) * 100)}% faster;\n«Swarm» button: ${BALANCE.forms.swarm.count} spiderlings attack, every ${BALANCE.forms.cdMs / 1000} s`) }),
-  sack: () => ({
-    title: 'Мішок Шкодька',
-    desc: L(`раз на ${BALANCE.shkodkoLoot.sack.everyMs / 1000} с: бомби, досвід чи Кроки;\nзрідка — ще один рівень однієї з твоїх навичок\n(напис покаже, якої саме)`, `every ${BALANCE.shkodkoLoot.sack.everyMs / 1000} s: bombs, XP or gold;\nrarely — one more level of one of your skills\n(a label will say which)`),
-  }),
+  sack: () => {
+    const S = BALANCE.shkodkoLoot.sack;
+    const B = BALANCE.shkodkoLoot.bomb.damage;
+    const all = Object.values(S.weights).reduce((a, b) => a + b, 0);
+    return {
+      title: 'Мішок Шкодька', // патч 2026-12-26: точні числа; шанси кожного — у довіднику (CodexLoot.js)
+      desc: L(`раз на ${S.everyMs / 1000} с: ${S.bombs} бомби по ${B} шкоди,\n+${S.xp} досвіду або +${S.steps} Шаг;\nзрідка (${pct(S.weights.skill / all)}%) — +1 рівень твоєї навички`, `every ${S.everyMs / 1000} s: ${S.bombs} bombs for ${B} damage,\n+${S.xp} XP or +${S.steps} gold;\nrarely (${pct(S.weights.skill / all)}%) — +1 level of your skill`),
+    };
+  },
   iam: () => {
     const I = BALANCE.shkodkoLoot.iam;
     return {
       title: 'Я ШКОДЬКО',
-      desc: L(`скін Шкодька, бомба на ${I.bombDamage} кожні ${I.bombEveryMs / 1000} с;\nкнопка «Потяг»: ${BALANCE.forms.train.ms / 1000} с невразливий у паровозі`, `Shkodko skin, a ${I.bombDamage}-damage bomb every ${I.bombEveryMs / 1000} s;\n«Train» button: ${BALANCE.forms.train.ms / 1000} s invulnerable in a locomotive`),
+      desc: L(`скін Шкодька, бомба на ${I.bombDamage} шкоди кожні ${I.bombEveryMs / 1000} с;\nкнопка «Потяг»: ${BALANCE.forms.train.ms / 1000} с невразливий у паровозі`, `Shkodko skin, a ${I.bombDamage}-damage bomb every ${I.bombEveryMs / 1000} s;\n«Train» button: ${BALANCE.forms.train.ms / 1000} s invulnerable in a locomotive`),
     };
   },
   // етап 9 — трофеї Колі

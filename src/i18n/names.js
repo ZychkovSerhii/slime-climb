@@ -3,7 +3,7 @@
 // Власні імена з українським колоритом (Шкодько, Коля) — транслітом; решта — за змістом.
 export const EN_NAMES = {
   // гроші й загальне
-  Кроки: 'gold',
+  Шаги: 'gold',
   HP: 'HP',
   Шкода: 'Damage',
   Швидкість: 'Speed',
@@ -200,6 +200,11 @@ export const EN_NAMES = {
   'Чорний капелюх': 'Black Fedora',
   'Зелений циліндр': 'Green Top Hat',
   'Капелюх-восьмиклинник': 'Newsboy Cap',
+  'Чорні навушники': 'Black Headphones',
+  'Білі навушники': 'White Headphones',
+  'Рожево-білі навушники': 'Pink-White Headphones',
+  'Вуха ельфа': 'Elf Ears',
+  "М'ясник": 'Butcher',
   Аксесуари: 'Accessories',
 
   // досягнення: назви

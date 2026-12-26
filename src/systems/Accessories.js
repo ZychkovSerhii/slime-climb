@@ -6,7 +6,7 @@ const same = (dx, dy, jump = at(dx, dy)) => ({ idle1: at(dx, dy), idle2: at(dx, 
 const body = (a, b, jump) => ({ idle1: at(...a), idle2: at(...b), jump: at(...jump) });
 
 /** Слоти: з кожного можна носити одне, разом — усе. Порядок — знизу вгору (капелюх поверх усього). */
-export const ACC_SLOTS = ['scarf', 'nose', 'eyes', 'hat'];
+export const ACC_SLOTS = ['ears', 'scarf', 'nose', 'eyes', 'phones', 'hat'];
 
 export const ACCESSORY_EYES = {
   slime: body([5, -2], [5, 0], [3, -4]),
@@ -18,6 +18,7 @@ export const ACCESSORY_EYES = {
   skinDog: same(2, -6, at(2, -10)),
   skinMurzik: same(0, -2, at(2, -6)),
   skinAstronaut: same(0, -2),
+  skinButcher: body([5, -2], [5, 0], [3, -4]),
   // Санта, Ельф, Олень перефарбовані з HD-слизака — очі там само
   skinSanta: body([5, -2], [5, 0], [3, -4]),
   skinElf: body([5, -2], [5, 0], [3, -4]),
@@ -45,17 +46,27 @@ export const ACCESSORY_SCARF = {
   slime: { idle1: at(0, 21), idle2: at(0, 21), jump: { ...at(0, 17), sx: 0.84 } }, // у стрибку тіло вужче
 };
 
+// патч 2026-12-26: навушники (центр полотна — між дугою й чашками) і вуха ельфа; у стрибку тіло вужче й вище
+export const ACCESSORY_PHONES = {
+  slime: { idle1: at(0, -6), idle2: at(0, -1), jump: { ...at(0, -9), sx: 0.86 } },
+  slimeKolya: { idle1: at(0, 6), idle2: at(0, 6), jump: { ...at(0, 6), sx: 0.86 } }, // дуга під очима на стебельцях
+};
+export const ACCESSORY_EARS = {
+  slime: { idle1: at(0, -3), idle2: at(0, 1), jump: { ...at(0, -6), sx: 0.84 } },
+};
+
 /**
- * Капелюх-аксесуар і картка «Солом'яний капелюх» (патч 2026-12-25): узяв картку — солом'яний сідає на голову,
- * а літає й б'є вже вдягнутий у магазині. Без аксесуара все як було: солом'яний літає, на голові нічого.
+ * Капелюх-аксесуар і картка «Солом'яний капелюх» (патч 2026-12-25; 2026-12-26 — баг «два капелюхи один на одному»):
+ * з карткою літає й б'є вдягнутий у магазині капелюх, а між ударами сидить на голові рівно там, де й на скіні
+ * (Combat.syncHats). Солом'яного тоді немає зовсім. Без аксесуара все як було: літає солом'яний.
  * wornHat — спрайт вдягнутого капелюха або null; picks — скільки разів узято картку. Повертає ключі спрайтів.
  */
 export function hatLook(wornHat, picks) {
-  if (wornHat && picks > 0) return { head: 'hat', flying: wornHat };
+  if (wornHat && picks > 0) return { head: null, flying: wornHat };
   return { head: wornHat ?? null, flying: 'hat' };
 }
 
-const TABLES = { eyes: ACCESSORY_EYES, nose: ACCESSORY_NOSE, hat: ACCESSORY_HAT, scarf: ACCESSORY_SCARF };
+const TABLES = { eyes: ACCESSORY_EYES, nose: ACCESSORY_NOSE, hat: ACCESSORY_HAT, scarf: ACCESSORY_SCARF, phones: ACCESSORY_PHONES, ears: ACCESSORY_EARS };
 
 // Кадри в Phaser — числа в порядку запису спрайта; у всіх скінів однаково (tests/meta.test.js, «спрайти скінів»).
 const FRAME_NAMES = ['idle1', 'idle2', 'jump'];

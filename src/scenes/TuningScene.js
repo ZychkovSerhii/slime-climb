@@ -3,6 +3,7 @@ import { browserStorage } from '../systems/HighScore.js';
 import { sfx } from '../systems/Audio.js';
 import { HEAL_LABELS, PRESETS, TUNING_FIELDS, loadTuning, presetName, saveTuning, stepField } from '../systems/Tuning.js';
 import { backButton, button, rebuildOnResize, textStyle } from './ui.js';
+import { screenBackground } from './widgets.js';
 import { L, tn } from '../i18n/index.js';
 
 const ROWS_GAP = 10; // просвіт між останнім рядком і підписом, px гри
@@ -25,6 +26,7 @@ export default class TuningScene extends Phaser.Scene {
     this.children.removeAll(true);
     const { width, height } = this.scale;
     const cx = width / 2;
+    screenBackground(this);
     this.add.text(cx, height * 0.05, L('Складність', 'Difficulty'), textStyle(60, '#9cff57')).setOrigin(0.5);
     this.add.text(cx, height * 0.1, L(`Набір: ${presetName(this.t)}`, `Preset: ${tn(presetName(this.t))}`), textStyle(34, '#ffd84a')).setOrigin(0.5);
 

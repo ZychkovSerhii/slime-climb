@@ -1,5 +1,5 @@
-// Страховка візуальних правок (огляд 2026-12-22): контраст контуру кажана, ліхтарика й ніндзя з фоном, відгук на удар,
-// пауза «Тебе вбив: …» перед GAME OVER (UK/EN), згортання під час неї, накладання тексту в «Складності», «+1 Крок».
+// Страховка візуальних правок (огляд 2026-12-22): контраст контуру ліхтарика й ніндзя (у кажанів контуру немає) з фоном, відгук на удар,
+// пауза «Тебе вбив: …» перед GAME OVER (UK/EN), згортання під час неї, накладання тексту в «Складності», «+1 Шаг».
 // Використання: node scripts/visualtest.mjs [--shots <папка>] [--shots-only]
 //   --shots — зберегти скріни; --shots-only — лише скріни й числа, без перевірок (знімки «до» на старому коді).
 import { mkdirSync } from 'node:fs';
@@ -138,7 +138,7 @@ const visibility = async ([biome, query]) => {
   }, png);
   console.log(`видимість ${biome}: ${res.map((r) => `${r.type} тіло ${r.body} контур ${r.rim ?? '—'}`).join('; ')}`);
   check(res.length === 5, `${biome}: на екрані ${res.length} ворогів замість 5`);
-  for (const r of res) check(r.rim >= MIN_CONTRAST, `${biome}: ${r.type} — контраст контуру ${r.rim} < ${MIN_CONTRAST}`);
+  for (const r of res) if (r.type.startsWith('bat')) check(r.rim === null, `${biome}: у кажана знову світіння`); else check(r.rim >= MIN_CONTRAST, `${biome}: ${r.type} — контраст контуру ${r.rim} < ${MIN_CONTRAST}`);
   await close(page, `видимість ${biome}`);
 };
 await each([
@@ -230,7 +230,7 @@ if (CHECK) {
   await close(page, 'згортання під час смерті');
 }
 
-// ---- 4. «Складність» без накладань і «+1 Крок»; для довгого й короткого екрана
+// ---- 4. «Складність» без накладань і «+1 Шаг»; для довгого й короткого екрана
 await each([['uk', 'uk', null], ['en', 'en', null], ['short', 'uk', { width: 360, height: 640 }]], async ([name, lang, size]) => {
   const page = await open({ lang });
   if (size) await page.setViewportSize(size);
@@ -260,8 +260,8 @@ await each([['uk', 'uk', null], ['en', 'en', null], ['short', 'uk', { width: 360
   await page.waitForTimeout(200);
   const hud = await page.evaluate(() => window.game.scene.getScene('Hud').stepsText.text);
   await shot(page, 'one-step');
-  check(hud === '+1 Крок', `HUD: «${hud}» замість «+1 Крок»`);
-  await close(page, '+1 Крок');
+  check(hud === '+1 Шаг', `HUD: «${hud}» замість «+1 Шаг»`);
+  await close(page, '+1 Шаг');
 }
 
 // ---- 5. Описи карток не ширші за картку (LevelUpScene: CARD.w 600, опис 26 px без переносу слів)

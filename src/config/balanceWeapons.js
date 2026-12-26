@@ -63,7 +63,7 @@ export const WEAPON_UPGRADES = {
   // фідбек-6 (нерф): своя damageAdd на кулю (куль 3–5, тож спільні +0,35 давали до +1,75 за прокачку),
   // швидкість +5% (було +8%), додаткові кулі з 6-ї прокачки (було з 3-ї)
   // етап 14: з ricochetAt дробинки раз відскакують від стіни, рикошет — ×ricochetMul шкоди (менше за пряме влучання)
-  shotgun: { speedStep: 1.05, extraAt: 5, extraDeg: 50, damageAdd: 0.3, // фідбек-13: +0,3 (було 0,2), кулі з 5-ї (було 6), рикошет з 8-ї (було 10)
+  shotgun: { speedStep: 1.05, extraAt: 5, extraDeg: 50, damageAdd: 0.35, // патч 2026-12-26: +0,35 (було 0,3), кулі з 5-ї (було 6), рикошет з 8-ї (було 10)
     ricochetAt: 8, ricochetMul: 0.5,
     // контент-18: упритул (ближче closePx) ×closeMul; з igniteAt кожна igniteEvery-та дробина підпалює (горіння ×igniteMul);
     // з doubleAt кожен doubleEvery-й постріл — дуплет (повтор через doubleGapMs)
@@ -78,7 +78,7 @@ export const WEAPON_UPGRADES = {
   // вогонь: горіння сильніше на burnStep і довше на burnMsStep за прокачку; з spreadAt раз на тик вогонь
   // перекидається на найближчого ворога до spreadPx; з explodeAt ворог, що згорів, вибухає (explodePx, ×explodeMul тику)
   // правка 2026-11-18: перекинутий вогонь горить слабше — ×spreadMul від джерела (і далі по ланцюгу)
-  fire: { speedStep: 1.05, /* патч 2026-12-25: +5% (було +4%) */ damageAdd: 0.3, /* фідбек-13: було 0,2 */ burnStep: 0.08, burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2,
+  fire: { speedStep: 1.05, /* патч 2026-12-25: +5% (було +4%) */ damageAdd: 0.35, burnStep: 0.1, /* патч 2026-12-26: було 0,3 і 0,08 */ burnMsStep: 250, spreadAt: 4, spreadPx: 130, spreadMul: 0.6, explodeAt: 8, explodePx: 110, explodeMul: 2,
     // контент-18: з stackAt горіння стакується до stackMax; з ballAt кожен ballEvery-й постріл — куля, що вибухає при влучанні
     // (радіус ballPx, ×ballMul удару); з bossBurnAt горіння на босі ×bossBurnMul
     stackAt: 6, stackMax: 2, ballAt: 11, ballEvery: 4, ballPx: 90, ballMul: 1, bossBurnAt: 14, bossBurnMul: 1.5 }, // [Claude] контент-18
@@ -99,7 +99,7 @@ export const WEAPON_UPGRADES = {
     puddleBossMul: 0.5, puddlePx: 60, puddleTickMs: 500, twinAt: 8, twinDeg: 12, stickyAt: 11, stickySlow: 0.8, stickyBossSlow: 0.95, bigAt: 14, bigEvery: 4, bigMul: 2 }, // [Claude] контент-18
   // сюрикен (числа Сергія): з bouncesAt — до bounces відскоків; з bigAt кожна bigEvery-та атака — великий (×bigMul, крізь ворогів);
   // з fireAt — вогняні (burnDps шкоди/с на burnMs); з masterAt — великий кожна masterBigEvery-та атака й до masterBounces відскоків
-  star: { damageAdd: 0.3, speedStep: 1.06, bouncesAt: 3, bounces: 3, bigAt: 5, bigEvery: 6, bigMul: 3, fireAt: 8, burnDps: 4, burnMs: 3000,
+  star: { damageAdd: 0.35, /* патч 2026-12-26: було 0,3 */ speedStep: 1.06, bouncesAt: 3, bounces: 3, bigAt: 5, bigEvery: 6, bigMul: 3, fireAt: 8, burnDps: 4, burnMs: 3000,
     masterAt: 10, masterBigEvery: 5, masterBounces: 4 },
   // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
   // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій

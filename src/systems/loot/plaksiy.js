@@ -9,7 +9,7 @@ export const TEXT = {
   crown: () => ({ title: 'Корона Плаксія', desc: L(`раз на ${num(K().crown.everyMs / 1000)} с кільце з ${K().crown.count}\nвогняних куль, шкода ${K().crown.damage}`, `every ${num(K().crown.everyMs / 1000)} s a ring of ${K().crown.count}\nfireballs for ${K().crown.damage}`) }),
   mercy: () => ({ title: 'Милосердя', desc: L(`добиває ворога, якому лишилось\n< ${pct(K().mercy.hpFrac)}% HP (боса — < ${pct(K().mercy.bossHpFrac)}%)`, `finishes off an enemy with\n< ${pct(K().mercy.hpFrac)}% HP left (a boss < ${pct(K().mercy.bossHpFrac)}%)`) }),
   pity: () => ({ title: 'Плаксива вдячність', desc: L(`+${pct(K().pity.xpMul - 1)}% досвіду з усього;\nна скіні — сльоза біля ока`, `+${pct(K().pity.xpMul - 1)}% XP from everything;\na tear by your eye on the skin`) }),
-  hanky: () => ({ title: 'Хусточка', desc: L(`на останніх ${K().hanky.lastLives} життях\nтвоя шкода +${pct(K().hanky.damageMul - 1)}%`, `on your last ${K().hanky.lastLives} lives\nyour damage is +${pct(K().hanky.damageMul - 1)}%`) }),
+  hanky: () => ({ title: 'Хусточка', desc: L(`на ${K().hanky.lastLives} життях твоя шкода +${pct(K().hanky.damageMul - 1)}%,\nна останньому — +${pct(K().hanky.lastMul - 1)}%`, `at ${K().hanky.lastLives} lives your damage is +${pct(K().hanky.damageMul - 1)}%,\non the last one +${pct(K().hanky.lastMul - 1)}%`) }),
 };
 export const NAMES = { tearfall: 'Сльозопад', crown: 'Корона Плаксія', mercy: 'Милосердя', pity: 'Плаксива вдячність', hanky: 'Хусточка' };
 export const CODEX = {

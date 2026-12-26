@@ -99,8 +99,7 @@ export default class FormSkills {
   startRide() {
     const s = this.scene;
     this.ride?.destroy();
-    this.ride = new RideTrain(s, s.player.texture.key);
-    s.tweens.killTweensOf(s.player); // блимання після удару інакше перекриває прозорість на час поїздки
+    this.ride = new RideTrain(s); // патч 2026-12-26: потяг їде сам, а слизак лишається на стіні й стрибає, як завжди
     s.health = { ...s.health, invulnerableUntil: Math.max(s.health.invulnerableUntil, s.nowMs + BALANCE.forms.train.ms + GRACE_MS) };
     s.floatText(L('Чух-чух!', 'Choo-choo!'), '#ffd84a');
   }
@@ -134,7 +133,7 @@ export default class FormSkills {
     return Boolean(this.ride);
   }
 
-  /** Щокадру (після applyStatus: прозорість слизака під час поїздки задаємо тут). */
+  /** Щокадру. */
   step(dt) {
     const s = this.scene;
     if (this.spiders.length) {
@@ -145,11 +144,7 @@ export default class FormSkills {
       const targets = s.visibleEnemies();
       this.army = this.army.filter((d) => d.step(dt, targets));
     }
-    if (this.ride) {
-      const going = this.ride.step(dt, s.enemies.getChildren());
-      s.player.setAlpha(going ? 0 : 1);
-      if (!going) this.ride = null;
-    }
+    if (this.ride && !this.ride.step(dt, s.enemies.getChildren())) this.ride = null;
     if (this.clones) {
       if (s.nowMs >= this.clones.until) this.clearClones();
       else {
@@ -168,9 +163,8 @@ export default class FormSkills {
     }
   }
 
-  /** Тап по кнопці трансформації — не стрибок; у паровозі слизак не стрибає взагалі. */
+  /** Тап по кнопці трансформації — не стрибок. */
   blocksTap(x, y) {
-    if (this.ride) return true;
     const { width, height } = this.scene.scale;
     return this.abilities().some((_, i) => inFormButton(i, x, y, width, height));
   }

@@ -45,15 +45,10 @@ describe('Світлий контур темних ворогів (огляд 20
     }
   });
 
-  test('контур — для кажана, ліхтарика й ніндзя; у решти ворогів немає', () => {
-    expect(Object.keys(RIM).sort()).toEqual(['bat', 'lantern', 'ninja']);
+  test('контур — для ліхтарика й ніндзя; у кажанів прибрано (патч 2026-12-26)', () => {
+    expect(Object.keys(RIM).sort()).toEqual(['lantern', 'ninja']);
     for (const type of Object.keys(RIM)) expect(BALANCE.enemies[type], type).toBeDefined();
-    expect(rimFor('lion')).toBeNull();
-  });
-
-  test('кожен варіант кажана має текстуру контуру', () => {
-    const bats = ['cave', 'winter', 'bamboo', 'lava', 'grass', 'hell'].map((b) => BALANCE[b]?.bat?.sprite ?? 'bat');
-    for (const key of [...bats, 'lantern', 'ninja']) expect(RIM_SPRITES).toContain(key);
+    for (const type of ['lion', 'bat']) expect(rimFor(type)).toBeNull();
   });
 
   test('спрайт контуру: ті самі кадри по порядку, полотно ширше на контур і порожню клітинку', () => {

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { browserStorage } from '../systems/HighScore.js';
 import { loadMeta, saveMeta, skinSprite, wornSprites } from '../systems/Meta.js';
-import { applyShop, itemState, shopAction, shopItems } from '../systems/Shop.js';
+import { ACC_GROUPS, applyShop, itemState, shopAction, shopItems } from '../systems/Shop.js';
 import { accessoryOffset } from '../systems/Accessories.js';
 import { sfx } from '../systems/Audio.js';
 import { AD_MODE, REWARD_STEPS } from '../config/ads.js';
@@ -9,15 +9,32 @@ import { grantReward } from '../systems/Ads.js';
 import { showRewarded } from '../ads/AdService.js';
 import { animKey } from '../art/sprites/index.js';
 import AccessoryView from '../game/AccessoryView.js';
-import { backButton, button, fromCanvas, rebuildOnResize, textStyle } from './ui.js';
+import { rebuildOnResize } from './ui.js';
+import { FOOTER_H, HEADER_H, UI, bold, card, footerBack, header, pill, screenBackground, segments, tapZone } from './widgets.js';
+import ScrollArea from './ScrollArea.js';
 import { L, tn } from '../i18n/index.js';
 
-// Верстка (частки висоти екрана) — не баланс. Патч 2026-12-21, етап Г: примірочна вгорі, вкладки, сітка карток.
-const Y = { title: 0.05, gold: 0.1, preview: 0.215, name: 0.3, action: 0.35, tabs: 0.415, gridTop: 0.455, gridBottom: 0.83, ad: 0.87 };
+// Верстка, px гри. Патч 2026-12-26: вітрина під смугастим навісом, вкладки-сегменти, підкатегорії аксесуарів, сітка з прокруткою.
+const PAD = 28;
+const STAGE_H = 292;
+const AWNING_H = 44;
+const TABS_H = 68;
+const GROUPS_H = 100;
+const GAP = 14;
 const COLS = 3;
-const PREVIEW_SCALE = 3;
+const CELL_H = 196;
+const PREVIEW_SCALE = 3.4;
 
-/** Магазин: скіни й аксесуари за Кроки. Тап по картці — примірка, кнопка під слизаком — купити / вдягнути / зняти. */
+const GROUP_LABELS = {
+  all: () => L('Усі', 'All'),
+  hats: () => L('Капелюхи', 'Hats'),
+  glasses: () => L('Окуляри', 'Glasses'),
+  ears: () => L('Вуха', 'Ears'),
+  scarves: () => L('Шарфи', 'Scarves'),
+  noses: () => L('Ніс', 'Nose'),
+};
+
+/** Магазин: скіни й аксесуари за Шаги. Тап по картці — примірка, кнопка біля слизака — купити / вдягнути / зняти. */
 export default class ShopScene extends Phaser.Scene {
   constructor() {
     super('Shop');
@@ -29,8 +46,16 @@ export default class ShopScene extends Phaser.Scene {
     this.adBusy = false;
     this.meta = loadMeta(this.storage);
     this.tab = 'skins';
-    this.sel = { skins: this.meta.skin, acc: Object.values(this.meta.acc)[0] ?? shopItems('acc')[0].id };
+    this.group = 'all';
+    this.sel = { skins: this.meta.skin, acc: this.wornOrFirst('all') };
+    this.area = new ScrollArea(this, 0, 1);
     this.draw();
+  }
+
+  /** Вдягнутий аксесуар підкатегорії, а немає — перший у ній. */
+  wornOrFirst(group) {
+    const items = shopItems('acc', group);
+    return (items.find((a) => itemState(this.meta, 'acc', a.id) === 'worn') ?? items[0]).id;
   }
 
   /** Що приміряємо: вибраний скін (на вкладці скінів) або вдягнутий; вдягнуті аксесуари й поверх них вибраний (на вкладці аксесуарів). */
@@ -44,93 +69,143 @@ export default class ShopScene extends Phaser.Scene {
     return { skin, worn };
   }
 
-  /** Перемалювати весь екран (після купівлі, вибору чи вкладки). */
+  /** Перемалювати весь екран (після купівлі, вибору чи вкладки). Прокрутка лишається. */
   draw() {
     this.children.removeAll(true);
     this.accessories?.destroy();
     const { width, height } = this.scale;
+    screenBackground(this);
+    header(this, L('Магазин', 'Shop'), this.meta.steps);
+    this.drawStage(width);
+    let y = HEADER_H + STAGE_H + GAP;
+    segments(this, PAD, y, width - 2 * PAD, TABS_H, [
+      { id: 'skins', label: L('Скіни', 'Skins'), icon: 'slime' },
+      { id: 'acc', label: L('Аксесуари', 'Accessories'), icon: 'accTopHat' },
+    ], this.tab, (id) => this.setTab(id), 30);
+    y += TABS_H + GAP;
+    if (this.tab === 'acc') {
+      this.drawGroups(width, y);
+      y += GROUPS_H + GAP;
+    }
     const cx = width / 2;
-    this.add.text(cx, height * Y.title, L('Магазин', 'Shop'), textStyle(60, '#9cff57')).setOrigin(0.5);
-    this.add.image(cx - 70, height * Y.gold, 'iconCoin', 0).setScale(0.9);
-    this.add.text(cx - 38, height * Y.gold, String(this.meta.steps), { ...textStyle(40, '#ffd84a'), align: 'left' }).setOrigin(0, 0.5);
-    this.drawPreview(cx, height);
-    this.drawTabs(cx, height);
-    this.drawGrid(width, height);
-    if (AD_MODE !== 'off') button(this, cx, height * Y.ad, L(`Реклама: +${REWARD_STEPS} Кроків`, `Ad: +${REWARD_STEPS} gold`), () => this.watchAd(), '#ffd84a', 28);
-    backButton(this);
+    if (AD_MODE === 'off') footerBack(this);
+    else {
+      const w = (Math.min(width, 900) - 2 * PAD - GAP) / 2;
+      footerBack(this, { cx: cx - (w + GAP) / 2, w });
+      pill(this, cx + (w + GAP) / 2, height - FOOTER_H / 2 - 6, w, 74, L(`Реклама +${REWARD_STEPS}`, `Ad +${REWARD_STEPS}`), () => this.watchAd(), { kind: 'gold', size: 28, icon: 'iconCoin' });
+    }
+    this.area.resize(y, height - FOOTER_H);
+    this.area.begin();
+    const contentH = this.drawGrid(width);
+    this.area.end(contentH);
+    this.area.commit();
   }
 
-  drawPreview(cx, height) {
+  /** Вітрина: навіс, полиця зі слизаком у примірці, праворуч назва, стан і кнопка. */
+  drawStage(width) {
+    const x = PAD;
+    const y = HEADER_H;
+    const w = width - 2 * PAD;
+    card(this, x, y, w, STAGE_H, { fill: 0x1a3325, line: 0x3b7a4d, lineW: 3, r: 26 });
     const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.35).fillRoundedRect(cx - 170, height * (Y.preview - 0.085), 340, height * 0.17, 24);
+    const sx = x + w * 0.27; // центр полиці
+    const floor = y + STAGE_H - 44;
+    // промінь світла, подіум
+    g.fillStyle(0xfff3b0, 0.07).fillTriangle(sx, y, sx - 150, floor, sx + 150, floor);
+    g.fillStyle(0x0b1610, 0.45).fillEllipse(sx, floor + 8, 230, 40);
+    g.fillStyle(0x8a5a2c, 1).fillRoundedRect(sx - 104, floor, 208, 20, 8);
+    g.fillStyle(0xb9803f, 1).fillRoundedRect(sx - 104, floor, 208, 8, 4);
+    // смугастий навіс із хвилястим краєм
+    const n = Math.max(8, Math.round(w / 66));
+    const sw = (w + 16) / n;
+    for (let i = 0; i < n; i++) {
+      const c = i % 2 ? 0xf4f0dc : 0x3ccf6a;
+      const ax = x - 8 + i * sw;
+      g.fillStyle(0x000000, 0.25).fillCircle(ax + sw / 2, y + AWNING_H - 8, sw / 2);
+      g.fillStyle(c, 1).fillRect(ax, y - 12, sw, AWNING_H - 2).fillCircle(ax + sw / 2, y + AWNING_H - 14, sw / 2);
+    }
+    g.fillStyle(0x0b1610, 0.18).fillRect(x - 8, y - 12, w + 16, 7);
+
     const { skin, worn } = this.tryOn();
-    const slime = this.add.sprite(cx, height * Y.preview, skin).setScale(PREVIEW_SCALE);
+    const slime = this.add.sprite(sx, floor - 24 * PREVIEW_SCALE, skin).setScale(PREVIEW_SCALE);
     slime.play(animKey(skin, 'idle'));
     this.accessories = new AccessoryView(this, slime, worn);
+
     const item = shopItems(this.tab).find((i) => i.id === this.sel[this.tab]);
-    this.add.text(cx, height * Y.name, tn(item.name), textStyle(34)).setOrigin(0.5);
     const action = shopAction(this.meta, this.tab, item.id);
-    const label = {
-      buy: L(`Купити · ${item.price}`, `Buy · ${item.price}`),
-      poor: L(`Купити · ${item.price}`, `Buy · ${item.price}`),
-      wear: L('Вдягнути', 'Wear'),
-      off: L('Зняти', 'Take off'),
-      worn: L('✓ Вдягнено', '✓ Worn'),
+    const rx = x + w * 0.76;
+    const rw = w * 0.42;
+    const name = this.add.text(rx, y + 112, tn(item.name), { ...bold(32), wordWrap: { width: rw } }).setOrigin(0.5);
+    if (name.height > 84) name.setScale(84 / name.height);
+    const short = item.price - this.meta.steps;
+    const status = {
+      buy: L('Можна купити', 'You can buy it'),
+      poor: L(`Бракує ${short}`, `${short} short`),
+      wear: L('Куплено', 'Owned'),
+      off: L('Вдягнено', 'Worn'),
+      worn: L('Вдягнено', 'Worn'),
     }[action];
-    const color = { buy: '#ffd84a', poor: '#6a6a6a', wear: '#cfe8cf', off: '#cfe8cf', worn: '#9cff57' }[action];
-    button(this, cx, height * Y.action, label, () => this.act(item.id), color, 32);
+    this.add.text(rx, y + 172, status, bold(24, { poor: '#ff9a8a', off: UI.lime, worn: UI.lime }[action] ?? UI.dim)).setOrigin(0.5);
+    const buying = action === 'buy' || action === 'poor';
+    const label = buying ? String(item.price) : { wear: L('Вдягнути', 'Wear'), off: L('Зняти', 'Take off'), worn: L('✓ Твій вибір', '✓ Your pick') }[action];
+    const kind = { buy: 'gold', poor: 'off', wear: 'green', off: 'dark', worn: 'off' }[action];
+    pill(this, rx, y + 232, Math.min(rw, 280), 72, label, () => this.act(item.id), { kind, size: 32, icon: buying ? 'iconCoin' : null });
   }
 
-  drawTabs(cx, height) {
-    const tabs = [['skins', L('Скіни', 'Skins')], ['acc', L('Аксесуари', 'Accessories')]];
-    tabs.forEach(([id, label], i) => {
-      const on = this.tab === id;
-      const b = button(this, cx + (i - 0.5) * 250, height * Y.tabs, label, () => this.setTab(id), on ? '#9cff57' : '#8a9a8a', 32);
-      if (on) b.setBackgroundColor('#2a4a2acc');
+  /** Підкатегорії аксесуарів: іконка й підпис; крапка — у підкатегорії щось вдягнено. */
+  drawGroups(width, y) {
+    const gap = 8;
+    const w = (width - 2 * PAD - gap * (ACC_GROUPS.length - 1)) / ACC_GROUPS.length;
+    ACC_GROUPS.forEach((grp, i) => {
+      const x = PAD + i * (w + gap);
+      const on = grp.id === this.group;
+      card(this, x, y, w, GROUPS_H, { fill: on ? 0x2a5a38 : UI.card, line: on ? UI.lineLit : UI.line, lineW: on ? 3 : 2, r: 18 });
+      const icon = this.add.image(x + w / 2, y + 38, grp.icon, 0);
+      icon.setScale(Math.min(2.4, 52 / icon.height, (w - 14) / icon.width)).setAlpha(on ? 1 : 0.8);
+      const t = this.add.text(x + w / 2, y + GROUPS_H - 20, GROUP_LABELS[grp.id](), bold(20, on ? UI.text : UI.dim)).setOrigin(0.5);
+      if (t.width > w - 8) t.setScale((w - 8) / t.width);
+      if (grp.id !== 'all' && grp.slots.some((s) => this.meta.acc[s])) this.add.circle(x + w - 16, y + 16, 6, UI.lineLit);
+      tapZone(this, x, y, w, GROUPS_H, () => this.setGroup(grp.id));
     });
   }
 
-  drawGrid(width, height) {
-    const items = shopItems(this.tab);
-    const margin = 30;
-    const gap = 14;
-    const cellW = (width - 2 * margin - (COLS - 1) * gap) / COLS;
-    const rows = Math.ceil(items.length / COLS);
-    const top = height * Y.gridTop;
-    const cellH = Math.min(150, (height * (Y.gridBottom - Y.gridTop) - (rows - 1) * gap) / rows);
-    items.forEach((item, i) => {
-      const x = margin + (i % COLS) * (cellW + gap) + cellW / 2;
-      const y = top + Math.floor(i / COLS) * (cellH + gap) + cellH / 2;
-      this.drawCard(item, x, y, cellW, cellH);
-    });
+  drawGrid(width) {
+    const items = shopItems(this.tab, this.group);
+    const cols = Math.max(COLS, Math.floor((width - 2 * PAD) / 260)); // планшет — більше стовпців
+    const w = (width - 2 * PAD - (cols - 1) * GAP) / cols;
+    items.forEach((item, i) => this.drawCard(item, PAD + (i % cols) * (w + GAP), 4 + Math.floor(i / cols) * (CELL_H + GAP), w, CELL_H));
+    return Math.ceil(items.length / cols) * (CELL_H + GAP) + 8;
   }
 
   drawCard(item, x, y, w, h) {
     const state = itemState(this.meta, this.tab, item.id);
     const selected = this.sel[this.tab] === item.id;
+    const worn = state === 'worn';
+    card(this, x, y, w, h, { fill: worn ? UI.cardLit : UI.card, line: selected ? UI.gold : worn ? UI.lineLit : UI.line, lineW: selected ? 4 : 2 });
+    const cx = x + w / 2;
     const g = this.add.graphics();
-    g.fillStyle(state === 'worn' ? 0x2a4a2a : 0x000000, state === 'worn' ? 0.8 : 0.4).fillRoundedRect(x - w / 2, y - h / 2, w, h, 16);
-    if (selected) g.lineStyle(4, 0xffd84a, 1).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 16);
-    const iconScale = Math.min(1.8, (h - 40) / 48);
-    const iconY = y - 14;
+    g.fillStyle(0xffffff, 0.05).fillCircle(cx, y + 68, 56); // підсвітка за товаром
+    g.fillStyle(0x000000, 0.3).fillEllipse(cx, y + 110, 84, 14);
     if (this.tab === 'acc') {
       // аксесуар показуємо на маленькому слизаку вдягнутого скіна; дрібніше за скін, бо капелюх вищий за голову
       const skin = skinSprite(this.meta);
-      const scale = iconScale * 0.8;
-      const slimeY = iconY + (item.slot === 'scarf' ? -8 : 6); // кінець шарфа звисає — не на ціну
-      this.add.image(x, slimeY, skin, 0).setScale(scale).setAlpha(0.85);
+      const scale = 1.45;
+      const slimeY = y + 76;
       const o = accessoryOffset(skin, 0, false, item.slot, item.sprite);
-      this.add.image(x + o.dx * scale, slimeY + o.dy * scale, item.sprite, 0).setScale(scale);
+      this.add.image(cx, slimeY, skin, 0).setScale(scale).setAlpha(0.85);
+      this.add.image(cx + o.dx * scale, slimeY + o.dy * scale, item.sprite, 0).setScale(scale);
     } else {
-      this.add.image(x, iconY, item.sprite, 0).setScale(iconScale).setAlpha(state === 'locked' ? 0.75 : 1);
+      this.add.image(cx, y + 66, item.sprite, 0).setScale(1.8);
     }
-    const foot = y + h / 2 - 20;
-    if (state === 'locked') this.add.text(x, foot, `${item.price}`, textStyle(24, this.meta.steps >= item.price ? '#ffd84a' : '#8a8a6a')).setOrigin(0.5);
-    else this.add.text(x, foot, state === 'worn' ? '✓' : L('куплено', 'owned'), textStyle(22, state === 'worn' ? '#9cff57' : '#bdbdbd')).setOrigin(0.5);
-    const hit = this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true });
-    hit.on('pointerdown', (pointer) => {
-      if (fromCanvas(this, pointer)) this.select(item.id);
-    });
+    const name = this.add.text(cx, y + 136, tn(item.name), bold(21, UI.text)).setOrigin(0.5);
+    if (name.width > w - 16) name.setScale((w - 16) / name.width);
+    const foot = y + h - 26;
+    if (state === 'locked') {
+      const can = this.meta.steps >= item.price;
+      const price = this.add.text(cx + 14, foot, String(item.price), bold(25, can ? UI.goldText : '#9a9a80')).setOrigin(0.5);
+      this.add.image(price.x - price.width / 2 - 20, foot, 'iconCoin', 0).setScale(0.6).setAlpha(can ? 1 : 0.55);
+    } else this.add.text(cx, foot, worn ? L('✓ Вдягнено', '✓ Worn') : L('Куплено', 'Owned'), bold(21, worn ? UI.lime : UI.dim)).setOrigin(0.5);
+    this.area.tap(this.add.zone(cx, y + h / 2, w, h), () => this.select(item.id));
   }
 
   select(id) {
@@ -143,6 +218,17 @@ export default class ShopScene extends Phaser.Scene {
   setTab(tab) {
     if (this.tab === tab) return;
     this.tab = tab;
+    this.area.scroll = 0;
+    sfx('jump');
+    this.draw();
+  }
+
+  setGroup(group) {
+    if (this.group === group) return;
+    this.group = group;
+    this.area.scroll = 0;
+    // вибране лишається, якщо воно є в новій підкатегорії
+    if (!shopItems('acc', group).some((a) => a.id === this.sel.acc)) this.sel.acc = this.wornOrFirst(group);
     sfx('jump');
     this.draw();
   }
@@ -152,19 +238,21 @@ export default class ShopScene extends Phaser.Scene {
     if (action === 'worn') return;
     const r = applyShop(this.meta, this.tab, id);
     if (!r.ok) {
-      sfx('hurt'); // не вистачає Кроків
+      sfx('hurt'); // не вистачає Шагів
       return;
     }
     sfx(action === 'buy' ? 'levelUp' : 'gift');
     this.update_(r.meta);
   }
 
-  /** Кнопка «Реклама: +50 Кроків» (фідбек-7). Без ліміту частоти. */
+  /** Кнопка «Реклама: +50 Шагів» (фідбек-7). Без ліміту частоти. */
   watchAd() {
     if (this.adBusy) return; // під час ролика повторний тап ігноруємо
     this.adBusy = true;
+    this.area.cam.setVisible(false); // ролик — поверх усього екрана, а сітку малює своя камера
     showRewarded(this).then((ok) => {
       this.adBusy = false;
+      if (this.sys.isActive()) this.area.cam.setVisible(true);
       // перебудова екрана посеред ролика дає false — нагороди немає; активна сцена й ok — нараховуємо раз
       if (ok && this.sys.isActive()) {
         sfx('levelUp');

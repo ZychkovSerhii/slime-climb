@@ -49,7 +49,7 @@ const killN = (meta, type, n) => {
 };
 
 describe('сховище', () => {
-  test('новий гравець: 0 Кроків, лише базовий слизак', () => {
+  test('новий гравець: 0 Шагів, лише базовий слизак', () => {
     expect(loadMeta(memoryStorage())).toEqual(emptyMeta());
   });
 
@@ -83,7 +83,7 @@ describe('сховище', () => {
   });
 });
 
-describe('Кроки за вбивства', () => {
+describe('Шаги за вбивства', () => {
   test('павучиха 60, дрібні 1–2, павучки рою — 0', () => {
     expect(stepsForKill('boss')).toBe(20); // фідбек-14: було 60
     for (const t of ['lion', 'plant']) expect(stepsForKill(t)).toBeGreaterThanOrEqual(1);
@@ -92,7 +92,7 @@ describe('Кроки за вбивства', () => {
     expect(stepsForKill('невідомий')).toBe(0);
   });
 
-  test('вбивство додає Кроки й лічильник, не міняючи старий стан', () => {
+  test('вбивство додає Шаги й лічильник, не міняючи старий стан', () => {
     const m0 = emptyMeta();
     const r = recordKill(m0, 'lion');
     expect(r.meta.steps).toBe(stepsForKill('lion'));
@@ -144,7 +144,7 @@ describe('досягнення', () => {
 describe('магазин', () => {
   const rich = { ...emptyMeta(), steps: 1000 };
 
-  test('купівля знімає Кроки і вдягає скін', () => {
+  test('купівля знімає Шаги і вдягає скін', () => {
     const r = buySkin(rich, 'raccoon');
     expect(r.ok).toBe(true);
     expect(r.meta.steps).toBe(500);
@@ -152,7 +152,7 @@ describe('магазин', () => {
     expect(skinSprite(r.meta)).toBe('skinRaccoon');
   });
 
-  test('не вистачає Кроків / уже куплено / невідомий', () => {
+  test('не вистачає Шагів / уже куплено / невідомий', () => {
     expect(buySkin({ ...emptyMeta(), steps: 299 }, 'assassin')).toMatchObject({ ok: false, reason: 'poor' });
     const owned = buySkin(rich, 'assassin').meta;
     expect(buySkin(owned, 'assassin')).toMatchObject({ ok: false, reason: 'owned' });
@@ -168,8 +168,8 @@ describe('магазин', () => {
 
   test('ціни зі специфікації', () => {
     const price = Object.fromEntries(BALANCE.meta.skins.map((s) => [s.id, s.price]));
-    // патч 2026-12-21: + Санта 500, Ельф 300, Олень 500
-    expect(price).toEqual({ slime: 0, assassin: 300, commander: 300, bee: 300, kozak: 500, raccoon: 500, dog: 500, astronaut: 1000, murzik: 1000, santa: 500, elf: 300, deer: 500 });
+    // патч 2026-12-21: + Санта 500, Ельф 300, Олень 500; 2026-12-26: + М'ясник 500
+    expect(price).toEqual({ slime: 0, assassin: 300, commander: 300, bee: 300, kozak: 500, raccoon: 500, dog: 500, astronaut: 1000, murzik: 1000, santa: 500, elf: 300, deer: 500, butcher: 500 });
   });
 });
 
@@ -184,7 +184,7 @@ describe('спрайти скінів', async () => {
   });
 });
 
-test('Коля: 120 Кроків, досягнення 200 і 500; уламки Кроків не дають', async () => {
+test('Коля: 120 Шагів, досягнення 200 і 500; уламки Шагів не дають', async () => {
   const { emptyMeta, recordKill, stepsForKill } = await import('../src/systems/Meta.js');
   expect(stepsForKill('kolya')).toBe(30); // фідбек-14: було 120
   expect(stepsForKill('kolyaPart')).toBe(0);
@@ -196,7 +196,7 @@ test('Коля: 120 Кроків, досягнення 200 і 500; уламки 
   expect(recordKill(m, 'kolya').unlocked.map((a) => [a.id, a.reward])).toEqual([['kolya5', 500]]);
 });
 
-test('етап 11: Казан — 150 Кроків, досягнення 250 і 600; 50 саламандр і 50 іскор', async () => {
+test('етап 11: Казан — 150 Шагів, досягнення 250 і 600; 50 саламандр і 50 іскор', async () => {
   const { emptyMeta, recordKill, stepsForKill } = await import('../src/systems/Meta.js');
   expect(stepsForKill('kazan')).toBe(35); // фідбек-14: було 150
   let m = emptyMeta();
@@ -249,7 +249,7 @@ describe('постріл за скіном (фідбек-7)', () => {
   });
 });
 
-test('фідбек-14: «Крок / Кроки / Кроків» за числом', () => {
+test('фідбек-14: «Шаг / Шаги / Шагів» за числом', () => {
   expect([1, 2, 4, 5, 10, 11, 12, 14, 21, 22, 25, 101, 111].map(stepsWord)).toEqual(
-    ['Крок', 'Кроки', 'Кроки', 'Кроків', 'Кроків', 'Кроків', 'Кроків', 'Кроків', 'Крок', 'Кроки', 'Кроків', 'Крок', 'Кроків']);
+    ['Шаг', 'Шаги', 'Шаги', 'Шагів', 'Шагів', 'Шагів', 'Шагів', 'Шагів', 'Шаг', 'Шаги', 'Шагів', 'Шаг', 'Шагів']);
 });

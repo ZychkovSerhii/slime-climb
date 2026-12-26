@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { bellExtraSteps, bellGiftMul, bellXp, elfBounceTarget, ribbonReady } from '../src/systems/ShkodkoLoot.js';
+import { bellExtraSteps, bellGiftMul, bellXp, elfBounceTarget, ribbonReady, ribbonXp } from '../src/systems/ShkodkoLoot.js';
 import { BALANCE } from '../src/config/balance.js';
 
 const K = BALANCE.shkodkoLoot;
@@ -67,4 +67,9 @@ describe('патч 2026-12-21: «Дзвіночок» дає ще 10% рівня
     expect(bellXp(['bell'], 200)).toBe(20);
     expect(bellXp(['bell'], 3)).toBe(1);
   });
+});
+
+test('патч 2026-12-26, «Стрічка-пастка»: втрачене життя — 10% рівня досвіду, щонайменше 1', () => {
+  expect(ribbonXp(200)).toBe(20);
+  expect(ribbonXp(3)).toBe(1);
 });

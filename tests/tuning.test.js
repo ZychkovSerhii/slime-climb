@@ -104,6 +104,7 @@ describe('Tuning: множники в грі', () => {
 
   test('«Назад» на екрані складності — у меню', () => {
     expect(backAction(['Tuning'], false)).toBe('menu');
+    expect(backAction(['Settings'], false)).toBe('menu'); // патч 2026-12-26: «Назад» телефону з налаштувань нічого не робила
   });
 });
 

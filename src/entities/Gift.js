@@ -8,7 +8,7 @@ export default class Gift extends Phaser.Physics.Arcade.Image {
   constructor(scene, x, y, cfg = null) {
     super(scene, x, y, cfg?.sprite ?? 'gift');
     this.weights = cfg?.weights ?? null;
-    this.xpMul = cfg?.xpMul ?? 1; // патч 2026-12-25: зимовий подарунок дає більше досвіду
+    this.xpRange = cfg?.xpRange; // патч 2026-12-26: зимовий подарунок — випадкова частка рівня
     scene.add.existing(this);
     this.scrollsWithWorld = true;
     // ледь гойдається, щоб око чіплялось

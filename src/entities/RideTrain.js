@@ -4,20 +4,23 @@ import { rideHit, rideZigzag } from '../systems/Forms.js';
 import { sfx } from '../systems/Audio.js';
 
 const T = BALANCE.forms.train;
+const RIDER_PX = 52; // висота машиніста [Claude]
 
 /**
- * Паровоз «Я ШКОДЬКО» (фідбек-8): слизак сідає в паровоз і T.ms їде автопілотом змійкою по екрану (рядами від стіни
+ * Паровоз «Я ШКОДЬКО» (фідбек-8; патч 2026-12-26: за кермом маленький Шкодько, а слизак лишається на стіні й стрибає,
+ * невразливий): T.ms їде автопілотом змійкою по екрану (рядами від стіни
  * до стіни, вниз до висоти гравця й назад), як потяг Шкодька в бою. Дрібних ворогів на дотик ваншотить, босу — T.bossDamage
  * не частіше T.bossHitCdMs. Лише картинки, зіткнення — за відстанями. step(dt) → false, коли поїздка скінчилась.
  */
 export default class RideTrain {
-  constructor(scene, riderTexture) {
+  constructor(scene) {
     this.scene = scene;
     this.until = scene.nowMs + T.ms;
     this.loco = scene.add.image(-200, -200, 'loco').setScale(T.carScale).setDepth(7);
     this.cars = [this.loco];
     for (let i = 0; i < T.cars; i++) this.cars.push(scene.add.image(-200, -200, 'wagon').setScale(T.carScale).setDepth(7));
-    this.rider = scene.add.image(-200, -200, riderTexture, 0).setScale(0.6).setDepth(8);
+    this.rider = scene.add.image(-200, -200, 'shkodko', 0).setDepth(8);
+    this.rider.setScale(RIDER_PX / this.rider.height);
     const half = this.loco.displayWidth / 2;
     const wall = BALANCE.wallWidth;
     const { width } = scene.scale;

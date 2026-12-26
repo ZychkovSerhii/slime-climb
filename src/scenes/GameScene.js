@@ -70,7 +70,7 @@ export default class GameScene extends Phaser.Scene {
     this.lootTitle = null; // заголовок вікна трофеїв: чий трофей
     this.kazanBoil = null; // «Я КАЗАН»: { usedAtLevel } (етап 11)
     this.killScore = 0;
-    // мета-прогрес (етап 5): Кроки й лічильники пишуться в сховище одразу при вбивстві — закритий посеред забігу застосунок їх не губить
+    // мета-прогрес (етап 5): Шаги й лічильники пишуться в сховище одразу при вбивстві — закритий посеред забігу застосунок їх не губить
     this.storage = browserStorage();
     // режим налаштувань: множники читаються один раз на забіг (до створення будь-якого ворога)
     setTuning(loadTuning(this.storage));
@@ -164,12 +164,13 @@ export default class GameScene extends Phaser.Scene {
       const xp = killXp(type, { biome: this.biomeIdx });
       if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type, obj, xp); // фідбек-14 Б2: досвід і трофей — після анімації смерті
       else if (type === 'santa') this.spawner.onSantaKilled(x, y); // рівень — після феєрверку
-      else this.gainXp(xp, false, 'kill');
+      else this.gainXp(xp, type === 'wagon', 'kill'); // патч 2026-12-26: вагони — частина бою з босом, рівень за них лікує завжди
     };
     const onPicked = (id) => this.onCardPicked(id);
     const onRage = () => this.bosses.onRage();
     const onIntroClosed = () => this.bosses.onIntroClosed();
     this.events.on('intro:closed', onIntroClosed);
+    this.events.on('finale:closed', () => this.bosses.onFinaleClosed()); // події сцени самі зникають із нею
     this.buttons.bind(Phaser.Scenes.Events.SHUTDOWN); // невидимість і перемикання зброї
     this.forms.bind(Phaser.Scenes.Events.SHUTDOWN);
     this.events.on('enemy:killed', onKilled);
@@ -182,6 +183,7 @@ export default class GameScene extends Phaser.Scene {
       this.events.off('intro:closed', onIntroClosed);
       this.scene.stop('LevelUp');
       this.scene.stop('BossIntro');
+      this.scene.stop('Finale');
       stopMusic();
     });
 
@@ -213,6 +215,7 @@ export default class GameScene extends Phaser.Scene {
     this.pause = new PauseController(this);
     // ?intro=1 — представлення павучихи одразу після старту (перевірка §9.3)
     if (q.get('intro') === '1') this.bosses.showIntro('spider', { music: false });
+    if (q.get('finale') === '1') this.bosses.startFinale(); // катсцена після пекла — одразу (перевірка)
     this.pause.watchVisibility();
     this.layoutWidth = this.scale.width;
     const onResize = () => this.relayout();
@@ -477,18 +480,18 @@ export default class GameScene extends Phaser.Scene {
   }
 
   /** Перехід у новий біом: розклад ворогів, бурульки, плавна зміна фону й стін, сніг. */
-  enterBiome(biome) {
+  enterBiome(biome, cut = false) {
     const from = this.biome;
     this.biome = biome;
     // після боса — перший ворог через enemiesSec від смерті боса (фідбек-13), решта — з проміжками розкладу біому
     const afterBoss = this.elapsedSec >= 0.5;
     const startSec = afterBoss ? (this.killedAtSec ?? this.elapsedSec) + (this.seg.after?.enemiesSec ?? BALANCE.boss.enemiesSec) : 0;
     this.spawner.onBiome(biome, startSec, afterBoss ? BALANCE.boss.afterFromMul : 1); // фідбек-8: перші вороги на 30% раніше
-    const instant = from === biome || this.elapsedSec < 0.5;
+    const instant = cut || from === biome || this.elapsedSec < 0.5;
     this.biomes.enter(biome, instant);
   }
 
-  /** Кроки за забіг: у гаманець (meta) і в лічильник забігу; from (gift, boss, loot…) — для статистики. */
+  /** Шаги за забіг: у гаманець (meta) і в лічильник забігу; from (gift, boss, loot…) — для статистики. */
   gainSteps(n, from) {
     this.meta = { ...this.meta, steps: this.meta.steps + n };
     this.runSteps += n;
@@ -496,7 +499,7 @@ export default class GameScene extends Phaser.Scene {
     this.events.emit('run:steps', n, from);
   }
 
-  /** Вбивство для мета-прогресу: Кроки, лічильник, досягнення (тост у HUD). from — kill | boss (статистика). */
+  /** Вбивство для мета-прогресу: Шаги, лічильник, досягнення (тост у HUD). from — kill | boss (статистика). */
   onMetaKill(type, from = 'kill') {
     const r = recordKill(this.meta, type);
     this.meta = r.meta;

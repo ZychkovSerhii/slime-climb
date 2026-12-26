@@ -9,10 +9,10 @@ import { applyCard, availableCards, createProgression } from '../src/systems/Pro
 import { cardText } from '../src/systems/CardText.js';
 
 describe('критичний удар', () => {
-  test('1-й рівень 7% і +100%, далі +5% шансу і +10% шкоди', () => {
-    expect(critStats(1)).toEqual({ chance: 0.07, mul: 2 });
-    expect(critStats(2).chance).toBeCloseTo(0.12);
-    expect(critStats(2).mul).toBeCloseTo(2.1);
+  test('1-й рівень 7% і +130%, далі +7% шансу і +14% шкоди (патч 2026-12-26)', () => {
+    expect(critStats(1)).toEqual({ chance: 0.07, mul: 2.3 });
+    expect(critStats(2).chance).toBeCloseTo(0.14);
+    expect(critStats(2).mul).toBeCloseTo(2.44);
     expect(critStats(99)).toEqual(critStats(BALANCE.skills.crit.maxPicks));
   });
   test('без скіла: рандом не чіпаємо, мітка — крит ×2', () => {
@@ -28,7 +28,7 @@ describe('критичний удар', () => {
   });
   test('картка доступна до maxPicks', () => {
     let p = createProgression();
-    expect(cardText('crit', {}, null).desc).toContain('7% шанс на +100% шкоди');
+    expect(cardText('crit', {}, null).desc).toContain('7% шанс на +130% шкоди');
     for (let i = 0; i < BALANCE.skills.crit.maxPicks; i++) {
       expect(availableCards(p)).toContain('crit');
       p = applyCard(p, 'crit');
@@ -45,7 +45,7 @@ test('кислота: мітить кожна 3-тя атака', () => {
 describe('зброя «Сюрикен»', () => {
   test('темп при купівлі як у стартового; +0,3 шкоди й +6% швидкості', () => {
     expect(BALANCE.weapons.star.intervalMul).toBe(1);
-    expect(weaponDamageAdd('star')).toBe(0.3);
+    expect(weaponDamageAdd('star')).toBe(0.35); // патч 2026-12-26
     expect(upgradeIntervalMul('star', 0)).toBe(1);
     expect(upgradeIntervalMul('star', 2)).toBeCloseTo(1 / 1.06 ** 2);
   });
@@ -81,7 +81,7 @@ describe('Санта: подарунки', () => {
     expect(santaDropCount(() => 0.999999)).toBe(5);
     expect(new Set(edge.map((r) => santaDropCount(() => r))).size).toBeGreaterThan(2);
   });
-  test('вміст: Кроки 5–15, досвід 2–5 або щит', () => {
+  test('вміст: Шаги 5–15, досвід 2–5 або щит', () => {
     const seen = {};
     for (let i = 0; i < 100; i++) {
       for (const r of edge) {

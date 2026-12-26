@@ -12,6 +12,7 @@ import { invisStats, lootCard } from './Skills.js';
 import { critStats } from './Crit.js';
 import { BOSS_LOOT_IDS, lootBossName, lootOffer } from './BossLoot.js'; // трофеї-5
 import { NEW_LOOT_CODEX } from './loot/index.js';
+import { lootFacts } from './CodexLoot.js'; // патч 2026-12-26: точні числа мішка й бомб
 import { ENEMIES } from './CodexEnemies.js';
 import { HELL_HAZARDS, hellBiome, lavaBearBoss, plaksiyBoss } from './CodexHell.js';
 import { WALL_ITEMS, winterXpPct } from './CodexItems.js';
@@ -48,7 +49,7 @@ const sec = (ms) => String(Math.round(ms / 10) / 100).replace('.', sep());
 const num = (x) => String(Math.round(x * 100) / 100).replace('.', sep());
 const pct = (x) => Math.round(x * 100);
 
-/** Фідбек-14 етап 3: рядок довідника про подарунок біому (BALANCE.biomeGift) — досвід, щит або рідко життя, без Кроків. */
+/** Фідбек-14 етап 3: рядок довідника про подарунок біому (BALANCE.biomeGift) — досвід, щит або рідко життя, без Шагів. */
 export function biomeGiftFact(biome) {
   const kind = BALANCE.biomeGift.kinds[biome];
   return L(`${kind.name}: випадково досвід (${pct(W.gift.xpShare)}% рівня), щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`, `${tn(kind.name)}: random XP (${pct(W.gift.xpShare)}% of a level), a ${sec(W.gift.shieldMs)} s shield or rarely +1 life`);
@@ -209,7 +210,7 @@ function loot() {
       sprite: extra?.sprite ?? LOOT_SPRITES[id] ?? null,
       damage,
       desc: oneLine(t.desc),
-      facts: [from],
+      facts: [...lootFacts(id), from],
     });
   };
   return [
@@ -228,7 +229,7 @@ function enemies() {
     const facts = [...(i.facts ?? [])];
     if (TRAIT_TEXT[id]) facts.push(L(`З 2-го кола — посилення (контур): ${TRAIT_TEXT[id]()}`, `Empowered from loop 2 (outline): ${TRAIT_TEXT[id]()}`));
     if (id !== 'santa' && id !== 'puffball' && id !== 'pigZombie' && id !== 'norytsia') facts.unshift(L('Дотик — мінус 1 життя', 'Touch — minus 1 life'));
-    facts.push(L(`Досвід: ${E[id].xp}, Кроки: ${BALANCE.meta.stepsPerKill[id] ?? 0}`, `XP: ${E[id].xp}, gold: ${BALANCE.meta.stepsPerKill[id] ?? 0}`));
+    facts.push(L(`Досвід: ${E[id].xp}, Шаги: ${BALANCE.meta.stepsPerKill[id] ?? 0}`, `XP: ${E[id].xp}, gold: ${BALANCE.meta.stepsPerKill[id] ?? 0}`));
     if (id !== 'santa') facts.push(enemyLoop2Fact(E[id].hp, i.biome, id)); // фідбек-17: Санта — не бій
     const sprite = { wagon: 'wagon', slugBiter: 'slug', slugSpitter: 'slug', rider: 'hairySpider', zombieMini: 'zombie' }[id] ?? id;
     return entry({ id: `enemy:${id}`, category: 'enemy', sprite, hp: i.hp ?? E[id].hp, ...i, facts });
@@ -268,7 +269,7 @@ function enemies() {
       hp: BALANCE.bamboo.lion.hp,
       speed: E.lion.speed,
       desc: L(`Смугаста, наче тигриця, родичка печерної левиці. Міцніша за неї. ${ENEMIES.lion().desc}`, `A striped, tiger-like cousin of the cave lioness, only tougher. ${ENEMIES.lion().desc}`),
-      facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), ...ENEMIES.lion().facts, L(`Досвід: ${E.lion.xp}, Кроки: ${BALANCE.meta.stepsPerKill.lion}`, `XP: ${E.lion.xp}, gold: ${BALANCE.meta.stepsPerKill.lion}`), enemyLoop2Fact(BALANCE.bamboo.lion.hp, 'bamboo', 'bambooLion')],
+      facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), ...ENEMIES.lion().facts, L(`Досвід: ${E.lion.xp}, Шаги: ${BALANCE.meta.stepsPerKill.lion}`, `XP: ${E.lion.xp}, gold: ${BALANCE.meta.stepsPerKill.lion}`), enemyLoop2Fact(BALANCE.bamboo.lion.hp, 'bamboo', 'bambooLion')],
     }),
     entry({
       id: 'enemy:lavaBall',
@@ -279,7 +280,7 @@ function enemies() {
       hp: BALANCE.lava.ball.hp,
       speed: E.snowball.speed,
       desc: L(`Розпечена сестра снігової кулі. ${ENEMIES.snowball().desc}`, `A red-hot sister of the snowball. ${ENEMIES.snowball().desc}`),
-      facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), L('Не котиться, поки на стіні лавова крапля чи саламандра', 'Does not roll while a lava drop or salamander is on the wall'), L(`Досвід: ${E.snowball.xp}, Кроки: ${BALANCE.meta.stepsPerKill.snowball}`, `XP: ${E.snowball.xp}, gold: ${BALANCE.meta.stepsPerKill.snowball}`), enemyLoop2Fact(BALANCE.lava.ball.hp, 'lava', 'lavaBall')],
+      facts: [L('Дотик — мінус 1 життя', 'Touch — minus 1 life'), L('Не котиться, поки на стіні лавова крапля чи саламандра', 'Does not roll while a lava drop or salamander is on the wall'), L(`Досвід: ${E.snowball.xp}, Шаги: ${BALANCE.meta.stepsPerKill.snowball}`, `XP: ${E.snowball.xp}, gold: ${BALANCE.meta.stepsPerKill.snowball}`), enemyLoop2Fact(BALANCE.lava.ball.hp, 'lava', 'lavaBall')],
     }),
     entry({
       id: 'enemy:spike',
@@ -422,7 +423,7 @@ function bosses() {
         L(`На ${pct(B.swarmAt)}% HP — рій: поки він живий, павучиха невразлива`, `At ${pct(B.swarmAt)}% HP — the swarm: while it lives, she is invulnerable`),
         L(`З 2-го кола в рою +${B.swarm.loopExtra} павучки, і кожен міцніший`, `From loop 2 the swarm has +${B.swarm.loopExtra} spiderlings, each tougher`), // фідбек-17
         L(`На ${B.rageMin === B.rageMax ? pct(B.rageMin) : `${pct(B.rageMin)}–${pct(B.rageMax)}`}% HP — лють: атаки в ${num(B.rageSpeedMul)} раза швидші`, `At ${B.rageMin === B.rageMax ? pct(B.rageMin) : `${pct(B.rageMin)}–${pct(B.rageMax)}`}% HP — rage: attacks ${num(B.rageSpeedMul)}× faster`),
-        L(`Нагорода: ${BALANCE.meta.stepsPerKill.boss} Кроків і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.boss} gold and a trophy`),
+        L(`Нагорода: ${BALANCE.meta.stepsPerKill.boss} Шагів і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.boss} gold and a trophy`),
         cyc(B.hp, 'boss'),
       ],
     }),
@@ -440,7 +441,7 @@ function bosses() {
         L(`Перед стрибком присідає на ${sec(BB.jump.warnMs)} с і показує стрілку — стрибай на іншу стіну`, `Crouches for ${sec(BB.jump.warnMs)} s and shows an arrow before a leap — jump to the other wall`),
         L(`Ричить: аура з ${auraHp(BB.aura, 1, 0)} HP (на 2-му колі — ${auraHp(BB.aura, 1, 1)}) захищає його від куль ${sec(BB.aura.ms)} с або поки її не розбили; дотик до аури сповільнює`, `Roars: an aura of ${auraHp(BB.aura, 1, 0)} HP (on loop 2 — ${auraHp(BB.aura, 1, 1)}) shields it from bullets for ${sec(BB.aura.ms)} s or until broken; touching the aura slows you`),
         L(`На ${pct(BB.batsAt)}% HP прилітають ${BB.bats} миші: «${W.bat.name}»`, `At ${pct(BB.batsAt)}% HP ${BB.bats} «${tn(W.bat.name)}» arrive`),
-        L(`Нагорода: ${BALANCE.meta.stepsPerKill.bear} Кроків`, `Reward: ${BALANCE.meta.stepsPerKill.bear} gold`),
+        L(`Нагорода: ${BALANCE.meta.stepsPerKill.bear} Шагів`, `Reward: ${BALANCE.meta.stepsPerKill.bear} gold`),
         cyc(BB.hp, 'bear'),
       ],
     }),
@@ -459,7 +460,7 @@ function bosses() {
         L(`Подарунковий дощ: збери ${S.rush.goal} з ${S.rush.count}, поки він кидає цукерки, інакше він лікується на ${pct(S.rush.healFail)}%`, `Gift rain: catch ${S.rush.goal} of ${S.rush.count} while he throws candies, or he heals ${pct(S.rush.healFail)}%`),
         L(`Потяг-змійка з ${S.train.wagons} вагонів пірнає до тебе вздовж стіни — стрілка показує куди`, `A snake train of ${S.train.wagons} wagons dives at you along a wall — an arrow shows where`),
         L('Розбив вагони — одразу лютує: бігає по карті й кидає цукерки', 'Break the wagons and he rages at once: runs around and throws candies'),
-        L(`Нагорода: ${BALANCE.meta.stepsPerKill.shkodko} Кроків і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.shkodko} gold and a trophy`),
+        L(`Нагорода: ${BALANCE.meta.stepsPerKill.shkodko} Шагів і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.shkodko} gold and a trophy`),
         cyc(S.hp, 'shkodko'),
       ],
     }),
@@ -477,7 +478,7 @@ function bosses() {
         L(`Перед ривком стискається на ${sec(BALANCE.kolya.lunge.warnMs)} с — стрибай на іншу стіну`, `Squeezes for ${sec(BALANCE.kolya.lunge.warnMs)} s before a lunge — jump to the other wall`),
         L(`На ${pct(BALANCE.kolya.phases.birth)}% HP народжує малих слимаків, на ${pct(BALANCE.kolya.phases.split)}% — ділиться на ${BALANCE.kolya.split.parts}`, `At ${pct(BALANCE.kolya.phases.birth)}% HP gives birth to little slugs, at ${pct(BALANCE.kolya.phases.split)}% splits into ${BALANCE.kolya.split.parts}`),
         L(`Останній уламок з'їдає рештки, лікується до ${pct(BALANCE.kolya.eat.healTo)}% і впадає в лють`, `The last piece eats the leftovers, heals to ${pct(BALANCE.kolya.eat.healTo)}% and rages`),
-        L(`Нагорода: ${BALANCE.meta.stepsPerKill.kolya} Кроків і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.kolya} gold and a trophy`),
+        L(`Нагорода: ${BALANCE.meta.stepsPerKill.kolya} Шагів і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.kolya} gold and a trophy`),
         cyc(BALANCE.kolya.hp, 'kolya'),
       ],
     }),
@@ -496,7 +497,7 @@ function bosses() {
         L(`На ${pct(Z.phases.boil)}% HP закипає: ${Z.boil.bubbles} бульбашки, а сам ${sec(Z.boil.idleMs)} с стоїть і вразливий`, `At ${pct(Z.phases.boil)}% HP it boils: ${Z.boil.bubbles} bubbles, and it stands still and vulnerable for ${sec(Z.boil.idleMs)} s`),
         L(`На ${pct(Z.phases.rage)}% HP — лють: виливає по черзі на обидві стіни, між ними ${sec(Z.rage.gapMs)} с обидві вільні`, `At ${pct(Z.phases.rage)}% HP — rage: pours on both walls in turn, with ${sec(Z.rage.gapMs)} s between when both are free`),
         L('З 2-го кола після виливання на стіні лишається калюжа', 'From loop 2 a puddle stays on the wall after a pour'),
-        L(`Нагорода: ${BALANCE.meta.stepsPerKill.kazan} Кроків і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.kazan} gold and a trophy`),
+        L(`Нагорода: ${BALANCE.meta.stepsPerKill.kazan} Шагів і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.kazan} gold and a trophy`),
         cyc(Z.hp, 'kazan'),
       ],
     }),
@@ -522,7 +523,7 @@ function zombieBoss(cycleFact) {
       L(`На ${pct(Zb.phases.summon)}% HP кличе ${Zb.summon.count} малих мерців; з них падає гнила плоть`, `At ${pct(Zb.phases.summon)}% HP calls ${Zb.summon.count} little zombies; they drop rotten flesh`),
       L(`На ${pct(Zb.phases.hen)}% HP сідає на курку (${Zb.hen.hp} HP): поки сидить, б'єш курку, а вона ухиляється від куль`, `At ${pct(Zb.phases.hen)}% HP mounts a hen (${Zb.hen.hp} HP): while riding, you hit the hen, and she dodges bullets`),
       L(`Курку збито — мрець ×${num(Zb.after.speedMul)} швидший і б'є в ${num(Zb.after.strikeMul)} раза частіше`, `Hen down — the Giant is ×${num(Zb.after.speedMul)} faster and slams ${num(Zb.after.strikeMul)}× more often`),
-      L(`Нагорода: ${BALANCE.meta.stepsPerKill.zombie} Кроків і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.zombie} gold and a trophy`), // фідбек-13
+      L(`Нагорода: ${BALANCE.meta.stepsPerKill.zombie} Шагів і трофей`, `Reward: ${BALANCE.meta.stepsPerKill.zombie} gold and a trophy`), // фідбек-13
       cycleFact,
     ],
   });
@@ -551,7 +552,7 @@ function biomes() {
       facts: [
         L(`Вороги: ${names(['elf', 'penguin', 'snowball'])}, ${W.bat.name}; міні-бос «${BB.name}»`, `Enemies: ${names(['elf', 'penguin', 'snowball'])}, ${tn(W.bat.name)}; mini-boss «${tn(BB.name)}»`),
         L('Пастки: бурульки, льодяники', 'Traps: icicles, lollipops'),
-        L(`Подарунок: випадково досвід (${winterXpPct()}% рівня), ${W.gift.stepsMin}–${W.gift.stepsMax} Кроків, щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`, `Gift: random XP (${winterXpPct()}% of a level), ${W.gift.stepsMin}–${W.gift.stepsMax} gold, a ${sec(W.gift.shieldMs)} s shield or rarely +1 life`),
+        L(`Подарунок: випадково досвід (${winterXpPct()}% рівня), ${W.gift.stepsMin}–${W.gift.stepsMax} Шагів, щит на ${sec(W.gift.shieldMs)} с або рідко +1 життя`, `Gift: random XP (${winterXpPct()}% of a level), ${W.gift.stepsMin}–${W.gift.stepsMax} gold, a ${sec(W.gift.shieldMs)} s shield or rarely +1 life`),
         L(`Після Шкодька — ${BIOMES.bamboo}`, `After Shkodko — ${tn(BIOMES.bamboo)}`),
       ],
     }),
