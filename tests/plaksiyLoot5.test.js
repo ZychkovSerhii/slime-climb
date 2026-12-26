@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
-import { crownAngles, hankyActive, mercyFinishes, mercyMul, tearTargets, PLAKSIY_LOOT_IDS } from '../src/systems/PlaksiyLoot.js';
+import { crownAngles, hankyActive, hankyMul, mercyFinishes, mercyMul, tearTargets, PLAKSIY_LOOT_IDS } from '../src/systems/PlaksiyLoot.js';
 import { cardText } from '../src/systems/CardText.js';
 
 const K = BALANCE.plaksiyLoot;
@@ -81,6 +81,9 @@ describe('трофеї-5: Плаксій', () => {
     expect(hankyActive(2, true)).toBe(false);
     expect(hankyActive(3, false)).toBe(false);
     expect(hankyActive(0, false)).toBe(false);
+    // патч 2026-12-26: 2 життя ×1,25, останнє ×1,5; кожух — ще одне життя
+    expect([1, 2, 3].map((n) => hankyMul(n, false))).toEqual([1.5, 1.25, 1]);
+    expect([1, 2].map((n) => hankyMul(n, true))).toEqual([1.25, 1]);
   });
 
   test('вдячність: xpMul з балансу', () => {

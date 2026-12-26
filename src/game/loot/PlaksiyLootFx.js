@@ -2,7 +2,7 @@
 import { BALANCE } from '../../config/balance.js';
 import Projectile from '../../entities/Projectile.js';
 import { sfx } from '../../systems/Audio.js';
-import { crownAngles, hankyActive, mercyMul, tearTargets } from '../../systems/PlaksiyLoot.js';
+import { crownAngles, hankyMul, mercyMul, tearTargets } from '../../systems/PlaksiyLoot.js';
 import { fxRand, rand } from '../../systems/Rng.js';
 import { stepTicker } from '../../systems/Ticker.js';
 import LootPart from './LootPart.js';
@@ -89,11 +89,11 @@ export default class PlaksiyLootFx extends LootPart {
   }
 
   /**
-   * «Хусточка»: на останньому житті (без кожуха) уся шкода гравця × damageMul. «Милосердя»: удар, після якого лишилось би
+   * «Хусточка»: на двох останніх життях уся шкода гравця більша (hankyMul). «Милосердя»: удар, після якого лишилось би
    * менше порога, множиться так, щоб убити (без повторного takeHit). Статистика: такий удар зараховується зброї, що вдарила.
    */
   damageMul(enemy, damage, _src) {
-    const hanky = this.has('hanky') && hankyActive(this.scene.health.lives, this.scene.armor?.on) ? BALANCE.plaksiyLoot.hanky.damageMul : 1;
+    const hanky = this.has('hanky') ? hankyMul(this.scene.health.lives, this.scene.armor?.on) : 1;
     return this.has('mercy') ? mercyMul(enemy, damage, hanky, BALANCE.plaksiyLoot.mercy) : hanky;
   }
 }
