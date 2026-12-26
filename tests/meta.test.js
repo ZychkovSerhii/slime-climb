@@ -168,8 +168,8 @@ describe('магазин', () => {
 
   test('ціни зі специфікації', () => {
     const price = Object.fromEntries(BALANCE.meta.skins.map((s) => [s.id, s.price]));
-    // патч 2026-12-21: + Санта 500, Ельф 300, Олень 500
-    expect(price).toEqual({ slime: 0, assassin: 300, commander: 300, bee: 300, kozak: 500, raccoon: 500, dog: 500, astronaut: 1000, murzik: 1000, santa: 500, elf: 300, deer: 500 });
+    // патч 2026-12-21: + Санта 500, Ельф 300, Олень 500; 2026-12-26: + М'ясник 500
+    expect(price).toEqual({ slime: 0, assassin: 300, commander: 300, bee: 300, kozak: 500, raccoon: 500, dog: 500, astronaut: 1000, murzik: 1000, santa: 500, elf: 300, deer: 500, butcher: 500 });
   });
 });
 

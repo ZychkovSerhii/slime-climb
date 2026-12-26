@@ -39,6 +39,8 @@ import shotAstronaut from './shotAstronaut.js';
 // патч 2026-12-21, етап Г: скіни Санта, Ельф, Олень і їхні постріли
 import skinSanta from './skinSanta.js';
 import skinElf from './skinElf.js';
+import skinButcher from './skinButcher.js'; // патч 2026-12-26
+import shotButcher from './shotButcher.js';
 import skinDeer from './skinDeer.js';
 import shotSanta from './shotSanta.js';
 import shotElf from './shotElf.js';
@@ -142,7 +144,7 @@ import { EARS } from './ears.js'; // патч 2026-12-26: навушники й 
 
 export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, heartArmor, bat, batBamboo, batWinter, batLava, hotSpring, plant, lion, spider, smallSpider, shadow, axe, shotgun, chakraVeins, webBall, hat, webShot, slimeSpider, frost, skinAssassin, skinCommander, skinRaccoon, skinMurzik, skinDog, shotAssassin, shotCommander, shotRaccoon, shotMurzik, shotDog, // контент-18
   skinBee, skinKozak, skinAstronaut, shotBee, shotKozak, shotAstronaut,
-  skinSanta, skinElf, skinDeer, shotSanta, shotElf, shotDeer,
+  skinSanta, skinElf, skinDeer, shotSanta, shotElf, shotDeer, skinButcher, shotButcher,
   wallIce, icicle, elf, candy, bear, penguin, santa, gift, snowflake,
   shkodko, giftBomb, giftBamboo, giftLava, giftGrass, giftHell, wagon, loco,
   slimeShkodko, sack,

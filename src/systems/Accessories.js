@@ -18,6 +18,7 @@ export const ACCESSORY_EYES = {
   skinDog: same(2, -6, at(2, -10)),
   skinMurzik: same(0, -2, at(2, -6)),
   skinAstronaut: same(0, -2),
+  skinButcher: body([5, -2], [5, 0], [3, -4]),
   // Санта, Ельф, Олень перефарбовані з HD-слизака — очі там само
   skinSanta: body([5, -2], [5, 0], [3, -4]),
   skinElf: body([5, -2], [5, 0], [3, -4]),

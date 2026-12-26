@@ -204,6 +204,7 @@ export const EN_NAMES = {
   'Білі навушники': 'White Headphones',
   'Рожево-білі навушники': 'Pink-White Headphones',
   'Вуха ельфа': 'Elf Ears',
+  "М'ясник": 'Butcher',
   Аксесуари: 'Accessories',
 
   // досягнення: назви

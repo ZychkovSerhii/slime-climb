@@ -26,4 +26,6 @@ export const SHOP_SKINS = [
   { id: 'santa', name: 'Санта', price: 500, sprite: 'skinSanta', shot: 'shotSanta' },
   { id: 'elf', name: 'Ельф', price: 300, sprite: 'skinElf', shot: 'shotElf' },
   { id: 'deer', name: 'Олень', price: 500, sprite: 'skinDeer', shot: 'shotDeer' },
+  // патч 2026-12-26: власний м'ясник (не герой чужої гри — правило «без чужих персонажів»)
+  { id: 'butcher', name: "М'ясник", price: 500, sprite: 'skinButcher', shot: 'shotButcher' },
 ];
