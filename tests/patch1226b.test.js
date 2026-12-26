@@ -1,6 +1,7 @@
 // Патч 2026-12-26b: числа зі списку Сергія. Рішення — docs/patch-2026-12-26b-decisions.md.
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
+import { volleyCount } from '../src/systems/ShkodkoPlanner.js';
 import { loopAttackOpen } from '../src/systems/WallZone.js';
 import { strikeEveryMs } from '../src/systems/ZombiePlanner.js';
 
@@ -33,4 +34,9 @@ test('атаки 2-го кола на 1-му відкриваються на п�
   expect(loopAttackOpen(false, 0.51)).toBe(false);
   expect(loopAttackOpen(false, 0.5)).toBe(true);
   expect(loopAttackOpen(true, 1)).toBe(true);
+});
+
+test('Шкодько на 2-му колі кидає на 2 подарунки менше', () => {
+  expect(volleyCount(false)).toBe(6);
+  expect(volleyCount(true)).toBe(4);
 });

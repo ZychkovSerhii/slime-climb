@@ -256,7 +256,7 @@ export const BALANCE = deepFreeze({
       hoverAbovePx: 220,
     },
     // фаза 2+: раз на everyMs — угору по центру, невразливий holdMs, залп з count бомб
-    volley: { everyMs: 12000, enhancedEveryMs: 9000, holdMs: 3000, count: 6, centerY: 220 },
+    volley: { everyMs: 12000, enhancedEveryMs: 9000, holdMs: 3000, count: 6, loopLess: 2 /* патч 2026-12-26b: з 2-го кола на 2 менше */, centerY: 220 },
     bomb: { flightMs: 650, fuseMinMs: 2000, fuseMaxMs: 3000, radiusPx: 75, nearPlayerShare: 0.5, nearSpreadPx: 90 },
     // фаза 3: подарунковий дощ; heal — частка maxHp за кожен незібраний, якщо ціль не виконано
     // фідбек-6 п.17: подарунки вдвічі швидші (було 260), під час дощу кидає цукерки раз на candyEveryMs,

@@ -1,7 +1,7 @@
 import { BALANCE } from '../config/balance.js';
 import {
   afterTrainHp, bombTargets, candyAngles, candyClear, createRush, danceBounds, danceCfg, danceTarget, peekDamage, pickCandyX, pickGiftX, phaseFor,
-  rushDueCount, rushHeal, rushOver,
+  rushDueCount, rushHeal, rushOver, volleyCount,
 } from '../systems/ShkodkoPlanner.js';
 import { sfx } from '../systems/Audio.js';
 import { animKey } from '../art/sprites/index.js';
@@ -255,7 +255,7 @@ export default class ShkodkoBoss extends Enemy {
     this.invulnerable = true;
     this.play(animKey('shkodko', 'laugh'), true);
     sfx('laugh');
-    this.throwBombs(S.volley.count);
+    this.throwBombs(volleyCount(this.enhanced));
     this.nextVolleyAt = this.scene.nowMs + S.volley.holdMs + this.volleyEveryMs;
     this.setState('volley', S.volley.holdMs);
     this.emitHud();
