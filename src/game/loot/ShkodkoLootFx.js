@@ -1,7 +1,9 @@
 // Трофеї-5: ефекти нових карток шкодька (elfHelper, ribbon, bell). Хуки — game/loot/LootPart.js; числа — config/balanceLootShkodko.js.
 import { BALANCE } from '../../config/balance.js';
 import { animKey } from '../../art/sprites/index.js';
-import { elfBounceTarget, ribbonReady } from '../../systems/ShkodkoLoot.js';
+import { L } from '../../i18n/index.js';
+import { xpToNext } from '../../systems/Progression.js';
+import { elfBounceTarget, ribbonReady, ribbonXp } from '../../systems/ShkodkoLoot.js';
 import { stepTicker } from '../../systems/Ticker.js';
 import LootPart from './LootPart.js';
 
@@ -63,8 +65,10 @@ export default class ShkodkoLootFx extends LootPart {
     if (!this.has('ribbon')) return;
     const scene = this.scene;
     const R = BALANCE.shkodkoLoot.ribbon;
-    if (!ribbonReady(this.ribbonAt, scene.nowMs, R.cdMs)) return;
     // бомби в найближчих; цілей немає — кулдаун не витрачається
-    if (scene.loot.throwFriendlyBombs(R.bombs)) this.ribbonAt = scene.nowMs;
+    if (ribbonReady(this.ribbonAt, scene.nowMs, R.cdMs) && scene.loot.throwFriendlyBombs(R.bombs)) this.ribbonAt = scene.nowMs;
+    const xp = ribbonXp(xpToNext(scene.progression.level));
+    scene.floatText(L(`+${xp} досвіду`, `+${xp} XP`), '#b4e06a');
+    scene.gainXp(xp, false, 'loot'); // останнім: новий рівень ставить гру на паузу
   }
 }

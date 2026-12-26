@@ -89,6 +89,11 @@ export function ribbonReady(lastAt, nowMs, cdMs = K.ribbon.cdMs) {
   return lastAt === null || nowMs - lastAt >= cdMs;
 }
 
+/** Патч 2026-12-26, «Стрічка-пастка»: досвід за втрачене життя — xpShare рівня (need — досвід до рівня). */
+export function ribbonXp(need) {
+  return Math.max(1, Math.round(need * K.ribbon.xpShare));
+}
+
 /** «Дзвіночок»: множник інтервалу подарунків (1 — картки немає). */
 export function bellGiftMul(relics) {
   return relics.includes('bell') ? K.bell.giftEveryMul : 1;
