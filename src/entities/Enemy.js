@@ -6,8 +6,6 @@ import { bossHp, enemyHp, enhanced, loopMul } from '../systems/Cycle.js';
 import { outlineAlpha, outlineColor } from '../systems/Outline.js';
 import { slowLook } from '../systems/SlowLook.js';
 import { slowMul } from '../systems/Weapons.js';
-import { haloFor } from '../art/halo.js';
-import { rimFor, rimKey } from '../art/rim.js';
 
 // боси: свої блоки балансу, трішки сповільнюються, не «замерзають» (див. takeHit)
 // kolyaPart — уламок Колі: HP задає сам бос при поділі
@@ -80,16 +78,10 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.outline = scene.add.image(x, y, this.texture.key, this.frame.name).setDepth(this.depth - 0.01)
         .setTint(outlineColor(scene.biome)).setTintMode(Phaser.TintModes.FILL);
     }
-    // огляд 2026-12-22: світлий контур темних ворогів (art/rim.js) — одразу за спрайтом, перед контуром посилення
-    this.rimCfg = rimFor(type);
-    this.rim = this.rimCfg && scene.add.image(x, y, rimKey(this.texture.key), this.frame.name).setDepth(this.depth - 0.005)
-      .setTint(this.rimCfg.color);
-    // фідбек-14, етап 5: сяйво-силует дрібних ворогів на всіх колах (art/halo.js), під контуром
-    this.haloCfg = haloFor(type);
-    this.halo = this.haloCfg && scene.add.image(x, y, this.texture.key, this.frame.name).setDepth(this.depth - 0.02)
-      .setTint(this.haloCfg.color).setTintMode(Phaser.TintModes.FILL);
-    // контур і сяйво — після кроку фізики, інакше відстають від ворога на кадр (~12 px у швидкої Іскри)
-    if (this.outline || this.halo || this.rim) scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncMarks, this);
+    // Контур мають ЛИШЕ посилені вороги (коло 2+). Сяйво Іскри й світлий контур ліхтарика та ніндзя на 1-му колі
+    // Сергій прийняв за позначку 2-го кола — прибрано (патч 2026-12-26b), не повертати.
+    // Контур — після кроку фізики, інакше відстає від ворога на кадр (~12 px у швидкої Іскри)
+    if (this.outline) scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncMarks, this);
   }
 
   /**
@@ -196,29 +188,16 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
   }
 
   /**
-   * Контур посилення, світлий контур і сяйво-силует — копії поточного кадру спрайта позаду нього.
-   * Працює і для неактивного ворога: перед босом він тане (GameScene.fadeOut), і позначки мають танути з ним.
+   * Контур посилення — копія поточного кадру спрайта позаду нього.
+   * Працює і для неактивного ворога: перед босом він тане (GameScene.fadeOut), і контур має танути з ним.
    */
   syncMarks() {
-    if (this.outline) {
-      const O = BALANCE.traits.outline;
-      // за світлим контуром контур посилення лежить ширшим кільцем — інакше його не видно
-      this.outline.setTexture(this.rim ? rimKey(this.texture.key) : this.texture.key, this.frame.name).setPosition(this.x, this.y)
-        .setScale(this.scaleX * O.scale, this.scaleY * O.scale).setRotation(this.rotation).setFlip(this.flipX, this.flipY)
-        .setDepth(this.depth - 0.01).setVisible(this.visible && this.alpha > 0.3)
-        .setAlpha(outlineAlpha(this.scene.time.now) * this.alpha);
-    }
-    if (this.rim) {
-      this.rim.setTexture(rimKey(this.texture.key), this.frame.name).setPosition(this.x, this.y)
-        .setScale(this.scaleX, this.scaleY).setRotation(this.rotation).setFlip(this.flipX, this.flipY)
-        .setDepth(this.depth - 0.005).setVisible(this.visible).setAlpha(this.rimCfg.alpha * this.alpha);
-    }
-    if (this.halo) {
-      const H = this.haloCfg;
-      this.halo.setTexture(this.texture.key, this.frame.name).setPosition(this.x, this.y)
-        .setScale(this.scaleX * H.scale, this.scaleY * H.scale).setRotation(this.rotation).setFlip(this.flipX, this.flipY)
-        .setDepth(this.depth - 0.02).setVisible(this.visible).setAlpha(H.alpha * this.alpha);
-    }
+    if (!this.outline) return;
+    const O = BALANCE.traits.outline;
+    this.outline.setTexture(this.texture.key, this.frame.name).setPosition(this.x, this.y)
+      .setScale(this.scaleX * O.scale, this.scaleY * O.scale).setRotation(this.rotation).setFlip(this.flipX, this.flipY)
+      .setDepth(this.depth - 0.01).setVisible(this.visible && this.alpha > 0.3)
+      .setAlpha(outlineAlpha(this.scene.time.now) * this.alpha);
   }
 
   /** Вогник над ворогом, поки він горить (етап 14). */
@@ -257,10 +236,6 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.frost = null;
     this.outline?.destroy();
     this.outline = null;
-    this.halo?.destroy();
-    this.halo = null;
-    this.rim?.destroy();
-    this.rim = null;
     this.scene?.events.off(Phaser.Scenes.Events.POST_UPDATE, this.syncMarks, this);
     super.destroy(fromScene);
   }
