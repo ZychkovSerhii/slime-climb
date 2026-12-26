@@ -2,6 +2,8 @@
 // ID пристрою — окремий від таблиці лідерів, щоб записи не зв'язувались із ніком.
 // Жодна функція не кидає: мережа і сховище можуть зламатися, гра від цього не гальмує й не падає.
 import { playerId, postJson } from './Leaderboard.js';
+import { loadMeta } from './Meta.js';
+import { PROGRESS_VERSION } from '../config/progressVersion.js';
 
 export const STATS_ID_KEY = 'slime-climb.stats.id';
 const OFF_KEY = 'slime-climb.stats.off';
@@ -73,7 +75,9 @@ export async function flushRuns(storage, { url = '', fetchFn, timeoutMs } = {}) 
   }
   const runs = pendingRuns(storage);
   if (!runs.length) return { status: 'empty' };
-  const r = await postJson(`${url}/runs`, { id: playerId(storage, undefined, STATS_ID_KEY), runs }, { fetchFn, timeoutMs });
+  // патч 2026-12-26: разом із забігами — свої досягнення, з них сервер рахує «отримали N% гравців»
+  const ach = Object.keys(loadMeta(storage).achievements);
+  const r = await postJson(`${url}/runs`, { id: playerId(storage, undefined, STATS_ID_KEY), runs, pv: PROGRESS_VERSION, ach }, { fetchFn, timeoutMs });
   if (r?.status === 200) {
     if (Number.isInteger(r.body?.v)) write(storage, SERVER_V_KEY, String(r.body.v));
     dropSent(storage, runs);

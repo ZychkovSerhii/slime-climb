@@ -132,6 +132,9 @@ const jsonPost = (body) => ({ method: 'POST', headers: { 'Content-Type': 'applic
 /** POST JSON з таймаутом; {status, body} або null. Спільне з RunStats. */
 export const postJson = (url, body, opts) => request(url, jsonPost(body), opts);
 
+/** GET JSON з таймаутом; {status, body} або null. Спільне з AchievementStats. */
+export const getJson = (url, opts) => request(url, { method: 'GET' }, opts);
+
 /** Надсилає результат із черги. Див. statusLine щодо статусів. */
 export async function flush(storage, { url = '', fetchFn, timeoutMs } = {}) {
   if (!url) return { status: 'disabled' };

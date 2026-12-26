@@ -178,6 +178,40 @@ function validRun(r) {
   return { ...clean, data };
 }
 
+// Досягнення (патч 2026-12-26): їдуть разом із забігами; відсоток — від гравців поточної версії прогресу, що надіслали хоч один забіг.
+const ACH_RE = /^[A-Za-z0-9]{1,24}$/;
+const MAX_ACH = 80;
+const PCT_CACHE_S = 300;
+
+async function saveAchievements(env, body, now) {
+  if (body.pv !== PV || !Array.isArray(body.ach)) return; // старий клієнт
+  const ids = [...new Set(body.ach.slice(0, MAX_ACH).filter((x) => typeof x === 'string' && ACH_RE.test(x)))];
+  await env.DB
+    .prepare(
+      `INSERT INTO achievements (pv, device, ids, updated_at) VALUES (?1, ?2, ?3, ?4)
+       ON CONFLICT(pv, device) DO UPDATE SET ids = excluded.ids, updated_at = excluded.updated_at`,
+    )
+    .bind(PV, body.id, JSON.stringify(ids), now)
+    .run();
+}
+
+/** { pct: { id: відсоток } }; ще ніхто не звітував — pct: null. Скільки гравців усього, не розкриваємо. */
+async function getAchievements(request, env) {
+  const all = await env.DB.prepare('SELECT COUNT(*) AS n FROM achievements WHERE pv = ?').bind(PV).first();
+  const players = Number(all?.n ?? 0);
+  let pct = null;
+  if (players > 0) {
+    const { results } = await env.DB
+      .prepare('SELECT j.value AS id, COUNT(*) AS n FROM achievements a, json_each(a.ids) j WHERE a.pv = ? GROUP BY j.value ORDER BY n DESC LIMIT ?')
+      .bind(PV, MAX_ACH)
+      .all();
+    pct = Object.fromEntries(results.map((r) => [r.id, Math.round((1000 * Number(r.n)) / players) / 10]));
+  }
+  const res = json(request, 200, { pct });
+  res.headers.set('Cache-Control', `public, max-age=${PCT_CACHE_S}`);
+  return res;
+}
+
 async function postRuns(request, env, now) {
   const body = await readBody(request);
   const list = body?.runs;
@@ -204,6 +238,12 @@ async function postRuns(request, env, now) {
       .bind(body.id, v.rid, v.build, v.variant, v.t, v.distancePx, v.biome, v.loop, v.killer, v.maxLevel, v.fps, v.data, now)
       .run();
     saved += res?.meta?.changes ?? 0;
+  }
+  // лише від пристрою з хоч одним справжнім забігом; збій тут не має губити забіги
+  if (dropped < list.length) {
+    try {
+      await saveAchievements(env, body, now);
+    } catch { /* таблиці ще немає — відсотки зачекають */ }
   }
   return json(request, 200, { saved, dropped, v: RUNS_V });
 }
@@ -260,6 +300,7 @@ export async function handle(request, env, now) {
     if (request.method === 'POST' && url.pathname === '/runs') return await postRuns(request, env, now);
     if (request.method === 'POST' && url.pathname === '/reports') return await postReport(request, env, now);
     if (request.method === 'GET' && url.pathname === '/top') return await getTop(request, env, url);
+    if (request.method === 'GET' && url.pathname === '/achievements') return await getAchievements(request, env);
   } catch {
     return json(request, 500, { error: 'server' });
   }

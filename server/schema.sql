@@ -38,6 +38,13 @@ CREATE TABLE IF NOT EXISTS runs (
 CREATE INDEX IF NOT EXISTS runs_build ON runs (build, variant);
 CREATE INDEX IF NOT EXISTS runs_created ON runs (created_at);
 
+-- Досягнення гравців (патч 2026-12-26): рядок на (версія прогресу, пристрій), ids — JSON-масив id досягнень.
+-- Пише POST /runs, читає GET /achievements (лише відсотки). device — той самий ID, що в runs. Стерти перед релізом: DELETE FROM achievements;
+CREATE TABLE IF NOT EXISTS achievements (
+  pv INTEGER NOT NULL, device TEXT NOT NULL, ids TEXT NOT NULL, updated_at INTEGER NOT NULL,
+  PRIMARY KEY (pv, device)
+);
+
 -- Звіти «Баг?» з меню паузи (фідбек-14, етап 0б): текст гравця, стан забігу, журнал останніх 30 с, скриншот.
 -- device — той самий ID, що в runs (без ніка й IP); data — JSON {state, log, dev, shotDropped}; shot — JPEG data URL або NULL.
 -- Перегляд: node scripts/reports.mjs. Стерти перед релізом: DELETE FROM reports;

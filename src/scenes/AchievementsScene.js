@@ -5,11 +5,13 @@ import { sfx } from '../systems/Audio.js';
 import { rebuildOnResize } from './ui.js';
 import { FOOTER_H, HEADER_H, UI, bold, card, footerBack, header, pill, screenBackground } from './widgets.js';
 import ScrollArea from './ScrollArea.js';
+import { cachedShares, fetchShares, shareLine } from '../systems/AchievementStats.js';
+import { LEADERBOARD_URL, REQUEST_TIMEOUT_MS } from '../config/leaderboard.js';
 import { L, tn } from '../i18n/index.js';
 
 const PAD = 28;
 const SUMMARY_H = 92;
-const ROW_H = 138;
+const ROW_H = 156;
 const GAP = 14;
 const TEXT_X = 132; // від краю картки: праворуч від медалі
 const CLAIM_W = 168;
@@ -17,6 +19,7 @@ const CLAIM_W = 168;
 /**
  * Досягнення: неотримані — «???» без опису; отримані — назва, підпис, пігулка «+N» забирає нагороду.
  * Патч 2026-12-26: підсумок зі смугою, картки з медалями, спершу — ті, де чекає нагорода.
+ * Над кожним — який відсоток гравців його отримав (systems/AchievementStats.js); немає даних — рядка немає.
  * Прокрутка — ScrollArea.
  */
 export default class AchievementsScene extends Phaser.Scene {
@@ -29,7 +32,13 @@ export default class AchievementsScene extends Phaser.Scene {
     this.storage = browserStorage();
     this.meta = loadMeta(this.storage);
     this.area = new ScrollArea(this, HEADER_H + SUMMARY_H + GAP, this.scale.height - FOOTER_H);
+    this.shares = cachedShares(this.storage);
     this.draw();
+    fetchShares(this.storage, { url: LEADERBOARD_URL, timeoutMs: REQUEST_TIMEOUT_MS }).then((pct) => {
+      if (!pct || !this.sys.isActive() || JSON.stringify(pct) === JSON.stringify(this.shares)) return;
+      this.shares = pct;
+      this.draw();
+    });
   }
 
   draw() {
@@ -81,10 +90,13 @@ export default class AchievementsScene extends Phaser.Scene {
       if (t.height > 52) t.setScale(52 / t.height);
       return t;
     };
-    if (a.hidden) line('???', cy, bold(36, '#71877a'));
+    const share = shareLine(this.shares, a.id, !a.hidden);
+    const dy = share ? 14 : 0; // рядок з відсотком — угорі, решта трохи нижче
+    if (share) this.add.text(PAD + TEXT_X, y + 24, share, bold(20, UI.goldText)).setOrigin(0, 0.5).setAlpha(a.hidden ? 0.7 : 1);
+    if (a.hidden) line('???', cy + dy, bold(36, '#71877a'));
     else {
-      line(tn(a.title), cy - 26, bold(29));
-      line(tn(a.caption), cy + 26, { ...bold(22, UI.dim), fontStyle: 'italic' });
+      line(tn(a.title), cy - 24 + dy, bold(share ? 27 : 29));
+      line(tn(a.caption), cy + 24 + dy, { ...bold(22, UI.dim), fontStyle: 'italic' });
       const bx = PAD + w - 20 - CLAIM_W / 2;
       if (a.claimed) this.add.text(bx, cy, L('✓ Забрано', '✓ Claimed'), bold(24, '#7fae86')).setOrigin(0.5);
       else {
