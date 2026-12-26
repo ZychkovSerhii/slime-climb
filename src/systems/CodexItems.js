@@ -69,7 +69,7 @@ function biomeGiftEntry(biome) {
 /** Скільки % рівня дає зимовий подарунок з досвідом — рядком з комою чи крапкою за мовою. */
 export function winterXpPct() {
   const G = BALANCE.winter.gift;
-  return String(Math.round(G.xpShare * G.xpMul * 1000) / 10).replace('.', isEn() ? '.' : ',');
+  return G.xpRange.map((x) => String(Math.round(x * 1000) / 10).replace('.', isEn() ? '.' : ',')).join('–');
 }
 
 /** Зимовий подарунок (фідбек-3; патч 2026-12-21, етап Д — свій запис, як у подарунків інших біомів). Єдиний дає Шаги. */

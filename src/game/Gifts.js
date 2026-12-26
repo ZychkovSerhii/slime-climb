@@ -39,12 +39,12 @@ export function pickUpGift(scene, gift) {
     giveBonus(scene, gift.santa.kind, gift.santa.amount, extraXp); // патч 2026-12-25: подарунок Санти — вміст відомий наперед
     return;
   }
-  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp, gift.xpMul);
+  giftBonus(scene, rollGift(rand, { livesFull: scene.health.lives >= scene.maxLives, weights }), extraXp, gift.xpRange);
 }
 
-/** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає), xpMul — множник досвіду біому. */
-function giftBonus(scene, kind, extraXp = 0, xpMul = 1) {
-  const amount = kind === 'steps' ? giftSteps(rand) : kind === 'xp' ? giftXp(xpToNext(scene.progression.level), xpMul) : 0;
+/** Бонус зимового подарунка з написом над слизаком; extraXp — досвід «Дзвіночка» (0 — немає), xpRange — межі частки рівня (зима). */
+function giftBonus(scene, kind, extraXp = 0, xpRange = undefined) {
+  const amount = kind === 'steps' ? giftSteps(rand) : kind === 'xp' ? giftXp(xpToNext(scene.progression.level), xpRange, rand) : 0;
   giveBonus(scene, kind, amount, extraXp);
 }
 

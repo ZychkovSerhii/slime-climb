@@ -100,7 +100,11 @@ export function giftSteps(rng) {
   return stepsMin + Math.floor(rng() * (stepsMax - stepsMin + 1));
 }
 
-/** Досвід з подарунка: частка xpShare від потрібного на поточному рівні, щонайменше 1. mul — множник біому (giftConfig.xpMul). */
-export function giftXp(need, mul = 1) {
-  return Math.max(1, Math.round(need * W.gift.xpShare * mul));
+/**
+ * Досвід з подарунка, щонайменше 1: частка від потрібного на поточному рівні — xpShare або, коли є range [min, max]
+ * (giftConfig.xpRange, зима), випадкова в цих межах.
+ */
+export function giftXp(need, range = null, rng = null) {
+  const share = range ? range[0] + (range[1] - range[0]) * rng() : W.gift.xpShare;
+  return Math.max(1, Math.round(need * share));
 }
