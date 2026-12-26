@@ -73,3 +73,10 @@ test('дробовик з +14: 7% / +140%, разом із дуплетом', ()
   expect(weaponCrit('shotgun', 14)).toEqual({ chance: 0.07, bonus: 1.4 });
   expect(weaponPerks('shotgun').at(-1).text).toMatch(/дуплет.*; 7% шанс на \+140% шкоди/);
 });
+
+test('сокира: хвиля, кровожерність, друга міні-сокира, крит', () => {
+  const A = BALANCE.weaponUpgrades.axe;
+  expect(A).toMatchObject({ waveAt: 8, waveEvery: 4, bloodAt: 10, bloodCdMs: 35000, twinMiniAt: 12 });
+  expect(weaponCrit('axe', 13)).toBeNull();
+  expect(weaponCrit('axe', 14)).toEqual({ chance: 0.07, bonus: 1.5 });
+});

@@ -38,7 +38,7 @@ const num = (x) => String(Math.round(x * 100) / 100).replace('.', isEn() ? '.' :
 /** Контент-18: скільки здібностей має кожна зброя (сторож — tests/weaponPerks.test.js). */
 export const PERKS_PER_WEAPON = 5;
 /** Винятки: патч 2026-12-26b додав Сокирі крит, а Жезлу блискавки — кульову блискавку окремими рубежами. */
-export const PERKS_EXCEPT = {};
+export const PERKS_EXCEPT = { axe: 6 };
 
 /** Рубіж «зброя сама критує» (патч 2026-12-26b). */
 const critPerk = (a) => [a.critAt, L(`${pct(a.critChance)}% шанс на +${pct(a.critBonus)}% шкоди`, `${pct(a.critChance)}% chance of +${pct(a.critBonus)}% damage`)];
@@ -57,6 +57,7 @@ export function weaponPerks(weaponId) {
       [a.twinMiniAt, L('друга міні-сокира-помічниця', 'a second helper mini-axe')],
       [a.waveAt, L(`кожен ${a.waveEvery}-й розмах — ударна хвиля вдалину (×${num(a.waveMul)} шкоди розмаху, пробиває)`, `every ${ord(a.waveEvery)} swing sends a shockwave (×${num(a.waveMul)} swing damage, pierces)`)],
       [a.bloodAt, L(`кровожерність: ${a.bloodKills} вбивств сокирою — +1 життя (раз на ${a.bloodCdMs / 1000} с)`, `bloodlust: ${a.bloodKills} axe kills — +1 life (at most every ${a.bloodCdMs / 1000} s)`)],
+      critPerk(a),
     ],
     shotgun: () => [
       [a.closeAt, L(`упритул (ближче ${a.closePx} px) ×${num(a.closeMul)} шкоди`, `point-blank (closer than ${a.closePx} px) ×${num(a.closeMul)} damage`)],

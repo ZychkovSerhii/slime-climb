@@ -57,9 +57,11 @@ export const WEAPON_UPGRADES = {
     // фідбек-10 (вибір користувача): з waveAt кожен waveEvery-й розмах пускає хвилю в найближчого ворога поза радіусом
     // (шкода ×waveMul розмаху, летить waveSpeed, пробиває всіх на лінії); з bloodAt кожні bloodKills вбивств сокирою — +1 життя,
     // не частіше bloodCdMs (з повними життями лічильник чекає)
-    waveAt: 9, waveEvery: 3, waveMul: 0.5, waveSpeed: 900, bloodAt: 12, bloodKills: 10, bloodCdMs: 60000,
+    // патч 2026-12-26b: хвиля з 8-ї, кожен 4-й розмах (було 9-ї, 3-й); кровожерність з 10-ї раз на 35 с (було 12-ї, 60 с);
+    // друга міні-сокира з 12-ї (було 15-ї); з 14-ї — крит
+    waveAt: 8, waveEvery: 4, waveMul: 0.5, waveSpeed: 900, bloodAt: 10, bloodKills: 10, bloodCdMs: 35000,
     // контент-18: з heavyAt кожен heavyEvery-й розмах важкий (×heavyMul); з twinMiniAt — друга міні-сокира
-    heavyAt: 3, heavyEvery: 4, heavyMul: 1.5, twinMiniAt: 15 }, // [Claude] контент-18
+    heavyAt: 3, heavyEvery: 4, heavyMul: 1.5, twinMiniAt: 12, critAt: 14, critChance: 0.07, critBonus: 1.5 }, // [Claude] контент-18
   // дробовик: +5% швидкості атаки; на extraAt — ще 2 кулі під ±extraDeg («нижче» від бічних).
   // фідбек-6 (нерф): своя damageAdd на кулю (куль 3–5, тож спільні +0,35 давали до +1,75 за прокачку),
   // швидкість +5% (було +8%), додаткові кулі з 6-ї прокачки (було з 3-ї)
