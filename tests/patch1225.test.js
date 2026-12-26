@@ -45,7 +45,7 @@ test('кислота: мітить кожна 3-тя атака', () => {
 describe('зброя «Сюрикен»', () => {
   test('темп при купівлі як у стартового; +0,3 шкоди й +6% швидкості', () => {
     expect(BALANCE.weapons.star.intervalMul).toBe(1);
-    expect(weaponDamageAdd('star')).toBe(0.3);
+    expect(weaponDamageAdd('star')).toBe(0.35); // патч 2026-12-26
     expect(upgradeIntervalMul('star', 0)).toBe(1);
     expect(upgradeIntervalMul('star', 2)).toBeCloseTo(1 / 1.06 ** 2);
   });

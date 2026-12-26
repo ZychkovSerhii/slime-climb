@@ -99,7 +99,7 @@ export const WEAPON_UPGRADES = {
     puddleBossMul: 0.5, puddlePx: 60, puddleTickMs: 500, twinAt: 8, twinDeg: 12, stickyAt: 11, stickySlow: 0.8, stickyBossSlow: 0.95, bigAt: 14, bigEvery: 4, bigMul: 2 }, // [Claude] контент-18
   // сюрикен (числа Сергія): з bouncesAt — до bounces відскоків; з bigAt кожна bigEvery-та атака — великий (×bigMul, крізь ворогів);
   // з fireAt — вогняні (burnDps шкоди/с на burnMs); з masterAt — великий кожна masterBigEvery-та атака й до masterBounces відскоків
-  star: { damageAdd: 0.3, speedStep: 1.06, bouncesAt: 3, bounces: 3, bigAt: 5, bigEvery: 6, bigMul: 3, fireAt: 8, burnDps: 4, burnMs: 3000,
+  star: { damageAdd: 0.35, /* патч 2026-12-26: було 0,3 */ speedStep: 1.06, bouncesAt: 3, bounces: 3, bigAt: 5, bigEvery: 6, bigMul: 3, fireAt: 8, burnDps: 4, burnMs: 3000,
     masterAt: 10, masterBigEvery: 5, masterBounces: 4 },
   // ворота чакри: +4% швидкості атаки (фідбек-14: було +10%) і +1 постріл у черзі кожні burstEvery прокачок (до burstMax) — фідбек-12, слово користувача (було: на 3-й прокачці +4)
   // фідбек-10 (вибір користувача): з homingAt кулі черги доворачують на ціль до homingDegPerSec°/с; ближче homingStopPx — по прямій
