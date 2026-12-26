@@ -1,6 +1,7 @@
 // Патч 2026-12-26b: числа зі списку Сергія. Рішення — docs/patch-2026-12-26b-decisions.md.
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/config/balance.js';
+import { loopAttackOpen } from '../src/systems/WallZone.js';
 import { strikeEveryMs } from '../src/systems/ZombiePlanner.js';
 
 const E = BALANCE.enemies;
@@ -25,4 +26,11 @@ test('Мрець у люті б’є на 10% частіше, ніж було (�
 
 test('каміння Плаксія падає на 30% швидше', () => {
   expect(BALANCE.plaksiy.scream.fallSpeed).toBe(Math.round(950 * 1.3));
+});
+
+test('атаки 2-го кола на 1-му відкриваються на половині HP', () => {
+  expect(loopAttackOpen(false, 1)).toBe(false);
+  expect(loopAttackOpen(false, 0.51)).toBe(false);
+  expect(loopAttackOpen(false, 0.5)).toBe(true);
+  expect(loopAttackOpen(true, 1)).toBe(true);
 });
