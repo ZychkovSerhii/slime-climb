@@ -1,6 +1,6 @@
 // Страховка кнопок трансформацій (фідбек-8): «Напівкровка» + павук + Шкодько + Коля з першої секунди.
-// Справжні тапи по кнопках HUD зліва внизу: рій (12 павучків кусають і зникають), паровоз (слизак схований і невразливий,
-// дрібних ваншотить, через 10 с повертається), клони (двоє, прозоріші, стріляють разом із слизаком). Тап по кнопці — не стрибок.
+// Справжні тапи по кнопках HUD зліва внизу: рій (12 павучків кусають і зникають), паровоз (їде сам, слизак невразливий і стрибає,
+// дрібних ваншотить, через 10 с зникає), клони (двоє, прозоріші, стріляють разом із слизаком). Тап по кнопці — не стрибок.
 // Використання: node scripts/formtest.mjs
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -140,12 +140,12 @@ const ride1 = await page.evaluate(() => {
   return { riding: s.forms.riding(), alpha: s.player.alpha, lost: lives - s.health.lives };
 });
 await page.screenshot({ path: '/tmp/formtest-train.png' });
-check(ride1.riding && ride1.alpha === 0, `слизак сів у паровоз (схований): ${JSON.stringify(ride1)}`);
-check(ride1.lost === 0, 'у паровозі невразливий');
+check(ride1.riding && ride1.alpha > 0, `потяг їде, слизака видно: ${JSON.stringify(ride1)}`);
+check(ride1.lost === 0, 'під час потяга невразливий');
 const before = await page.evaluate(() => window.__jumps);
 await page.mouse.click(180, 500);
 await page.waitForTimeout(300);
-check((await page.evaluate(() => window.__jumps)) === before, 'у паровозі тап не стрибає');
+check((await page.evaluate(() => window.__jumps)) === before + 1, 'під час потяга тап — звичайний стрибок (патч 2026-12-26)');
 await page.waitForTimeout(BALANCE.forms.train.ms - 1500);
 // у хмарі гра йде повільніше за годинник — чекаємо кінця поїздки за часом гри, до 40 с
 for (let i = 0; i < 160 && (await page.evaluate(() => window.game.scene.getScene('Game').forms.riding())); i++) await page.waitForTimeout(250);
@@ -153,7 +153,7 @@ const ride2 = await page.evaluate(() => {
   const s = window.game.scene.getScene('Game');
   return { riding: s.forms.riding(), alpha: s.player.alpha, killed: window.__bats.filter((b) => !b.active).length, now: s.nowMs, until: s.forms.ride?.until, paused: s.paused, dead: s.dead, scenes: window.game.scene.getScenes(true).map((x) => x.sys.settings.key) };
 });
-check(!ride2.riding && ride2.alpha > 0, `поїздка скінчилась, слизак знову видно: ${JSON.stringify(ride2)}`);
+check(!ride2.riding && ride2.alpha > 0, `поїздка скінчилась, слизака видно: ${JSON.stringify(ride2)}`);
 check(ride2.killed > 0, `паровоз збив кажанів: ${ride2.killed} з 6`);
 
 const crash = await page.evaluate(() => /Гра зламалась/.test(document.body.innerText));
