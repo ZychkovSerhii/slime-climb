@@ -458,7 +458,7 @@ export default class SpawnDirector {
     this.giftState = g.state;
     if (!g.spawn) return;
     const w = BALANCE.wallWidth;
-    const gift = new Gift(scene, giftX(rand, w, scene.scale.width - w), -scene.textures.getFrame(cfg.sprite).height / 2, cfg);
+    const gift = new Gift(scene, giftX(rand, w, scene.scale.width - w), (-scene.textures.getFrame(cfg.sprite).height * BALANCE.giftScale) / 2, cfg);
     scene.pickups.add(gift);
   }
 }
