@@ -3,6 +3,45 @@
 // «Нове», нижче попередні (patchnotes/PatchNotesOverlay.js). Дата на картці — з id.
 export const PATCH_NOTES = [
   {
+    id: '2026-12-26-trials',
+    title: 'Катсцена після пекла, новий магазин і М\'ясник',
+    items: [
+      'Переможи Плаксія — і побачиш, хто чекає на слизака після пекла.',
+      'Новий скін «М\'ясник» за 500 Шагів. Нові аксесуари: навушники трьох кольорів і вуха ельфа, по 300 Шагів.',
+      'Магазин, налаштування, досягнення й таблиця лідерів мають новий вигляд. Аксесуари поділено на категорії.',
+      '«Що нового» тепер стрічка: гортай униз, щоб побачити попередні оновлення.',
+      'Над досягненням видно, який відсоток гравців його отримав.',
+      'Вогняний жезл, сюрикен і дробовик: +0,35 шкоди за рівень. Горіння росте на 10% за рівень.',
+      '«Критичний удар»: +130% шкоди. Кожен рівень додає 7% шансу і 14% критичної шкоди.',
+      '«Хусточка»: +25% шкоди на двох життях і +50% на одному. Щит «Я КАЗАН» тримається 6 с.',
+      '«Стрічка-пастка» дає ще й 10% досвіду за втрачене життя. Під час «Потяга» можна стрибати.',
+      'Вагони Шкодька: на 5 життів менше, на 15% швидші, а досвіду за них удвічі більше. Рівень за вагони завжди лікує.',
+      'Подарунок узимку дає від 11,5% до 19% досвіду. Дух-ліхтарик має 20 HP.',
+      'Виправлено: подарунок зникав перед босом, куплений капелюх висів над солом\'яним, кажани світилися.',
+      'У довіднику — точні числа для «Мішка Шкодька» і шкода бомб.',
+      'Рекорд, Шаги, скіни й досягнення лишаються.',
+    ],
+    en: {
+      title: 'A scene after Hell, a new shop and the Butcher',
+      items: [
+        'Beat the Hell boss and see who is waiting for the slime.',
+        'New skin, Butcher, for 500 gold. New accessories: headphones in three colors and elf ears, 300 gold each.',
+        'The shop, settings, achievements and leaderboard have a new look. Accessories are split into categories.',
+        "What's new is now a feed: scroll down to see earlier updates.",
+        'Each achievement shows the share of players who unlocked it.',
+        'Fire staff, shuriken and shotgun: +0.35 damage per level. Burning grows by 10% per level.',
+        'Critical Hit: +130% damage. Each level adds 7% chance and 14% critical damage.',
+        'The Hanky: +25% damage at two lives and +50% at one. The Cauldron form shield lasts 6 s.',
+        'The Ribbon Trap also gives 10% XP for each life you lose. You can jump during the Train skill.',
+        'Boss train cars: 5 HP less, 15% faster and twice the XP. A level gained from them always heals.',
+        'Winter gifts give 11.5% to 19% XP. The lantern spirit has 20 HP.',
+        'Fixed: a gift vanished before a boss, a bought hat floated above the straw one, bats glowed.',
+        'The codex shows exact numbers for the Sack and bomb damage.',
+        'Your record, gold, skins and achievements stay.',
+      ],
+    },
+  },
+  {
     // патч 2026-12-25; візуальні правки 2026-12-22 виходять разом із ним, тож згадані останнім пунктом
     id: '2026-12-25-winter',
     title: 'Сюрикен, крити й капелюхи',
