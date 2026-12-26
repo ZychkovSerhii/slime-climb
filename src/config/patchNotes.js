@@ -3,6 +3,37 @@
 // «Нове», нижче попередні (patchnotes/PatchNotesOverlay.js). Дата на картці — з id.
 export const PATCH_NOTES = [
   {
+    id: '2026-12-26b-storm',
+    title: 'Кульова блискавка, крити зброї і злий Мрець',
+    items: [
+      'Жезл блискавки з 14-ї прокачки лишає кульову блискавку: вона сама б\'є найближчого ворога.',
+      'Крити зброї, шанс 7%: сюрикен з 12-ї прокачки, вогняний жезл, дробовик і сокира — з 14-ї.',
+      'Сокира Рагнара: ударна хвиля з 8-ї прокачки, кровожерність з 10-ї раз на 35 с, друга міні-сокира з 12-ї.',
+      '«Невидимість»: кожне взяття — +1 с дії і −3 с перезарядки. «Критичний удар» росте до 49% шансу.',
+      '«Борщ з казана»: кожен убитий бос відновлює всі втрачені життя.',
+      'Мрець-Велетень б\'є справжньою рукою, а після курки — ще частіше. Каміння Плаксія падає на 30% швидше.',
+      'Павучиха й білий ведмідь від половини HP беруть атаки з другого кола. Шкодько на другому колі кидає на 2 подарунки менше.',
+      'Подарунки, лучник, нориця і свинорил більші. Свинорил має 42 HP, туманна левиця бігає повільніше.',
+      '«Сморід» тепер справжній зелений газ.',
+      'Виправлено: лавова куля майже не з\'являлась, а вороги першого кола світилися, наче вони з другого.',
+    ],
+    en: {
+      title: 'Ball lightning, weapon crits and an angrier Giant',
+      items: [
+        'From upgrade 14 the Lightning Staff leaves a ball of lightning that zaps the nearest enemy.',
+        'Weapon crits, 7% chance: the shuriken from upgrade 12, the fire staff, shotgun and axe from upgrade 14.',
+        "Ragnar's Axe: shockwave from upgrade 8, bloodlust from 10 (every 35 s), a second mini-axe from 12.",
+        'Invisibility: each pick adds 1 s and cuts the cooldown by 3 s. Critical Hit grows up to 49% chance.',
+        'Cauldron Borscht: every boss kill restores all lost lives.',
+        "The Undead Giant strikes with a real hand, and even faster once the hen is gone. Crybaby's rocks fall 30% faster.",
+        'Below half HP the Spider and the white bear use their second-loop attacks. On loop two Shkodko throws 2 fewer gifts.',
+        'Gifts, the archer, the Burrower and the Zombie Pigsnout are bigger. The Pigsnout has 42 HP, the Fog Lioness runs slower.',
+        'Stench is now real green gas.',
+        'Fixed: the lava ball almost never appeared, and first-loop enemies glowed as if they were from the second.',
+      ],
+    },
+  },
+  {
     id: '2026-12-26-trials',
     title: 'Катсцена після пекла, новий магазин і М\'ясник',
     items: [
