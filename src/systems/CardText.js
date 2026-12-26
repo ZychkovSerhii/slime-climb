@@ -64,6 +64,7 @@ export function weaponPerks(weaponId) {
       [a.ricochetAt, L(`рикошет від стін (×${num(a.ricochetMul)} шкоди)`, `ricochet off walls (×${num(a.ricochetMul)} damage)`)],
       [a.igniteAt, L(`кожна ${a.igniteEvery}-тя дробина підпалює (горіння вдвічі слабше за вогняне)`, `every ${ord(a.igniteEvery)} pellet sets on fire (half the Fire Staff's burn)`)],
       [a.doubleAt, L(`кожен ${a.doubleEvery}-й постріл — дуплет (другий через ${a.doubleGapMs} мс)`, `every ${ord(a.doubleEvery)} shot is a double (second after ${a.doubleGapMs} ms)`)],
+      critPerk(a),
     ],
     lightning: () => [
       ...a.moreAt.map((at) => [at, L('ще один перескок', 'one more jump')]),

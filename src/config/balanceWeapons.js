@@ -68,7 +68,7 @@ export const WEAPON_UPGRADES = {
     ricochetAt: 8, ricochetMul: 0.5,
     // контент-18: упритул (ближче closePx) ×closeMul; з igniteAt кожна igniteEvery-та дробина підпалює (горіння ×igniteMul);
     // з doubleAt кожен doubleEvery-й постріл — дуплет (повтор через doubleGapMs)
-    closeAt: 3, closePx: 160, closeMul: 1.3, igniteAt: 11, igniteEvery: 3, igniteMul: 0.5, doubleAt: 14, doubleEvery: 5, doubleGapMs: 120 }, // [Claude] контент-18
+    closeAt: 3, closePx: 160, closeMul: 1.3, igniteAt: 11, igniteEvery: 3, igniteMul: 0.5, doubleAt: 14, doubleEvery: 5, doubleGapMs: 120, critAt: 14, critChance: 0.07, critBonus: 1.4 }, // [Claude] контент-18
   // етап 14 (припущення): блискавка +1 перескок на moreAt; з stunAt вражені застигають на stunMs (боси — ні);
   // з blastAt у кінці ланцюга вибух радіусом blastPx на ×blastMul шкоди
   // фідбек-10: «вражені застигають» з 5-ї прокачки прибрано (вороги не долітали — імба); замість — «Перевантаження»
