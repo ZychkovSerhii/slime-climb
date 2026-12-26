@@ -5,6 +5,7 @@ import { henDodgeX, strikeEveryMs, strikeHits, strikeZone, summonWave, swaySpeed
 import { sfx } from '../systems/Audio.js';
 import { animKey, frameOf } from '../art/sprites/index.js';
 import Enemy from './Enemy.js';
+import ZombieHand from './ZombieHand.js';
 import ZombieMini from './ZombieMini.js';
 import { randFloat } from '../systems/Rng.js';
 import { loopAttackDue } from '../systems/WallZone.js';
@@ -16,8 +17,6 @@ const DIRT = 0x6b4a2a;
 const ENTER_SPEED = 320;
 const SHADOW = 0x000000;
 const WARN = 0xffe27a; // рамка попередження — як стрілка ведмедя
-const HAND = 0x93a88a;
-const HAND_DARK = 0x5a7058;
 const RAGE_TINT = 0xffb0a0;
 const MOUNT_LIFT = 140; // на курці мрець вище — курка під ним, а не на висоті гравця
 
@@ -44,6 +43,7 @@ export default class ZombieBoss extends Enemy {
     this.act = 'enter';
     this.dir = 1;
     this.strike = null;
+    this.hands = []; // рука удару (ZombieHand): живе довше за сам удар — ще піднімається
     this.nextStrikeAt = Infinity; // заводиться, коли спустився (курку можуть збити ще під час спуску)
     this.lastDodgeAt = -Infinity;
     this.timers = [];
@@ -260,6 +260,7 @@ export default class ZombieBoss extends Enemy {
     const scene = this.scene;
     const zone = strikeZone(side, scene.player.baseY ?? scene.player.y, scene.scale.width);
     this.strike = { zone, hitAt: now + Z.strike.warnMs, slammed: false };
+    this.hands.push(new ZombieHand(scene, zone, this.strike.hitAt));
     this.nextStrikeAt = now + strikeEveryMs(this.events);
     this.stop();
     this.setFrame(frameOf('zombie', 'raise'));
@@ -269,24 +270,15 @@ export default class ZombieBoss extends Enemy {
     const g = this.fx;
     g.clear();
     if (this.raise) this.drawGraves(g, now);
+    this.hands = this.hands.filter((h) => h.update(now));
     const s = this.strike;
-    if (!s) return;
+    if (!s || s.slammed) return;
     const z = s.zone;
-    if (!s.slammed) {
-      // тінь руки + яскрава рамка: на темному фоні трави сама тінь губилась (скриншот)
-      const pulse = Math.abs(Math.sin(now / 70));
-      g.fillStyle(SHADOW, 0.45 + 0.25 * pulse);
-      g.fillRect(z.x, z.y, z.w, z.h);
-      g.lineStyle(6, WARN, 0.5 + 0.5 * pulse).strokeRect(z.x + 3, z.y + 3, z.w - 6, z.h - 6);
-      return;
-    }
-    // долоня: широка «пляма» з пальцями від центру коридору до стіни
-    const k = Math.min(0.3 + (now - s.hitAt) / 80, 1);
-    const w = z.w * k;
-    const x = z.side === 'left' ? z.x + z.w - w : z.x;
-    g.fillStyle(HAND, 0.9).fillRect(x, z.y + 40, w, z.h - 80);
-    g.fillStyle(HAND_DARK, 0.9);
-    for (let i = 0; i < 4; i++) g.fillRect(x, z.y + 60 + i * ((z.h - 120) / 3) - 10, w, 20);
+    // тінь руки + яскрава рамка: на темному фоні трави сама тінь губилась (скриншот)
+    const pulse = Math.abs(Math.sin(now / 70));
+    g.fillStyle(SHADOW, 0.45 + 0.25 * pulse);
+    g.fillRect(z.x, z.y, z.w, z.h);
+    g.lineStyle(6, WARN, 0.5 + 0.5 * pulse).strokeRect(z.x + 3, z.y + 3, z.w - 6, z.h - 6);
   }
 
   /** Попередження: внизу біля обох стін тріскає земля й сиплються грудки. */
@@ -303,6 +295,8 @@ export default class ZombieBoss extends Enemy {
   destroy(fromScene) {
     for (const t of this.timers) t.remove(false);
     this.timers = [];
+    for (const h of this.hands) h.destroy();
+    this.hands = [];
     this.fx?.destroy();
     this.fx = null;
     this.hen?.destroy();

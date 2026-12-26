@@ -121,6 +121,7 @@ import puffball from './puffball.js';
 import norytsia from './norytsia.js'; // контент-18
 import kiptyukh from './kiptyukh.js'; // контент-18
 import zombie from './zombie.js';
+import zombieHand from './zombieHand.js'; // патч 2026-12-26b: удар рукою Мерця-Велетня
 import hen from './hen.js';
 import flesh from './flesh.js';
 import heartRot from './heartRot.js';
@@ -154,7 +155,7 @@ export const SPRITES = [slime, wall, spike, projectile, plantBullet, heart, hear
   wallLava, basalt, salamander, beam, spark, sparkling, lavaDrop, kazan, lid, magma, bubble, puddle, ladle, slimeKazan, ember,
   orbitShuriken, snowball, lionBamboo, lavaBall,
   staffFire, staffBolt, staffAcid, acidBlob, acidPuddle, starShuriken, starFire, critStar, acidFlame, fireball, boomerang, axeWave,
-  wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, hen, flesh, heartRot, sun, moon,
+  wallGrass, thornBush, hairySpider, archer, arrow, puffball, zombie, zombieHand, hen, flesh, heartRot, sun, moon,
   wallHell, lavaPulse, pigZombie, fireSpirit, hellBall, playerFlame, portal, plaksiy, stalactite, lavaBear, norytsia, kiptyukh,
   ...ICONS, ...GLASSES, ...WEAR, ...EARS, god];
 
