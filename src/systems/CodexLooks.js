@@ -18,6 +18,8 @@ const SLOT_FACTS = () => ({
   eyes: [L('Одні окуляри за раз, з носом, шарфом і капелюхом — разом', 'One pair of glasses at a time; wear them with a nose, a scarf and a hat')],
   nose: [L('Носиться разом з окулярами, шарфом і капелюхом', 'Goes with glasses, a scarf and a hat')],
   scarf: [L('Один шарф за раз, з усім іншим — разом', 'One scarf at a time; goes with everything else')],
+  phones: [L('Одні навушники за раз, з усім іншим — разом: дуга ховається під капелюх', 'One pair of headphones at a time; goes with everything else, the band hides under a hat')],
+  ears: [L('Носяться з усім іншим, навіть з навушниками', 'Go with everything else, even headphones')],
   hat: [L('Один капелюх за раз, з усім іншим — разом', 'One hat at a time; goes with everything else'), L(`Візьмеш у забігу «${tn("Солом'яний капелюх")}» — він сяде на голову, а цей літатиме замість нього`, `Pick «${tn("Солом'яний капелюх")}» in a run and it sits on your head while this one flies instead`)],
 });
 

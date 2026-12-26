@@ -200,6 +200,10 @@ export const EN_NAMES = {
   'Чорний капелюх': 'Black Fedora',
   'Зелений циліндр': 'Green Top Hat',
   'Капелюх-восьмиклинник': 'Newsboy Cap',
+  'Чорні навушники': 'Black Headphones',
+  'Білі навушники': 'White Headphones',
+  'Рожево-білі навушники': 'Pink-White Headphones',
+  'Вуха ельфа': 'Elf Ears',
   Аксесуари: 'Accessories',
 
   // досягнення: назви

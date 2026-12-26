@@ -8,7 +8,7 @@ const rich = () => ({ ...emptyMeta(), steps: 1000 });
 describe('магазин', () => {
   test('вкладки: скіни й аксесуари (окуляри, ніс, шарфи, капелюхи)', () => {
     expect(shopItems('skins').length).toBeGreaterThan(10);
-    expect(shopItems('acc').map((a) => a.id)).toEqual(['nerd', 'fashion', 'power', 'fire', 'clown', 'scarfSlime', 'scarfSnow', 'scarfBolt', 'fedora', 'topHat', 'cap']);
+    expect(shopItems('acc').map((a) => a.id)).toEqual(['nerd', 'fashion', 'power', 'fire', 'clown', 'scarfSlime', 'scarfSnow', 'scarfBolt', 'fedora', 'topHat', 'cap', 'phonesBlack', 'phonesWhite', 'phonesPink', 'elfEars']);
   });
   test('нові скіни Санта 500, Ельф 300, Олень 500 є у вкладці скінів', () => {
     const price = Object.fromEntries(shopItems('skins').map((s) => [s.id, s.price]));
