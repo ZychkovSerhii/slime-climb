@@ -164,7 +164,7 @@ export default class GameScene extends Phaser.Scene {
       const xp = killXp(type, { biome: this.biomeIdx });
       if (BOSS_OF_KILL[type]) this.bosses.onBossKilled(type, obj, xp); // фідбек-14 Б2: досвід і трофей — після анімації смерті
       else if (type === 'santa') this.spawner.onSantaKilled(x, y); // рівень — після феєрверку
-      else this.gainXp(xp, false, 'kill');
+      else this.gainXp(xp, type === 'wagon', 'kill'); // патч 2026-12-26: вагони — частина бою з босом, рівень за них лікує завжди
     };
     const onPicked = (id) => this.onCardPicked(id);
     const onRage = () => this.bosses.onRage();
