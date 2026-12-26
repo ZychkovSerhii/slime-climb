@@ -106,13 +106,14 @@ export default class BossDirector {
   }
 
   /**
-   * Перед босом: шипи, підбирачки й бомби плавно зникають (без нагород, без зіткнень). Звичайні вороги та їхні кулі
+   * Перед босом: шипи й бомби плавно зникають (без нагород, без зіткнень). Підбирачки (подарунок, сердечко, джерело, плоть)
+   * лишаються: вони корисні, і гравець уже летить по них (патч 2026-12-26). Звичайні вороги та їхні кулі теж
    * лишаються (фідбек-6, п.11) — нових до кінця тиші після боса не буде (hazardsSuppressed у SpawnDirector).
    */
   clearMap() {
     const scene = this.scene;
     scene.spawner.pendingPlants = 0;
-    for (const group of [scene.hazards, scene.pickups, scene.bombs]) {
+    for (const group of [scene.hazards, scene.bombs]) {
       for (const obj of group.getChildren().slice()) scene.fadeOut(obj, group);
     }
   }
