@@ -22,3 +22,7 @@ test('Мрець у люті б’є на 10% частіше, ніж було (�
   expect(strikeEveryMs({ henDead: true })).toBeCloseTo(2800 / 1.65, 6);
   expect(strikeEveryMs({ henDead: false })).toBe(2800);
 });
+
+test('каміння Плаксія падає на 30% швидше', () => {
+  expect(BALANCE.plaksiy.scream.fallSpeed).toBe(Math.round(950 * 1.3));
+});
