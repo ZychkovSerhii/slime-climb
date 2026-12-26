@@ -289,7 +289,7 @@ export default class SpawnDirector {
    */
   biomeSkin(type) {
     const b = BALANCE[this.scene.biome]?.[type];
-    return b ? { skin: b.sprite, baseHp: b.hp, speed: b.speed, hpKey: this.scene.biome + type[0].toUpperCase() + type.slice(1) } : {};
+    return b ? { skin: b.sprite, baseHp: b.hp, hpKey: this.scene.biome + type[0].toUpperCase() + type.slice(1), speed: b.speed } : {};
   }
 
   /**

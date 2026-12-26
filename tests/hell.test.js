@@ -6,7 +6,7 @@ import { BIOME_TYPES, createSpawnState } from '../src/systems/Spawner.js';
 const E = BALANCE.enemies;
 
 describe('пекло: числа ТЗ', () => {
-  test('свинорил 45 HP (фідбек-17), 200 → 700; вогняний дух 30 HP, 500, 3 кулі, стоїть 1 с', () => {
+  test('свинорил 42 HP (патч 2026-12-26b), 200 → 700; вогняний дух 30 HP, 500, 3 кулі, стоїть 1 с', () => {
     expect(E.pigZombie).toMatchObject({ hp: 42, scale: 1.2, speed: 200, rageSpeed: 700, groupMin: 1, groupMax: 4 });
     expect(E.fireSpirit).toMatchObject({ hp: 30, speed: 500, volley: 3, standMs: 1000 });
     // усі 3 кулі встигають вилетіти, поки дух стоїть
