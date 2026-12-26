@@ -63,7 +63,7 @@ export const WEAPON_UPGRADES = {
   // фідбек-6 (нерф): своя damageAdd на кулю (куль 3–5, тож спільні +0,35 давали до +1,75 за прокачку),
   // швидкість +5% (було +8%), додаткові кулі з 6-ї прокачки (було з 3-ї)
   // етап 14: з ricochetAt дробинки раз відскакують від стіни, рикошет — ×ricochetMul шкоди (менше за пряме влучання)
-  shotgun: { speedStep: 1.05, extraAt: 5, extraDeg: 50, damageAdd: 0.3, // фідбек-13: +0,3 (було 0,2), кулі з 5-ї (було 6), рикошет з 8-ї (було 10)
+  shotgun: { speedStep: 1.05, extraAt: 5, extraDeg: 50, damageAdd: 0.35, // патч 2026-12-26: +0,35 (було 0,3), кулі з 5-ї (було 6), рикошет з 8-ї (було 10)
     ricochetAt: 8, ricochetMul: 0.5,
     // контент-18: упритул (ближче closePx) ×closeMul; з igniteAt кожна igniteEvery-та дробина підпалює (горіння ×igniteMul);
     // з doubleAt кожен doubleEvery-й постріл — дуплет (повтор через doubleGapMs)
